@@ -26,24 +26,24 @@ const isStateActive = (domain: string, state: string): boolean => {
 const asCssVar = (name: string): string => `var(${name})`;
 const resolvedColors = new Map<string, string>();
 
-const firstDefined = (...names: (string | false)[]): string | undefined =>
-  names.find((name): name is string => name !== false && HA_CONTEXT.stateColorVars.has(name));
+// css-variables.ts computeCssVariable: nested var() fallbacks, so a variable a
+// user theme adds (--state-light-off-color) wins as it does on a Tile (#154).
+const nestedCssVar = (names: string[]): string =>
+  names.reduceRight((fallback, name) => `var(${name}${fallback ? `, ${fallback}` : ''})`, '');
 
-// state_color.ts candidate order, the first variable HA defines wins (no
-// nested var() fallbacks). Cached per tuple, shared by every card on the page.
+// state_color.ts domainColorProperties. Cached per tuple, page-wide.
 const domainStateColor = (domain: string, deviceClass: string | null, state: string, active: boolean): string => {
   const key = `${domain}|${deviceClass ?? ''}|${state}|${active}`;
   let color = resolvedColors.get(key);
   if (color === undefined) {
     const stateKey = state.toLowerCase().replace(/[^a-z0-9]+/g, '_');
     const activeKey = active ? 'active' : 'inactive';
-    color = asCssVar(
-      firstDefined(
-        deviceClass !== null && stateColorName(domain, deviceClass, stateKey),
-        stateColorName(domain, stateKey),
-        stateColorName(domain, activeKey),
-      ) ?? stateColorName(activeKey),
-    );
+    color = nestedCssVar([
+      ...(deviceClass === null ? [] : [stateColorName(domain, deviceClass, stateKey)]),
+      stateColorName(domain, stateKey),
+      stateColorName(domain, activeKey),
+      stateColorName(activeKey),
+    ]);
     resolvedColors.set(key, color);
   }
   return color;

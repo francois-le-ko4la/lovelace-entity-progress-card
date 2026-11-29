@@ -14,6 +14,9 @@ class JinjaState {
   failures = new Map<string, string>();
   // icon_animation { effect, jinja }: null = not in that mode or unresolved.
   iconAnimationActive: boolean | null = null;
+  // An object result plays the effect and may override it and its speed (#155).
+  iconAnimationEffect: string | null = null;
+  iconAnimationSpeed: string | null = null;
   // hide's Jinja push; null = no push yet, fall back to config.hide.
   resolvedHide: Set<string> | null = null;
   // What a host (the Multi Feature) takes off this card whatever hide says.
@@ -33,7 +36,10 @@ class JinjaState {
   }
 
   setIconAnimationActive(value: unknown) {
-    this.iconAnimationActive = is.boolean(value) ? value : null;
+    const isOverride = is.plainObject(value);
+    this.iconAnimationActive = isOverride || (is.boolean(value) ? value : null);
+    this.iconAnimationEffect = isOverride && is.nonEmptyString(value.effect) ? value.effect : null;
+    this.iconAnimationSpeed = isOverride && is.nonEmptyString(value.speed) ? value.speed : null;
   }
 
   // CF5 - issue (critical) resolved - a native list crashed on .split(): list
@@ -68,6 +74,8 @@ class JinjaState {
 
   resetHideAndIcon() {
     this.iconAnimationActive = null;
+    this.iconAnimationEffect = null;
+    this.iconAnimationSpeed = null;
     this.resolvedHide = null;
   }
 }

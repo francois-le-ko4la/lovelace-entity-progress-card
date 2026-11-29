@@ -151,7 +151,7 @@
       "custom_info": "Returns String (Charging)",
       "hide": "Returns String (icon, name) or List ([icon, name])",
       "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true)",
+      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
       "name_info": "Returns String (Living Room)",
       "returns_number": "Returns Number (42)",
       "status_label_jinja": "Returns String (hot) or Object ({label, color})",

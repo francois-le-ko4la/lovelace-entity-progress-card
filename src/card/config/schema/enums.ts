@@ -102,6 +102,11 @@ const ICON_ANIMATIONS = ['spin', 'pulse', 'bounce', 'shake', 'ping', 'reveal', '
 // no entry here is wired to the active-entity trigger by default.
 const OWN_TRIGGER_ANIMATIONS = ['washing_machine', 'battery_charging'];
 
+// icon_animation.jinja's { speed }: a pace multiplier (#155), only for a rate
+// that reads as an intensity; the others are signals tuned to one pace.
+const ICON_ANIMATION_SPEEDS: Readonly<Record<string, number>> = { slow: 0.5, normal: 1, fast: 2 };
+const SPEED_ANIMATIONS = ['spin', 'pulse'];
+
 // A raw-value theme's own scale (temperature's -50..100°C): its lowest and
 // highest zone bounds. null for a percent theme, whose zones carry none.
 const rawThemeRange = (themeName: unknown): { min: number | null; max: number | null } | null => {
@@ -239,6 +244,8 @@ export {
   ALERT_ANIMATIONS,
   ICON_ANIMATIONS,
   OWN_TRIGGER_ANIMATIONS,
+  ICON_ANIMATION_SPEEDS,
+  SPEED_ANIMATIONS,
   rawThemeRange,
   hideTargetsWithout,
   ROW_IDENTITY_FIELDS,

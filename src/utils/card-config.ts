@@ -236,6 +236,7 @@ const TEXT_HIDE_GROUP: Readonly<Record<string, Extract<HideTarget, 'name' | 'sec
 
 // Every mark's CSS variables follow one naming scheme.
 const STATE_ICON_COLOR = haColor('state-icon');
+const INACTIVE_COLOR = haStateColor('inactive');
 
 const markVars = (prefix: string, color: string) => ({
   value: { var: `--${prefix}-value` },
@@ -251,7 +252,8 @@ const style = {
     default: STATE_ICON_COLOR,
     disabled: haColor('dark-grey'),
     unavailable: haStateColor('unavailable'),
-    notFound: haStateColor('inactive'),
+    inactive: INACTIVE_COLOR,
+    notFound: INACTIVE_COLOR,
   },
   icon: {
     notFound: { icon: HA_CONTEXT.icons.help },
@@ -320,6 +322,8 @@ const style = {
     iconAndShape: {
       color: { var: '--icon-and-shape-color', default: STATE_ICON_COLOR },
       icon: { size: { var: '--icon-size' } },
+      // Internal: a card_mod --epb-icon-animation-speed wins over it.
+      animationSpeed: { var: '--icon-animation-speed' },
     },
     trendIndicator: {
       color: { var: '--trend-icon-color' },
@@ -374,6 +378,7 @@ const style = {
         boil: ['gradient', 'gradient_reverse', 'shimmer', 'shimmer_reverse', 'wave'],
       },
       centerZero: 'center-zero',
+      noValue: 'no-value',
     },
     watermark: {
       low: markVars('low-watermark', haColor('red')),

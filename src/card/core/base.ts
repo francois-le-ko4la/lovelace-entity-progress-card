@@ -390,6 +390,11 @@ class HABase extends HACore {
 
   _applyIconAnimationClasses() {
     this._toggleClasses(this._iconAnimationStyle);
+    this._dom.setStyle(
+      CARD.htmlStructure.card.element,
+      CARD.style.dynamic.iconAndShape.animationSpeed.var,
+      String(this._cardView.iconAnimationSpeed),
+    );
   }
 
   _applyAlertClasses() {

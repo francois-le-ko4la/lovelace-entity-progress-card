@@ -167,6 +167,23 @@ describe('pushed status_label, icon_animation and bar_effect', () => {
     assert.ok(!card().classList.contains(SPIN), 'false: off');
   });
 
+  // #155: an object result plays the effect at its own speed.
+  test('icon_animation: a pushed { speed } plays the effect at that pace', async () => {
+    const template = '{{ pace }}';
+    const { push, card } = await mountWithPush({ icon_animation: { effect: 'spin', jinja: template } });
+    const speed = () => card().style.getPropertyValue('--icon-animation-speed');
+    await push(template, true);
+    assert.equal(speed(), '1', 'true plays at the normal speed');
+    await push(template, { speed: 'fast' });
+    assert.ok(card().classList.contains(SPIN), 'an object result plays the effect');
+    assert.equal(speed(), '2', 'the pushed speed wins');
+    await push(template, { effect: 'pulse' });
+    assert.ok(!card().classList.contains(SPIN), 'a pushed effect replaces the configured one');
+    assert.ok(card().classList.contains('icon-anim-pulse'), 'and plays');
+    await push(template, { effect: 'nope' });
+    assert.ok(card().classList.contains(SPIN), 'an unknown effect falls back to the configured one');
+  });
+
   test('bar_effect: the pushed list toggles the effect classes', async () => {
     const template = '{{ effects }}';
     const { push, card } = await mountWithPush({ bar_effect: template });

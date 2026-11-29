@@ -595,6 +595,7 @@ class HACore extends HTMLElement {
     const bar = this._cardView.entityView;
     if (!bar) return;
     const gradient = bar.colorGradient;
+    this._toggleClasses(new Map([[CARD.style.dynamic.progressBar.noValue, !bar.isAvailable]]));
     this._applyProgressCSS(bar.percent / 100, {
       barColor: bar.barColor,
       // Feature has no icon, but rainbow_full's value-mark pill still reads

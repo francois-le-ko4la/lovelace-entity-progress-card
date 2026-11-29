@@ -1386,9 +1386,10 @@ The color of the icon. Accepts [color names][token-color], CSS color names, RGB
 values, or HEX codes. By default, the color is the one Home Assistant's theme
 gives the entity, by domain, device_class and state (31 domains, plus battery
 levels), as on its tiles. Other entities use `var(--state-icon-color)`. An
-active [`theme`](#theme) or [`custom_theme`](#custom_theme) takes precedence. An
-unavailable or missing entity always shows its fixed fault color, whatever
-`color` says.
+active [`theme`](#theme) or [`custom_theme`](#custom_theme) takes precedence. As
+on a Tile card, `color` applies only while the entity is active: an inactive
+(`off`, `closed`...), `unknown` or `unavailable` one shows the inactive color. A
+missing entity always shows its fixed fault color.
 
 _Examples:_ `"green"`, `"rgb(68, 115, 158)"`, `"#FF5733"`,
 `var(--state-icon-color)`...
@@ -1525,22 +1526,37 @@ against MDI's `battery-charging*` icons; other icon packs, or
 `icon_animation` also accepts a Map form — `{ effect, jinja }` — for cases the
 automatic detection above doesn't cover (e.g. a plain `sensor` with a numeric
 value, no active/inactive concept at all). It fully replaces the automatic
-detection: `effect` plays exactly when `jinja` resolves to `true`, nothing else
-is checked.
+detection: `effect` plays exactly when `jinja` resolves to `true` or to an
+object, nothing else is checked.
 
 _Map definition_:
 
-- `effect` (string, optional): any value from the table above. No animation
-  plays until one is chosen.
-- `jinja` (JINJA): a boolean-evaluating expression.
+- `effect` (string, optional): any value from the table above, played on `true`.
+  No animation plays until one is chosen.
+- `jinja` (JINJA): a boolean-evaluating expression, or an object that plays an
+  animation and may set:
+  - `effect`: replaces the `effect` above (an unknown name is ignored);
+  - `speed`: `slow`, `normal` or `fast` (`spin` and `pulse` only).
+
+With an object, one card follows a device's own state (a faster spin reads as a
+stronger fan):
+
+```yaml
+icon_animation:
+  effect: spin
+  jinja: >-
+    {% set mode = states('input_select.ac_mode') %}
+    {{ {'speed': {'Low': 'slow', 'Medium': 'normal', 'High': 'fast'}[mode]}
+       if is_state('input_boolean.ac', 'on') else false }}
+```
 
 > [!IMPORTANT]
 >
-> `jinja` must return a native boolean: a bare `{{ ... }}` expression, or a
-> `{% if %}` block whose every branch is a single `{{ ... }}` (see
-> [Returning a native type](#returning-a-native-type-not-just-text)). A block
-> that writes `true`/`false` as text, or a plain string like `"true"`, comes
-> back as the word `"true"`/`"false"`, which the card does not read as a
+> `jinja` must return a native boolean (or object): a bare `{{ ... }}`
+> expression, or a `{% if %}` block whose every branch is a single `{{ ... }}`
+> (see [Returning a native type](#returning-a-native-type-not-just-text)). A
+> block that writes `true`/`false` as text, or a plain string like `"true"`,
+> comes back as the word `"true"`/`"false"`, which the card does not read as a
 > boolean: the animation never plays (no fallback to the automatic detection,
 > and no error).
 >

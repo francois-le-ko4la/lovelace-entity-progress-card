@@ -17,7 +17,8 @@ const RAINBOW_CSS = css`
   display: none;
 }
 
-.rainbow-full-bar:not(.${CARD.style.dynamic.progressBar.centerZero})
+/* An unreadable entity has no gradient: it keeps the plain empty track, no marker (#154). */
+.rainbow-full-bar:not(.${CARD.style.dynamic.progressBar.centerZero}):not(.${CARD.style.dynamic.progressBar.noValue})
   .${CARD.htmlStructure.elements.progressBar.bar.class} {
   ${CARD.style.dynamic.progressBar.background.var}: transparent;
   background-image: var(--epb-progress-bar-color, var(${CARD.style.dynamic.progressBar.color.var}, none));
@@ -77,7 +78,8 @@ const RAINBOW_CSS = css`
   opacity: var(--epb-rainbow-marker-opacity, 1);
 }
 
-.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.rainbow-full-bar:not(.${CARD.style.dynamic.progressBar.noValue})
+  .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
   --mark-display: flex;
 }
 

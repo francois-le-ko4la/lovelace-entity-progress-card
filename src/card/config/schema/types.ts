@@ -310,12 +310,8 @@ const types = {
       types.object({ jinja: types.string }),
     ) as Validator<ValueConfig>,
 
-  // icon_animation: an enum name (today's behavior, gated by the automatic
-  // entity-based detection - see HABase._iconAnimationStyle) | { effect,
-  // jinja } - jinja is a boolean condition that decides whether `effect`
-  // plays, overriding that automatic detection once it resolves. `effect` is
-  // optional within the object form (no effect renders until one is chosen),
-  // not required - same leniency as the rest of this schema.
+  // icon_animation: an effect name | { effect?, jinja }: jinja (true/false or
+  // { effect, speed }) replaces the automatic detection (HABase).
   enumOrJinjaTrigger: <T extends readonly unknown[]>(allowedValues: T) =>
     types.union(
       types.enums(allowedValues),

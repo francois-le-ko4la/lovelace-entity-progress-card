@@ -34,7 +34,8 @@ const isFaultState = (state: string | null): state is string => {
   return state === unavailable || state === unknown || state === CARD.config.entityNotFound;
 };
 
-// The fixed colour of an unreadable entity; `unknown` keeps its own colour.
+// The fixed colour of a missing entity or an unreadable min/max; the
+// entity's own unavailable/unknown follow Tile (ViewCore._tileColor).
 const faultColor = (state: string | null): string | null => {
   if (state === HA_CONTEXT.entity.state.unavailable) return CARD.style.color.unavailable;
   return state === CARD.config.entityNotFound ? CARD.style.color.notFound : null;

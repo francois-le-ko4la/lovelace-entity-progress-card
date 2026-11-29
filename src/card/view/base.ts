@@ -290,12 +290,14 @@ class ViewBase extends ViewCore<ViewBase> {
   }
 
   get iconColor(): string | null {
-    const fault = faultColor(this.faultyEntity?.state ?? null);
-    if (fault) return fault;
-    return (
-      ThemeManager.adaptColor(this.#theme.iconColor || this._configHelper.config.color || null) ||
-      this._entityDefaultColor()
-    );
+    // The entity's own unavailable/unknown follows Tile (_tileColor);
+    // a faulty min/max has no Tile model.
+    const fault = this.faultyEntity;
+    const isOwnHaState = fault?.role === 'entity' && fault.state !== CARD.config.entityNotFound;
+    const fixed = isOwnHaState ? null : faultColor(fault?.state ?? null);
+    if (fixed) return fixed;
+    if (this.#theme.iconColor) return ThemeManager.adaptColor(this.#theme.iconColor);
+    return this._tileColor(this._configHelper.config.color);
   }
 
   readonly #barColors = new BarColors({

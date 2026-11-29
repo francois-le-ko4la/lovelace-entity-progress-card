@@ -116,44 +116,48 @@ const ICON_ANIMATION_CSS = css`
   }
 }
 
+/* Every duration divides by the card_mod --epb-icon-animation-speed; spin and pulse
+   also by the Jinja-pushed speed (#155). */
 .icon-anim-spin .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-spin 2s linear infinite;
+  animation: epb-icon-spin calc(2s / var(--epb-icon-animation-speed, var(${CARD.style.dynamic.iconAndShape.animationSpeed.var}, 1))) linear infinite;
 }
 
 .icon-anim-pulse .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-pulse 1.6s ease-in-out infinite;
+  animation: epb-icon-pulse calc(1.6s / var(--epb-icon-animation-speed, var(${CARD.style.dynamic.iconAndShape.animationSpeed.var}, 1))) ease-in-out infinite;
 }
 
 .icon-anim-bounce .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-bounce 3s ease infinite;
+  animation: epb-icon-bounce calc(3s / var(--epb-icon-animation-speed, 1)) ease infinite;
   transform-origin: 50% 90%;
 }
 
 .icon-anim-shake .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-shake 800ms ease-in-out infinite;
+  animation: epb-icon-shake calc(800ms / var(--epb-icon-animation-speed, 1)) ease-in-out infinite;
   transform-origin: 50% 110%;
 }
 
 .icon-anim-ping .${CARD.htmlStructure.elements.shape.class} {
   --epb-ping-color: var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default}));
 
-  animation: epb-ping 2s infinite;
+  animation: epb-ping calc(2s / var(--epb-icon-animation-speed, 1)) infinite;
   /* box-shadow isn't compositor-only: the browser repaints every frame of the
      infinite animation - will-change isolates that cost to this element. */
   will-change: box-shadow;
 }
 
 .icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-shake 400ms ease-in-out infinite, epb-icon-drum 2s ease infinite;
+  animation:
+    epb-icon-shake calc(400ms / var(--epb-icon-animation-speed, 1)) ease-in-out infinite,
+    epb-icon-drum calc(2s / var(--epb-icon-animation-speed, 1)) ease infinite;
   transform-origin: 50% 110%;
 }
 
 .icon-anim-reveal .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-reveal 2s steps(1) infinite;
+  animation: epb-icon-reveal calc(2s / var(--epb-icon-animation-speed, 1)) steps(1) infinite;
 }
 
 .icon-anim-battery-charging .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-charge 3s linear infinite;
+  animation: epb-icon-charge calc(3s / var(--epb-icon-animation-speed, 1)) linear infinite;
 }
 
 /* Placeholder offset for battery-charging/battery-bluetooth icon variants -

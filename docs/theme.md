@@ -905,6 +905,10 @@ The 26 names of the picture above: each name `x` maps to `var(--x-color)`, so
 
 ### HA State
 
+Default colors read the same chain as a Tile card, from the most specific to
+`--state-active-color`/`--state-inactive-color`: a theme defining, say,
+`--state-light-off-color` or `--state-cover-closed-color` colors the card too.
+
 <details>
 <summary>Show all Home Assistant state colors</summary>
 
@@ -1129,6 +1133,7 @@ card_mod: # or: uix:
 | `--epb-charge-x1`              | `icon_animation: battery_charging` bolt left edge                                                   | `34%`     |
 | `--epb-charge-x2`              | `icon_animation: battery_charging` bolt right edge                                                  | `67%`     |
 | `--epb-charge-y1`              | `icon_animation: battery_charging` bolt top edge                                                    | `29%`     |
+| `--epb-icon-animation-speed`   | Pace of every `icon_animation` (`2` twice as fast); wins over a Jinja `{ speed }`                   | `1`       |
 
 #### Progress Bar
 

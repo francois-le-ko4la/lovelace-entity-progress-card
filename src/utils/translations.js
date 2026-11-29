@@ -1194,7 +1194,7 @@ const TRANSLATIONS_EDITOR_EN = [
   'Returns String (Charging)',
   'Returns String (icon, name) or List ([icon, name])',
   'Returns String (mdi:fan)',
-  'Returns Boolean (true)',
+  'Returns Boolean (true), or {\'effect\': …, \'speed\': \'slow\'|\'normal\'|\'fast\'}',
   'Returns String (Living Room)',
   'Returns Number (42)',
   'Returns String (hot) or Object ({label, color})',

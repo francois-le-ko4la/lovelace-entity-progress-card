@@ -18,6 +18,23 @@ candidate safely before it becomes stable.
 
 ### 🔧 Improvements
 
+#### Icon colors match the Tile card
+
+- **[`color`][color]** applies only while the entity is active: an `off`,
+  `closed`, `unknown` or `unavailable` entity shows the inactive color.
+- An `unknown` entity without `color` turns grey instead of blue.
+- A state color your theme adds (`--state-light-off-color`) now applies.  
+  ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
+
+#### Icon animation follows the device
+
+- **[`icon_animation`][icon_animation]** `jinja` can return `{ effect, speed }`:
+  switch the animation and its pace (`slow`, `normal`, `fast` for `spin` and
+  `pulse`) from the device's own state, on one card.
+- `--epb-icon-animation-speed` sets the pace of every animation from a theme or
+  `card_mod`.  
+  ➡️ [Enhancement]: Speed for the "spin" animation #155 (@FoxP)
+
 - **[`attribute`][attribute]** now works on `counter`, `number` and
   `input_number`: the card shows that attribute instead of the state, still on
   the entity's own range.
@@ -30,6 +47,8 @@ candidate safely before it becomes stable.
 
 ### 🐛 Fixes
 
+- **[`bar_color_mode`][bar_color_mode] `rainbow_full`**: an `unknown` or
+  `unavailable` entity shows an empty track instead of no bar at all.
 - **[`min_value`][min_value] / [`max_value`][max_value]** read from an
   `input_number`, `number` or `counter` attribute (`attribute: min`) use that
   attribute instead of the state (both bounds took the same value: `Div0`).  
@@ -42,6 +61,38 @@ candidate safely before it becomes stable.
   `number` and `input_number`.
 - Development guide checked against the code: card lifecycle, editor,
   validation, CI, and the rules a contributor needs.
+
+## 1.6.5-rc3
+
+### 🔧 Improvements
+
+#### Icon colors match the Tile card
+
+- **[`color`][color]** applies only while the entity is active (HA's
+  `stateActive`): an `off`, `closed`, `unknown` or `unavailable` entity shows
+  `--state-inactive-color`.
+- An `unknown` entity without `color` takes `--state-inactive-color` instead of
+  `--state-icon-color`.
+- State colors use the full `--state-<domain>-…-color` fallback chain: a
+  variable your theme adds (`--state-light-off-color`) now applies.  
+  ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
+
+#### Icon animation follows the device
+
+- **[`icon_animation`][icon_animation]** `jinja` can return `{ effect, speed }`
+  besides `true`/`false`: `effect` replaces the configured one (an unknown name
+  is ignored), `speed` (`slow` ×0.5, `normal`, `fast` ×2) applies to `spin` and
+  `pulse`.
+- `--epb-icon-animation-speed` divides every animation's duration; it wins over
+  a Jinja `speed`.  
+  ➡️ [Enhancement]: Speed for the "spin" animation #155 (@FoxP)
+
+### 🐛 Fixes
+
+- **[`bar_color_mode`][bar_color_mode] `rainbow_full` / `segment_full`**: an
+  `unknown` or `unavailable` entity shows an empty track instead of no bar.
+- **`segment_full`**: no more stray marker at the start of the bar on an
+  `unknown` or `unavailable` entity.
 
 ## 1.6.5-rc2
 

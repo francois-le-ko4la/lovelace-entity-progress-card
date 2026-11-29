@@ -344,6 +344,7 @@ input_select:
     name: Demo AC mode (issue #135 repro)
     options:
       - Faible
+      - Moyen
       - Fort
     initial: Faible
     icon: mdi:air-conditioner
@@ -588,6 +589,15 @@ template:
         max: 10
         step: 1
         set_value: []
+
+  - switch:
+      # #154 bench: a state-colored domain stuck in `unknown` (a `state`
+      # rendering `none`), to compare `color` against a native tile.
+      - name: EPB Demo unknown switch
+        unique_id: epb_demo_unknown_switch
+        state: '{{ none }}'
+        turn_on: []
+        turn_off: []
 
 # Compare-with-tile section (counter): fan/cover/light above are template:
 # entities (no native YAML helper domain for them); timer and a battery

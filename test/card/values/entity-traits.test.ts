@@ -72,46 +72,60 @@ const helperFor = (entityId: string, attribute?: string): EntityHelper => {
 };
 
 const cssVar = (...parts: string[]) => `var(${stateColorName(...parts)})`;
-const ACTIVE = cssVar('active');
 const UPTIME = 'sensor.uptime';
 const FILTER_LEFT = 'sensor.filter_left';
 const TEMPERATURE = 'sensor.temperature';
 const INPUT_NUMBER = 'input_number.level';
-const INACTIVE = cssVar('inactive');
 
-describe('defaultColor - HA state colors, first defined variable wins', () => {
+// state_color.ts domainColorProperties, nested as computeCssVariable does.
+const haChain = (domain: string, state: string, deviceClass?: string) => {
+  const activeKey = isStateActive(domain, state) ? 'active' : 'inactive';
+  const names = [
+    ...(deviceClass ? [stateColorName(domain, deviceClass, state)] : []),
+    stateColorName(domain, state),
+    stateColorName(domain, activeKey),
+    stateColorName(activeKey),
+  ];
+  return names.reduceRight((fallback, name) => `var(${name}${fallback ? `, ${fallback}` : ''})`, '');
+};
+
+describe('defaultColor - HA state colors, every candidate nested as on a Tile', () => {
   const cases: [string, string | null][] = [
-    ['light.on', cssVar('light', 'active')],
-    ['light.off', INACTIVE],
+    ['light.on', haChain('light', 'on')],
+    ['light.off', haChain('light', 'off')],
     // the tile's rule: the light's own color, lifted when too pale to read
     ['light.red', '#ff0000'],
     ['light.pastel', '#ff9999'],
     ['light.white', '#e1e1e1'],
-    ['light.broken', cssVar('light', 'active')],
-    ['cover.open', cssVar('cover', 'active')],
-    ['cover.closed', INACTIVE],
-    ['fan.on', cssVar('fan', 'active')],
-    ['fan.off', INACTIVE],
-    ['climate.heat', cssVar('climate', 'heat')],
-    ['climate.heat_cool', ACTIVE],
-    ['climate.auto', cssVar('climate', 'auto')],
-    ['climate.off', INACTIVE],
-    ['timer.active', ACTIVE],
-    ['timer.idle', INACTIVE],
+    ['light.broken', haChain('light', 'on')],
+    ['cover.open', haChain('cover', 'open')],
+    ['cover.closed', haChain('cover', 'closed')],
+    ['fan.on', haChain('fan', 'on')],
+    ['fan.off', haChain('fan', 'off')],
+    ['climate.heat', haChain('climate', 'heat')],
+    ['climate.heat_cool', haChain('climate', 'heat_cool')],
+    ['climate.auto', haChain('climate', 'auto')],
+    ['climate.off', haChain('climate', 'off')],
+    ['timer.active', haChain('timer', 'active')],
+    ['timer.idle', haChain('timer', 'idle')],
     ['sensor.battery_low', cssVar('sensor', 'battery', 'low')],
     ['sensor.battery_medium', cssVar('sensor', 'battery', 'medium')],
     ['sensor.battery_high', cssVar('sensor', 'battery', 'high')],
     [TEMPERATURE, null],
-    ['binary_sensor.daylight', cssVar('binary_sensor', 'active')],
-    ['binary_sensor.gas', cssVar('binary_sensor', 'gas', 'on')],
-    ['lock.front', cssVar('lock', 'locked')],
-    ['switch.plug', cssVar('switch', 'active')],
-    ['group.lights', cssVar('light', 'active')],
-    ['group.mixed', ACTIVE],
+    ['binary_sensor.daylight', haChain('binary_sensor', 'on', 'light')],
+    ['binary_sensor.gas', haChain('binary_sensor', 'on', 'gas')],
+    ['lock.front', haChain('lock', 'locked')],
+    ['switch.plug', haChain('switch', 'on')],
+    ['group.lights', haChain('light', 'on')],
+    ['group.mixed', haChain('group', 'on')],
   ];
   for (const [entityId, expected] of cases) {
     test(entityId, () => assert.equal(helperFor(entityId).defaultColor, expected));
   }
+
+  test('a variable only a user theme defines still gets its chance', () => {
+    assert.match(String(helperFor('light.off').defaultColor), /^var\(--state-light-off-color, /);
+  });
 });
 
 describe('valueKind - how value, min and max are read', () => {

@@ -7068,6 +7068,247 @@ views:
             grid_options:
               columns: 4
               rows: 2
+      - type: grid
+        cards:
+          - type: heading
+            heading: '#154 — fault state: Tile (left) vs EPC (right)'
+            heading_style: title
+          - type: tile
+            entity: sensor.epb_demo_unknown
+            name: 'Tile sensor unknown'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: sensor.epb_demo_unknown
+            name: 'EPC sensor unknown'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: sensor.epb_demo_unknown
+            name: 'Tile sensor unknown + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: sensor.epb_demo_unknown
+            name: 'EPC sensor unknown + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: sensor.epb_demo_unavailable
+            name: 'Tile sensor unavailable'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: sensor.epb_demo_unavailable
+            name: 'EPC sensor unavailable'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: sensor.epb_demo_unavailable
+            name: 'Tile sensor unavailable + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: sensor.epb_demo_unavailable
+            name: 'EPC sensor unavailable + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: switch.epb_demo_unknown_switch
+            name: 'Tile switch unknown'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: switch.epb_demo_unknown_switch
+            name: 'EPC switch unknown'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: switch.epb_demo_unknown_switch
+            name: 'Tile switch unknown + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: switch.epb_demo_unknown_switch
+            name: 'EPC switch unknown + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: light.epb_demo_light
+            name: 'Tile light'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: light.epb_demo_light
+            name: 'EPC light'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: light.epb_demo_light
+            name: 'Tile light + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: light.epb_demo_light
+            name: 'EPC light + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: fan.epb_demo_fan
+            name: 'Tile fan'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: fan.epb_demo_fan
+            name: 'EPC fan'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: fan.epb_demo_fan
+            name: 'Tile fan + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: fan.epb_demo_fan
+            name: 'EPC fan + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: cover.epb_demo_cover
+            name: 'Tile cover'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: cover.epb_demo_cover
+            name: 'EPC cover'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: cover.epb_demo_cover
+            name: 'Tile cover + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: cover.epb_demo_cover
+            name: 'EPC cover + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: input_boolean.epb_demo_printer
+            name: 'Tile input_boolean'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: input_boolean.epb_demo_printer
+            name: 'EPC input_boolean'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: input_boolean.epb_demo_printer
+            name: 'Tile input_boolean + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: input_boolean.epb_demo_printer
+            name: 'EPC input_boolean + color'
+            color: green
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: light.epb_demo_light
+            name: 'Tile light, theme --state-light-off-color'
+            card_mod:
+              style: |
+                ha-card { --state-light-off-color: purple; }
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: light.epb_demo_light
+            name: 'EPC light, theme --state-light-off-color'
+            card_mod:
+              style: |
+                ha-card { --state-light-off-color: purple; }
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: sensor.epb_demo_unknown
+            name: 'Tile sensor unknown, issue config (no stray dot)'
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: sensor.epb_demo_unknown
+            name: 'EPC sensor unknown, issue config (no stray dot)'
+            min_value: 6
+            max_value: 9
+            decimal: 1
+            custom_theme:
+              - min: 6
+                max: 6.8
+                icon_color: red
+                bar_color: dark-grey
+              - min: 6.8
+                max: 7.2
+                color: orange
+              - min: 7.2
+                max: 7.6
+                color: green
+              - min: 7.6
+                max: 8
+                color: orange
+              - min: 8
+                max: 9
+                bar_color: dark-grey
+                icon_color: red
+            bar_color_mode: segment_full
+            density: compact
+            bar_position: top
+            grid_options:
+              columns: 6
+              rows: 1
     subview: false
     cards: []
     badges:

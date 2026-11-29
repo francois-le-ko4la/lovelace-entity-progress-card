@@ -8,6 +8,9 @@ import {
   isUpright,
   contentOrderKey,
   OWN_TRIGGER_ANIMATIONS,
+  ICON_ANIMATIONS,
+  ICON_ANIMATION_SPEEDS,
+  SPEED_ANIMATIONS,
   YamlSchemaFactory,
   type Infer,
 } from '../config/schema.js';
@@ -16,7 +19,6 @@ import { resolveDurationUnit } from '../../utils/display-defaults.js';
 import { type ProgressSettings, type RawProgress } from './progress-math.js';
 import { type ProgressDisplay } from './progress-display.js';
 import { ThemeManager } from '../color/theme-manager.js';
-import { faultColor } from './bound-value.js';
 import { JinjaState } from './jinja-state.js';
 import { EntityHelper } from '../values/entity-helper.js';
 import { TrendTracker, trendTrackerOptions } from '../history/trend-tracker.js';
@@ -189,14 +191,21 @@ abstract class ViewCore<E = unknown> {
   // template view that has none.
   readonly entityView: E | null = null;
 
-  // icon_animation: an enum name | { effect, jinja } - resolves either shape
-  // to the effect actually chosen (see schema.ts's enumOrJinjaTrigger and
-  // HABase._iconAnimationStyle, the sole consumer of both this and
-  // jinjaState.iconAnimationActive).
+  // The effect actually chosen: a Jinja-pushed { effect } (#155), else the
+  // config's, in either icon_animation shape (schema.ts's enumOrJinjaTrigger).
   get iconAnimationEffect(): string | null {
+    const pushed = this.hasJinjaIconAnimation ? this.jinjaState.iconAnimationEffect : null;
+    if (pushed && ICON_ANIMATIONS.includes(pushed)) return pushed;
     const raw = this.config?.icon_animation;
     if (is.plainObject(raw)) return (raw as { effect?: string }).effect ?? null;
     return is.string(raw) ? raw : null;
+  }
+
+  // A SPEED_ANIMATIONS effect's pace, from icon_animation.jinja's { speed }.
+  get iconAnimationSpeed(): number {
+    const { normal } = ICON_ANIMATION_SPEEDS;
+    if (!SPEED_ANIMATIONS.includes(this.iconAnimationEffect ?? '')) return normal;
+    return ICON_ANIMATION_SPEEDS[this.jinjaState.iconAnimationSpeed ?? ''] ?? normal;
   }
 
   // Whether { effect, jinja } mode is configured at all, regardless of
@@ -259,15 +268,20 @@ abstract class ViewCore<E = unknown> {
     return cardLayoutOptions(this.#gridInputs);
   }
 
-  // The entity's HA state color, or the card default when HA gives none.
+  // The HA state color, else Tile's default: blue if active, else grey.
   _entityDefaultColor(): string {
-    return this._currentValue.defaultColor || CARD.style.color.default;
+    const { default: active, inactive } = CARD.style.color;
+    return this._currentValue.defaultColor || (this.isStateActive ? active : inactive);
+  }
+
+  // hui-tile-card _computeStateColor: `color` shows only while active.
+  _tileColor(color: string | null = null): string | null {
+    if (color && this.isStateActive) return ThemeManager.adaptColor(color);
+    return color ? CARD.style.color.inactive : ThemeManager.adaptColor(this._entityDefaultColor());
   }
 
   _getEntityColor(): string | null {
-    const fault = faultColor(this._currentValue.state);
-    if (fault) return fault;
-    return ThemeManager.adaptColor(this._entityDefaultColor());
+    return this._currentValue.state === CARD.config.entityNotFound ? CARD.style.color.notFound : this._tileColor();
   }
 
   abstract readonly icon: string | null;
@@ -354,6 +368,12 @@ abstract class ViewCore<E = unknown> {
     this._trendTracker = new TrendTracker(trendTrackerOptions(this.config?.trend_indicator));
     this._trendEntityId = entity;
     return this._trendTracker;
+  }
+
+  // HA's own active/inactive split, which Tile's color follows.
+  get isStateActive(): boolean {
+    const domain = HassProviderSingleton.getEntityDomain(this.entity);
+    return domain === null || isStateActive(domain, String(this._currentValue.state ?? ''));
   }
 
   // icon_animation needs a domain with a real working state (fan spinning,
