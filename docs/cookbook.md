@@ -2775,6 +2775,206 @@ icon_animation: washing_machine
 
 [🔼 Back to top]
 
+<a id="washing-machine-other-integrations"></a>
+
+### Washing Machine: Recipes by Integration
+
+**Why?**
+
+The card recognizes the three integrations above on its own. Every other one
+works too, with a few lines of config: the card isn't meant to know every
+integration's states, but to adapt to any of them with a moderate effort.
+
+Entity names below are patterns (`<appliance>`, `<name>`): copy the real ones
+from **Developer Tools** ➡️ **States**, where you'll also see the exact state
+values to put in the lists. Each row was checked against the integration's code
+or README, not on a real machine.
+
+| Integration                                      | Progress                                                                           | Animation                                                    | Checked against |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------- |
+| **Native**                                       |                                                                                    |                                                              |                 |
+| Home Connect, Bosch/Siemens ([official HA core]) | `sensor.<appliance>_program_progress` (%)                                          | automatic (`run`)                                            | code            |
+| Miele ([official HA core])                       | `elapsed_time` + `remaining_time` (min), Jinja `max_value`                         | automatic (`in_use`)                                         | code            |
+| Samsung SmartThings ([official HA core])         | `completion_time` (end time) only: a start-time helper                             | automatic (`run`)                                            | code            |
+| **Other integrations**                           |                                                                                    |                                                              |                 |
+| WashData                                         | `sensor.<name>_progress` (%)                                                       | `sensor.<name>_state` is `starting`/`running`/`ending`       | code            |
+| Haier hOn (Haier, Candy, Hoover)                 | `sensor.<appliance>_remaining_time` (min) + `max_value` per program                | `sensor.<appliance>_machine_status` is `running`             | code            |
+| Candy (local API)                                | `sensor.washing_machine_wash_cycle_remaining_time` (min) + `max_value` per program | `sensor.washing_machine` is `Running`                        | code            |
+| Electrolux / AEG                                 | `sensor.<appliance>_time_to_end` (**seconds**) + `max_value` per program           | `sensor.<appliance>_appliance_state` is `running` (any case) | code            |
+| LG ThinQ ([official HA core])                    | Template: `total_time` (min) and `remaining_time` (end time)                       | `sensor.<appliance>_current_status` in a list                | code            |
+| Whirlpool ([official HA core])                   | Template: `end_time` and an assumed program length                                 | `sensor.<appliance>_state` starts with `running` or `cycle_` | code            |
+| Laundrify ([official HA core])                   | none                                                                               | `binary_sensor.<name>_wash_cycle` is `on`                    | code            |
+| LG SmartThinQ (ollo69)                           | Template: `remain_time` / `initial_time` attributes (H:MM)                         | `sensor.<appliance>` is `on` with time left                  | README          |
+
+The native rows are the [three examples above](#washing-machine-three-brands).
+The recipes below give the rest in full.
+
+**A percentage sensor: WashData**
+
+<details>
+<summary>Show YAML</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.washing_machine_progress
+name: Washing Machine
+icon: mdi:washing-machine
+icon_animation:
+  effect: washing_machine
+  jinja: "{{ states('sensor.washing_machine_state') | lower in ['starting', 'running', 'ending'] }}"
+```
+
+</details>
+<br />
+
+**A remaining time: Haier hOn, Candy, Electrolux**
+
+These three report the time left and the running program. `max_value` maps each
+program to its length, in the sensor's unit (minutes for hOn and Candy,
+**seconds** for Electrolux), so the bar empties from the right point on every
+cycle. Read your program names or ids in **Developer Tools** ➡️ **States**; the
+last number is the length used for a program missing from the table. For
+Electrolux (albaintor's integration), enable the `appliance_state` entity first:
+it's disabled by default.
+
+<details>
+<summary>Show YAML</summary>
+
+```yaml
+# Haier hOn (Haier, Candy, Hoover)
+type: custom:entity-progress-card
+entity: sensor.washing_machine_remaining_time
+name: Washing Machine
+icon: mdi:washing-machine
+max_value:
+  jinja: >-
+    {{ {'Cotton': 180, 'Eco 40-60': 210, 'Mix': 90, 'Quick 30': 30}
+       .get(states('select.washing_machine_program'), 180) }}
+icon_animation:
+  effect: washing_machine
+  jinja: "{{ is_state('sensor.washing_machine_machine_status', 'running') }}"
+```
+
+```yaml
+# Candy (local API): the program number, from the `program` attribute
+type: custom:entity-progress-card
+entity: sensor.washing_machine_wash_cycle_remaining_time
+name: Washing Machine
+icon: mdi:washing-machine
+max_value:
+  jinja: >-
+    {{ {'1': 180, '2': 90, '5': 30}
+       .get(state_attr('sensor.washing_machine', 'program') | string, 180) }}
+icon_animation:
+  effect: washing_machine
+  jinja: "{{ is_state('sensor.washing_machine', 'Running') }}"
+```
+
+```yaml
+# Electrolux / AEG: the program id, from `programUID`, lengths in seconds
+# the ids and the program entity are placeholders: copy yours from States
+type: custom:entity-progress-card
+entity: sensor.washing_machine_time_to_end
+name: Washing Machine
+icon: mdi:washing-machine
+max_value:
+  jinja: >-
+    {{ {'<program id 1>': 10800, '<program id 2>': 5400}
+       .get(states('sensor.washing_machine_program_uid'), 10800) }}
+icon_animation:
+  effect: washing_machine
+  jinja: "{{ states('sensor.washing_machine_appliance_state') | lower == 'running' }}"
+```
+
+</details>
+<br />
+
+**An end time: LG ThinQ, Whirlpool**
+
+These give the time the cycle ends, not a percentage: the Template card works it
+out. LG ThinQ also gives the program length; for Whirlpool, set `duration` to
+your usual program, in minutes. Adjust the state lists to what your machine
+reports.
+
+<details>
+<summary>Show YAML</summary>
+
+```yaml
+# LG ThinQ
+type: custom:entity-progress-card-template
+entity: sensor.washing_machine_current_status
+name: Washing Machine
+icon: mdi:washing-machine
+percent: >-
+  {% set total = states('sensor.washing_machine_total_time') | float(0) %}
+  {% set end = as_timestamp(states('sensor.washing_machine_remaining_time'), none) %}
+  {% set left = (end - as_timestamp(now())) / 60 if end else total %}
+  {{ ([[(total - left) / total * 100, 0] | max, 100] | min) | round(0) if total > 0 else 0 }}
+icon_animation:
+  effect: washing_machine
+  jinja: >-
+    {{ states('sensor.washing_machine_current_status')
+       in ['running', 'rinsing', 'spinning', 'soaking', 'drying'] }}
+```
+
+```yaml
+# Whirlpool
+type: custom:entity-progress-card-template
+entity: sensor.washing_machine_state
+name: Washing Machine
+icon: mdi:washing-machine
+percent: >-
+  {% set duration = 120 %}
+  {% set end = as_timestamp(states('sensor.washing_machine_end_time'), none) %}
+  {% set left = (end - as_timestamp(now())) / 60 if end else duration %}
+  {{ ([[(duration - left) / duration * 100, 0] | max, 100] | min) | round(0) }}
+icon_animation:
+  effect: washing_machine
+  jinja: "{{ states('sensor.washing_machine_state') is match('running|cycle_') }}"
+```
+
+</details>
+<br />
+
+**No progress: Laundrify**
+
+Laundrify only tells whether a cycle runs: add the animation to any card on the
+machine, its power sensor for instance.
+
+```yaml
+icon: mdi:washing-machine
+icon_animation:
+  effect: washing_machine
+  jinja: "{{ is_state('binary_sensor.washing_machine_wash_cycle', 'on') }}"
+```
+
+**Times as text: LG SmartThinQ**
+
+<details>
+<summary>Show YAML</summary>
+
+```yaml
+type: custom:entity-progress-card-template
+entity: sensor.washing_machine
+name: Washing Machine
+icon: mdi:washing-machine
+percent: >-
+  {% set r = (state_attr(entity, 'remain_time') or '0:00').split(':') %}
+  {% set i = (state_attr(entity, 'initial_time') or '0:00').split(':') %}
+  {% set left = r[0] | int(0) * 60 + r[-1] | int(0) %}
+  {% set total = i[0] | int(0) * 60 + i[-1] | int(0) %}
+  {{ ((total - left) / total * 100) | round(0) if total > 0 else 0 }}
+icon_animation:
+  effect: washing_machine
+  jinja: >-
+    {{ is_state('sensor.washing_machine', 'on')
+       and state_attr('sensor.washing_machine', 'remain_time') not in [none, '0:00'] }}
+```
+
+</details>
+
+[🔼 Back to top]
+
 <a id="simple-helper"></a>
 
 ### Cracking a Complex Case with a Simple Helper
@@ -3222,6 +3422,8 @@ track solar cycles from your dashboard.
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#color
 [config-icon_animation]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#icon_animation
+[official HA core]:
+  https://github.com/home-assistant/core/tree/dev/homeassistant/components
 [config-badge_icon]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#badge_icon
 [config-badge_color]:

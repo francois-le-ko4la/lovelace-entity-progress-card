@@ -945,6 +945,9 @@ max_value:
        + (states('sensor.washing_machine_remaining_time') | float(0)) }}
 ```
 
+Other brands: see the
+[recipes by integration](cookbook.md#washing-machine-other-integrations).
+
 [🔼 Back to top]
 
 #### `reverse`
@@ -1468,6 +1471,10 @@ Verified against these appliance integrations:
 | Home Connect, Bosch/Siemens ([official HA core]) | `sensor.<appliance>_operation_state` (`device_class: enum`)            | state `run`           |
 | Miele ([official HA core])                       | `sensor.<appliance>_status` (`device_class: enum`, key `state_status`) | state `in_use`        |
 | Samsung SmartThings ([official HA core])         | `sensor.<appliance>_machine_state` (`device_class: enum`)              | state `run`           |
+
+Any other integration (WashData, hOn, LG ThinQ, Electrolux…) works with a
+`jinja` condition: see the
+[recipes by integration](cookbook.md#washing-machine-other-integrations).
 
 `battery_charging` has no active/inactive concept to key off at all, so it
 instead considers the entity charging when either is true:
