@@ -298,7 +298,8 @@ class EntityHelper {
       return this.#hassProvider.getEntityProp(this.#entity, attr, true);
     });
 
-    return results.length !== 0 ? results.join(CARD.config.separator) : '';
+    // An unavailable entity loses its attributes: their blank is dropped.
+    return results.filter(Boolean).join(CARD.config.separator);
   }
 
   // ─── PUBLIC API METHODS ───────────────────────────────────────────────────

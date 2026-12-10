@@ -70,6 +70,6 @@ export {
   OPTIONS_WITHOUT_EFFECT,
 } from './schema/rules.js';
 export { type Infer, isToggleDomainEntity } from './schema/struct.js';
-export { YamlSchemaFactory } from './schema/variants.js';
+export { YamlSchemaFactory, AGGREGATOR_DEFAULT_FIELDS } from './schema/variants.js';
 export { schemaOptions, type SchemaVariant, SCHEMA_DEFAULTS } from './schema/defaults.js';
 export { MARK_FACTORIZATION } from './schema/factorization.js';

@@ -198,6 +198,25 @@ secondary: '{{ states(entity, with_unit=True) }}'
 > parse), right below the field, without saving the card first. On an older Home
 > Assistant, save the card and check the result instead.
 
+##### When the entity is unknown or unavailable
+
+While the card's own `entity` is `unknown` or `unavailable`, there is no reading
+to show: only the fields that can explain why keep rendering. They can read
+another entity, such as a pump that is off. The others wait until the entity
+reports again. The state itself moves to [`state_content`](#state_content).
+
+| Field                                        | While unknown/unavailable | Why                                           |
+| :------------------------------------------- | :------------------------ | :-------------------------------------------- |
+| `custom_info`, `name_info`                   | Rendered                  | Free text, can say why the reading is missing |
+| `status_label` `jinja`, `alert_when` `jinja` | Rendered                  | Don't depend on the reading                   |
+| `hide`                                       | Rendered                  | Can hide parts on a condition                 |
+| `badge_icon`, `badge_color`                  | Paused                    | The unavailable badge takes their place       |
+| `icon_animation`, `bar_effect`               | Paused                    | Nothing to animate                            |
+| `min_value`, `max_value`                     | Paused                    | No scale without a reading                    |
+| `watermark`, `alert_when` `above`/`below`    | Paused                    | Drawn and compared on the scale               |
+
+The template variants render every field, whatever the entity's state.
+
 ##### Supported HTML
 
 Fields that render Jinja results as HTML (`name`, `secondary`, `custom_info`,
@@ -987,7 +1006,7 @@ reverse: true
 What to show next to the value: `state`, `last_changed`, `last_updated` (shown
 as a relative time), `device_name`, `area_name`, or any attribute of the entity.
 Give one item, or a list. Every listed item is shown, in order, separated by
-`·`. Without it, nothing extra is shown.
+`·`; an item with no value is skipped. Without it, nothing extra is shown.
 
 _Accepted values_:
 
@@ -1010,6 +1029,20 @@ state_content:
   - state
   - current_position
 ```
+
+While the entity is `unknown` or `unavailable`, it has no value to show and Home
+Assistant drops its attributes. As on the Tile card, `state_content` then shows
+what is left of the list, and the state itself when nothing is left. To hide it,
+use [`hide: [state_content]`](#hide); to explain why, see
+[When the entity is unknown or unavailable](#when-the-entity-is-unknown-or-unavailable).
+
+| `state_content`                | Entity OK     | Entity `unavailable` |
+| :----------------------------- | :------------ | :------------------- |
+| _(not set)_                    | _(nothing)_   | Unavailable          |
+| `state`                        | On            | Unavailable          |
+| `last_changed`                 | 5 minutes ago | 5 minutes ago        |
+| `battery_level`                | 80 %          | Unavailable          |
+| `[device_name, battery_level]` | Pump · 80 %   | Pump                 |
 
 > [!NOTE]
 >
@@ -3928,6 +3961,8 @@ _Map definition_:
 - `below` (Float|Map): Alert when the value goes below this threshold. Ignored
   when `jinja` is set. Same shape as `above`.
 - `jinja` (string, optional): replaces `above`/`below` as the trigger entirely.
+  It still runs while the entity is `unknown`/`unavailable` (see
+  [When the entity is unknown or unavailable](#when-the-entity-is-unknown-or-unavailable)).
   Returns either:
   - `true`/`false`: just triggers or clears the alert, `color`/`highlight`/
     `animation`/`label` below stay as configured.
@@ -4037,6 +4072,19 @@ alert_when:
   color: red
   highlight: border
   animation: ping
+```
+
+_Advanced (Jinja trigger) example — reading missing because a pump is off_:
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.chlorinator_ph
+alert_when:
+  jinja: >-
+    {{ is_state('binary_sensor.pool_pump_running', 'off') }}
+  highlight: label
+  label: 'Pump off'
+  animation: static
 ```
 
 _Advanced (Jinja trigger) example — object, partial override_:

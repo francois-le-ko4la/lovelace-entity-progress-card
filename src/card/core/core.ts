@@ -124,6 +124,7 @@ class HACore extends HTMLElement {
     config: () => this._cardView.config,
     handlers: (content) => this._getJinjaHandlers(content),
     canProcess: () => this._validateProcessJinjaFields(),
+    entityFault: () => this._hasEntityFault(),
     context: () => this._getTemplateContext(),
     onFailure: (key, message) => this._onJinjaFailure(key, message),
     report: (message, detail) => this.#reportTemplateFailure(message, detail),
@@ -658,10 +659,11 @@ class HACore extends HTMLElement {
   // ─── TEMPLATE PROCESSING ──────────────────────────────────────────────────
 
   _validateProcessJinjaFields(): boolean {
-    return (
-      Boolean(this._resourceManager) &&
-      !(this._cardView.config?.entity && this._cardView.entityView?.hasStandardEntityError)
-    );
+    return Boolean(this._resourceManager);
+  }
+
+  _hasEntityFault(): boolean {
+    return Boolean(this._cardView.config?.entity && this._cardView.entityView?.hasStandardEntityError);
   }
 
   _getTemplateContext(): { entity?: string } {

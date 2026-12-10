@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { rowConfigsOf } from '../../../src/card/config/multi-rows.js';
+import { inheritedOf, rowConfigsOf } from '../../../src/card/config/multi-rows.js';
 import { YamlSchemaFactory } from '../../../src/card/config/schema.js';
 import type { LovelaceConfig } from '../../../src/utils/types.js';
 import { assertUndefined } from '../../helpers.js';
@@ -135,5 +135,27 @@ describe('density: compact', () => {
 
   test('a position it has no room for falls back to top', () => {
     assert.equal(card({ density: 'compact', bar_position: 'below' }).bar_position, 'top');
+  });
+});
+
+describe('what a row inherits from the negotiated config (#157)', () => {
+  const negotiated = { entities: ['sensor.a'], disable_unit: false, max_value: 100, bar_aligned: true, color: 'red' };
+  const [row] = rows(
+    inheritedOf(negotiated as unknown as LovelaceConfig, (key) =>
+      ['entities', 'color'].includes(key),
+    ) as unknown as Rec,
+  );
+
+  test('what the user set', () => {
+    assert.equal(row.color, 'red');
+  });
+
+  test("the stack's own defaults", () => {
+    assert.equal(row.bar_aligned, true);
+  });
+
+  test("never the row schema's defaults", () => {
+    assertUndefined(row.disable_unit);
+    assertUndefined(row.max_value);
   });
 });

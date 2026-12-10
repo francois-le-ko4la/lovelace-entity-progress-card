@@ -274,6 +274,13 @@ class ViewBase extends ViewCore<ViewBase> {
     return this.faultyEntity !== null;
   }
 
+  // The entity's own unknown/unavailable is an HA state, not an error: it is
+  // shown as state_content, as Tile does (#154). Not found stays an error.
+  get #isOwnHaState(): boolean {
+    const fault = this.faultyEntity;
+    return fault?.role === 'entity' && fault.state !== CARD.config.entityNotFound;
+  }
+
   // The state the card shows in place of its value, naming a bound's entity.
   #faultLabel({ role, state, jinja }: EntityFault): string | null {
     if (jinja !== undefined) return `${role} · JINJA ${jinja || 'unavailable'}`;
@@ -386,7 +393,7 @@ class ViewBase extends ViewCore<ViewBase> {
 
   get secondaryInfoMain(): string | null {
     const fault = this.faultyEntity;
-    if (fault) return this.#faultLabel(fault);
+    if (fault && !this.#isOwnHaState) return this.#faultLabel(fault);
     if (this.#isRangePending) return '';
     const { reading } = this._currentValue;
     if (reading.kind === 'timer' && reading.state === HA_CONTEXT.entity.state.idle)
@@ -394,7 +401,7 @@ class ViewBase extends ViewCore<ViewBase> {
 
     // Ordered (content_order), state_content has a leaf: stateContentText.
     const additionalInfo = this.isContentOrdered ? '' : this.#stateContent;
-    if (this.isTextHidden(CARD.style.dynamic.hiddenComponent.value.label)) return additionalInfo;
+    if (this.#isOwnHaState || this.isTextHidden(CARD.style.dynamic.hiddenComponent.value.label)) return additionalInfo;
     const valueInfo =
       this._currentValue.valueKind === 'duration' && !this._configHelper.config.unit
         ? this._currentValue.formatedEntityState
@@ -404,13 +411,14 @@ class ViewBase extends ViewCore<ViewBase> {
   }
 
   get stateContentText(): string {
-    return this.isContentOrdered && !this.faultyEntity ? this.#stateContent : '';
+    return this.isContentOrdered && (!this.faultyEntity || this.#isOwnHaState) ? this.#stateContent : '';
   }
 
   get #stateContent(): string {
-    return this.isTextHidden(CARD.style.dynamic.hiddenComponent.state_content.label)
-      ? ''
-      : this._currentValue.stateContentToString;
+    if (this.isTextHidden(CARD.style.dynamic.hiddenComponent.state_content.label)) return '';
+    const content = this._currentValue.stateContentToString;
+    // As Tile: the state comes back only when nothing else is left to show.
+    return content || !this.#isOwnHaState ? content : this._currentValue.formatedEntityState;
   }
 
   // The name leaf of an ordered card, blanked like the other texts.

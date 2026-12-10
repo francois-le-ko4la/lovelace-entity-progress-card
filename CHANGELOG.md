@@ -45,6 +45,18 @@ candidate safely before it becomes stable.
   shows a configuration error instead of being left out of the total; an
   `unavailable` entity is still left out.
 
+#### An unknown or unavailable entity, as on the Tile card
+
+- **[`state_content`][state_content]** shows the state in place of the value:
+  what is left of the list, or the state when nothing is.
+  [`hide: [state_content]`][hide] hides it.
+- [`custom_info`][custom_info], [`name_info`][name_info],
+  [`status_label`][status_label] and [`alert_when`][alert_when] `jinja` and
+  [`hide`][hide] keep running: they can say why the reading is missing (a pump
+  that is off).
+- **[`state_content`][state_content]** skips an item with no value.  
+  ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
+
 ### 🐛 Fixes
 
 - **[`bar_color_mode`][bar_color_mode] `rainbow_full`**: an `unknown` or
@@ -54,6 +66,10 @@ candidate safely before it becomes stable.
   attribute instead of the state (both bounds took the same value: `Div0`).  
   ➡️ [Bug]: input_number attributes ignored in min_value/max_value, causing Div0
   #150 (@timlaing)
+- **[Multi-Card and Multi-Feature][multi]** no longer log `disable_unit` and
+  `text_shadow` deprecation warnings for every row when neither is set.  
+  ➡️ Multi-card logs disable_unit / text_shadow deprecation warnings even when
+  omitted #157 (@house2001)
 
 ### 📚 Documentation
 
@@ -61,6 +77,43 @@ candidate safely before it becomes stable.
   `number` and `input_number`.
 - Development guide checked against the code: card lifecycle, editor,
   validation, CI, and the rules a contributor needs.
+- Configuration: an [`alert_when`][alert_when] example for a reading missing
+  while a pump is off.
+- Configuration: what the card shows and renders while the entity is `unknown`
+  or `unavailable`.
+
+## 1.6.5-rc4
+
+### 🔧 Improvements
+
+#### An unknown or unavailable entity, as on the Tile card
+
+- **[`state_content`][state_content]** shows the state in place of the value and
+  the error line: what is left of the list, or the state when nothing is.
+  [`hide: [state_content]`][hide] hides it. A missing entity, a faulty bound or
+  a failed Jinja keep the error line.
+- Jinja: [`custom_info`][custom_info], [`name_info`][name_info],
+  [`status_label`][status_label] `jinja`, [`alert_when`][alert_when] `jinja` and
+  [`hide`][hide] are rendered; `min_value`, `max_value`, `watermark`,
+  `alert_when` `above`/`below`, `badge_icon`, `badge_color`, `icon_animation`
+  and `bar_effect` wait for a reading.
+- **[`state_content`][state_content]** skips an item with no value.  
+  ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
+
+### 🐛 Fixes
+
+- **[Multi-Card and Multi-Feature][multi]**: rows inherit only the options set
+  in the YAML plus the stack's own defaults (`bar_aligned: true`), no more
+  `disable_unit` / `text_shadow` deprecation warnings per row.  
+  ➡️ Multi-card logs disable_unit / text_shadow deprecation warnings even when
+  omitted #157 (@house2001)
+
+### 📚 Documentation
+
+- Configuration: an [`alert_when`][alert_when] example for a reading missing
+  while a pump is off.
+- Configuration: what the card shows and renders while the entity is `unknown`
+  or `unavailable`.
 
 ## 1.6.5-rc3
 

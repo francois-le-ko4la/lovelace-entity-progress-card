@@ -118,12 +118,18 @@ const badgeOverrides = <T extends readonly string[]>(hideTargets: T) => ({
 // common to every row is a coincidence, never a default, see the editor's own
 // NEVER_SHARED (multi-cascade.ts) - and add the entity list multi.ts spreads
 // back into each child.
+// The stack's own defaults, unlike the row schema's: handed down to every row
+// (multi-rows.ts) - the row schema's own are left for the row to apply.
+const aggregatorDefaults = {
+  // A stack is there to compare its bars: they line up unless told not to,
+  // as the fixed value column of 1.6.1/1.6.2 had them.
+  bar_aligned: barAligned(true),
+};
+const AGGREGATOR_DEFAULT_FIELDS: ReadonlySet<string> = new Set(Object.keys(aggregatorDefaults));
 const asAggregator = (rowSchema: ReturnType<typeof struct>) =>
   rowSchema.delete([...ROW_IDENTITY_FIELDS]).extend({
     entities: types.optional(types.array(multiRowEntry)),
-    // A stack is there to compare its bars: they line up unless told not to,
-    // as the fixed value column of 1.6.1/1.6.2 had them.
-    bar_aligned: barAligned(true),
+    ...aggregatorDefaults,
   });
 
 const YamlSchemaFactory = {
@@ -550,4 +556,4 @@ const YamlSchemaFactory = {
   },
 };
 
-export { YamlSchemaFactory };
+export { YamlSchemaFactory, AGGREGATOR_DEFAULT_FIELDS };

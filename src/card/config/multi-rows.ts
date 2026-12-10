@@ -4,7 +4,7 @@
 
 import { CARD } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
-import { AGGREGATOR_FIELDS } from './schema.js';
+import { AGGREGATOR_DEFAULT_FIELDS, AGGREGATOR_FIELDS } from './schema.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 
 // What never travels down to a row: the aggregator's own keys, plus the
@@ -38,4 +38,12 @@ const rowConfigsOf = (config: LovelaceConfig | null): LovelaceConfig[] => {
   return config.entities.map((item) => toRowConfig(config, { ...shared, ...asRow(item) }));
 };
 
-export { asRow, rowConfigsOf };
+// What the rows inherit from the negotiated config: what the user set and the
+// stack's own defaults. A row schema default handed down would read as set by
+// the user in the row (deprecation warnings, wasSetByUser('max_value'): #157).
+const inheritedOf = (config: LovelaceConfig, wasSetByUser: (key: string) => boolean): LovelaceConfig =>
+  Object.fromEntries(
+    Object.entries(config).filter(([key]) => wasSetByUser(key) || AGGREGATOR_DEFAULT_FIELDS.has(key)),
+  ) as unknown as LovelaceConfig;
+
+export { asRow, inheritedOf, rowConfigsOf };

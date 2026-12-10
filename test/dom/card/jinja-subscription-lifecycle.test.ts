@@ -39,9 +39,14 @@ const NAME_INFO = 'name_info';
 const TEMPLATE_A = "{{ 'a' }}";
 const TEMPLATE_B = "{{ 'b' }}";
 
-const mount = async (config: Record<string, unknown>, subscribe: (template: string) => Promise<() => void>) => {
+const mount = async (
+  config: Record<string, unknown>,
+  subscribe: (template: string) => Promise<() => void>,
+  ownState?: string,
+) => {
   const sent: string[] = [];
   const hass = makeHass() as Hass;
+  if (ownState) hass.states[TEST_ENTITY] = { ...hass.states[TEST_ENTITY], state: ownState };
   // A plain emitter: Node's EventTarget refuses happy-dom's Event class.
   const listeners = new Map<string, Set<Listener>>();
   const connection: Connection = {
@@ -154,5 +159,12 @@ describe('subscription upkeep', () => {
     await flushFrames();
     await sleep(TRAILING_PASS_MS);
     assert.deepEqual(sent, [TEMPLATE_A, TEMPLATE_A]);
+  });
+});
+
+describe('an unavailable entity', () => {
+  test('renders the fault-proof fields only (#154)', async () => {
+    const { sent } = await mount({ [NAME_INFO]: TEMPLATE_A, min_value: TEMPLATE_B }, ok, 'unavailable');
+    assert.deepEqual(sent, [TEMPLATE_A]);
   });
 });

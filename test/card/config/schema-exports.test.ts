@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const PUBLIC_EXPORTS = [
   'ACTION_FIELDS',
+  'AGGREGATOR_DEFAULT_FIELDS',
   'AGGREGATOR_FIELDS',
   'BAR_AROUND_ICON',
   'BAR_POSITIONS',

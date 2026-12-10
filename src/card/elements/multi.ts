@@ -7,7 +7,7 @@ import { CARD, HA_CONTEXT, META, suffixedName } from '../../utils/parameters.js'
 import { is } from '../../utils/common-checks.js';
 import { adoptStyle } from '../../utils/styles.js';
 import { HACore } from '../core/core.js';
-import { rowConfigsOf } from '../config/multi-rows.js';
+import { inheritedOf, rowConfigsOf } from '../config/multi-rows.js';
 import { MultiCardConfigHelper, MultiFeatureConfigHelper, type BaseConfigHelper } from '../config/config-helpers.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
@@ -102,8 +102,8 @@ class EntityProgressMultiBase extends HACore {
 
   // ─── CONFIG ───────────────────────────────────────────────────────────────
   // Negotiated, not raw: the helper runs the aggregator's own schema (which
-  // also migrates show_value, see config-helpers.ts) and what comes out is
-  // what every row inherits.
+  // also migrates show_value, see config-helpers.ts); every row inherits part
+  // of what comes out (inheritedOf).
   setConfig(config: LovelaceConfig) {
     if (!config) throw new Error('setConfig: invalid config');
     this._configHelper.config = config;
@@ -119,7 +119,8 @@ class EntityProgressMultiBase extends HACore {
   }
 
   get #childConfigs(): LovelaceConfig[] {
-    return rowConfigsOf(this.#config);
+    if (!this.#config) return [];
+    return rowConfigsOf(inheritedOf(this.#config, (key) => this._configHelper.wasSetByUser(key)));
   }
 
   get #isColumns(): boolean {

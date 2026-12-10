@@ -8,6 +8,10 @@ import { markInner, type WatermarkMark } from '../../config/schema.js';
 
 type JinjaMessage = { result?: unknown; error?: unknown };
 
+// Still rendered while the entity is unknown/unavailable: they can read another
+// entity (a pump that is off) to say why the reading is missing (#154).
+const FAULT_PROOF_FIELDS = new Set(['alert_when.jinja', 'custom_info', 'name_info', 'status_label.jinja', 'hide']);
+
 // What the subscriptions need from the card that owns them.
 interface JinjaSubscriptionsHost {
   hass: () => HomeAssistant | undefined | null;
@@ -18,6 +22,7 @@ interface JinjaSubscriptionsHost {
   config: () => Config;
   handlers: (content?: unknown) => Record<string, () => void>;
   canProcess: () => boolean;
+  entityFault: () => boolean;
   context: () => { entity?: string };
   onFailure: (key: string, message: string) => void;
   report: (message: string, detail?: unknown) => void;
@@ -80,13 +85,18 @@ class JinjaSubscriptions {
       () => {
         const templates = this.validFields;
         this.#cleanupOrphans(templates);
-        for (const [key, template] of Object.entries(templates)) {
+        for (const [key, template] of Object.entries(this.#renderable(templates))) {
           if (is.nonEmptyString(template)) this.subscribe(key, template);
         }
       },
       300,
       'jinjaProcess',
     );
+  }
+
+  #renderable(templates: Record<string, string>): Record<string, string> {
+    if (!this.#host.entityFault()) return templates;
+    return Object.fromEntries(Object.entries(templates).filter(([key]) => FAULT_PROOF_FIELDS.has(key)));
   }
 
   // CF5 - issue (perf) resolved - a field removed from the config kept pushing
@@ -159,7 +169,7 @@ class JinjaSubscriptions {
   // Forces a fresh subscription per field: a now()/utcnow() template does not
   // re-evaluate by itself between HA's pushes.
   resubscribeAll() {
-    for (const [key, template] of Object.entries(this.validFields)) {
+    for (const [key, template] of Object.entries(this.#renderable(this.validFields))) {
       if (is.nonEmptyString(template)) this.subscribe(key, template, true);
     }
   }
