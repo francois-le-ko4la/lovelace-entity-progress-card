@@ -2,20 +2,13 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "",
+      "entityNotFound": "",
       "invalidEnumValue": "",
-      "invalidNoun": "",
+      "invalidFormat": "",
       "invalidTheme": "",
       "invalidType": "",
       "missingRequiredProperty": "",
-      "notFound": "",
       "words": {
-        "nouns": {
-          "action_object": "",
-          "attribute": "",
-          "entity": "",
-          "entity_id": "",
-          "state_content": ""
-        },
         "types": {
           "array": "",
           "boolean": "",

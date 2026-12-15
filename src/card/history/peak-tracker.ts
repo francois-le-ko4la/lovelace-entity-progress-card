@@ -2,9 +2,8 @@
  * PeakTracker: sliding-window min, max and time-weighted mean for peak_marker.
  */
 
-import { SampleRing } from './sample-ring.js';
+import { SampleRing, type HistoryPoint } from './sample-ring.js';
 
-type Sample = { t: number; value: number };
 type Peaks = { min: number; max: number; average: number };
 
 class PeakTracker {
@@ -16,11 +15,11 @@ class PeakTracker {
     this.#windowMs = windowMs;
   }
 
-  get samples(): { t: number; value: number }[] {
+  get samples(): HistoryPoint[] {
     return this.#ring.toSamples();
   }
 
-  seed(samples: Sample[]) {
+  seed(samples: HistoryPoint[]) {
     const sorted = samples.filter((sample) => Number.isFinite(sample.value)).sort((a, b) => a.t - b.t);
     this.#ring.reset(sorted.length);
     for (const sample of sorted) this.#ring.append(sample.t, sample.value);

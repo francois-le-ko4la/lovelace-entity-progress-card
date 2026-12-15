@@ -48,6 +48,10 @@ const TREND_STATUS_CSS = css`
   --label-lighten-by: calc(
     ((var(--label-lightness-threshold) - var(--label-perceived-lightness)) * 100) * var(--label-lightness-switch)
   );
+  /* The pill's colour as hsl()/rgba() argument lists, spelled once. */
+  --lbl-hsl: var(${CARD.style.dynamic.label.h.var}, ${CARD.style.dynamic.label.h.default}), calc(var(${CARD.style.dynamic.label.s.var}, ${CARD.style.dynamic.label.s.default}) * 1%),
+    calc((var(${CARD.style.dynamic.label.l.var}, ${CARD.style.dynamic.label.l.default}) + var(--label-lighten-by)) * 1%);
+  --lbl-rgb: var(${CARD.style.dynamic.label.r.var}, ${CARD.style.dynamic.label.r.default}), var(${CARD.style.dynamic.label.g.var}, ${CARD.style.dynamic.label.g.default}), var(${CARD.style.dynamic.label.b.var}, ${CARD.style.dynamic.label.b.default});
 
   position: absolute;
   top: 4px;
@@ -70,29 +74,15 @@ const TREND_STATUS_CSS = css`
   border: 1px solid
     var(
       --epb-label-border-color,
-      hsla(
-        var(${CARD.style.dynamic.label.h.var}, ${CARD.style.dynamic.label.h.default}),
-        calc(var(${CARD.style.dynamic.label.s.var}, ${CARD.style.dynamic.label.s.default}) * 1%),
-        calc((var(${CARD.style.dynamic.label.l.var}, ${CARD.style.dynamic.label.l.default}) + var(--label-lighten-by)) * 1%),
-        0.3
-      )
+      hsla(var(--lbl-hsl), 0.3)
     );
   background-color: var(
     --epb-label-background-color,
-    rgba(
-      var(${CARD.style.dynamic.label.r.var}, ${CARD.style.dynamic.label.r.default}),
-      var(${CARD.style.dynamic.label.g.var}, ${CARD.style.dynamic.label.g.default}),
-      var(${CARD.style.dynamic.label.b.var}, ${CARD.style.dynamic.label.b.default}),
-      0.18
-    )
+    rgba(var(--lbl-rgb), 0.18)
   );
   color: var(
     --epb-label-color,
-    hsl(
-      var(${CARD.style.dynamic.label.h.var}, ${CARD.style.dynamic.label.h.default}),
-      calc(var(${CARD.style.dynamic.label.s.var}, ${CARD.style.dynamic.label.s.default}) * 1%),
-      calc((var(${CARD.style.dynamic.label.l.var}, ${CARD.style.dynamic.label.l.default}) + var(--label-lighten-by)) * 1%)
-    )
+    hsl(var(--lbl-hsl))
   );
 }
 

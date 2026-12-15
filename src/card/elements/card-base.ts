@@ -14,11 +14,7 @@ import { CARD_LAYOUT_METHODS } from './layout-methods.js';
  * @extends HABase
  */
 class EntityProgressCardBase extends HABase {
-  // Narrows HABase's own ViewCore back to ViewBase: every concrete subclass
-  // of this class (EntityProgressCard/EntityProgressBadge) always assigns a
-  // CardView/BadgeView, never one of the template-only views - unlike HABase
-  // itself, which EntityProgressTemplateBase also extends. `declare`: both
-  // subclasses assign their own real view.
+  // Card and Badge always assign a CardView/BadgeView, never a template view.
   declare _cardView: ViewBase;
   static _hiddenComponents: { label: string; class?: string }[] = [
     ...super._hiddenComponents,
@@ -36,38 +32,30 @@ class EntityProgressCardBase extends HABase {
     this._seedPeakMarkerHistoryOnce();
   }
 
-  // trend_indicator.window seeds from HA's own history - Card/Template only
-  // (peak_marker's own seeding lives on HACore, which also owns the shared
-  // once-per-signature contract both go through).
+  // trend_indicator.window, Card only; HACore owns the once-per-signature
+  // contract.
   _seedTrendHistoryOnce() {
     this._seedFromHistory('trend_indicator', this._cardView.config.trend_indicator, (points) => {
-      this._cardView.seedTrend(points.map((p) => ({ t: p.t, percent: this._cardView.percentForRawValue(p.value) })));
+      this._cardView.trend.seed(points.map((p) => ({ t: p.t, percent: this._cardView.progress.percentFor(p.value) })));
       // Same repaint peak_marker's own seeding does: nothing else runs between
       // here and the entity's next state change.
-      this._updateTrend();
+      this._sampleTrend();
     });
   }
 
-  // Adds the value text on top of HACore's default tick (refresh + bar CSS,
-  // shared with EntityProgressFeatures) - Card/Badge also shows a text value
-  // Features don't have. immediate: see _processStandardFields's own
-  // comment - the countdown text is a discrete jump each tick, and RAF's
-  // frame timing isn't aligned to our wall-clock-second scheduling.
+  // HACore's tick plus the value text. immediate: the countdown jumps each
+  // second, off RAF's frame timing.
   _onAutoRefreshTick() {
     super._onAutoRefreshTick();
     this._processStandardFields(true);
   }
 
   // ─── CSS - CUSTOMIZATION ──────────────────────────────────────────────────
-  // secondaryInfoError depends on the entity's own state
-  // (hasStandardEntityError), not on icon_animation or alert_when - same
-  // "static-ish, not Jinja-driven"
-  // bucket as HABase's own _staticStyle entries, so it's folded into that
-  // layer rather than a new one of its own.
+  // The entity's own fault, not Jinja-driven: HABase's static layer.
   get _staticStyle(): Map<string, boolean> {
     return new Map([
       ...super._staticStyle,
-      [CARD.style.dynamic.secondaryInfoError, this._cardView.hasStandardEntityError],
+      [CARD.style.dynamic.secondaryInfoError, this._cardView.status.fault !== null],
     ]);
   }
 
@@ -90,9 +78,18 @@ class EntityProgressCardBase extends HABase {
   }
 
   // ─── JINJA TEMPLATE RENDERING - CUSTOMIZATION ─────────────────────────────
-  // _renderJinjaNumber below is Card-only - absent from the template schema.
+  // min/max and alert_when.above/below: Card-only, not in the template schema.
   _getJinjaHandlers(content: unknown): Record<string, () => void> {
     const base = this._baseJinjaHandlers(content);
+    // min/max feed the progress, the bar CSS and the "45%" label. Not
+    // refresh(): it re-runs the whole Jinja scan on every push.
+    const repaintRange = () => {
+      this._cardView.refresh(this.hass as HomeAssistant);
+      this._updateCSS();
+      this._processStandardFields();
+    };
+    // alert.isActive feeds only the alert classes.
+    const repaintAlert = () => this._applyAlertClasses();
     return {
       ...base,
       hide: () => {
@@ -102,36 +99,13 @@ class EntityProgressCardBase extends HABase {
       ...this._badgeJinjaHandlers(content),
       custom_info: () => this._renderCustomInfo(content),
       name_info: () => this._renderNameInfo(content),
-      min_value: () => this._renderJinjaNumber(content, (c: Config) => jinjaOf(c.min_value), 'minValue'),
-      max_value: () => this._renderJinjaNumber(content, (c: Config) => jinjaOf(c.max_value), 'maxValue'),
+      ...this._rangeJinjaHandlers(content, repaintRange),
       ...this._watermarkJinjaHandlers(content),
       'alert_when.above': () =>
-        this._renderJinjaNumber(content, (c: Config) => jinjaOf(c.alert_when?.above), 'alertAbove'),
+        this._applyJinjaNumber(content, (c: Config) => jinjaOf(c.alert_when?.above), 'alertAbove', repaintAlert),
       'alert_when.below': () =>
-        this._renderJinjaNumber(content, (c: Config) => jinjaOf(c.alert_when?.below), 'alertBelow'),
+        this._applyJinjaNumber(content, (c: Config) => jinjaOf(c.alert_when?.below), 'alertBelow', repaintAlert),
     };
-  }
-
-  // Repaints only what this field affects: a full refresh() re-ran the whole
-  // Jinja scan on every push - one per keystroke - and froze the editor.
-  _renderJinjaNumber(
-    content: unknown,
-    getJinja: (c: Config) => string | undefined,
-    viewProp: 'minValue' | 'maxValue' | 'alertAbove' | 'alertBelow',
-  ) {
-    this._applyJinjaNumber(content, getJinja, viewProp, () => {
-      if (viewProp === 'minValue' || viewProp === 'maxValue') {
-        // min/max feed the view's progress (via refresh) - the bar's own CSS
-        // and secondaryInfoMain (the "45%" label) derive from it.
-        this._cardView.refresh(this.hass as HomeAssistant);
-        this._updateCSS();
-        this._processStandardFields();
-      } else {
-        // isAlertActive only feeds _alertStyle - no progress, bar CSS or
-        // label involvement, and no need to re-walk the other class layers.
-        this._applyAlertClasses();
-      }
-    });
   }
 
   // Trimmed, no spacer: the " · " between two texts is CSS's, and :empty must
@@ -185,6 +159,13 @@ class EntityProgressBadge extends EntityProgressCardBase {
   static _baseClass: string = META.types.badge.typeName;
   static _structureType = 'badge';
   static _hasInnerBadge = false;
+
+  // Re-applied on every refresh, unlike hidden components (render only): the
+  // view hides the bar while the entity is missing.
+  get _staticStyle(): Map<string, boolean> {
+    const { progress_bar: bar } = CARD.style.dynamic.hiddenComponent;
+    return new Map([...super._staticStyle, [bar.class, this._cardView.hasComponentHiddenFlag(bar.label)]]);
+  }
 }
 
 export { EntityProgressCard };

@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "기본값이 적용되었습니다.",
-      "invalidEnumValue": "허용되지 않는 값입니다.",
-      "invalidNoun": "잘못되었거나 형식이 잘못됨: {noun}",
-      "invalidTheme": "알 수 없는 테마입니다.",
+      "appliedDefaultValue": "기본값이 적용되었습니다",
+      "entityNotFound": "엔티티를 찾을 수 없음",
+      "invalidEnumValue": "허용되지 않는 값입니다",
+      "invalidFormat": "잘못되었거나 형식이 잘못됨",
+      "invalidTheme": "알 수 없는 테마입니다",
       "invalidType": "예상 유형: {type}",
-      "missingRequiredProperty": "필수 속성이 없습니다.",
-      "notFound": "HA에서 찾을 수 없음: {noun}",
+      "missingRequiredProperty": "필수 속성이 없습니다",
       "words": {
-        "nouns": {
-          "action_object": "액션 객체",
-          "attribute": "속성",
-          "entity": "엔티티",
-          "entity_id": "엔티티 ID",
-          "state_content": "상태 콘텐츠"
-        },
         "types": {
           "array": "배열",
           "boolean": "불리언",

@@ -34,7 +34,6 @@ type ClippedGradient = {
 };
 
 class ThemeManager {
-  #theme: string | null = null;
   #icon: string | null = null;
   #iconColor: string | null = null;
   #barColor: string | null = null;
@@ -59,7 +58,6 @@ class ThemeManager {
       return;
     }
     this.#isValid = true;
-    this.#theme = newTheme;
     const preset = THEME[newTheme as keyof typeof THEME];
     this.#currentStyle = preset.style;
     this.#isLinear = preset.linear;
@@ -71,24 +69,15 @@ class ThemeManager {
     this.#isCustomTheme = false;
   }
 
-  get theme(): string | null {
-    return this.#theme;
-  }
-
   // Only a presence/shape check: per-zone validity (numeric min < max, sorted)
   // is already guaranteed by the schema's customTheme validator, the sole path
   // a config reaches here through — see BaseConfigHelper.set config.
   set customTheme(newTheme: unknown) {
     if (!is.nonEmptyArray(newTheme)) return;
-    this.#theme = CARD.theme.default;
     this.#currentStyle = newTheme as ThemeZone[];
     this.#isValid = true;
     this.#isLinear = false;
     this.#isCustomTheme = true;
-  }
-
-  get customTheme(): ThemeZone[] | null {
-    return this.#currentStyle;
   }
 
   get isLinear(): boolean {
@@ -100,7 +89,7 @@ class ThemeManager {
   }
 
   // Only true for a signed built-in theme (e.g. critical_when_extreme_center)
-  // - zones span -100..100 as one scale (ViewBase.themeDivergingGradient).
+  // - zones span -100..100 as one scale (BarColors.themeDivergingGradient).
   // Not reset in set customTheme, same as isBasedOnPercentage above - custom
   // zones are never this shape.
   get isSigned(): boolean {
@@ -115,10 +104,6 @@ class ThemeManager {
 
   get isCustomTheme(): boolean {
     return this.#isCustomTheme;
-  }
-
-  get isValid(): boolean {
-    return this.#isValid;
   }
 
   set value(newValue: number) {
@@ -156,7 +141,6 @@ class ThemeManager {
     this.#icon = null;
     this.#barColor = null;
     this.#iconColor = null;
-    this.#theme = null;
     this.#currentStyle = null;
     this.#value = 0;
     this.#isValid = false;
@@ -169,8 +153,8 @@ class ThemeManager {
 
   #refresh() {
     if (!this.#isValid) return;
-    const applyStyle = this.isLinear ? this.#setLinearStyle : this.#setStyle;
-    applyStyle.call(this);
+    if (this.#isLinear) this.#setLinearStyle();
+    else this.#setStyle();
   }
 
   #setLinearStyle() {
@@ -202,7 +186,7 @@ class ThemeManager {
       // tolerated), so a value can land in a gap between two of them —
       // themeData then stays null and #applyColors disengages the theme for
       // this render, deferring to whatever color source is next in priority
-      // (see CardView.iconColor/barColor).
+      // (see ViewBase.iconColor, BarColors.barColor).
       const index = style.findIndex(
         (level) => this.#value >= (level.min ?? -Infinity) && this.#value < (level.max ?? Infinity),
       );
@@ -247,7 +231,8 @@ class ThemeManager {
     const pct = Math.round(ratio * 100);
     return `color-mix(in srgb, ${to} ${pct}%, ${from})`; // from/to already adapted
   }
-  // ─── PUBLIC API METHODS ───────────────────────────────────────────────────
+
+  // ─── COLORS AND GRADIENTS ─────────────────────────────────────────────────
 
   // Fill direction for every gradient: a vertical bar fills upward, a
   // horizontal one rightward; `reversed` mirrors both (center_zero's arm).
@@ -286,6 +271,14 @@ class ThemeManager {
     return { r, g, b, ...ThemeManager.#rgbToHsl(r, g, b) };
   }
 
+  // Scratch property: the browser resolves var()/color-mix() into rgb(...).
+  static resolveColorOn(el: HTMLElement, color: string) {
+    el.style.setProperty('outline-color', color);
+    const components = ThemeManager.labelColorComponents(getComputedStyle(el).outlineColor);
+    el.style.removeProperty('outline-color');
+    return components;
+  }
+
   static #rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
     const [rNorm, gNorm, bNorm] = [r / 255, g / 255, b / 255];
     const max = Math.max(rNorm, gNorm, bNorm);
@@ -310,7 +303,7 @@ class ThemeManager {
   }
 
   // `window`: [start,end] slice of the theme's 0-100 scale in view - a
-  // center_zero arm passes its own half (ViewBase.themeDivergingGradient),
+  // center_zero arm passes its own half (BarColors.themeDivergingGradient),
   // reversed for the negative arm. `valueRange`: the bar's own min/max, not
   // the theme's - projects a raw-value theme's zone bounds onto the same
   // 0-100% scale fillPercent uses (else compared as if already %, #129).
@@ -381,8 +374,6 @@ class ThemeManager {
     return null;
   }
 
-  // center_zero's negative arm on a percent-scaled theme: below the first zone,
-  // so the whole arm takes that zone's color.
   // The theme's zones windowed to one arm's slice, as local 0-100% positions;
   // null when the window is degenerate.
   #armStyle(window: [number, number], valueRange: { min: number; max: number } | null): ThemeZone[] | null {
@@ -461,8 +452,7 @@ class ThemeManager {
     const posStops = posStyle?.length ? stopsOf(posStyle, at(1)) : [];
     let negStops: string[] = [];
     if (perArm) {
-      const [first] = [...zones].sort((a, b) => (a.min ?? 0) - (b.min ?? 0));
-      const color = ThemeManager.#zoneColor(first, defaultColor);
+      const color = ThemeManager.#floorColor(zones, defaultColor);
       negStops = [`${color} ${at(-1)(100)}`, `${color} ${at(-1)(0)}`];
     } else {
       const negStyle = this.#armStyle(negWindow, valueRange);
@@ -472,13 +462,19 @@ class ThemeManager {
     return stops.length > 0 ? `conic-gradient(from var(--ring-start, 0deg), ${stops.join(', ')})` : null;
   }
 
+  // center_zero's negative arm on a percent-scaled theme: below the first zone,
+  // so the whole arm takes that zone's color.
   buildFloorGradient(fillPercent: number, mode: string, defaultColor: string | null = null): string | null {
     const zones = this.#currentStyle;
     if (!this.#isValid || !zones?.length || mode === 'auto') return null;
     if (!isFullScaleColorMode(mode) && !(fillPercent > 0)) return null;
-    const [first] = [...zones].sort((a, b) => (a.min ?? 0) - (b.min ?? 0));
-    const color = ThemeManager.#zoneColor(first, defaultColor);
+    const color = ThemeManager.#floorColor(zones, defaultColor);
     return `linear-gradient(${color}, ${color})`;
+  }
+
+  static #floorColor(zones: ThemeZone[], defaultColor: string | null): string {
+    const [first] = [...zones].sort((a, b) => (a.min ?? 0) - (b.min ?? 0));
+    return ThemeManager.#zoneColor(first, defaultColor);
   }
 
   // A zone's own bar/color, else defaultColor, else the plain default.

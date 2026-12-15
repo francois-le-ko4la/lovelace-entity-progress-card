@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Valore predefinito applicato.",
-      "invalidEnumValue": "Valore non consentito.",
-      "invalidNoun": "Non valido o mal formato: {noun}.",
-      "invalidTheme": "Tema sconosciuto.",
-      "invalidType": "Tipo previsto: {type}.",
-      "missingRequiredProperty": "Proprietà obbligatoria mancante.",
-      "notFound": "Non trovato in HA: {noun}.",
+      "appliedDefaultValue": "Valore predefinito applicato",
+      "entityNotFound": "Entità non trovata",
+      "invalidEnumValue": "Valore non consentito",
+      "invalidFormat": "Non valido o mal formato",
+      "invalidTheme": "Tema sconosciuto",
+      "invalidType": "Tipo previsto: {type}",
+      "missingRequiredProperty": "Proprietà obbligatoria mancante",
       "words": {
-        "nouns": {
-          "action_object": "oggetto azione",
-          "attribute": "attributo",
-          "entity": "entità",
-          "entity_id": "ID dell'entità",
-          "state_content": "contenuto dello stato"
-        },
         "types": {
           "array": "array",
           "boolean": "booleano",

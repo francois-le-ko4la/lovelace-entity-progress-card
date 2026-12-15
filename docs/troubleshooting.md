@@ -25,23 +25,56 @@ whoever set up your Home Assistant.
 Not every message means something is broken: the card handles common errors in
 your configuration or in an entity's state, and says so on the card itself.
 
+### Message types at a glance
+
+<!-- markdownlint-disable MD013 -->
+
+| Case                                                                                         | What you see                                                | Detail                                                   | Browser console |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------- | --------------- |
+| The card's entity is not found                                                               | Home Assistant's warning card: `Entity not found`           | —                                                        | warning         |
+| An entity in `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` is not found | Orange warning card: `Entity not found`                     | Card editor: `max_value.entity · Entity not found`       | warning         |
+| An option is invalid (`decimal: -1`, no `entity`)                                            | Red card: `Configuration error`                             | Card editor: `decimal · Expected type: positive integer` | error           |
+| An attribute holds text (`heating`)                                                          | Red card: `Configuration error`                             | Card editor: `attribute · Expected type: number`         | error           |
+| A deprecated option                                                                          | The card, unchanged                                         | Editor: **Migrate config** button                        | warning         |
+| A value replaced by its default                                                              | The card, unchanged                                         | —                                                        | info            |
+| The entity is `unavailable` or `unknown`                                                     | The card, the state in place of the value, empty bar        | —                                                        | —               |
+| The attribute is missing or reads `unknown` (device off)                                     | The card, the entity's state (`Off`), empty bar             | —                                                        | —               |
+| `min_value` or `max_value` is down (entity or attribute)                                     | The card, orange badge, `<name> · Unavailable` as the value | —                                                        | —               |
+| `watermark` or `alert_when` is down                                                          | The card, unchanged: that mark or threshold is skipped      | —                                                        | —               |
+
+<!-- markdownlint-enable MD013 -->
+
 ### What you see, and what to do
 
 <!-- markdownlint-disable MD013 -->
 
-**`entity: Required property is missing.`**  
+A configuration error replaces the card with Home Assistant's own
+**`Configuration error`** card, as a broken card does; open the card editor to
+read the detail below it.
+
+**`entity · Required property is missing`**  
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/error-missing-entity-dark-8abb8f.png"><img src="images/error-missing-entity-light-9964f1.png" alt="Card showing: entity: Required property is missing." width="500"/></picture>  
 The card has no entity. Pick one in the editor, or add `entity:` to the YAML.
 
-**`decimal: Expected type: positive integer.`**  
+**`decimal · Expected type: positive integer`**  
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/error-invalid-value-dark-ba82c3.png"><img src="images/error-invalid-value-light-121be3.png" alt="Card showing: decimal: Expected type: positive integer." width="500"/></picture>  
 An option has a value it can't use (here, a negative `decimal`). Fix the option
 named before the colon.
 
-**`Not found in HA: entity.`**  
+**`attribute · Expected type: number`**  
+The attribute exists but holds text (`heating`), or a number with a decimal
+comma (`"12,5"`): the bar needs a number. Pick a numeric attribute, or fix the
+value at its source, for example `{{ value | replace(',', '.') | float }}` in
+the integration's `value_template`. A missing attribute, or one reading
+`unknown`, is not an error: the card shows the entity's state.
+
+**`Entity not found`**, in a warning card instead of the card  
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/error-not-found-dark-32a40f.png"><img src="images/error-not-found-light-501298.png" alt="Card showing: Not found in HA: entity." width="500"/></picture>  
 No entity has this ID: a typo, or a removed entity. Check the ID in **Settings**
-➡️ **Devices & services** ➡️ **Entities**.
+➡️ **Devices & services** ➡️ **Entities**. Home Assistant's own Tile card shows
+the same warning. For an entity in `min_value` or `max_value`, the warning reads
+`Entity not found` too, and the card editor names it:
+`max_value.entity · Entity not found`.
 
 **`Unavailable`**  
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/error-unavailable-dark-4c2fc0.png"><img src="images/error-unavailable-light-43c131.png" alt="Card showing: Unavailable" width="500"/></picture>  
@@ -89,6 +122,10 @@ The three states have the same effect:
 - `not found`: no entity has this ID in Home Assistant (a typo, or a removed
   entity).
 
+A missing `attribute` is not an error: a device turned off often drops some (a
+TV its `volume_level`). The card's own then shows the entity's state (`Off`);
+one in `min_value` or `max_value` counts as `unavailable`.
+
 #### Required and extra entities
 
 What the bar is drawn from is **required**: without it, any percentage would be
@@ -107,7 +144,9 @@ made up. The rest only **adds information** and is dropped on its own.
 
 When a required entity is down, the bar stops: 0 %, in the disabled color (the
 default color for `unknown`), and the value is replaced by a line naming the
-cause. The icon and the badge show the matching error look.
+cause. The icon and the badge show the matching error look. A required entity
+that is `not found` replaces the whole card with a warning, as Tile does; a
+badge keeps drawing it.
 
 - The card's own entity: its state, as Home Assistant words it (`Unavailable`).
 - An entity in `min_value` or `max_value`: its name and state, for example

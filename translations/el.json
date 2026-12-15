@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Εφαρμόστηκε προεπιλεγμένη τιμή.",
-      "invalidEnumValue": "Μη αποδεκτή τιμή.",
-      "invalidNoun": "Μη έγκυρο ή κακοδιαμορφωμένο: {noun}.",
-      "invalidTheme": "Άγνωστο θέμα.",
-      "invalidType": "Αναμενόμενος τύπος: {type}.",
-      "missingRequiredProperty": "Λείπει απαιτούμενη ιδιότητα.",
-      "notFound": "Δεν βρέθηκε στο HA: {noun}.",
+      "appliedDefaultValue": "Εφαρμόστηκε προεπιλεγμένη τιμή",
+      "entityNotFound": "Η οντότητα δεν βρέθηκε",
+      "invalidEnumValue": "Μη αποδεκτή τιμή",
+      "invalidFormat": "Μη έγκυρο ή κακοδιαμορφωμένο",
+      "invalidTheme": "Άγνωστο θέμα",
+      "invalidType": "Αναμενόμενος τύπος: {type}",
+      "missingRequiredProperty": "Λείπει απαιτούμενη ιδιότητα",
       "words": {
-        "nouns": {
-          "action_object": "αντικείμενο ενέργειας",
-          "attribute": "χαρακτηριστικό",
-          "entity": "οντότητα",
-          "entity_id": "αναγνωριστικό οντότητας",
-          "state_content": "περιεχόμενο κατάστασης"
-        },
         "types": {
           "array": "πίνακα",
           "boolean": "boolean",

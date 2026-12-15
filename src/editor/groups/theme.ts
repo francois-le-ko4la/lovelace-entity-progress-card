@@ -1,8 +1,14 @@
 import { HA_CONTEXT } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
 import { type LovelaceConfig } from '../../utils/types.js';
-import { HAS_EFFECT, BAR_AROUND_ICON } from '../../card/config/schema.js';
-import { EditorFieldsType, animationEffect, LABEL_POSITION, LABEL_COLOR, TITLE, cardVariant } from '../fields/base.js';
+import {
+  HAS_EFFECT,
+  hasStraightBar,
+  densityCapsXlarge,
+  iconAnimationOf,
+  isVerticalLayout,
+} from '../../card/config/schema.js';
+import { EditorFieldsType, LABEL_POSITION, LABEL_COLOR, TITLE, cardVariant } from '../fields/base.js';
 import {
   circularBackgroundField,
   barSegmentsField,
@@ -14,23 +20,12 @@ import { arrayOrJinjaModeField } from '../fields/value.js';
 import { themeMaxWidthFields, contentOrderField } from './layout.js';
 import { hideChipsItems } from './general.js';
 
-// A theme is either a preset (dropdown, existing behavior) or a custom set of
-// color zones — ThemeManager.configure() always lets a valid custom_theme win
-// over theme when both happen to be set, so the editor makes that an explicit
-// either/or via mode chips rather than letting the two silently race. Pulled
-// out of theme() itself so that factory's own cognitive complexity doesn't
-// grow with this trio's own ternaries. CF5 - issue (major) resolved -
-// switching modes used to hard-clear the field being left behind (theme when
-// entering custom, custom_theme when leaving it), destroying a
-// carefully-built zone list the moment someone peeked at a preset and came
-// back. The inactive side is now parked in a `_`-prefixed draft (same
-// ephemeral mechanism as _visible_actions) and restored when re-selected.
+// Mode chips make the preset/custom either/or explicit (custom_theme wins).
+// CF5 - issue (major) resolved - the inactive side is parked in a `_` draft.
 const themeModeFields = (template: boolean) =>
   template
-    ? // Template has no custom_theme (no min_value/max_value to project real-value
-      // zones onto) - just the plain select, restricted to percent: true
-      // themes (see schema.ts's own theme field and base.ts's
-      // theme_percent_only selector).
+    ? // No custom_theme on Template (no min/max to project zones onto): a plain
+      // select of percent: true themes.
       {
         theme: {
           name: 'theme',
@@ -43,9 +38,7 @@ const themeModeFields = (template: boolean) =>
           type: 'theme_mode',
           labelKey: 'theme',
           virtual: true,
-          // is.array (not is.nonEmptyArray): a freshly-entered custom mode
-          // starts as an empty [] before the user adds a first zone, and must
-          // still read as 'custom'.
+          // is.array, not nonEmptyArray: a fresh custom mode starts as [].
           resolveVirtual: (c: LovelaceConfig) => (is.array(c.custom_theme) ? 'custom' : 'preset'),
           onVirtualChange: (mode: 'custom' | 'preset', config: LovelaceConfig) => {
             const wantsCustom = mode === 'custom';
@@ -69,23 +62,10 @@ const themeModeFields = (template: boolean) =>
         },
       };
 
-// Badge/BadgeTemplate schemas reject some enum members that only make
-// sense with a `layout`/`bar_position` a badge doesn't have (see
-// YamlSchemaFactory.badge) - swaps in the matching restricted select type
-// instead of a range check inline in theme() below.
-const badgeRestrictedType = (badge: boolean, restrictedType: string) => (badge ? { type: restrictedType } : {});
-
-// Every themeXxxFields() below is pulled out of theme() itself for the same
-// reason as themeModeFields above: keep each conditional block's own
-// ternaries out of theme()'s cognitive complexity budget.
 const themeColorModeFields = (template: boolean) =>
   template
     ? {
-        // No interpolate here (Template has no such field - schema.ts's
-        // own template schema never declared one, unlike Card/Feature) -
-        // TemplateViewBase's templateThemeGradient/-DivergingGradient don't
-        // support it either. custom_theme doesn't exist on Template (see
-        // theme()'s own comment above), so showIf only ever checks c.theme.
+        // No interpolate/custom_theme on Template: showIf only checks theme.
         bar_color_mode: EditorFieldsType.select('bar_color_mode', {
           showIf: (c: LovelaceConfig) => !is.nullish(c.theme),
         }),
@@ -105,30 +85,20 @@ const themeCardOnlyFields = (template: boolean, badge: boolean) =>
   badge
     ? {}
     : {
-        // Half-width once a theme is active, to pair with `icon` once
-        // `color` hides - same reasoning as bar_size's width function
-        // below. Full-width on Template regardless of theme: `icon` is
-        // always a full-width Jinja textarea there, never a partner to
-        // pair with. Virtual: icon_animation is an enum name |
-        // { effect, jinja } (schema.ts's enumOrJinjaTrigger) - this select
-        // reads/writes `effect` in both shapes.
+        // Virtual: icon_animation is an enum | { effect, jinja }
+        // (enumOrJinjaTrigger); this select reads/writes `effect` in both.
         icon_animation: EditorFieldsType.select('icon_animation', {
           virtual: true,
-          // Template's own icon is a full-width Jinja textarea, never a row
-          // partner - everywhere else this pairs with whatever is beside it,
-          // and stretches by itself when nothing is (see EDITOR_BASE_STYLE).
+          // Template's icon is a full-width Jinja textarea, no row partner.
           width: template ? 'full' : 'half',
-          resolveVirtual: (c: LovelaceConfig) => animationEffect(c.icon_animation) ?? '',
+          resolveVirtual: (c: LovelaceConfig) => iconAnimationOf(c.icon_animation).effect ?? '',
           onVirtualChange: (value: string, config: LovelaceConfig) =>
             is.plainObject(config.icon_animation)
               ? { ...config, icon_animation: { ...config.icon_animation, effect: value || undefined } }
               : { ...config, icon_animation: value || undefined },
         }),
-        // Switches icon_animation between its plain enum form and { effect,
-        // jinja }: on, the jinja condition below decides whether `effect`
-        // plays, replacing the automatic entity-based detection
-        // (isEntityActive/isWashingMachineActive/isBatteryCharging - see
-        // HABase._iconAnimationStyle) once it resolves.
+        // Switches icon_animation between its enum and { effect, jinja } form:
+        // on, the jinja condition replaces automatic entity-based detection.
         icon_animation_mode: {
           name: 'icon_animation_mode',
           type: 'icon_animation_mode',
@@ -138,16 +108,13 @@ const themeCardOnlyFields = (template: boolean, badge: boolean) =>
           resolveVirtual: (c: LovelaceConfig) => (is.plainObject(c.icon_animation) ? 'template' : 'auto'),
           onVirtualChange: (mode: 'auto' | 'template', config: LovelaceConfig) => {
             const current = config.icon_animation;
-            const effect = animationEffect(current);
-            const currentJinja = is.plainObject(current) ? current.jinja : undefined;
+            const { effect, jinja: currentJinja } = iconAnimationOf(current);
             return {
               ...config,
               icon_animation:
                 mode === 'template'
                   ? { effect, jinja: currentJinja || config._icon_animation_jinja_draft || '{{ }}' }
                   : effect || undefined,
-              // Ephemeral - see valueField's own _<key>_jinja_draft
-              // precedent.
               _icon_animation_jinja_draft:
                 mode === 'template' ? undefined : (currentJinja ?? config._icon_animation_jinja_draft),
             };
@@ -159,28 +126,23 @@ const themeCardOnlyFields = (template: boolean, badge: boolean) =>
           noLabel: true,
           helper: true,
           showIf: (c: LovelaceConfig) => is.plainObject(c.icon_animation),
-          resolveVirtual: (c: LovelaceConfig) =>
-            is.plainObject(c.icon_animation) ? (c.icon_animation.jinja ?? '') : '',
+          resolveVirtual: (c: LovelaceConfig) => iconAnimationOf(c.icon_animation).jinja ?? '',
           onVirtualChange: (value: string, config: LovelaceConfig) => ({
             ...config,
-            icon_animation: { effect: animationEffect(config.icon_animation), jinja: value || '' },
+            icon_animation: { effect: iconAnimationOf(config.icon_animation).effect, jinja: value || '' },
           }),
         }),
         ...circularBackgroundField(),
         bar_group: EditorFieldsType.sectionLabel('bar_group', { labelKey: 'shared.bar' }),
         bar_position: EditorFieldsType.select('bar_position', {
-          // density: compact is the most restrictive case (top/bottom/
-          // background only, see EditorFactory.applyDensityConstraints) and
-          // wins outright; single_line has no placement to pick at all.
-          // Otherwise compact_below only has a distinct effect with layout:
-          // horizontal - not offered once vertical, same reasoning as
-          // bar_orientation's 'up' just above.
+          // compact is the most restrictive (applyDensityConstraints) and wins;
+          // compact_below only differs from below when horizontal.
           type: (c: LovelaceConfig) =>
             c.density === 'compact'
               ? 'bar_position_density_compact'
               : c.density === 'single_column'
                 ? 'bar_position_column'
-                : c.layout === 'vertical'
+                : isVerticalLayout(c)
                   ? 'bar_position_no_compact_below'
                   : 'bar_position',
           labelKey: LABEL_POSITION,
@@ -194,9 +156,8 @@ const themeSingleLineShadowFields = (badge: boolean) =>
   badge
     ? {}
     : {
-        // Both full width (the default): text_effect shows alone under
-        // 'background', where bar_single_line does not - and a half-width
-        // field alone on its row only reads as a hole beside a long label.
+        // Full width: text_effect shows alone under 'background', and a lone
+        // half-width field would leave a hole.
         bar_single_line: EditorFieldsType.toggle('bar_single_line', { showIf: HAS_EFFECT.barSingleLine }),
         text_effect: EditorFieldsType.select('text_effect', { showIf: HAS_EFFECT.textEffect }),
       };
@@ -205,14 +166,9 @@ const themeSingleLineShadowFields = (badge: boolean) =>
 // it is entered, zones or not (unlike HAS_EFFECT.barColorMode).
 const themeActive = (c: LovelaceConfig) => !is.nullish(c.theme) || is.array(c.custom_theme);
 
-// bar_orientation/bar_size/bar_color/bar_segments/bar_scale's row-partner
-// logic, pulled out of theme() for the same cognitive-complexity reason as
-// every other themeXxxFields() here. See each field's own width comment
-// for its pairing - bar_orientation stays a flat half, always.
 const themeBarSizingFields = (template: boolean, badge: boolean) => {
   return {
-    // A badge's bar_position (inline or around its icon) sits here, not in
-    // themeCardOnlyFields, which carries every other card's.
+    // A badge's bar_position sits here, not in themeCardOnlyFields.
     ...(badge
       ? {
           bar_group: EditorFieldsType.sectionLabel('bar_group', { labelKey: 'shared.bar' }),
@@ -224,31 +180,26 @@ const themeBarSizingFields = (template: boolean, badge: boolean) => {
         }
       : {}),
     bar_orientation: EditorFieldsType.select('bar_orientation', {
-      // Around the icon the ring turns clockwise or not; Badge/Badge Template
-      // have no bar_position/layout besides it: 'up' never applies.
+      // Badges have no layout/bar_position besides the ring: no 'up'.
       type: (c: LovelaceConfig) => {
-        if (c.bar_position === BAR_AROUND_ICON) return 'bar_orientation_ring';
+        if (!hasStraightBar(c)) return 'bar_orientation_ring';
         if (c.density === 'single_column') return 'bar_orientation_upright';
         return !badge && HAS_EFFECT.barOrientationUp(c) ? 'bar_orientation' : 'bar_orientation_no_up';
       },
       width: 'half',
     }),
     bar_size: EditorFieldsType.select('bar_size', {
-      // single_line/single_column draw xlarge as large (densityOverrides).
-      type: (c: LovelaceConfig) =>
-        badge || c.density === 'single_line' || c.density === 'single_column' ? 'bar_size_no_xlarge' : 'bar_size',
+      type: (c: LovelaceConfig) => (badge || densityCapsXlarge(c) ? 'bar_size_no_xlarge' : 'bar_size'),
       width: 'half',
-      // Shown, it always sits next to bar_segments: bar_single_line and
-      // text_effect need the very positions it is hidden in.
+      // Shown, it pairs with bar_segments: bar_single_line/text_effect need the
+      // positions where it hides.
       showIf: HAS_EFFECT.barSize,
     }),
     bar_color: EditorFieldsType.templateOrType('bar_color', template, 'color_state_default', {
-      // One 'Color' label for every color field: the panel it sits in says
-      // which color it is, the field name would only repeat it.
+      // One 'Color' label everywhere: the panel says which color.
       labelKey: LABEL_COLOR,
       showIf: (c: LovelaceConfig) => !themeActive(c),
-      // Full-width once bar_size (its row partner) hides for the same
-      // bar_position values.
+      // Full-width once bar_size (its row partner) hides.
       ...(template ? { helper: true, helperKey: 'color' } : { width: 'half' }),
     }),
     ...themeSingleLineShadowFields(badge),
@@ -257,8 +208,7 @@ const themeBarSizingFields = (template: boolean, badge: boolean) => {
   };
 };
 
-// Simple (chips) vs Advanced (Jinja) - shared verbatim by theme() and
-// buildFeature() below.
+// Simple (chips) vs Advanced (Jinja), shared by theme() and buildFeature().
 const barEffectFields = () => ({
   ...arrayOrJinjaModeField('bar_effect'),
   bar_effect_chips: EditorFieldsType.select('bar_effect_chips', {
@@ -280,20 +230,11 @@ const theme = (template: boolean, badge: boolean) => {
     fields: {
       ...themeModeFields(template),
       ...themeColorModeFields(template),
-      // Pendant to bar_group below: the panel runs theme, then the icon, then
-      // the bar, and only the bar half said so.
-      // The heading over the icon fields says the same word the icon field
-      // itself does - one key, two places.
       icon_group: EditorFieldsType.sectionLabel('icon_group', { labelKey: 'icon' }),
-      // Half-width to pair with `color` below - but `color` hides once a
-      // theme/custom_theme is active, so `icon` needs to reclaim the full
-      // row then. Card: always half now, whether or not `color` is
-      // actually showing (matches bar_orientation/bar_size below). Badge
-      // keeps the old theme-aware behavior (full once `color` hides).
+      // Half-width to pair with `color`, whether or not it is showing.
       icon: EditorFieldsType.templateOrType('icon', template, 'icon', {
         ...(template
-          ? // Right under the icon_group heading, which already says 'Icon' -
-            // labelling it too said the word twice in a row.
+          ? // Under the icon_group heading, which already says 'Icon'.
             { helper: true, noLabel: true }
           : {
               width: 'half',
@@ -306,19 +247,14 @@ const theme = (template: boolean, badge: boolean) => {
       }),
       ...themeCardOnlyFields(template, badge),
       ...themeBarSizingFields(template, badge),
-      // Not in YamlSchemaFactory.template: percent comes straight from Jinja
-      // there, so the log/linear min-max mapping this drives has nothing to
-      // act on - showing it would silently do nothing on save (same trap as
-      // #111's min_value/max_value on a template card).
+      // Not on Template: percent comes from Jinja, so the min-max mapping would
+      // silently do nothing (#111).
       ...(!template ? barScaleField() : {}),
       ...themeMaxWidthFields(badge),
       reverse_secondary_info_row: EditorFieldsType.toggle('reverse_secondary_info_row', {
         showIf: HAS_EFFECT.reverseSecondaryInfoRow,
       }),
-      // Used to be mutually exclusive with bar_color_mode (segment/rainbow
-      // had no effect under center_zero) - now that
-      // ViewBase.themeDivergingGradient supports both together, gating
-      // this on bar_color_mode would just hide it with no way back.
+      // Not gated on bar_color_mode: themeDivergingGradient supports both.
       ...centerZeroFields(),
       ...barEffectFields(),
       ...contentOrderField(template, badge),
@@ -329,8 +265,7 @@ const theme = (template: boolean, badge: boolean) => {
         target: 'hide',
         showIf: (c: LovelaceConfig) => !is.nonEmptyString(c.hide),
         items: hideChipsItems(cardVariant(template, badge)),
-        // Meaningless once unit itself is hidden - drop the stale values
-        // instead of leaving them saved but inert.
+        // Meaningless once unit is hidden: drop the stale values.
         onChange: (_value: unknown, config: LovelaceConfig) =>
           is.array(config.hide) && config.hide.includes('unit')
             ? { ...config, unit_spacing: undefined, unit_position: undefined }
@@ -345,14 +280,4 @@ const theme = (template: boolean, badge: boolean) => {
   };
 };
 
-export {
-  themeModeFields,
-  badgeRestrictedType,
-  themeColorModeFields,
-  themeCardOnlyFields,
-  themeSingleLineShadowFields,
-  themeActive,
-  themeBarSizingFields,
-  barEffectFields,
-  theme,
-};
+export { themeModeFields, themeColorModeFields, themeActive, barEffectFields, theme };

@@ -3,7 +3,7 @@
  * color, optionally an icon), plus `linear` (split 0-100% evenly, ignore
  * min/max), `percent` (zones are already 0-100 vs raw values), and `signed`
  * (zones span -100..100, for center_zero's own signed percent scale - see
- * ThemeManager.isSigned/ViewBase.themeDivergingGradient). No logic, just
+ * ThemeManager.isSigned/BarColors.themeDivergingGradient). No logic, just
  * data - consumed by card/color/theme-manager.ts.
  */
 
@@ -93,7 +93,7 @@ const THEME = {
   // center_zero's own equivalent of critical_when_extreme above - same
   // shape, linearly stretched from 0-100 onto -100..100 (old 50% midpoint ->
   // new 0) instead of duplicated per arm. `signed: true` tells
-  // ThemeManager/ViewBase.themeDivergingGradient to treat it as one
+  // ThemeManager/BarColors.themeDivergingGradient to treat it as one
   // continuous -100..100 scale rather than projecting the same zones onto
   // each arm independently (which would put red at the center - backwards).
   critical_when_extreme_center: {

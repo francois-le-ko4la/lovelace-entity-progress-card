@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Použita výchozí hodnota.",
-      "invalidEnumValue": "Nepovolená hodnota.",
-      "invalidNoun": "Neplatné nebo poškozené: {noun}.",
-      "invalidTheme": "Neznámý motiv.",
-      "invalidType": "Očekávaný typ: {type}.",
-      "missingRequiredProperty": "Chybí povinná vlastnost.",
-      "notFound": "Nenalezeno v HA: {noun}.",
+      "appliedDefaultValue": "Použita výchozí hodnota",
+      "entityNotFound": "Entita nenalezena",
+      "invalidEnumValue": "Nepovolená hodnota",
+      "invalidFormat": "Neplatné nebo poškozené",
+      "invalidTheme": "Neznámý motiv",
+      "invalidType": "Očekávaný typ: {type}",
+      "missingRequiredProperty": "Chybí povinná vlastnost",
       "words": {
-        "nouns": {
-          "action_object": "objekt akce",
-          "attribute": "atribut",
-          "entity": "entita",
-          "entity_id": "ID entity",
-          "state_content": "obsah stavu"
-        },
         "types": {
           "array": "pole",
           "boolean": "boolean",

@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Застосовано значення за замовчуванням.",
-      "invalidEnumValue": "Неприпустиме значення.",
-      "invalidNoun": "Недійсне або пошкоджене: {noun}.",
-      "invalidTheme": "Невідома тема.",
-      "invalidType": "Очікуваний тип: {type}.",
-      "missingRequiredProperty": "Відсутня обов'язкова властивість.",
-      "notFound": "Не знайдено в HA: {noun}.",
+      "appliedDefaultValue": "Застосовано значення за замовчуванням",
+      "entityNotFound": "Сутність не знайдено",
+      "invalidEnumValue": "Неприпустиме значення",
+      "invalidFormat": "Недійсне або пошкоджене",
+      "invalidTheme": "Невідома тема",
+      "invalidType": "Очікуваний тип: {type}",
+      "missingRequiredProperty": "Відсутня обов'язкова властивість",
       "words": {
-        "nouns": {
-          "action_object": "обʼєкт дії",
-          "attribute": "атрибут",
-          "entity": "сутність",
-          "entity_id": "ідентифікатор сутності",
-          "state_content": "вміст стану"
-        },
         "types": {
           "array": "масив",
           "boolean": "булевий",

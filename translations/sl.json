@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Uporabljena privzeta vrednost.",
-      "invalidEnumValue": "Nedovoljena vrednost.",
-      "invalidNoun": "Neveljavno ali okvarjeno: {noun}.",
-      "invalidTheme": "Neznana tema.",
-      "invalidType": "Pričakovan tip: {type}.",
-      "missingRequiredProperty": "Manjka obvezna lastnost.",
-      "notFound": "Ni najdeno v HA: {noun}.",
+      "appliedDefaultValue": "Uporabljena privzeta vrednost",
+      "entityNotFound": "Entiteta ni najdena",
+      "invalidEnumValue": "Nedovoljena vrednost",
+      "invalidFormat": "Neveljavno ali okvarjeno",
+      "invalidTheme": "Neznana tema",
+      "invalidType": "Pričakovan tip: {type}",
+      "missingRequiredProperty": "Manjka obvezna lastnost",
       "words": {
-        "nouns": {
-          "action_object": "objekt dejanja",
-          "attribute": "atribut",
-          "entity": "entiteta",
-          "entity_id": "ID entitete",
-          "state_content": "vsebina stanja"
-        },
         "types": {
           "array": "polje",
           "boolean": "boolean",

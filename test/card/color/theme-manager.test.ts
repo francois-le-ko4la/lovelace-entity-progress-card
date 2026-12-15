@@ -153,7 +153,7 @@ describe('ThemeManager - invalid/unset theme', () => {
   test('an unknown theme name leaves the manager invalid with no colors', () => {
     const theme = new ThemeManager();
     theme.theme = 'not-a-real-theme';
-    assert.equal(theme.isValid, false);
+    theme.value = 50;
     assert.equal(theme.iconColor, null);
     assert.equal(theme.barColor, null);
   });
@@ -170,7 +170,6 @@ describe('switching between a custom theme and a built-in one', () => {
 
     theme.configure({ theme: 'temperature', customTheme: undefined, interpolate: false });
     assert.equal(theme.isCustomTheme, false);
-    assert.equal(theme.theme, 'temperature');
   });
 
   test('a custom theme still wins after a built-in one', () => {

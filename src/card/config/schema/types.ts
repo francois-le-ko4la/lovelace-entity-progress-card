@@ -293,7 +293,7 @@ const types = {
   entityId: ((value: unknown, path: Path = []) => {
     if (is.nullish(value)) throw invalid(path, ERROR_CODES.missingRequiredProperty);
     if (!is.string(value)) throw invalid(path, ERROR_CODES.invalidTypeString);
-    if (!/^[a-z_]+\.[a-z0-9_]+$/.test(value)) throw invalid(path, ERROR_CODES.invalidEntityId);
+    if (!/^[a-z_]+\.[a-z0-9_]+$/.test(value)) throw invalid(path, ERROR_CODES.invalidFormat);
 
     return value;
   }) as Validator<string>,
@@ -462,7 +462,7 @@ const types = {
   // output type, not a fully tagged union of every action kind.
   tapAction: ((value: unknown, path: Path = []) => {
     if (!is.plainObject(value)) {
-      throw invalid(path, ERROR_CODES.invalidActionObject);
+      throw invalid(path, ERROR_CODES.invalidFormat);
     }
     if (!is.string(value.action)) {
       throw invalid([...path, 'action'], ERROR_CODES.missingRequiredProperty);
@@ -523,12 +523,12 @@ const types = {
     if (is.array(value)) {
       const invalidIndex = value.findIndex((v: unknown) => !is.string(v));
       if (invalidIndex !== -1) {
-        throw invalid([...path, invalidIndex], ERROR_CODES.invalidStateContent);
+        throw invalid([...path, invalidIndex], ERROR_CODES.invalidFormat);
       }
       return value;
     }
 
-    throw invalid(path, ERROR_CODES.invalidStateContent);
+    throw invalid(path, ERROR_CODES.invalidFormat);
   }) as Validator<string[]>,
 
   // Discriminated on `key` (usually 'type') - picks the one validator in
@@ -567,27 +567,17 @@ const types = {
 // types.name to exist as a literal property on an object TS otherwise infers
 // as closed/sealed once every entry lives in one literal.
 
+const tag = <K extends string>(kind: K) => types.object({ type: types.enums([kind] as const) });
+
 const nameItem = types.discriminatedUnion('type', {
   text: types.object({
     type: types.enums(['text'] as const),
     text: types.string,
   }),
-
-  entity: types.object({
-    type: types.enums(['entity'] as const),
-  }),
-
-  device: types.object({
-    type: types.enums(['device'] as const),
-  }),
-
-  area: types.object({
-    type: types.enums(['area'] as const),
-  }),
-
-  floor: types.object({
-    type: types.enums(['floor'] as const),
-  }),
+  entity: tag('entity'),
+  device: tag('device'),
+  area: tag('area'),
+  floor: tag('floor'),
 } satisfies Record<NameTokenType, unknown>);
 
 const nameValidator = types.array(nameItem);

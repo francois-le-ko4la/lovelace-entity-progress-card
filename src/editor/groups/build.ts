@@ -1,6 +1,6 @@
-import { CARD, HA_CONTEXT } from '../../utils/parameters.js';
+import { HA_CONTEXT } from '../../utils/parameters.js';
 import { type LovelaceConfig } from '../../utils/types.js';
-import { HAS_EFFECT } from '../../card/config/schema.js';
+import { HAS_EFFECT, isVerticalLayout } from '../../card/config/schema.js';
 import {
   gateOnHide,
   EditorFieldsType,
@@ -18,9 +18,7 @@ import { layout } from './layout.js';
 import { valueRangeFields } from '../fields/value.js';
 import { barSegmentsField, barScaleField, centerZeroFields } from '../fields/misc.js';
 
-// Named at this one external entry point (editors.ts) so a call site reads
-// as a card variant, not two opaque booleans - every internal helper below
-// keeps taking plain template/badge booleans, unchanged.
+// Named so a call site reads as a card variant, not two opaque booleans.
 const build = ({ template, badge }: { template: boolean; badge: boolean }) =>
   gateOnHide({
     general: general(template),
@@ -33,13 +31,11 @@ const build = ({ template, badge }: { template: boolean; badge: boolean }) =>
     layout: layout(badge),
   });
 
-// Feature's own schema (YamlSchemaFactory.feature) has none of Card's
-// name/hide/actions/layout fields - built from the same shared field
-// helpers instead of reusing Card's own template/badge-shaped sections.
+// Feature's schema (YamlSchemaFactory.feature) lacks Card's name/hide/actions/
+// layout fields: composed from the shared helpers, not Card's sections.
 const buildFeature = () => {
   const generalFields = general(false);
-  // Defaults to the parent Tile's own entity at runtime (see
-  // EntityProgressFeatures's `set context`) - only override to show another.
+  // Defaults to the parent Tile's entity at runtime (EntityProgressFeatures).
   const entity = EditorFieldsType.entity('entity', {
     labelKey: 'shared.ent',
     required: false,
@@ -84,19 +80,9 @@ const buildFeature = () => {
   };
 };
 
-// Hand-composed like buildFeature() above, and for the same reason: the
-// Multi's schema is card-shaped but drops whole families of fields (layout,
-// frame, Jinja text - see YamlSchemaFactory.multiRow), so reusing build()'s
-// own sections would offer options its schema rejects on save. Every field
-// here comes from the same shared helpers the card uses, never a copy.
-// What is NOT here is deliberate: the per-row options live in the rows list
-// (see EntityProgressMultiRowEditor), everything at this level is a shared
-// default a row may override.
-// The aggregator's own form, and nothing else: what a row can carry is
-// edited on the row (see buildMultiRow), then factorised up by the editor
-// once every row agrees on it (see MultiEditorBase). A shared option set
-// here instead would be a second place to change the same thing, and the
-// two would drift.
+// Hand-composed like buildFeature(): the Multi schema drops whole field
+// families (YamlSchemaFactory.multiRow). Per-row options live in the rows list
+// (buildMultiRow); this level only holds shared defaults a row may override.
 const buildMulti = (feature: boolean) => ({
   general: {
     flat: true,
@@ -104,8 +90,7 @@ const buildMulti = (feature: boolean) => ({
       entities: { name: 'entities', type: 'multi_row_editor' },
     },
   },
-  // The aggregator's own: layout (rows or columns) and rows, the grid span a
-  // Feature doesn't have (one HA row), and bar_aligned, which lines them up.
+  // A Feature has no grid span (one HA row), hence no layout/rows.
   layout: {
     title: TITLE.layout,
     icon: HA_CONTEXT.icons.aspectRatio,
@@ -118,7 +103,7 @@ const buildMulti = (feature: boolean) => ({
               type: 'bar_position_column',
               labelKey: LABEL_POSITION,
               width: 'half',
-              showIf: (c: LovelaceConfig) => c.layout === CARD.layout.orientations.vertical.label,
+              showIf: isVerticalLayout,
             }),
             rows: EditorFieldsType.number('rows', { width: 'half' }),
           }),
@@ -138,19 +123,14 @@ const buildMulti = (feature: boolean) => ({
   },
 });
 
-// One row, edited whole behind the list's pencil - and a row IS a card
-// (multi.ts), so this is the card's own form minus what the row shape
-// settles for it, never a second form written by hand. Anything hand-written
-// here would drift the day a card option moves section, gains a placeholder
-// or grows a simple/advanced switch - which is exactly what it did.
-// A row is single_line whatever its own config says (toRowConfig), and a
-// vertical card when the shared layout makes it a column.
+// A row IS a card (multi.ts): the card's form minus what the row shape settles,
+// so no option can drift from a hand-written copy. A row is single_line and
+// becomes vertical when the shared layout is a column.
 type ShowIf = (c: LovelaceConfig) => boolean;
-const isColumn = (c: LovelaceConfig) => c.layout === CARD.layout.orientations.vertical.label;
 const rowOrderShowIf = (key: string, showIf: ShowIf | undefined): ShowIf => {
   if (key === 'content_order_group') return () => true;
-  if (key === 'content_order_single_line') return (c) => !isColumn(c);
-  return (c) => isColumn(c) && (showIf?.(c) ?? true);
+  if (key === 'content_order_single_line') return (c) => !isVerticalLayout(c);
+  return (c) => isVerticalLayout(c) && (showIf?.(c) ?? true);
 };
 const rowOrder = <S extends { fields: Record<string, unknown> }>(section: S): S => {
   const fields = Object.entries(section.fields).map(([key, field]) => {
@@ -163,18 +143,15 @@ const rowOrder = <S extends { fields: Record<string, unknown> }>(section: S): S 
 
 const buildMultiRow = (feature: boolean) => {
   const card = build({ template: false, badge: false });
-  // The frame, the layout and where the bar sits are the aggregator's, not
-  // the row's (YamlSchemaFactory.multiRow deletes the same set).
-  // Key order is panel order (see EditorBase's own render loop) - the card's
-  // own, minus the layout panel it no longer owns.
+  // Frame, layout and bar position belong to the aggregator
+  // (YamlSchemaFactory.multiRow). Key order is panel order.
   return {
     general: card.general,
     content: dropFields(card.content, ['multiline']),
     theme: rowOrder(
       dropFields(card.theme, [
         'bar_position',
-        // A few px of icon can't carry a circular background - gone from the
-        // Feature row's own schema too (multiFeatureRow).
+        // A few px of icon can't carry it (multiFeatureRow drops it too).
         ...(feature ? ['force_circular_background_mode'] : []),
       ]),
     ),
@@ -183,8 +160,8 @@ const buildMultiRow = (feature: boolean) => {
         (key) => [key, card[key]],
       ),
     ),
-    // Not dropFields(card.interactions): the "+" picker carries its own list
-    // of optional actions, which has to lose the icon's too.
+    // Not dropFields: the "+" picker's own optional-actions list must lose the
+    // icon's too.
     interactions: feature ? interactions(false, false) : card.interactions,
   };
 };

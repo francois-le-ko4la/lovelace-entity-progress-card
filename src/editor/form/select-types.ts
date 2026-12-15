@@ -1,15 +1,20 @@
 // Which dropdown reads which enum. Its own module, DOM-free unlike base.ts.
 
-import { BAR_POSITIONS, DENSITY_COMPACT_BAR_POSITIONS, type SchemaVariant } from '../../card/config/schema.js';
+import {
+  BAR_POSITIONS,
+  BAR_ORIENTATIONS_NO_UP,
+  DENSITY_COMPACT_BAR_POSITIONS,
+  RING_ORIENTATIONS,
+  UPRIGHT_ORIENTATIONS,
+  type SchemaVariant,
+} from '../../card/config/schema.js';
 
 type SchemaLookup = { variant: SchemaVariant; field: string };
 const from = (variant: SchemaVariant, field: string): SchemaLookup => ({ variant, field });
 
-// Option values naming something the field list already names: the label is
-// reused instead of stored a second time (see EditorBase#localizedOptions).
-// Only where every language agreed on the very same string - a near-match would
-// silently retranslate it. Here rather than in base.ts so the dropdown test
-// reads the same table the editor does.
+// Labels reused from the field list instead of stored twice; only where every
+// language agrees exactly (a near-match would retranslate). Here so the
+// dropdown test reads the same table.
 const SHARED_BAR = 'shared.bar';
 const REUSED_OPTION_LABELS: Record<string, Record<string, string>> = {
   hide: {
@@ -26,10 +31,8 @@ const REUSED_OPTION_LABELS: Record<string, Record<string, string>> = {
   value_source_mode: { entity: 'shared.ent' },
 };
 
-// Labels no one should translate: the browser already knows each locale's own
-// abbreviation for a duration (CLDR - 'j' in French, 'gg' in Italian, '天' in
-// Chinese), and our units are the SI symbols the YAML itself uses. Memoised per
-// language: the getter that reads this runs on every field build.
+// Not translated: the browser knows each locale's duration abbreviation (CLDR).
+// Memoised per language: read on every field build.
 const INTL_UNIT: Record<string, string> = { s: 'second', min: 'minute', h: 'hour', d: 'day' };
 const unitLabels = new Map<string, Record<string, string>>();
 const durationUnitLabels = (language: string): Record<string, string> => {
@@ -63,10 +66,10 @@ const COMPUTED_OPTION_LABELS: Record<string, (language: string) => Record<string
 const SELECT_TYPES: Record<string, string | [group: string, keys: readonly string[] | SchemaLookup]> = {
   bar_size: ['bar_size', from('card', 'bar_size')],
   bar_size_no_xlarge: ['bar_size', from('badge', 'bar_size')],
-  bar_orientation: ['bar_orientation', ['ltr', 'rtl', 'up', 'down']],
-  bar_orientation_no_up: ['bar_orientation', ['ltr', 'rtl']],
-  bar_orientation_ring: ['bar_orientation', ['clockwise', 'counterclockwise']],
-  bar_orientation_upright: ['bar_orientation', ['up', 'down']],
+  bar_orientation: ['bar_orientation', [...BAR_ORIENTATIONS_NO_UP, ...UPRIGHT_ORIENTATIONS]],
+  bar_orientation_no_up: ['bar_orientation', BAR_ORIENTATIONS_NO_UP],
+  bar_orientation_ring: ['bar_orientation', RING_ORIENTATIONS],
+  bar_orientation_upright: ['bar_orientation', UPRIGHT_ORIENTATIONS],
   bar_position: ['bar_position', from('card', 'bar_position')],
   bar_position_no_compact_below: ['bar_position', BAR_POSITIONS.filter((position) => position !== 'compact_below')],
   bar_position_density_compact: ['bar_position', DENSITY_COMPACT_BAR_POSITIONS],

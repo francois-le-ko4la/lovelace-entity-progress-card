@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Varsayılan değer uygulandı.",
-      "invalidEnumValue": "İzin verilmeyen değer.",
-      "invalidNoun": "Geçersiz veya hatalı biçimlendirilmiş: {noun}.",
-      "invalidTheme": "Bilinmeyen tema.",
-      "invalidType": "Beklenen tür: {type}.",
-      "missingRequiredProperty": "Gerekli özellik eksik.",
-      "notFound": "HA'da bulunamadı: {noun}.",
+      "appliedDefaultValue": "Varsayılan değer uygulandı",
+      "entityNotFound": "Varlık bulunamadı",
+      "invalidEnumValue": "İzin verilmeyen değer",
+      "invalidFormat": "Geçersiz veya hatalı biçimlendirilmiş",
+      "invalidTheme": "Bilinmeyen tema",
+      "invalidType": "Beklenen tür: {type}",
+      "missingRequiredProperty": "Gerekli özellik eksik",
       "words": {
-        "nouns": {
-          "action_object": "eylem nesnesi",
-          "attribute": "öznitelik",
-          "entity": "varlık",
-          "entity_id": "varlık kimliği",
-          "state_content": "durum içeriği"
-        },
         "types": {
           "array": "Dizi",
           "boolean": "Boolean",

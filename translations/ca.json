@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Valor per defecte aplicat.",
-      "invalidEnumValue": "Valor no permès.",
-      "invalidNoun": "No vàlid o mal format: {noun}.",
-      "invalidTheme": "Tema desconegut.",
-      "invalidType": "Tipus esperat: {type}.",
-      "missingRequiredProperty": "Falta una propietat obligatòria.",
-      "notFound": "No trobat a Home Assistant: {noun}.",
+      "appliedDefaultValue": "Valor per defecte aplicat",
+      "entityNotFound": "No s'ha trobat l'entitat",
+      "invalidEnumValue": "Valor no permès",
+      "invalidFormat": "No vàlid o mal format",
+      "invalidTheme": "Tema desconegut",
+      "invalidType": "Tipus esperat: {type}",
+      "missingRequiredProperty": "Falta una propietat obligatòria",
       "words": {
-        "nouns": {
-          "action_object": "objecte d'acció",
-          "attribute": "atribut",
-          "entity": "entitat",
-          "entity_id": "ID de l'entitat",
-          "state_content": "contingut de l'estat"
-        },
         "types": {
           "array": "array",
           "boolean": "boolean",

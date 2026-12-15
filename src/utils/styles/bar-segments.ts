@@ -27,10 +27,9 @@ const BAR_SEGMENTS_CSS = css`
   /* Fixed fallback tier, superseded by the length-relative one below
      wherever it resolves. */
   --bar-segment-gap: 3px;
-  --bar-segment-gap-final: var(--bar-segment-gap-modern, var(--bar-segment-gap));
   /* --epb-bar-segment-gap (theme.md) overrides the computed gap - read here
      too, or a themed gap would only move the real cells, not the marks. */
-  --bar-segment-gap-effective: var(--epb-bar-segment-gap, var(--bar-segment-gap-final));
+  --bar-segment-gap-effective: var(--epb-bar-segment-gap, var(--bar-segment-gap-modern, var(--bar-segment-gap)));
 }
 
 /* Modern tier, gated on round()/mod() (CSS Values 4), past the documented
@@ -47,9 +46,7 @@ const BAR_SEGMENTS_CSS = css`
   }
 }
 
-.${CARD.style.bar.sizeOptions.medium} .${CARD.htmlStructure.elements.progressBar.bar.class},
-.${CARD.style.bar.sizeOptions.large} .${CARD.htmlStructure.elements.progressBar.bar.class},
-.${CARD.style.bar.sizeOptions.xlarge} .${CARD.htmlStructure.elements.progressBar.bar.class} {
+:is(.${CARD.style.bar.sizeOptions.medium}, .${CARD.style.bar.sizeOptions.large}, .${CARD.style.bar.sizeOptions.xlarge}) .${CARD.htmlStructure.elements.progressBar.bar.class} {
   --bar-segment-gap: 5px;
 }
 
@@ -57,13 +54,11 @@ const BAR_SEGMENTS_CSS = css`
    (schema.ts deletes it for these four) - fixed values instead. Plain
    descendant selectors, not compounded with .bar-segmented: .top-container/
    .bottom-container are a separate wrapper div, not a root class. */
-.top-container .${CARD.htmlStructure.elements.progressBar.bar.class},
-.bottom-container .${CARD.htmlStructure.elements.progressBar.bar.class} {
+:is(.top-container, .bottom-container) .${CARD.htmlStructure.elements.progressBar.bar.class} {
   --bar-segment-gap: 3px;
 }
 
-.overlay .${CARD.htmlStructure.elements.progressBar.bar.class},
-.background .${CARD.htmlStructure.elements.progressBar.bar.class} {
+:is(.overlay, .background) .${CARD.htmlStructure.elements.progressBar.bar.class} {
   --bar-segment-gap: 5px;
 }
 
@@ -189,15 +184,10 @@ const BAR_SEGMENTS_CSS = css`
       calc(var(--bar-segment-gap-cz-floor) + 1px - mod(var(--bar-segment-gap-cz-floor), 2px)),
       9px
     );
-    --bar-segment-gap-cz-final: var(--bar-segment-gap-cz-modern, var(--bar-segment-gap));
-    --bar-segment-gap-cz-effective: var(--epb-bar-segment-gap, var(--bar-segment-gap-cz-final));
+    --bar-segment-gap-cz-effective: var(--epb-bar-segment-gap, var(--bar-segment-gap-cz-modern));
   }
 
-  .bar-segmented:not(.${CARD.style.dynamic.progressBar.centerZero}) .${CARD.htmlStructure.elements.progressBar.lowWatermark.class},
-  .bar-segmented:not(.${CARD.style.dynamic.progressBar.centerZero}) .${CARD.htmlStructure.elements.progressBar.highWatermark.class},
-  .bar-segmented:not(.${CARD.style.dynamic.progressBar.centerZero}) .${CARD.htmlStructure.elements.progressBar.minMarker.class},
-  .bar-segmented:not(.${CARD.style.dynamic.progressBar.centerZero}) .${CARD.htmlStructure.elements.progressBar.maxMarker.class},
-  .bar-segmented:not(.${CARD.style.dynamic.progressBar.centerZero}) .${CARD.htmlStructure.elements.progressBar.averageMarker.class} {
+  .bar-segmented :is(.${CARD.htmlStructure.elements.progressBar.lowWatermark.class}, .${CARD.htmlStructure.elements.progressBar.highWatermark.class}, .${CARD.htmlStructure.elements.progressBar.minMarker.class}, .${CARD.htmlStructure.elements.progressBar.maxMarker.class}, .${CARD.htmlStructure.elements.progressBar.averageMarker.class}) {
     --segment-slot: calc(var(--wm-value-num, 0) / 100 * var(--bar-segments, 2));
     --segment-cell-index: clamp(0, round(down, var(--segment-slot), 1), calc(var(--bar-segments, 2) - 1));
     --segment-frac: calc(var(--segment-slot) - var(--segment-cell-index));
@@ -210,11 +200,7 @@ const BAR_SEGMENTS_CSS = css`
     );
   }
 
-  .bar-segmented.${CARD.style.dynamic.progressBar.centerZero} .${CARD.htmlStructure.elements.progressBar.lowWatermark.class},
-  .bar-segmented.${CARD.style.dynamic.progressBar.centerZero} .${CARD.htmlStructure.elements.progressBar.highWatermark.class},
-  .bar-segmented.${CARD.style.dynamic.progressBar.centerZero} .${CARD.htmlStructure.elements.progressBar.minMarker.class},
-  .bar-segmented.${CARD.style.dynamic.progressBar.centerZero} .${CARD.htmlStructure.elements.progressBar.maxMarker.class},
-  .bar-segmented.${CARD.style.dynamic.progressBar.centerZero} .${CARD.htmlStructure.elements.progressBar.averageMarker.class} {
+  .bar-segmented.${CARD.style.dynamic.progressBar.centerZero} :is(.${CARD.htmlStructure.elements.progressBar.lowWatermark.class}, .${CARD.htmlStructure.elements.progressBar.highWatermark.class}, .${CARD.htmlStructure.elements.progressBar.minMarker.class}, .${CARD.htmlStructure.elements.progressBar.maxMarker.class}, .${CARD.htmlStructure.elements.progressBar.averageMarker.class}) {
     --segment-cell-width: calc(
       (50% - (var(--bar-segments, 2) - 1) * var(--bar-segment-gap-cz-effective)) / var(--bar-segments, 2)
     );

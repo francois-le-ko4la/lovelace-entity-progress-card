@@ -25,52 +25,37 @@ const CARD_HEIGHT_VAR = CARD.style.dynamic.card.height.var;
 
 const VERTICAL = CARD.layout.orientations.vertical.label;
 
-// 24 out of a 36px shape: the glyph's job is to sit inside the circle with
-// room to spare. Without a circle there is nothing to shrink for, so it takes
-// the same box as the text beside it - which is what makes the two read as one
-// row, and gives back the third of the height the shape was costing.
+// 24 of a 36px shape leaves room inside the circle; without one the glyph
+// takes the text's box, so both read as one row.
 const shapedIconSize = (_per: number, shape: number) => Math.min(24, (shape * 2) / 3);
 const bareIconSize = (per: number) => Math.min(16, per);
 
-// Bare rules (no wrapper) suit the Feature case: HA's tile feature row
-// already provides the horizontal inset and measures our natural height to
-// size the tile, so children just stack, no override needed.
-//
-// The `ha-card.multi-card` descendant rules only match when
-// EntityProgressMultiCard's _wrapFrame() adds that wrapper - they turn the
-// same bare stack into a self-contained, fixed-height, equally divided card.
+// Bare rules: the Feature's tile row already insets and measures. The
+// ha-card.multi-card rules apply under MultiCard's _wrapFrame only.
 const MULTI_CSS = `
-  /* Without this the host stays inline: ha-card.multi-card's own height: 100%
-     then resolves against nothing and falls back to its content, which is what
-     leaves the stack sitting low in the grid item instead of filling it. */
+  /* An inline host leaves ha-card.multi-card's height: 100% resolving against
+     nothing: the stack sat low in its grid item. */
   :host { display: block; height: 100%; }
-  /* overflow: hidden is the Feature's guarantee, not decoration: _applySizing
-     pins this box to exactly ONE HA feature row, and a child that asks for
-     more must be clipped rather than grow the tile past the row HA reserved. */
+  /* overflow: hidden keeps the Feature to the one row HA reserved
+     (_applySizing): a taller child is clipped, never grows the tile. */
   .multi-container { display: flex; flex-direction: column; gap: 0; box-sizing: border-box; overflow: hidden; }
-  /* Homogeneous split, shared by both variants: every bar gets an equal slice
-     of the container (whose height is imposed by the grid for the card, and
-     derived as N x 42px rows for the feature - see _applySizing). */
+  /* Both variants: an equal slice per bar of the container (_applySizing). */
   .${CARD.style.dynamic.multiItem} { flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
   /* layout: vertical - the same equal split, across the width. */
   .multi-container.${VERTICAL} { flex-direction: row; gap: var(--epb-spacing, 10px); }
-  /* display: block, not just height: a custom element host defaults to
-     inline, where height: 100% applies to nothing and each row adds a baseline
-     gap - enough of them and the stack outgrows its container. */
+  /* display: block: an inline host ignores height: 100% and adds a baseline
+     gap per row, until the stack outgrows its container. */
   .${CARD.style.dynamic.multiItem} > * { display: block; height: 100%; }
 
   ha-card.multi-card {
     height: 100%; box-sizing: border-box; overflow: hidden;
-    /* A bare <ha-card> only falls back on --ha-card-border-radius (often unset
-       by the theme). entity-progress-card matches the theme's own corners via
-       --ha-border-radius-lg (see styles.ts's --ha-standard-border-radius) -
-       same chain here so the aggregator's frame isn't visually square. */
+    /* The card's own radius chain (styles.ts): --ha-card-border-radius is often
+       unset by the theme, and the frame would look square. */
     border-radius: var(--epb-card-border-radius, var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px)));
   }
   ha-card.multi-card .multi-container {
     height: 100%;
-    /* compact vertically (no top/bottom padding), card-like left/right. The
-       feature children have no padding, so the aggregator supplies the inset. */
+    /* The feature rows have no padding: the frame supplies the side inset. */
     padding: 0 var(--epb-spacing, 10px);
   }
   /* Columns are marginless cards too: their bars would touch the frame. */
@@ -101,9 +86,8 @@ class EntityProgressMultiBase extends HACore {
   }
 
   // ─── CONFIG ───────────────────────────────────────────────────────────────
-  // Negotiated, not raw: the helper runs the aggregator's own schema (which
-  // also migrates show_value, see config-helpers.ts); every row inherits part
-  // of what comes out (inheritedOf).
+  // Negotiated through the aggregator's own schema; every row inherits part of
+  // the result (inheritedOf).
   setConfig(config: LovelaceConfig) {
     if (!config) throw new Error('setConfig: invalid config');
     this._configHelper.config = config;
@@ -143,18 +127,15 @@ class EntityProgressMultiBase extends HACore {
     this.#buildChildren();
   }
 
-  // Hook: default (Feature) renders bare - HA's own tile feature row already
-  // provides the frame/inset (see MULTI_CSS). MultiCard overrides this to
-  // supply its own <ha-card> frame (it has no host card to sit inside).
+  // Hook: the Feature renders bare in HA's tile row; MultiCard adds its own
+  // <ha-card> frame.
   _wrapFrame(container: HTMLElement): HTMLElement {
     this._log?.debug('multi: bare render, no frame (Feature default)');
     return container;
   }
 
-  // Children are our own entity-progress-card elements - defined at module
-  // load, so document.createElement + setConfig + hass is synchronous (no
-  // loadCardHelpers). setConfig before append so connectedCallback renders with
-  // the config already in place.
+  // Our own element, defined at load: synchronous, no loadCardHelpers.
+  // setConfig before append, so connectedCallback renders configured.
   #buildChildren() {
     const container = this._container;
     if (!container) return;
@@ -175,9 +156,8 @@ class EntityProgressMultiBase extends HACore {
     this._applySizing();
   }
 
-  // Same-structure config edits (e.g. changing a shared bar_size at the top
-  // level) re-configure the children in place - and must re-derive the row
-  // count/slices too, or they stay sized for the previous bar_size.
+  // Same-structure edits reconfigure the rows in place, and resize them: a
+  // shared bar_size may have changed.
   #applySharedToChildren() {
     const configs = this.#childConfigs;
     this._children.forEach((child, index) => {
@@ -187,22 +167,14 @@ class EntityProgressMultiBase extends HACore {
     this._applySizing();
   }
 
-  // HA's row unit for features (--feature-height, 42px by default) - kept
-  // untouched as the unit. Only resolvable from the DOM once connected;
-  // before that, fall back to HA's own default.
+  // HA's feature row (--feature-height), read once connected; 42px before.
   #featureRowPx(): number {
     const raw = parseFloat(getComputedStyle(this).getPropertyValue(HA_CONTEXT.styles.featureHeight));
     return Number.isFinite(raw) && raw > 0 ? raw : 42;
   }
 
-  // Default (Feature) sizing - always exactly ONE HA feature row, never more.
-  // An earlier attempt let the container grow to N rows and relied on HA's
-  // hui-grid-section measuring that height to reserve them - live testing
-  // showed this doesn't work reliably. So this deliberately does NOT try to
-  // span multiple rows: rows split evenly within one fixed row and get
-  // shorter instead of overflowing (pick `xsmall` for more entities in the
-  // same row, and expect the text to give way before the bar does). Revisit
-  // only after confirming HA's real row-reservation mechanism (#126).
+  // Feature: always one HA feature row, split evenly. Growing to N rows relied
+  // on HA reserving them, which live tests disproved (#126).
   _applySizing() {
     const container = this._container;
     if (!container || this._children.length === 0) return;
@@ -211,11 +183,8 @@ class EntityProgressMultiBase extends HACore {
     this._distributeHeight(total);
   }
 
-  // Equal slice of `total` px per child - shared with MultiCard's measured-
-  // container sizing. A card stands at its own natural height otherwise, so
-  // the slice has to be handed to it explicitly (see CARD_HEIGHT_VAR).
-  // Columns split the width instead: each stands the full height, at the
-  // card's own sizes.
+  // An equal px slice per row, handed via CARD_HEIGHT_VAR (a card keeps its
+  // natural height otherwise); columns split the width instead.
   _distributeHeight(total: number) {
     const count = this._children.length;
     if (!total || count === 0) return;
@@ -231,13 +200,8 @@ class EntityProgressMultiBase extends HACore {
     }
   }
 
-  // A standalone card sizes its row from its own defaults; a Multi row has its
-  // height imposed instead, so everything that would otherwise overflow it is
-  // derived from the slice. Ratios, not constants: they are the card's own
-  // defaults at a full-size row (36px shape, 24px icon inside it, 16px text
-  // box, 12px type) and shrink with it, capped so a tall row never grows past
-  // what the card would have done on its own. --current-row-* sits behind the
-  // matching --epb-* hook (see styles.ts), so a user override still wins.
+  // A Multi row's height is imposed: sizes follow the slice, capped at the
+  // card's own defaults. An --epb-* override still wins (styles.ts).
   rowMetrics(per: number): Record<string, string> {
     const shape = Math.min(36, per);
     return {
@@ -245,10 +209,8 @@ class EntityProgressMultiBase extends HACore {
       '--current-row-icon-size': `${(this.constructor as typeof EntityProgressMultiBase)._iconSize(per, shape)}px`,
       '--current-row-detail-height': `${Math.min(16, per)}px`,
       '--current-row-bar-box': `${Math.min(16, per)}px`,
-      // The line box IS the slice here, so the only leading left to keep is
-      // what the descenders need - 1.1, not .info-row's own 1.2em floor, which
-      // guards against something (OS font scaling) that cannot move a row
-      // whose height is imposed. Worth ~10% of type size at four rows.
+      // The line box is the slice: 1.1 leading for descenders, not .info-row's
+      // 1.2em floor against OS font scaling, which cannot move an imposed row.
       '--current-row-line-height': `${per}px`,
       '--current-row-detail-font-size': `${Math.min(12, per / 1.1)}px`,
     };
@@ -283,10 +245,8 @@ class EntityProgressMultiBase extends HACore {
     this._shadow.replaceChildren();
   }
 
-  // Hook: what this aggregator takes off every row whatever the config says.
-  // Nothing for the Card, which has the room for all of it. Static + getter,
-  // same pattern as HABase._hiddenComponents: a subclass declares the list,
-  // the getter reaches it through the instance.
+  // Hook: what the aggregator hides on every row (static + getter, as
+  // HABase._hiddenComponents). The Card has room for everything.
   static _forcedHide: string[] = [];
   // Per-subclass like _forcedHide above: a Feature draws no shape, so its
   // glyph is not sized to fit one.
@@ -298,9 +258,7 @@ class EntityProgressMultiBase extends HACore {
     return (this.constructor as typeof EntityProgressMultiBase)._forcedHide;
   }
 
-  // One stub for both aggregators: each subclass already names itself in
-  // _baseClass, and `this` in a static method is the subclass being asked
-  // (same mechanism as HABase.getStubConfig).
+  // One stub for both: `this` in a static method is the subclass asked.
   // skipcq: JS-0116 -- async matches the custom-card-helpers contract
   static async getStubConfig(): Promise<LovelaceConfig> {
     return { type: `custom:${suffixedName(this._baseClass)}`, entities: [] } as unknown as LovelaceConfig;
@@ -326,13 +284,6 @@ class EntityProgressMultiCard extends EntityProgressMultiBase {
     return { rows: this._rows, min_rows: 1, columns: 12 };
   }
 
-  // Unlike a Feature (which lets HA size the tile row to its natural height),
-  // the Sections grid imposes OUR height via getGridOptions above - we must
-  // fit it, not declare it. So each child gets an equal PIXEL slice of the
-  // measured container instead of the base's fixed compact default. A `%`
-  // would be unreliable (min-height:% doesn't resolve on a flex item), hence a
-  // measured px value, recomputed on resize (the grid can resize us later).
-  // Cleanup tracked by the ResourceManager.
   _wrapFrame(container: HTMLElement): HTMLElement {
     this._log?.debug('multi: wrapping in ha-card (Card frame)');
     const card = document.createElement('ha-card');
@@ -341,6 +292,8 @@ class EntityProgressMultiCard extends EntityProgressMultiBase {
     return card;
   }
 
+  // The Sections grid imposes our height: equal px slices of the measured
+  // container (% fails on a flex item), recomputed on resize.
   _applySizing() {
     const container = this._container;
     if (!container || this._children.length === 0) return;

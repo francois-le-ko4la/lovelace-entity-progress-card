@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "تم تطبيق القيمة الافتراضية.",
-      "invalidEnumValue": "قيمة غير مسموح بها.",
-      "invalidNoun": "غير صالح أو تالف: {noun}.",
-      "invalidTheme": "السمة غير معروفة.",
-      "invalidType": "النوع المتوقع: {type}.",
-      "missingRequiredProperty": "خاصية مطلوبة مفقودة.",
-      "notFound": "لم يتم العثور على: {noun} في Home Assistant.",
+      "appliedDefaultValue": "تم تطبيق القيمة الافتراضية",
+      "entityNotFound": "لم يتم العثور على الكيان",
+      "invalidEnumValue": "قيمة غير مسموح بها",
+      "invalidFormat": "غير صالح أو تالف",
+      "invalidTheme": "السمة غير معروفة",
+      "invalidType": "النوع المتوقع: {type}",
+      "missingRequiredProperty": "خاصية مطلوبة مفقودة",
       "words": {
-        "nouns": {
-          "action_object": "كائن الإجراء",
-          "attribute": "الخاصية",
-          "entity": "الكيان",
-          "entity_id": "معرّف الكيان",
-          "state_content": "محتوى الحالة"
-        },
         "types": {
           "array": "مصفوفة",
           "boolean": "منطقي",

@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Standardvärde tillämpat.",
-      "invalidEnumValue": "Inte ett tillåtet värde.",
-      "invalidNoun": "Ogiltig eller felformaterad: {noun}.",
-      "invalidTheme": "Okänt tema.",
-      "invalidType": "Förväntad typ: {type}.",
-      "missingRequiredProperty": "Obligatorisk egenskap saknas.",
-      "notFound": "Hittades inte i HA: {noun}.",
+      "appliedDefaultValue": "Standardvärde tillämpat",
+      "entityNotFound": "Entiteten hittades inte",
+      "invalidEnumValue": "Inte ett tillåtet värde",
+      "invalidFormat": "Ogiltig eller felformaterad",
+      "invalidTheme": "Okänt tema",
+      "invalidType": "Förväntad typ: {type}",
+      "missingRequiredProperty": "Obligatorisk egenskap saknas",
       "words": {
-        "nouns": {
-          "action_object": "åtgärdsobjekt",
-          "attribute": "attribut",
-          "entity": "entitet",
-          "entity_id": "entitets-ID",
-          "state_content": "tillståndsinnehåll"
-        },
         "types": {
           "array": "array",
           "boolean": "boolean",

@@ -1,5 +1,5 @@
 import { CARD_CONTEXT } from '../../../utils/parameters.js';
-import { is, assertDefined } from '../../../utils/common-checks.js';
+import { is } from '../../../utils/common-checks.js';
 import { initLogger, type LoggerInstance } from '../../../utils/log.js';
 
 type CleanupFn = () => void;
@@ -64,17 +64,6 @@ class ResourceManager {
     }, id);
   }
 
-  throttle(fn: () => void, delay: number, id: string) {
-    const context = this.#ensureThrottleState(id, 'throttle');
-    const now = Date.now();
-
-    if (now - context.lastCall >= delay) {
-      context.lastCall = now;
-      fn();
-      this.#log?.debug('Throttle function - ', id);
-    }
-  }
-
   throttleDebounce(fn: () => void, delay: number, id: string) {
     const now = Date.now();
     const keys = {
@@ -83,12 +72,10 @@ class ResourceManager {
     };
 
     // Throttle — exec if time is over
-    const context = this.#ensureThrottleState(keys.throttle, 'throttleDebounce');
+    const context = this.#throttleState(keys.throttle);
 
-    // CF5 - issue (medium) resolved - the trailing timer was scheduled
-    // unconditionally, so a single isolated call always ran fn() twice (leading
-    // + trailing). The trailing run now only catches calls rejected by the
-    // throttle, and a leading run cancels any pending trailing.
+    // CF5 - issue (medium) resolved - trailing run only for throttled calls,
+    // and a leading run cancels it: an isolated call ran fn() twice.
     if (now - context.lastCall >= delay) {
       context.lastCall = now;
       if (this.#resources.has(keys.debounce)) this.remove(keys.debounce);
@@ -116,14 +103,14 @@ class ResourceManager {
     this.#throttles.delete(id);
   }
 
-  // Shared by throttle/throttleDebounce - lazily creates and registers the
-  // throttle-state entry for `id`, then returns it.
-  #ensureThrottleState(id: string, caller: string): { lastCall: number } {
-    if (!this.#throttles.has(id)) {
-      this.#throttles.set(id, { lastCall: 0 });
+  #throttleState(id: string): { lastCall: number } {
+    let state = this.#throttles.get(id);
+    if (!state) {
+      state = { lastCall: 0 };
+      this.#throttles.set(id, state);
       this.add(() => this.resetThrottle(id), id);
     }
-    return assertDefined(this.#throttles.get(id), `ResourceManager.${caller}: no throttle state for '${id}'`);
+    return state;
   }
 
   remove(id: string) {

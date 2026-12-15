@@ -1,7 +1,6 @@
 /*
- * Where a Multi's shared level comes from. Nothing here touches the DOM: it is
- * the one piece of the editor whose output is a config a user reads, so it
- * lives on its own and is exercised by the logic suite.
+ * Where a Multi's shared level comes from: DOM-free, since its output is a
+ * config a user reads.
  */
 
 import { is } from '../../utils/common-checks.js';
@@ -14,10 +13,8 @@ import { asRow } from '../../card/config/multi-rows.js';
 const AGGREGATOR_KEYS = new Set<string>(AGGREGATOR_FIELDS);
 const isRowOption = (key: string) => !AGGREGATOR_KEYS.has(key) && !key.startsWith('_');
 
-// The same four the aggregator schemas refuse (ROW_IDENTITY_FIELDS): a value
-// whose whole job is telling one row from its neighbours is meaningless as a
-// default for all of them. They never rise, and one found at the shared level
-// - hand-written, or left by an older build - is pushed back down.
+// The row-identity fields (ROW_IDENTITY_FIELDS) mean nothing as a shared
+// default: they never rise, and one found at the shared level is pushed down.
 const NEVER_SHARED = new Set<string>(ROW_IDENTITY_FIELDS);
 
 const sharedOf = (config: LovelaceConfig): Record<string, unknown> =>

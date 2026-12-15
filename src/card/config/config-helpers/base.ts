@@ -1,12 +1,13 @@
 import {
   SEV,
+  CARD,
   MIN_VALUE_ENTITY_PATH,
   MAX_VALUE_ENTITY_PATH,
   WATERMARK_ENTITY_PATHS,
   ALERT_ABOVE_ENTITY_PATH,
   ALERT_BELOW_ENTITY_PATH,
 } from '../../../utils/parameters.js';
-import { is, has, assertDefined } from '../../../utils/common-checks.js';
+import { is, assertDefined } from '../../../utils/common-checks.js';
 import { initLogger, cardNotice, type LoggerInstance } from '../../../utils/log.js';
 import { HassProviderSingleton } from '../../../utils/hass-provider.js';
 import {
@@ -20,14 +21,21 @@ import {
   type ValueConfig,
 } from '../schema.js';
 import { EntityHelper } from '../../values/entity-helper.js';
-import { domainProfile } from '../../values/ha-state.js';
+import { isTimerEntity, percentMappingOf } from '../../values/ha-state.js';
+import { ERROR_CODES } from '../schema/errors.js';
+import { attributeStateOf } from '../../values/attribute-state.js';
 import { resolveDisplayUnit, resolveDisplayDecimal } from '../../../utils/display-defaults.js';
-import { type LovelaceConfig, type Config } from '../../../utils/types.js';
+import { type LovelaceConfig, type Config, type ConfigMessage } from '../../../utils/types.js';
 
 // Each YamlSchemaFactory getter (card/badge/feature/template/badgeTemplate)
 // now returns its own precisely-typed struct(...) (see schema.ts's Infer<>)
 // - a union of all five, not just .card's, since each concrete subclass
 // below assigns a different one to its own _yamlSchema.
+// The option first: HA's message card cuts its one-line title with an ellipsis.
+// Not a colon: messages may hold one of their own.
+const withPath = (message: string, path: string | null): string =>
+  path ? `${path}${CARD.config.separator}${message}` : message;
+
 type Schema =
   | typeof YamlSchemaFactory.card
   | typeof YamlSchemaFactory.badge
@@ -71,8 +79,6 @@ const hasLegacyWatermarkMarkKeys = (config: LovelaceConfig, side: 'low' | 'high'
 // aggregator's own children were able to draw.
 const LEGACY_BARE_ROW = ['icon', 'name'];
 
-const attributeMappingOf = (entityId: string) => domainProfile(HassProviderSingleton.getEntityDomain(entityId)).percent;
-
 // Multi only, top level or per row - harmless for every other type, which has
 // no such key to carry.
 const setOnCardOrRow = (config: LovelaceConfig, key: string): boolean =>
@@ -88,7 +94,7 @@ const setOnCardOrRow = (config: LovelaceConfig, key: string): boolean =>
 // scale, or null when the config is fine.
 const nativeScaleMaxValue = (config: LovelaceConfig): number | null => {
   if (!is.nonEmptyString(config?.entity)) return null;
-  const mapping = attributeMappingOf(config.entity);
+  const mapping = percentMappingOf(config.entity);
   if (!mapping?.scale) return null;
   return config?.attribute === mapping.attribute && config?.max_value === mapping.scale ? mapping.scale : null;
 };
@@ -375,18 +381,12 @@ class BaseConfigHelper {
   static #warnDeprecated(what: string, advice: string, { migrated = true, plural = false } = {}) {
     const migratedNote = migrated ? ' Your configuration was automatically migrated for this session.' : '';
     const verb = plural ? 'are' : 'is';
-    BaseConfigHelper.#warn(
-      `${what} ${verb} deprecated and will be removed in a future release. ${advice}${migratedNote}`,
-    );
+    cardNotice(`${what} ${verb} deprecated and will be removed in a future release. ${advice}${migratedNote}`);
   }
 
   // navigate_to/show_more_info: gone for good, nothing to migrate to.
   static #warnRemoved(what: string) {
-    BaseConfigHelper.#warn(`${what} is deprecated and has been removed.`);
-  }
-
-  static #warn(msg: string) {
-    cardNotice(msg);
+    cardNotice(`${what} is deprecated and has been removed.`);
   }
 
   static #logDeprecatedOption(config: LovelaceConfig) {
@@ -419,16 +419,13 @@ class BaseConfigHelper {
       );
     // watermark.low/high used to accept the same bare entity-id-string trap as
     // pre-1.6 max_value (see BaseConfigHelper._migrateWatermarkOptions).
+    // The sibling keys are now part of the side's own shape: one warning each.
     WATERMARK_SIDES.forEach((side) => {
       if (hasLegacyWatermarkValue(config, side))
         BaseConfigHelper.#warnDeprecated(
           `watermark.${side}: <entity id>`,
           `Please migrate to watermark.${side}: { entity: <entity id>, attribute: <optional> }.`,
         );
-    });
-    // Now part of watermark.low/.high's own shape instead of sibling keys -
-    // one combined warning per side is enough.
-    WATERMARK_SIDES.forEach((side) => {
       if (hasLegacyWatermarkMarkKeys(config, side))
         BaseConfigHelper.#warnDeprecated(
           `watermark.${side}_as/${side}_color/disable_${side}`,
@@ -460,19 +457,28 @@ class BaseConfigHelper {
     return this._isDefined ? this._configParsed.isValid && this.#HAError === null : false;
   }
 
-  get _errorMessage(): { content: string; sev: string } {
+  // One wording for the card and the console. HAError carries a ready-made
+  // "a.b" string, the schema a Path array (interpolated raw, it came out
+  // comma-joined).
+  #describeError(errorCode: string | null, path: unknown): { message: string; line: string } {
+    const message = this.#hassProvider.getMessage(errorCode);
+    const flatPath = is.array(path) ? path.join('.') : ((path as string | null | undefined) ?? null);
+    return { message, line: withPath(message, flatPath) };
+  }
+
+  get _errorMessage(): ConfigMessage {
     const errorSrc = this.#HAError ? this.#HAError : this._configParsed;
-    // HAError carries a ready-made "a.b" string, the schema a Path array -
-    // interpolated raw, the array came out comma-joined on the visible alert
-    // while the console (_showConfigErrorConsole) joined it properly.
-    const path = is.array(errorSrc.path) ? errorSrc.path.join('.') : errorSrc.path;
+    const { message, line } = this.#describeError(errorSrc.errorCode, errorSrc.path);
     return {
-      content: `${path}: ${this.#hassProvider.getMessage(errorSrc.errorCode)}`,
+      content: line,
+      // As Tile, a missing entity names itself; any other error keeps HA's own
+      // title.
+      title: this.#HAError?.errorCode === CARD.config.entityNotFoundCode ? message : undefined,
       sev: errorSrc.severity ?? SEV.error,
     };
   }
 
-  get msg(): { content: string; sev: string } | null {
+  get msg(): ConfigMessage | null {
     return this._isDefined && (this._configParsed.errorCode || this.#HAError) ? this._errorMessage : null;
   }
 
@@ -499,60 +505,57 @@ class BaseConfigHelper {
   }
 
   checkConfig() {
-    this._showConfigErrorConsole(); // structure, type...
     this._checkHAEnvironment(); // ha env: entity, attribute ...
+    this._showConfigErrorConsole();
   }
 
+  // The schema's first error, info included (a negotiated value the card does
+  // not block on), else the HA environment's (missing entity, text attribute).
   _showConfigErrorConsole() {
-    if (is.nonEmptyArray(this._configParsed.errors)) {
-      const curError = this._configParsed.errors[0];
-      const msgConsole = `${curError.path.join('.')} : ${this._hassProvider.getMessage(curError.errorCode)}`;
-      if (this.#lastMsgConsole !== msgConsole) {
-        this.#lastMsgConsole = msgConsole;
-        const logMethod = this.#log?.[curError.severity as 'error' | 'warning' | 'info' | 'debug'];
-        logMethod?.(msgConsole);
-        logMethod?.('config: ', this.config);
-      }
-    }
+    const schemaError = is.nonEmptyArray(this._configParsed.errors) ? this._configParsed.errors[0] : null;
+    const error = schemaError ?? this.#HAError;
+    if (!error) return;
+    const msgConsole = this.#describeError(error.errorCode, error.path).line;
+    if (this.#lastMsgConsole === msgConsole) return;
+    this.#lastMsgConsole = msgConsole;
+    const logMethod = this.#log?.[error.severity as 'error' | 'warning' | 'info' | 'debug'];
+    logMethod?.(msgConsole);
+    logMethod?.('config: ', this.config);
   }
 
   _checkHAEnvironment() {
-    const ENTITY_NOT_FOUND = 'entityNotFound';
-    const ATTRIBUTE_NOT_FOUND = 'attributeNotFound';
+    const ENTITY_NOT_FOUND = CARD.config.entityNotFoundCode;
+    const NOT_NUMERIC = ERROR_CODES.invalidTypeNumber.code;
     const resolve = (key: unknown) => (is.nonEmptyString(key) ? this._hassProvider.getEntityStateObj(key) : null);
+    // Only real text is an error (attributeStateOf): a missing attribute is a
+    // state.
+    const notNumeric = (value: unknown) => attributeStateOf(value) === 'invalid';
+    const attributeValue = (entityId: unknown, attribute: unknown) =>
+      is.nonEmptyString(attribute) ? resolve(entityId)?.attributes?.[attribute] : null;
 
-    const entityState = resolve(this.config.entity);
-    // max_value/min_value/watermark.low/watermark.high/alert_when.above/
-    // alert_when.below are all negotiated to the same shape (number |
-    // { entity, attribute } | { jinja }) - the same two checks (entity
-    // exists, attribute exists on it) apply identically to all six, just
-    // against a different config value and error path.
+    // Same checks on every { entity, attribute } value.
     const checkValueConfig = (valueCfg: unknown, entityPath: string, attributePath: string) => {
       const entityId = entityOf(valueCfg as ValueConfig) ?? null;
       const attribute = attributeOf(valueCfg as ValueConfig) ?? null;
-      const state = resolve(entityId);
       return [
-        { condition: is.nonEmptyString(entityId) && !state, path: entityPath, errorCode: ENTITY_NOT_FOUND },
-        {
-          condition: is.nonEmptyString(attribute) && state && !has.own(state.attributes, attribute),
-          path: attributePath,
-          errorCode: ATTRIBUTE_NOT_FOUND,
-        },
+        { condition: is.nonEmptyString(entityId) && !resolve(entityId), path: entityPath, errorCode: ENTITY_NOT_FOUND },
+        { condition: notNumeric(attributeValue(entityId, attribute)), path: attributePath, errorCode: NOT_NUMERIC },
       ];
     };
 
+    // A timer ignores attribute.
+    const { entity } = this.config;
+    const isTimer = isTimerEntity(entity);
     const checks = [
       {
-        condition:
-          is.string(this.config.attribute) && entityState && !has.own(entityState.attributes, this.config.attribute),
+        condition: !isTimer && notNumeric(attributeValue(this.config.entity, this.config.attribute)),
         path: 'attribute',
-        errorCode: ATTRIBUTE_NOT_FOUND,
+        errorCode: NOT_NUMERIC,
       },
       ...checkValueConfig(this.config.max_value, MAX_VALUE_ENTITY_PATH, 'max_value.attribute'),
       ...checkValueConfig(this.config.min_value, MIN_VALUE_ENTITY_PATH, 'min_value.attribute'),
       // watermark.low/.high are unwrapped first (types.watermarkMark: false |
-      // value | { value, as, opacity, color }) - the error path picks the
-      // short or the .value-nested form depending on which one is present.
+      // value | { value, as, opacity, color }): the path follows the form used.
       ...WATERMARK_SIDES.flatMap((side) => {
         const mark = this.config.watermark?.[side];
         const nested = isMarkOverride(mark);
@@ -571,7 +574,9 @@ class BaseConfigHelper {
     ];
 
     const failed = checks.find((c) => c.condition);
-    this.#HAError = failed ? { path: failed.path, errorCode: failed.errorCode, severity: SEV.error } : null;
+    // A missing entity is a warning, as Tile shows it.
+    const severity = failed?.errorCode === ENTITY_NOT_FOUND ? SEV.warning : SEV.error;
+    this.#HAError = failed ? { path: failed.path, errorCode: failed.errorCode, severity } : null;
   }
 
   get _hassProvider(): HassProviderSingleton {
@@ -579,20 +584,11 @@ class BaseConfigHelper {
   }
 
   // Only CardConfigHelper (and its Badge/Feature subclasses) override this -
-  // Template/BadgeTemplate schemas have no state_content key at all, so this
-  // stays the property-not-defined default (undefined), same as before typing.
-  // eslint-disable-next-line class-methods-use-this
-  get stateContent(): string[] | undefined {
-    return undefined;
+  // Template schemas have no state_content key: [] there too.
+  get stateContent(): string[] {
+    return this.config?.state_content ?? [];
   }
 }
 
-export {
-  attributeMappingOf,
-  nativeScaleMaxValue,
-  deprecatedOptionsOf,
-  hasDeprecatedOptions,
-  resolveCenterZero,
-  BaseConfigHelper,
-};
+export { nativeScaleMaxValue, deprecatedOptionsOf, hasDeprecatedOptions, resolveCenterZero, BaseConfigHelper };
 export type { Schema, ActionBag };

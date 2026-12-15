@@ -27,9 +27,8 @@ class ActionHelper {
     this.#log = initLogger(this, 'ActionHelper', this.#debug, ['init']);
   }
 
-  // CF5 - issue (major) resolved - the HA frontend creates <action-handler>
-  // lazily; querySelector could return null and crash if this card loads before
-  // any native card
+  // CF5 - issue (major) resolved - HA creates <action-handler> lazily: null
+  // before any native card has loaded.
   static #getActionHandler(): ActionHandlerElement {
     let handler = document.body.querySelector(HA_CONTEXT.elements.actionHandler) as ActionHandlerElement | null;
     if (!handler) {
@@ -40,16 +39,13 @@ class ActionHelper {
   }
 
   init(config: Config, disableIconTap: boolean) {
-    // Config and options are refreshed on every call (each connectedCallback);
-    // listeners are attached once — see below.
     this.#config = config;
     this.#disableIconTap = disableIconTap;
 
     if (!this.#target) return;
 
-    // CF5 - issue (major) resolved - init() runs on every connectedCallback
-    // (view navigation, edit mode); listeners accumulated and a single tap
-    // dispatched N hass-action events. init is now idempotent.
+    // CF5 - issue (major) resolved - init() runs on every connectedCallback:
+    // listeners attach once, or one tap dispatches N hass-action events.
     if (this.#initialized) return;
     this.#initialized = true;
 

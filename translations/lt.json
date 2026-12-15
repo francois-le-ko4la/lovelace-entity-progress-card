@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Pritaikyta numatytoji reikšmė.",
-      "invalidEnumValue": "Neleidžiama reikšmė.",
-      "invalidNoun": "Negalioja arba netinkamai suformuota: {noun}.",
-      "invalidTheme": "Nežinoma tema.",
-      "invalidType": "Tikėtasis tipas: {type}.",
-      "missingRequiredProperty": "Trūksta privalomos savybės.",
-      "notFound": "Nerasta HA: {noun}.",
+      "appliedDefaultValue": "Pritaikyta numatytoji reikšmė",
+      "entityNotFound": "Esybė nerasta",
+      "invalidEnumValue": "Neleidžiama reikšmė",
+      "invalidFormat": "Negalioja arba netinkamai suformuota",
+      "invalidTheme": "Nežinoma tema",
+      "invalidType": "Tikėtasis tipas: {type}",
+      "missingRequiredProperty": "Trūksta privalomos savybės",
       "words": {
-        "nouns": {
-          "action_object": "veiksmo objektas",
-          "attribute": "atributas",
-          "entity": "esybė",
-          "entity_id": "esybės ID",
-          "state_content": "būsenos turinys"
-        },
         "types": {
           "array": "masyvas",
           "boolean": "loginė reikšmė",

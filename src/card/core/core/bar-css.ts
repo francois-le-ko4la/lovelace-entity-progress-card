@@ -1,14 +1,7 @@
 import { CARD } from '../../../utils/parameters.js';
 import { type ViewCore } from '../../view/core.js';
 import { type DOMHelper, type CacheValue } from '../../dom/dom-helpers.js';
-
-// ViewBase.divergingBarStack's return shape (see view/base.ts).
-type DivergingGradients = {
-  posGradient: string | null;
-  negGradient: string | null;
-  posSize: number;
-  negSize: number;
-};
+import { type DivergingGradients } from '../../color/diverging-gradient.js';
 
 type BarCssHost = { view: ViewCore; dom: DOMHelper };
 
@@ -24,11 +17,17 @@ type ProgressCssOptions = {
 const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowRoot }) => {
   const active = view.isSegmented;
   const count = view.config.bar_segments as number;
-  const isCenterZero = Boolean(view.config.center_zero);
-  const rounded = active ? Math.round(count) : 0;
+  const { isCenterZero } = view;
   // .bar-segmented only resets .bar's radius and hides .inner (styles.ts).
   dom.toggleClass(CARD.htmlStructure.card.element, 'bar-segmented', active);
   if (!active) return;
+  const rounded = Math.round(count);
+  const make = (spec: { element: string; class: string; extraAttr?: Record<string, unknown> }) => {
+    const node = document.createElement(spec.element);
+    node.className = spec.class;
+    Object.entries(spec.extraAttr ?? {}).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    return node;
+  };
   const containerSpec = CARD.htmlStructure.elements.progressBar.segments;
   // center_zero: one N-cell row per arm (.bar-half); --bar-segments stays on
   // .bar, the one ancestor a mark and every cell share.
@@ -41,15 +40,9 @@ const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowR
     bar.style.setProperty('--bar-segments', String(rounded));
     const targets = isCenterZero ? Array.from(bar.querySelectorAll(`.${CSS.escape(halfSpec.class)}`)) : [bar];
     targets.forEach((target) => {
-      const container = document.createElement(containerSpec.element);
-      container.className = containerSpec.class;
-      Object.entries(containerSpec.extraAttr ?? {}).forEach(([key, value]) =>
-        container.setAttribute(key, String(value)),
-      );
+      const container = make(containerSpec);
       for (let i = 0; i < rounded; i += 1) {
-        const cell = document.createElement(cellSpec.element);
-        cell.className = cellSpec.class;
-        Object.entries(cellSpec.extraAttr ?? {}).forEach(([key, value]) => cell.setAttribute(key, String(value)));
+        const cell = make(cellSpec);
         cell.style.setProperty('--segment-index', String(i));
         container.appendChild(cell);
       }
@@ -60,7 +53,7 @@ const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowR
   });
 };
 
-// bar_stack + center_zero: per-arm gradients/sizes (divergingBarStack),
+// bar_stack + center_zero: per-arm gradients/sizes (divergingGradient),
 // removed when not applicable - setStyle() never unsets on its own.
 const applyDivergingBarStackCSS = (dom: DOMHelper, cardKey: string, diverging: DivergingGradients | null) => {
   const pb = CARD.style.dynamic.progressBar;
@@ -111,4 +104,4 @@ const applyProgressCSS = (
 };
 
 export { buildSegmentCells, applyProgressCSS };
-export type { DivergingGradients, ProgressCssOptions };
+export type { ProgressCssOptions };

@@ -13,9 +13,7 @@ const STATES_CSS = css`
   position: absolute;
   z-index: 2;
   top: var(--badge-offset);
-  right: var(--badge-offset);
   inset-inline-end: var(--badge-offset);
-  inset-inline-start: initial;
   width: var(--badge-size);
   height: var(--badge-size);
   border-radius: 50%;

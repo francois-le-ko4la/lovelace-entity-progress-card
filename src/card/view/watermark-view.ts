@@ -73,13 +73,15 @@ export class WatermarkView {
     return boundUsable(this.#bounds[side]) && this.#deps.jinjaState.failure(JINJA_PATH[side]) === null;
   }
 
+  get isSet(): boolean {
+    return this.#deps.config() !== undefined;
+  }
+
   get resolved(): ResolvedWatermark | null {
     const watermark = this.#deps.config();
     if (!watermark) return null;
     const { jinjaState } = this.#deps;
     const toPos = this.#deps.toPos();
-    // type/opacity carry no schema default (see WatermarkConfig) - applied
-    // here from SCHEMA_DEFAULTS.watermark instead.
     const globalType = watermark.type ?? SCHEMA_DEFAULTS.watermark.type;
     const globalOpacity = watermark.opacity ?? SCHEMA_DEFAULTS.watermark.opacity;
     const field = (side: WatermarkSide, name: MarkField) =>

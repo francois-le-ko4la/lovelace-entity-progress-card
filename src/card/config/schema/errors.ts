@@ -79,13 +79,12 @@ const ERROR_CODES = {
   invalidTypeArray: { code: 'invalidTypeArray', severity: SEV.error },
   invalidTypeObject: { code: 'invalidTypeObject', severity: SEV.error },
   invalidEnumValue: { code: 'invalidEnumValue', severity: SEV.error },
-  invalidEntityId: { code: 'invalidEntityId', severity: SEV.error },
+  // An entity ID, an action object, a state_content item: the path names which.
+  invalidFormat: { code: 'invalidFormat', severity: SEV.error },
   // Read through invalidType's template (HassProviderSingleton#getMessage):
   // the suffix names the word under card.msg.words.types.
   invalidTypePositiveInteger: { code: 'invalidTypePositiveInteger', severity: SEV.error },
-  invalidActionObject: { code: 'invalidActionObject', severity: SEV.error },
   invalidTheme: { code: 'invalidTheme', severity: SEV.info },
-  invalidStateContent: { code: 'invalidStateContent', severity: SEV.error },
   appliedDefaultValue: { code: 'appliedDefaultValue', severity: SEV.info },
 };
 

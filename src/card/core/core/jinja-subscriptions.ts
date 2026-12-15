@@ -2,7 +2,8 @@ import { is, jinjaKind } from '../../../utils/common-checks.js';
 import { HA_CONTEXT, CARD } from '../../../utils/parameters.js';
 import type { HomeAssistant } from '../../../utils/hass-provider.js';
 import type { LoggerInstance } from '../../../utils/log.js';
-import type { Config } from '../../../utils/types.js';
+import type { ViewCore } from '../../view/core.js';
+import type { ViewBase } from '../../view/base.js';
 import type { ResourceManager } from '../../dom/dom-helpers.js';
 import { markInner, type WatermarkMark } from '../../config/schema.js';
 
@@ -19,11 +20,9 @@ interface JinjaSubscriptionsHost {
   isConnected: () => boolean;
   log: () => LoggerInstance | null;
   ensureResourceManager: () => void;
-  config: () => Config;
+  view: () => Pick<ViewCore<ViewBase>, 'config' | 'entityView'>;
   handlers: (content?: unknown) => Record<string, () => void>;
   canProcess: () => boolean;
-  entityFault: () => boolean;
-  context: () => { entity?: string };
   onFailure: (key: string, message: string) => void;
   report: (message: string, detail?: unknown) => void;
 }
@@ -43,8 +42,9 @@ class JinjaSubscriptions {
     this.#host = host;
   }
 
-  get keys(): string[] {
-    return [...this.#templateSignatures.keys()];
+  get #context(): { entity?: string } {
+    const entity = this.#host.view()?.config?.entity;
+    return entity ? { entity } : {};
   }
 
   // Most Jinja options are flat strings; min_value and watermark.low/.high use
@@ -52,7 +52,7 @@ class JinjaSubscriptions {
   get validFields(): Record<string, string> {
     const host = this.#host;
     const rawValueFor = (key: string) => {
-      const config = host.config();
+      const config = host.view().config;
       const raw = key.includes('.')
         ? key
             .split('.')
@@ -67,7 +67,7 @@ class JinjaSubscriptions {
         .map((key) => [key, rawValueFor(key)])
         .filter(([, value]) => is.nonEmptyString(value)),
     );
-    host.log()?.debug('validJinjaFields: ', { handler: handlers, config: host.config(), result });
+    host.log()?.debug('validJinjaFields: ', { handler: handlers, config: host.view().config, result });
     return result;
   }
 
@@ -83,30 +83,32 @@ class JinjaSubscriptions {
 
     host.resourceManager()?.throttleDebounce(
       () => {
+        if (!host.canProcess()) return;
         const templates = this.validFields;
         this.#cleanupOrphans(templates);
-        for (const [key, template] of Object.entries(this.#renderable(templates))) {
-          if (is.nonEmptyString(template)) this.subscribe(key, template);
-        }
+        this.#subscribeAll(templates, false);
       },
       300,
       'jinjaProcess',
     );
   }
 
-  #renderable(templates: Record<string, string>): Record<string, string> {
-    if (!this.#host.entityFault()) return templates;
-    return Object.fromEntries(Object.entries(templates).filter(([key]) => FAULT_PROOF_FIELDS.has(key)));
+  #subscribeAll(templates: Record<string, string>, force: boolean) {
+    const view = this.#host.view();
+    const faulty = Boolean(view.config?.entity && view.entityView?.status.fault);
+    for (const [key, template] of Object.entries(templates)) {
+      if (!faulty || FAULT_PROOF_FIELDS.has(key)) this.#subscribe(key, template, force);
+    }
   }
 
   // CF5 - issue (perf) resolved - a field removed from the config kept pushing
   // into a DOM that no longer expects it until disconnect.
   #cleanupOrphans(templates: Record<string, string>) {
-    for (const subscriptionKey of this.keys) {
+    for (const subscriptionKey of [...this.#templateSignatures.keys()]) {
       const key = subscriptionKey.slice('template-'.length);
       if (!is.nonEmptyString(templates[key])) {
         this.#host.resourceManager()?.remove(subscriptionKey);
-        this.forget(subscriptionKey);
+        this.#templateSignatures.delete(subscriptionKey);
       }
     }
   }
@@ -114,7 +116,7 @@ class JinjaSubscriptions {
   #onMessage(key: string, msg: JinjaMessage) {
     if (is.nullish(msg.error)) {
       this.#lastAnswers.set(key, { result: msg.result, at: Date.now() });
-      this.render(key, msg.result);
+      this.#render(key, msg.result);
     } else {
       this.#fail(key, String(msg.error));
     }
@@ -144,9 +146,9 @@ class JinjaSubscriptions {
 
   // A multi-step script can push one intermediate result per entity change
   // (issue #135): debounced per key, the last push wins.
-  render(key: string, content: unknown) {
+  #render(key: string, content: unknown) {
     const host = this.#host;
-    host.log()?.debug('📎 HACore._renderJinja():', { key, content });
+    host.log()?.debug('📎 JinjaSubscriptions.render():', { key, content });
     host.resourceManager()?.setTimeout(() => this.#apply(key, content), 80, `jinja-render-${key}`);
   }
 
@@ -169,21 +171,13 @@ class JinjaSubscriptions {
   // Forces a fresh subscription per field: a now()/utcnow() template does not
   // re-evaluate by itself between HA's pushes.
   resubscribeAll() {
-    for (const [key, template] of Object.entries(this.#renderable(this.validFields))) {
-      if (is.nonEmptyString(template)) this.subscribe(key, template, true);
-    }
+    if (!this.#host.canProcess()) return;
+    this.#subscribeAll(this.validFields, true);
   }
 
   get watching(): boolean {
     const resourceManager = this.#host.resourceManager();
     return Boolean(resourceManager?.has(CARD.network.disconnected) && resourceManager?.has(CARD.network.ready));
-  }
-
-  unwatch() {
-    const resourceManager = this.#host.resourceManager();
-    if (!resourceManager) return;
-    resourceManager.remove(CARD.network.disconnected);
-    resourceManager.remove(CARD.network.ready);
   }
 
   watch() {
@@ -193,7 +187,8 @@ class JinjaSubscriptions {
     // #87: conditionally hiding/re-showing the card (visibility + an
     // input_text helper) could leave resourceManager or hass momentarily null.
     if (!resourceManager || !hass) return;
-    this.unwatch();
+    resourceManager.remove(CARD.network.disconnected);
+    resourceManager.remove(CARD.network.ready);
     resourceManager.addEventListener(
       hass.connection,
       'disconnected',
@@ -223,8 +218,11 @@ class JinjaSubscriptions {
     );
   }
 
-  forget(subscriptionKey: string) {
-    this.#templateSignatures.delete(subscriptionKey);
+  unsubscribeAll() {
+    for (const key of [...this.#templateSignatures.keys()]) {
+      this.#host.resourceManager()?.remove(key);
+      this.#templateSignatures.delete(key);
+    }
   }
 
   // A new config empties the views' pushed state: subscribe again so HA sends
@@ -246,99 +244,108 @@ class JinjaSubscriptions {
     return code === 'template_error' && !String(message ?? '').includes('Exceeded maximum execution time');
   }
 
-  async subscribe(key: string, template: string, force = false) {
-    const host = this.#host;
-    const log = host.log();
-    log?.debug('📎 JinjaSubscriptions.subscribe:', { key, template });
+  async #subscribe(key: string, template: string, force: boolean) {
+    this.#host.log()?.debug('📎 JinjaSubscriptions.subscribe:', { key, template });
     const subscriptionKey = `template-${key}`;
+    const hass = this.#ready(key);
+    if (!hass) return;
 
-    const hass = host.hass();
-    if (!hass?.connection?.connected) {
-      log?.debug(`[Template ${key}] WebSocket not connected, skipping subscription.`);
-      return;
-    }
-    log?.debug('network ok...');
-
-    if (!host.resourceManager()) {
-      log?.debug(`[Template ${key}] ResourceManager is null, skipping subscription.`);
-      return;
-    }
-
-    // CF5 - issue (perf) resolved - skip an identical live or in-flight one;
-    // reserving the signature before the await also avoids a duplicate.
-    // `force` (_onAutoRefreshTick) bypasses it on purpose: a now() template
-    // does not re-push by itself (issue #127).
-    const signature = `${template}\u0000${host.context().entity ?? ''}`;
-    if (!force && this.#templateSignatures.get(subscriptionKey) === signature) {
-      log?.debug(`[Template ${key}] Identical subscription live or in-flight, skipping.`);
-      return;
-    }
-    // HA already refused this exact template: editing it changes the signature
-    // and lifts the block.
-    if (this.#failedSignatures.get(subscriptionKey) === signature) {
-      log?.debug(`[Template ${key}] Rejected by HA and unchanged since, skipping.`);
-      return;
-    }
-    // An unclosed delimiter can only be refused: recorded like an HA rejection.
-    if (jinjaKind(template) === 'malformed') {
-      this.#failedSignatures.set(subscriptionKey, signature);
-      this.#fail(key, 'unclosed delimiter');
-      host.report(
-        `${key}: the Jinja template has an unclosed delimiter and was not sent to Home Assistant. ` +
-          'Please close it ({{ ... }}, {% ... %} or {# ... #}). This field stays empty until the template changes.',
-        template,
-      );
-      return;
-    }
+    const signature = `${template}\u0000${this.#context.entity ?? ''}`;
+    if (this.#skip(key, subscriptionKey, template, signature, force)) return;
     this.#templateSignatures.set(subscriptionKey, signature);
 
     try {
-      log?.debug('key:', key);
-      log?.debug('template:', template);
-
       const unsub = await hass.connection.subscribeMessage(
         (msg: unknown) => this.#onMessage(key, msg as JinjaMessage),
         {
           type: HA_CONTEXT.ws.renderTemplate,
           template,
-          variables: host.context(),
+          variables: this.#context,
         },
       );
-
-      if (this.#templateSignatures.get(subscriptionKey) !== signature) {
-        // A newer subscription attempt superseded this one while we awaited.
-        unsub();
-        return;
-      }
-      const resourceManager = host.resourceManager();
-      if (!resourceManager) {
-        log?.debug(`[Template ${key}] ResourceManager became null during subscription, cleaning up.`);
-        unsub();
-        this.#templateSignatures.delete(subscriptionKey);
-        return;
-      } else if (!host.isConnected()) {
-        unsub();
-        this.#templateSignatures.delete(subscriptionKey);
-        return;
-      } else {
-        resourceManager.remove(subscriptionKey);
-        resourceManager.addSubscription(unsub, subscriptionKey);
-      }
+      this.#hold(subscriptionKey, signature, unsub);
     } catch (error) {
-      // Allow a retry on the next processing cycle.
-      if (this.#templateSignatures.get(subscriptionKey) === signature) this.#templateSignatures.delete(subscriptionKey);
-      // Only a template-level rejection is deterministic; a transport failure
-      // must stay retryable, or a valid template dies for the session.
-      if (JinjaSubscriptions.#isTemplateError(error)) {
-        this.#failedSignatures.set(subscriptionKey, signature);
-        this.#fail(key, (error as { message?: string })?.message ?? String(error));
-      }
-      host.report(
-        `${key}: Home Assistant rejected the Jinja template (${(error as { message?: string })?.message ?? error}). ` +
-          'Please check its syntax. This field stays empty until the template changes.',
-        error,
-      );
+      this.#rejected(key, subscriptionKey, signature, error);
     }
+  }
+
+  // A live WebSocket and a ResourceManager to track the subscription in.
+  #ready(key: string): HomeAssistant | null {
+    const log = this.#host.log();
+    const hass = this.#host.hass();
+    if (!hass?.connection?.connected) {
+      log?.debug(`[Template ${key}] WebSocket not connected, skipping subscription.`);
+      return null;
+    }
+    if (!this.#host.resourceManager()) {
+      log?.debug(`[Template ${key}] ResourceManager is null, skipping subscription.`);
+      return null;
+    }
+    return hass;
+  }
+
+  #skip(key: string, subscriptionKey: string, template: string, signature: string, force: boolean): boolean {
+    const log = this.#host.log();
+    // CF5 - issue (perf) resolved - skip an identical live or in-flight one;
+    // reserving the signature before the await also avoids a duplicate.
+    // `force` (_onAutoRefreshTick) bypasses it on purpose: a now() template
+    // does not re-push by itself (issue #127).
+    if (!force && this.#templateSignatures.get(subscriptionKey) === signature) {
+      log?.debug(`[Template ${key}] Identical subscription live or in-flight, skipping.`);
+      return true;
+    }
+    // HA already refused this exact template: editing it changes the signature
+    // and lifts the block.
+    if (this.#failedSignatures.get(subscriptionKey) === signature) {
+      log?.debug(`[Template ${key}] Rejected by HA and unchanged since, skipping.`);
+      return true;
+    }
+    // An unclosed delimiter can only be refused: recorded like an HA rejection.
+    if (jinjaKind(template) === 'malformed') {
+      this.#failedSignatures.set(subscriptionKey, signature);
+      this.#fail(key, 'unclosed delimiter');
+      this.#host.report(
+        `${key}: the Jinja template has an unclosed delimiter and was not sent to Home Assistant. ` +
+          'Please close it ({{ ... }}, {% ... %} or {# ... #}). This field stays empty until the template changes.',
+        template,
+      );
+      return true;
+    }
+    return false;
+  }
+
+  #hold(subscriptionKey: string, signature: string, unsub: () => void) {
+    if (this.#templateSignatures.get(subscriptionKey) !== signature) {
+      // A newer subscription attempt superseded this one while we awaited.
+      unsub();
+      return;
+    }
+    // The card went away while we awaited: nothing to hold it for.
+    const resourceManager = this.#host.resourceManager();
+    if (!resourceManager || !this.#host.isConnected()) {
+      unsub();
+      this.#templateSignatures.delete(subscriptionKey);
+      return;
+    }
+    resourceManager.remove(subscriptionKey);
+    resourceManager.addSubscription(unsub, subscriptionKey);
+  }
+
+  #rejected(key: string, subscriptionKey: string, signature: string, error: unknown) {
+    const message = (error as { message?: string })?.message ?? String(error);
+    // Allow a retry on the next processing cycle.
+    if (this.#templateSignatures.get(subscriptionKey) === signature) this.#templateSignatures.delete(subscriptionKey);
+    // Only a template-level rejection is deterministic; a transport failure
+    // must stay retryable, or a valid template dies for the session.
+    if (JinjaSubscriptions.#isTemplateError(error)) {
+      this.#failedSignatures.set(subscriptionKey, signature);
+      this.#fail(key, message);
+    }
+    this.#host.report(
+      `${key}: Home Assistant rejected the Jinja template (${message}). ` +
+        'Please check its syntax. This field stays empty until the template changes.',
+      error,
+    );
   }
 }
 

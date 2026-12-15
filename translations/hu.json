@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Alapértelmezett érték alkalmazva.",
-      "invalidEnumValue": "Nem engedélyezett érték.",
-      "invalidNoun": "Érvénytelen vagy hibás: {noun}.",
-      "invalidTheme": "Ismeretlen téma.",
-      "invalidType": "Várt típus: {type}.",
-      "missingRequiredProperty": "Kötelező tulajdonság hiányzik.",
-      "notFound": "Nem található a HA-ban: {noun}.",
+      "appliedDefaultValue": "Alapértelmezett érték alkalmazva",
+      "entityNotFound": "Az entitás nem található",
+      "invalidEnumValue": "Nem engedélyezett érték",
+      "invalidFormat": "Érvénytelen vagy hibás",
+      "invalidTheme": "Ismeretlen téma",
+      "invalidType": "Várt típus: {type}",
+      "missingRequiredProperty": "Kötelező tulajdonság hiányzik",
       "words": {
-        "nouns": {
-          "action_object": "művelet objektum",
-          "attribute": "attribútum",
-          "entity": "entitás",
-          "entity_id": "entitásazonosító",
-          "state_content": "állapot tartalma"
-        },
         "types": {
           "array": "tömb",
           "boolean": "logikai",

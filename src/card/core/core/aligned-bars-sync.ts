@@ -1,7 +1,7 @@
 import { CARD } from '../../../utils/parameters.js';
 import { is } from '../../../utils/common-checks.js';
 import { type ViewCore } from '../../view/core.js';
-import { HAS_EFFECT, contentOrderKey } from '../../config/schema.js';
+import { HAS_EFFECT } from '../../config/schema.js';
 import { type ResourceManager, type DOMHelper } from '../../dom/dom-helpers.js';
 import { joinAlignedRows } from '../../dom/aligned-bars.js';
 
@@ -10,13 +10,14 @@ const ALIGNED_BARS_ID = 'alignedBars';
 type AlignedBarsHost = {
   element: HTMLElement;
   shadow: ShadowRoot;
-  config: ViewCore['config'];
+  view: ViewCore;
   resourceManager: ResourceManager;
   dom: DOMHelper;
 };
 
 // Rebuilt with every render: the text it watches is a new one each time.
-const syncAlignedBars = ({ element, shadow, config, resourceManager, dom }: AlignedBarsHost) => {
+const syncAlignedBars = ({ element, shadow, view, resourceManager, dom }: AlignedBarsHost) => {
+  const { config, isContentOrdered: ordered } = view;
   // A name gathers every card carrying it; true, the rows of one Multi - a
   // row is told it is one by the wrapper it sits in.
   const inMulti = element.parentElement?.classList.contains(CARD.style.dynamic.multiItem);
@@ -26,7 +27,6 @@ const syncAlignedBars = ({ element, shadow, config, resourceManager, dom }: Alig
   const { infoRow: rowText, contentLine, contentGroup } = CARD.htmlStructure.sections;
   const { secondaryInfoWrapper: valueText } = CARD.htmlStructure.elements;
   // Ordered, the column is the text block before the bar: none when it leads.
-  const ordered = contentOrderKey(config) !== undefined;
   const columnSelector =
     (ordered && `.${contentLine.class}.with-bar > .${contentGroup.class}:first-child`) ||
     `.${singleLine ? rowText.class : valueText.class}`;

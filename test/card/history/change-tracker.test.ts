@@ -25,7 +25,7 @@ const trackerOn = (hass: HomeAssistant, watched: string[], sameDeviceOf: string[
   const tracker = new ChangeTracker();
   for (const entityId of watched) tracker.watchEntity(entityId);
   for (const entityId of sameDeviceOf) tracker.watchSameDevice(entityId);
-  tracker.hassState = hass; // a first hass always counts as a change
+  tracker.update(hass); // a first hass always counts as a change
   return tracker;
 };
 
@@ -49,41 +49,35 @@ describe('ChangeTracker - what counts as a change', () => {
   // state change of the whole install.
   test('an unrelated entity changing is not a change, without a display_precision', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY]);
-    tracker.hassState = withState(INITIAL, OTHER_ENTITY, '21');
-    assert.equal(tracker.isUpdated, false);
+    assert.equal(tracker.update(withState(INITIAL, OTHER_ENTITY, '21')), false);
   });
 
   test('the watched entity changing is a change', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY]);
-    tracker.hassState = withState(INITIAL, CARD_ENTITY, '11');
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(withState(INITIAL, CARD_ENTITY, '11')), true);
   });
 
   test('a display_precision set in the registry is a change', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY]);
     const withPrecision = { ...REGISTRY, [CARD_ENTITY]: { device_id: WASHER_DEVICE, display_precision: 2 } };
-    tracker.hassState = makeHass(INITIAL.states, withPrecision);
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(makeHass(INITIAL.states, withPrecision)), true);
   });
 
   test('the watched entity moved to another area is a change', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY]);
     const moved = { ...REGISTRY, [CARD_ENTITY]: { device_id: WASHER_DEVICE, area_id: 'laundry' } };
-    tracker.hassState = makeHass(INITIAL.states, moved);
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(makeHass(INITIAL.states, moved)), true);
   });
 
   test('a registry edit on an unrelated entity is not a change', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY]);
     const edited = { ...REGISTRY, [OTHER_ENTITY]: { area_id: 'garden' } };
-    tracker.hassState = makeHass(INITIAL.states, edited);
-    assert.equal(tracker.isUpdated, false);
+    assert.equal(tracker.update(makeHass(INITIAL.states, edited)), false);
   });
 
   test('a missing entity is one change when it goes, not one per update after', () => {
     const tracker = trackerOn(INITIAL, [MISSING_ENTITY]);
-    tracker.hassState = withState(INITIAL, OTHER_ENTITY, '21');
-    assert.equal(tracker.isUpdated, false);
+    assert.equal(tracker.update(withState(INITIAL, OTHER_ENTITY, '21')), false);
   });
 });
 
@@ -106,59 +100,50 @@ describe('ChangeTracker - what hass carries besides states', () => {
 
   test('the same language, format and registries on a new hass are not a change', () => {
     const tracker = trackerOn(withContext({}), [CARD_ENTITY]);
-    tracker.hassState = withState(withContext({}), OTHER_ENTITY, '21');
-    assert.equal(tracker.isUpdated, false);
+    assert.equal(tracker.update(withState(withContext({}), OTHER_ENTITY, '21')), false);
   });
 
   test('a language change is a change', () => {
     const tracker = trackerOn(withContext({}), [CARD_ENTITY]);
-    tracker.hassState = withContext({ language: 'de' });
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(withContext({ language: 'de' })), true);
   });
 
   test("Home Assistant's formatters, swapped once its translations load, are a change", () => {
     const tracker = trackerOn(withContext({}), [CARD_ENTITY]);
-    tracker.hassState = withContext({ formatEntityState: () => 'Indisponible' });
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(withContext({ formatEntityState: () => 'Indisponible' })), true);
   });
 
   test('a new core config - the unit system a climate reads - is a change', () => {
     const tracker = trackerOn(withContext({}), [CARD_ENTITY]);
-    tracker.hassState = withContext({ config: { unit_system: { temperature: '°F' } } });
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(withContext({ config: { unit_system: { temperature: '°F' } } })), true);
   });
 
   test('a replaced device registry is a change', () => {
     const tracker = trackerOn(withContext({}), [CARD_ENTITY]);
-    tracker.hassState = withContext({ devices: { washer: { name_by_user: 'Lave-linge' } } });
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(withContext({ devices: { washer: { name_by_user: 'Lave-linge' } } })), true);
   });
 });
 
 describe('ChangeTracker - entities on the card own device', () => {
   test('a status entity on the same device is ignored by default', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY]);
-    tracker.hassState = withState(INITIAL, STATUS_ENTITY, 'run');
-    assert.equal(tracker.isUpdated, false);
+    assert.equal(tracker.update(withState(INITIAL, STATUS_ENTITY, 'run')), false);
   });
 
   test('watchSameDevice makes that status entity a change', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY], [CARD_ENTITY]);
-    tracker.hassState = withState(INITIAL, STATUS_ENTITY, 'run');
-    assert.equal(tracker.isUpdated, true);
+    assert.equal(tracker.update(withState(INITIAL, STATUS_ENTITY, 'run')), true);
   });
 
   test('watchSameDevice still ignores entities of other devices', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY], [CARD_ENTITY]);
-    tracker.hassState = withState(INITIAL, OTHER_ENTITY, '21');
-    assert.equal(tracker.isUpdated, false);
+    assert.equal(tracker.update(withState(INITIAL, OTHER_ENTITY, '21')), false);
   });
 
   test('resetWatchedEntities drops the same-device watch too', () => {
     const tracker = trackerOn(INITIAL, [CARD_ENTITY], [CARD_ENTITY]);
     tracker.resetWatchedEntities();
     tracker.watchEntity(CARD_ENTITY);
-    tracker.hassState = withState(INITIAL, STATUS_ENTITY, 'run');
-    assert.equal(tracker.isUpdated, false);
+    assert.equal(tracker.update(withState(INITIAL, STATUS_ENTITY, 'run')), false);
   });
 });

@@ -57,8 +57,28 @@ candidate safely before it becomes stable.
 - **[`state_content`][state_content]** skips an item with no value.  
   ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
 
+#### Errors shown as on the Tile card
+
+- A missing entity replaces the card with Home Assistant's warning, as Tile
+  does; badges show Home Assistant's own missing-entity badge.
+- Configuration errors show Home Assistant's own title; the detail appears in
+  edit mode.
+- Error messages name the option first and use Home Assistant's wording:
+  `decimal · Expected type: positive integer`, `Entity not found`.
+- A missing [`attribute`][attribute] (a device turned off) no longer breaks the
+  card: it shows the entity's state, as on Tile.
+- An [`attribute`][attribute] holding text (not a number) is a configuration
+  error; `unknown`, `none` or an empty value count as missing.
+- A missing [`watermark`][watermark] or [`alert_when`][alert_when] attribute
+  only drops its mark or threshold.
+- Configuration errors are also logged in the browser console.
+
 ### 🐛 Fixes
 
+- A card showing a message for a missing entity comes back by itself once the
+  entity exists, instead of waiting for a config change.
+- Cards have rounded corners again on Home Assistant releases before 2025
+  (square since 1.5.2).
 - **[`bar_color_mode`][bar_color_mode] `rainbow_full`**: an `unknown` or
   `unavailable` entity shows an empty track instead of no bar at all.
 - **[`min_value`][min_value] / [`max_value`][max_value]** read from an
@@ -70,6 +90,13 @@ candidate safely before it becomes stable.
   `text_shadow` deprecation warnings for every row when neither is set.  
   ➡️ Multi-card logs disable_unit / text_shadow deprecation warnings even when
   omitted #157 (@house2001)
+- **[`center_zero`][center_zero]** with [`bar_orientation`][bar_orientation]
+  `down`: the zero mark sits at the middle of the bar instead of its top.
+- **[`bar_effect`][bar_effect] `wave`** with [`center_zero`][center_zero]: no
+  longer fills only the positive half with water; the effect is off there and
+  the editor no longer offers it.
+- **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
+  `threshold` applies at once, instead of waiting for an entity change.
 
 ### 📚 Documentation
 
@@ -81,6 +108,96 @@ candidate safely before it becomes stable.
   while a pump is off.
 - Configuration: what the card shows and renders while the entity is `unknown`
   or `unavailable`.
+- Troubleshooting: the new message format and the warning card.
+- Configuration: what the card shows when an [`attribute`][attribute] is missing
+  (a device turned off), and how [`bar_stack`][bar_stack] treats it.
+- Troubleshooting: Home Assistant's `Configuration error` card and a missing
+  attribute.
+- Troubleshooting: every message type in one table, and a `value_template` for
+  an attribute with a decimal comma (`12,5`).
+
+### 🧹 Under the hood
+
+- View, editor and stylesheet code reorganised and de-duplicated; no visible
+  change.
+
+## 1.6.5-rc5
+
+### 🔧 Improvements
+
+#### Errors shown as on the Tile card
+
+- A missing entity (the card's own, `min_value` or `max_value`) replaces the
+  card with Home Assistant's warning card (`hui-warning`), as Tile does.
+  Configuration errors use `hui-error-card`; `ha-alert` stays while neither is
+  loaded. Badges, Multi rows and features keep drawing the entity.
+- Configuration errors (`hui-error-card`) read as on a broken card: Home
+  Assistant's `Configuration error` title, the detail shown in edit mode only,
+  where the card grows to fit it. A missing `min_value`/`max_value` entity is
+  titled `Entity not found`, in orange.
+- Messages name the option first and drop the final period:
+  `decimal · Expected type: positive integer`. A missing entity reads
+  `Entity not found` (Home Assistant's own wording).
+- A missing **[`attribute`][attribute]** is no longer an error, as on Tile: the
+  card shows the entity's state (`Off`) with an empty bar; a `min_value` or
+  `max_value` attribute counts as unavailable.
+- An **[`attribute`][attribute]** holding text (not a number) is a configuration
+  error: `attribute · Expected type: number`. `unknown`, `none`, `n/a` or an
+  empty value count as missing.
+- A missing [`watermark`][watermark] or [`alert_when`][alert_when] attribute
+  only drops its mark or threshold; the card keeps drawing.
+- Configuration errors are also logged in the browser console.
+- A malformed entity ID, action or `state_content` item reads
+  `<option> · Invalid or malformed`.
+- **Badge**: a missing entity looks like Home Assistant's entity badge: a red
+  `mdi:alert-circle`, the entity ID as name, `Entity not found`, no bar.
+
+### 🐛 Fixes
+
+- A card showing a message for a missing entity comes back by itself once the
+  entity exists (HA starting, integration reloaded), instead of waiting for a
+  config change.
+- Rounded corners on Home Assistant releases without `--ha-border-radius-lg`
+  (2024.12 and earlier): the card and bar radius fall back to 12px, like
+  `ha-card`, instead of 0 (regression since 1.5.2).
+- **[`center_zero`][center_zero]** with [`bar_orientation`][bar_orientation]
+  `down`: the zero mark sits at the middle of the bar instead of its top.
+- **[`bar_effect`][bar_effect] `wave` / `boil`** with
+  [`center_zero`][center_zero]: no longer fill only the positive half with
+  water; the effect is off there and the editor hides both chips.
+- **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
+  `threshold` applies at once, keeping the samples already collected, instead of
+  waiting for an entity change.
+
+### 📚 Documentation
+
+- Troubleshooting: the new message format and the warning card.
+- Configuration: what the card shows when an [`attribute`][attribute] is missing
+  (a device turned off), and how [`bar_stack`][bar_stack] treats it.
+- Troubleshooting: Home Assistant's `Configuration error` card and a missing
+  attribute.
+- Troubleshooting: every message type in one table, and a `value_template` for
+  an attribute with a decimal comma (`12,5`).
+
+### 🧹 Under the hood
+
+- View split into owned parts (alert, trend, grid, status, range, progress,
+  peak, watermark, icon animation) instead of one flat getter list.
+- Per-entity facts (timer, duration, missing, battery charging, washing machine)
+  read from `EntityHelper`, battery scan cached per `hass` update.
+- Card and editor share the same schema rules (`hasBarStack`,
+  `isVerticalLayout`, `hasStraightBar`).
+- Editor: one event helper, list editors share their DOM and dispatch, field and
+  action lists generated; editor bundle 99.2 KB → 96.6 KB.
+- Stylesheet: duplicated selectors grouped with `:is()`, dead declarations and
+  unused variables removed.
+- Bar colors, Jinja subscriptions and change tracking read one view object
+  instead of a list of relays; history samples share one type.
+- One gradient API for every card type, one trend entry point per sample source,
+  Jinja subscription split into named steps.
+- Unused getters, setters and helpers removed across colors, themes, resources,
+  status label and Home Assistant access; card bundle 374.5 KB → 364.4 KB.
+- Source: 26,510 → 25,381 lines.
 
 ## 1.6.5-rc4
 

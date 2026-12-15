@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Nilai default diterapkan.",
-      "invalidEnumValue": "Nilai tidak diizinkan.",
-      "invalidNoun": "Tidak valid atau salah format: {noun}.",
-      "invalidTheme": "Tema tidak dikenal.",
-      "invalidType": "Tipe yang diharapkan: {type}.",
-      "missingRequiredProperty": "Properti wajib tidak ada.",
-      "notFound": "Tidak ditemukan di HA: {noun}.",
+      "appliedDefaultValue": "Nilai default diterapkan",
+      "entityNotFound": "Entitas tidak ditemukan",
+      "invalidEnumValue": "Nilai tidak diizinkan",
+      "invalidFormat": "Tidak valid atau salah format",
+      "invalidTheme": "Tema tidak dikenal",
+      "invalidType": "Tipe yang diharapkan: {type}",
+      "missingRequiredProperty": "Properti wajib tidak ada",
       "words": {
-        "nouns": {
-          "action_object": "objek aksi",
-          "attribute": "atribut",
-          "entity": "entitas",
-          "entity_id": "ID entitas",
-          "state_content": "konten status"
-        },
         "types": {
           "array": "array",
           "boolean": "boolean",

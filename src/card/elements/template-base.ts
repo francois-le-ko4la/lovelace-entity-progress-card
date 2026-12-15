@@ -3,7 +3,6 @@ import { is, toNumberOrNull } from '../../utils/common-checks.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { CardTemplateView, BadgeTemplateView, type TemplateView } from '../view/template.js';
 import { HABase } from '../core/base.js';
-import type { DivergingGradients } from '../core/core/bar-css.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { ProgressMath } from '../view/progress-math.js';
@@ -26,9 +25,7 @@ class EntityProgressTemplateBase extends HABase {
   // The picker's template stub ships a worked example (icon/name/secondary/
   // badge_*) on top of the shared type/entity pair.
   static _stubExtras: Record<string, unknown> = CARD.config.stub.template;
-  // TemplateView (not the specific CardTemplateView) -
-  // EntityProgressTemplateBadge below overrides this with its sibling
-  // BadgeTemplateView, which wouldn't be assignable to CardTemplateView.
+  // TemplateView: the Badge subclass assigns its sibling BadgeTemplateView.
   _cardView: TemplateView = new CardTemplateView();
 
   static get _loggedMethods() {
@@ -39,8 +36,7 @@ class EntityProgressTemplateBase extends HABase {
       '_renderName',
       '_renderSecondary',
       '_managePercent',
-      '_updateTrend',
-      '_renderPercentCSS',
+      '_pushTrend',
       '_validateProcessJinjaFields',
     ];
   }
@@ -50,14 +46,8 @@ class EntityProgressTemplateBase extends HABase {
     this._updateWatermark();
   }
 
-  // percent drives the entire visual pipeline (icon/bar color, theme,
-  // gradient), unlike every other Jinja field where "nothing to render" is a
-  // valid end state - an empty/unset percent still needs something painted
-  // (0%'s fallback). A literal `percent: ''` never gets subscribed to at all
-  // (filtered out like any empty Jinja field), so nothing would ever call
-  // _managePercent - this is the one synchronous fallback for that case,
-  // re-checked on every setConfig so switching a live percent back to empty
-  // recovers too.
+  // An empty percent is never subscribed, yet 0% must still be painted: the
+  // one synchronous fallback, re-checked on every setConfig.
   setConfig(config: LovelaceConfig) {
     super.setConfig(config);
     if (!is.nonEmptyString(this._cardView.config.percent)) this._managePercent('');
@@ -65,46 +55,29 @@ class EntityProgressTemplateBase extends HABase {
 
   _handleHassUpdate() {
     this.refresh(); // refresh() → _cardView.refresh() → _showIcon() → _updateCSS()
-    // Also compensates for HA's own render_template push, which for a
-    // now()/utcnow() Jinja field (issue #127) only fires once a minute absent
-    // a state change on config.entity - see _onAutoRefreshTick below.
+    // Also the now() refresh HA pushes only once a minute (#127).
     this._manageAutoRefresh();
   }
 
-  // Overrides HACore's own (plain refresh()): a template's display is
-  // entirely Jinja-push-driven, so the tick's only job is forcing a fresh
-  // resubscription for every Jinja field - the persistent subscription won't
-  // re-evaluate now()/utcnow() on its own between HA's once-a-minute pushes.
-  // refresh() would recompute nothing this tick could have changed, so it's
-  // skipped entirely, not just trimmed like EntityProgressCardBase's override.
+  // The display is Jinja-pushed: the tick only resubscribes, so now()/utcnow()
+  // re-evaluate (#127); refresh() would recompute nothing.
   _onAutoRefreshTick() {
     this._jinjaSubscriptions.resubscribeAll();
   }
 
   // ─── CSS MANAGEMENT ───────────────────────────────────────────────────────
 
-  // What a repaint and a percent push both paint with, read off the view.
-  get #templateColors() {
-    const bar = this._cardView;
-    return {
-      iconColor: bar.iconColor,
-      barColor: bar.barColor,
-      gradient: bar.templateThemeGradient,
-      diverging: bar.templateThemeDivergingGradient,
-    };
-  }
-
   _updateCSS() {
-    this._applyProgressCSS(null, this.#templateColors);
-    this._applyWatermarkCSS(this._cardView.watermark);
+    this._applyProgressCSS(null, this._barPaint);
+    this._marks.watermarkCSS(this._cardView.watermark.resolved);
   }
 
   // ─── WATERMARK MANAGEMENT ─────────────────────────────────────────────────
 
   _updateWatermark() {
-    if (!this._cardView.hasWatermark) return;
+    if (!this._cardView.watermark.isSet) return;
     this._cardView.refresh(this.hass as HomeAssistant);
-    this._applyWatermarkCSS(this._cardView.watermark);
+    this._marks.watermarkCSS(this._cardView.watermark.resolved);
   }
 
   // ─── ICON MANAGEMENT ──────────────────────────────────────────────────────
@@ -142,11 +115,8 @@ class EntityProgressTemplateBase extends HABase {
           CARD.style.dynamic.progressBar.color.var,
         ),
     };
-    // theme (percent: true only) wins outright when configured, same
-    // precedence as ViewBase.iconColor's `theme.iconColor || config.color` -
-    // deleted here rather than just guarded inside the handler, so
-    // validFields never subscribes to either while a theme is active,
-    // instead of maintaining two subscriptions whose result is thrown away.
+    // A theme wins over color/bar_color (as in ViewBase.iconColor): neither is
+    // subscribed, rather than two subscriptions thrown away.
     if (this._cardView.config.theme) {
       delete handlers.color;
       delete handlers.bar_color;
@@ -172,68 +142,37 @@ class EntityProgressTemplateBase extends HABase {
   }
 
   _managePercent(percent: unknown) {
-    // CF5 - issue (minor) resolved - a percent template returning a numeric
-    // string was compared lexicographically in getTrend ('9' < '45' is false →
-    // wrong trend); non-numeric results now show an explicit error icon instead
-    // of corrupting the trend and the bar CSS
+    // CF5 - issue (minor) resolved - a numeric string compared as text
+    // in the trend; non-numeric results now show the error icon instead.
     const parsed = toNumberOrNull(percent);
-    // An invalid/empty result (e.g. percent: '' while the entity it depends
-    // on is momentarily unknown) still gets the trend's own error icon, but
-    // no longer bails out of the rest of the render entirely - falls back to
-    // 0 so the icon/bar/theme stay visible (0%'s own zone/color) instead of
-    // freezing on whatever they last showed, or never painting at all on
-    // first render.
-    if (parsed === null)
-      this._updateTrend(NaN); // renders the error icon, keeps _lastPercent untouched
-    else this._updateTrend(parsed); // unclamped: trend detection wants the true delta, same as ViewBase.getTrend
+    // Invalid or empty: the error icon, no trend sample, and 0% painted rather
+    // than a frozen render. Unclamped: the trend wants the true delta.
+    this._pushTrend(parsed ?? NaN);
     const value = parsed ?? 0;
 
-    // CF5 - issue (major) resolved - a Jinja `percent` isn't bounded the way
-    // a min/max division is, so it goes through the same rule (see
-    // ProgressMath.clampPercent for why the bar needs one at all).
-    const isCenterZero = Boolean(this._cardView.config.center_zero);
-    const clamped = ProgressMath.clampPercent(value, isCenterZero);
+    // CF5 - issue (major) resolved - a Jinja percent is unbounded: same clamp
+    // as a min/max division (ProgressMath.clampPercent).
+    const clamped = ProgressMath.clampPercent(value, this._cardView.isCenterZero);
 
     // theme re-derives icon/bar color (and gradient) from this push. Unclamped:
     // ThemeManager already clamps to its own first/last zone.
     if (this._cardView.config.theme) this._cardView.setTemplateThemeValue(value);
-    this._renderPercentCSS(clamped, this.#templateColors);
-    // status_label's own fallback color (color_source: 'bar'/'icon', see its
-    // own comment) depends on the same theme this push may have just moved -
-    // without this, the pill only caught up on some unrelated hass update
-    // happening to run _updateDynamicElements, not on the push that actually
-    // changed the color.
+    this._applyProgressCSS(clamped / 100, this._barPaint);
+    // status_label's fallback color follows the theme this push may have moved.
     this._repaintStatusLabel();
   }
 
-  // Called without param from HABase._updateDynamicElements (pre-Jinja),
-  // and with percent from _managePercent when the Jinja template resolves.
-  _updateTrend(percent?: number) {
+  // CF5 - issue (major) resolved - only real pushes record a sample: the
+  // entity pass (_sampleTrend) has no entity view here. NaN: error, no sample.
+  _pushTrend(percent: number) {
     if (!this._cardView.config.trend_indicator) return;
-    // CF5 - issue (major) resolved - the paramless call from
-    // _updateDynamicElements used to corrupt the trend on every hass refresh
-    // interleaved with a Jinja percent push. Only real pushes may record a
-    // sample; NaN (invalid template result) shows the error icon without one.
-    if (percent === undefined) return;
-    this._applyTrendVisuals(Number.isNaN(percent) ? 'error' : this._cardView.getTrend(percent));
-  }
-
-  _renderPercentCSS(
-    percent: number,
-    options: {
-      iconColor?: string | null;
-      barColor?: string | null;
-      gradient?: string | null;
-      diverging?: DivergingGradients | null;
-    } = {},
-  ) {
-    this._applyProgressCSS(percent / 100, options);
+    this._applyTrendVisuals(Number.isNaN(percent) ? 'error' : this._cardView.trend.push(percent));
   }
 
   // ─── TEMPLATE PROCESSING ──────────────────────────────────────────────────
 
   _validateProcessJinjaFields(): boolean {
-    return Boolean(this.hass) && Boolean(this._resourceManager);
+    return Boolean(this.hass) && super._validateProcessJinjaFields();
   }
 }
 
@@ -265,11 +204,8 @@ class EntityProgressTemplateBadge extends EntityProgressTemplateBase {
 
   setConfig(config: LovelaceConfig) {
     super.setConfig(config);
-    // Defer refresh by one tick so HA finishes its own DOM update cycle before
-    // we read state. CF5 - issue (minor) resolved - the raw setTimeout was
-    // untracked and could fire after disconnect; routed through ResourceManager
-    // so cleanup() cancels it (the shared id also dedupes rapid setConfig
-    // calls)
+    // One tick later, once HA's DOM update is done. CF5 - issue (minor)
+    // resolved - via the ResourceManager: cancelled on cleanup, deduped by id.
     if (this.hass) this._resourceManager?.setTimeout(() => this.refresh(), 0, 'deferredRefresh');
   }
 }

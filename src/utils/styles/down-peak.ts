@@ -40,29 +40,9 @@ ${DOWN_BAR} .${CARD.htmlStructure.elements.progressBar.half.class}.negative-zone
   clip-path: inset(calc(100% - var(--segment-fill)) 0 0 0);
 }
 
-${DOWN_BAR}.${CARD.style.dynamic.progressBar.effect.glass.class} {
-  --progress-effect: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
-  --progress-effect-neg: linear-gradient(0deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
-}
-${DOWN_BAR}.${CARD.style.dynamic.progressBar.effect.gradient.class},
-${DOWN_BAR}.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
-  --progress-effect-gradient: var(--progress-effect-gradient-down-modern, linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent));
-  --progress-effect-gradient-rev: var(--progress-effect-gradient-rev-down-modern, linear-gradient(0deg, rgba(255, 255, 255, 0.4), transparent));
-}
-@supports (background: color-mix(in srgb, red, blue)) {
-  ${DOWN_BAR}.${CARD.style.dynamic.progressBar.effect.gradient.class},
-  ${DOWN_BAR}.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
-    --progress-effect-gradient-down-modern: linear-gradient(
-      180deg,
-      color-mix(in srgb, white 40%, var(--progress-bar-color, var(--state-icon-color))),
-      var(--progress-bar-color, var(--state-icon-color))
-    );
-    --progress-effect-gradient-rev-down-modern: linear-gradient(
-      0deg,
-      color-mix(in srgb, white 40%, var(--progress-bar-color, var(--state-icon-color))),
-      var(--progress-bar-color, var(--state-icon-color))
-    );
-  }
+${DOWN_BAR} {
+  --fx-dir: 180deg;
+  --fx-dir-rev: 0deg;
 }
 ${DOWN_BAR}${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before { transform-origin: center bottom; }
 ${DOWN_BAR}.${CARD.style.dynamic.progressBar.centerZero}${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before { transform-origin: center top; }
@@ -79,8 +59,10 @@ ${DOWN_BAR} .mark {
   --mark-top: 0;
   --mark-bottom: auto;
 }
-${DOWN_BAR} .${CARD.htmlStructure.elements.progressBar.highWatermark.class}:is(.wm-area, .wm-blended, .wm-striped),
-${DOWN_BAR} .${CARD.htmlStructure.elements.progressBar.maxMarker.class}:is(.wm-area, .wm-blended, .wm-striped) {
+${DOWN_BAR} .${CARD.htmlStructure.elements.progressBar.zeroMark.class} {
+  --mark-top: 50%;
+}
+${DOWN_BAR} :is(.${CARD.htmlStructure.elements.progressBar.highWatermark.class}, .${CARD.htmlStructure.elements.progressBar.maxMarker.class}):is(.wm-area, .wm-blended, .wm-striped) {
   --mark-top: var(--wm-value);
   --mark-height: calc(100% - var(--wm-value));
 }

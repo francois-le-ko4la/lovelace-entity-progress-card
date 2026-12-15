@@ -331,7 +331,7 @@ describe('_checkHAEnvironment - bar_stack entities', () => {
     HassProviderSingleton.getInstance().hass = {
       states: {
         [TEST_ENTITY]: { entity_id: TEST_ENTITY, state: '10', attributes: {} },
-        [STACKED]: { entity_id: STACKED, state: '5', attributes: { level: 3 } },
+        [STACKED]: { entity_id: STACKED, state: '5', attributes: { level: 3, mode: 'eco' } },
       },
       locale: { language: 'en' },
       entities: {},
@@ -352,13 +352,17 @@ describe('_checkHAEnvironment - bar_stack entities', () => {
   test('an unknown entity is a config error on its own path', () => {
     const helper = checked([{ entity: STACKED }, { entity: 'sensor.typo' }]);
     assert.equal(helper.isValid, false);
-    assert.match(helper.msg?.content ?? '', /^bar_stack\.entities\.1\.entity:/);
+    assert.match(helper.msg?.content ?? '', /^bar_stack\.entities\.1\.entity · /);
   });
 
-  test('a missing attribute is one too', () => {
-    const helper = checked([{ entity: STACKED, attribute: 'nope' }]);
+  test('a missing attribute is a runtime state, not an error', () => {
+    assert.equal(checked([{ entity: STACKED, attribute: 'nope' }]).isValid, true);
+  });
+
+  test('a text attribute is a config error', () => {
+    const helper = checked([{ entity: STACKED, attribute: 'mode' }]);
     assert.equal(helper.isValid, false);
-    assert.match(helper.msg?.content ?? '', /^bar_stack\.entities\.0\.attribute:/);
+    assert.match(helper.msg?.content ?? '', /^bar_stack\.entities\.0\.attribute · /);
   });
 });
 

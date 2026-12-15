@@ -14,7 +14,7 @@ import {
 import { is } from '../../utils/common-checks.js';
 import { HassProviderSingleton, buildTranslationTree, type HomeAssistant } from '../../utils/hass-provider.js';
 import { BaseConfigHelper } from '../../card/config/config-helpers.js';
-import { EditorDOMHelper } from './dom-helper.js';
+import { EditorDOMHelper, type HaExpansionPanel } from './dom-helper.js';
 import { type LovelaceConfig, type FieldDef } from '../../utils/types.js';
 import { EntityProgressEffectChips, EntityProgressHideChips, EntityProgressModeChips } from '../elements/chips.js';
 import { EntityProgressBarStackEditor } from '../elements/list-editors/bar-stack.js';
@@ -39,9 +39,15 @@ import { REUSED_OPTION_LABELS, COMPUTED_OPTION_LABELS } from './select-types.js'
 // interactions) - see factory.ts.
 type SectionDef = { flat?: boolean; title?: string; icon?: string; fields: Record<string, FieldDef> };
 
-// HA's ha-expansion-panel, reduced to the `expanded` boolean we read for the
-// collapsed-panel field-update skip (see EditorDOMHelper.updateAll).
-type HaExpansionPanel = HTMLElement & { header: string; outlined: boolean; expanded: boolean };
+const VALUE_SOURCE_FIELDS = [
+  'min_value_mode',
+  'max_value_mode',
+  'watermark.low_mode',
+  'watermark.high_mode',
+  'alert_when.above_mode',
+  'alert_when.below_mode',
+];
+const SIMPLE_ADVANCED_FIELDS = ['trigger', 'bar_effect_mode', 'hide_mode', 'trend_indicator.mode'];
 
 type FieldBuilderDeps = {
   config: () => LovelaceConfig;
@@ -59,16 +65,15 @@ class FieldBuilder {
     this.#deps = deps;
   }
 
-  // The `editor.option` node of the translations tree: one level deeper than
-  // localizeGroup models (option group -> value -> label), so typed loosely as
-  // a nested string map rather than mirroring the whole translations.json.
+  // The `editor.option` node: option group -> value -> label, one level deeper
+  // than localizeGroup models.
   #optionsCache: { source: unknown; language: string; value: Record<string, Record<string, string>> } | null = null;
 
   get #localizedOptions(): Record<string, Record<string, string>> {
     const options = this.#hassProvider.localizeGroup('editor.option');
     const language = this.#hassProvider.language;
-    // Read on every field update pass: rebuilt only when the translations
-    // node or the language changes.
+    // Read on every update pass: rebuilt only when the node or language
+    // changes.
     const cached = this.#optionsCache;
     if (cached && cached.source === options && cached.language === language) return cached.value;
     this.#optionsCache = { source: options, language, value: this.#buildLocalizedOptions(options) };
@@ -76,9 +81,8 @@ class FieldBuilder {
   }
 
   #buildLocalizedOptions(options: Record<string, string>): Record<string, Record<string, string>> {
-    // CF5 - issue (minor) resolved - localize() returns the key string before
-    // translations load; select builders then crashed on
-    // Object.entries(undefined). Fall back to the default language.
+    // CF5 - issue (minor) resolved - localize() returns the key before
+    // translations load (crash on Object.entries(undefined)): use the default.
     const tree = (is.plainObject(options)
       ? options
       : (buildTranslationTree(CARD.config.language).editor as Record<string, unknown>).option) as unknown as Record<
@@ -89,9 +93,8 @@ class FieldBuilder {
       Object.fromEntries(
         Object.entries(REUSED_OPTION_LABELS[group]).map(([value, key]) => [value, this.#labelFor(key) ?? value]),
       );
-    // Union, not a walk of the tree: a group whose every value is reused or
-    // computed has no entry of its own in the translations, and iterating the
-    // tree alone would drop it - leaving that dropdown unlabelled.
+    // Union, not the tree alone: a fully reused/computed group has no own
+    // entry.
     const computed = (group: string) => COMPUTED_OPTION_LABELS[group](this.#hassProvider.language);
     const groups = new Set([
       ...Object.keys(tree),
@@ -112,13 +115,12 @@ class FieldBuilder {
     return selectorForType(type, this.#deps.config(), this.#localizedOptions);
   }
 
-  // A label path is relative to EDITOR_FIELD_NS ('editor.option' holds only
-  // what a select offers), except the shared group - a word several fields
-  // answer to, named apart so editing it is visibly editing all of them.
+  // A label path is relative to EDITOR_FIELD_NS, except the shared group (a
+  // word
+  // several fields answer to, named apart so editing it shows it is shared).
   #labelFor(path: string): string | undefined {
-    // Labels Home Assistant already names carry an "@<HA key>|<English>"
-    // marker in translations/, resolved when the tree is built - nothing to
-    // do here beyond walking it (see HassProviderSingleton's resolveLabel).
+    // "@<HA key>|<English>" markers are already resolved when the tree is
+    // built.
     const shared = path.startsWith(SHARED_LABEL_PREFIX);
     const root = this.#hassProvider.localizeGroup(shared ? SHARED_LABEL_NS : EDITOR_FIELD_NS);
     const walk = (node: unknown, segment: string) => (node as Record<string, unknown> | undefined)?.[segment];
@@ -131,16 +133,8 @@ class FieldBuilder {
   }
 
   #resolveFieldMeta(field: FieldDef): { label: string | undefined; value: unknown; isInverted: boolean } {
-    // CF5 - issue (medium) resolved - this used to pass only the negotiated
-    // config (as #resolveValue's `rawConfig` param, with `negotiated` left
-    // null), so a virtual field's build-time initial value was computed off
-    // the validated config instead of what was actually typed/saved. Visible
-    // with an incomplete custom_theme zone (min set, max not yet filled): the
-    // schema strips it entirely, so theme_mode's initial chip showed "preset"
-    // even though the custom_theme row editor (correctly raw-sourced) still
-    // showed the zone - and nothing re-synced it afterward, since
-    // connectedCallback never calls #updateFields(). Now mirrors
-    // #applyUpdateFields's own raw/negotiated split exactly.
+    // CF5 - issue (medium) resolved - virtual fields start from the raw config:
+    // the validated one strips e.g. an incomplete custom_theme zone.
     const raw = resolveValue(field, this.#deps.config(), this.#deps.configHelper().config);
     const isInverted = field.invert ?? false;
 
@@ -186,16 +180,13 @@ class FieldBuilder {
     const el = createFieldEl(field, tagName);
     if (field.items) el.items = field.items;
     el.setLabels?.(this.#localizedOptions?.[optionKey]);
-    el.value = is.array(this.#deps.config()?.[field.target ?? field.name])
-      ? this.#deps.config()[field.target ?? field.name]
-      : [];
+    const current = this.#deps.config()?.[field.target ?? field.name];
+    el.value = is.array(current) ? current : [];
     return this.#registerFieldEl(field, el);
   }
 
-  // optionKey defaults to field.name; overridden below for fields sharing a
-  // translated option group instead of N copies. `modes` is EntityProgress
-  // ModeChips's own per-instance mode list (see chips.ts) - no per-field
-  // subclass needed.
+  // optionKey defaults to field.name; overridden for fields sharing a
+  // translated option group.
   #buildModeChipsField(
     field: FieldDef,
     tagName: string,
@@ -203,12 +194,10 @@ class FieldBuilder {
     optionKey: string = field.name,
   ): EditorFieldElement {
     const el = createFieldEl(field, tagName);
-    // A field that declares its own list answers to the config (density drops
-    // single_line on a vertical card); is.func's predicate returns unknown,
-    // hence the cast.
+    // A field's own list answers to the config (density drops single_line when
+    // vertical).
     el.modes = is.func(field.modes) ? (field.modes(this.#deps.config() ?? {}) as string[]) : modes;
-    // #resolveFieldMeta so labelKey is honored (this used to look up
-    // field.name directly, stale once a field shares another's label).
+    // #resolveFieldMeta honors labelKey (a field may share another's label).
     const { label, value } = this.#resolveFieldMeta(field);
     el.label = label ?? field.name;
     el.setLabels?.(this.#localizedOptions?.[optionKey]);
@@ -249,10 +238,8 @@ class FieldBuilder {
     return this.#registerFieldEl(field, el);
   }
 
-  // Dispatch table (mirrors #getSelectorForType's own pattern) instead of a
-  // chain of sequential ifs, which had grown one field type at a time into a
-  // cognitive-complexity warning — a lookup miss just falls through to the
-  // generic ha-selector path below.
+  // Dispatch table (a chain of ifs hit the cognitive-complexity limit); a miss
+  // falls through to the generic ha-selector path.
   #buildSpecialField(field: FieldDef): EditorFieldElement | undefined {
     // Shared by every mode-chips entry below - only `modes`/`optionKey` differ.
     const modeChipsField = (modes: string[], optionKey?: string) => () =>
@@ -261,19 +248,15 @@ class FieldBuilder {
       section_label: () => this.#buildSectionLabel(field),
       effect_chips: () => this.#buildChipsField(field, EntityProgressEffectChips.ELEMENT_NAME, 'bar_effect'),
       hide_chips: () => this.#buildChipsField(field, EntityProgressHideChips.ELEMENT_NAME, 'hide'),
-      min_value_mode: modeChipsField(VALUE_SOURCE_MODES, 'value_source_mode'),
-      max_value_mode: modeChipsField(VALUE_SOURCE_MODES, 'value_source_mode'),
-      'watermark.low_mode': modeChipsField(VALUE_SOURCE_MODES, 'value_source_mode'),
-      'watermark.high_mode': modeChipsField(VALUE_SOURCE_MODES, 'value_source_mode'),
-      'alert_when.above_mode': modeChipsField(VALUE_SOURCE_MODES, 'value_source_mode'),
-      'alert_when.below_mode': modeChipsField(VALUE_SOURCE_MODES, 'value_source_mode'),
+      ...Object.fromEntries(
+        VALUE_SOURCE_FIELDS.map((name) => [name, modeChipsField(VALUE_SOURCE_MODES, 'value_source_mode')]),
+      ),
       theme_mode: modeChipsField(THEME_MODE_MODES),
       bar_stack_mode: modeChipsField([...schemaOptions('card', 'bar_stack.mode')]),
       density: modeChipsField([...schemaOptions('card', 'density')]),
-      trigger: modeChipsField(SIMPLE_ADVANCED_MODES, 'simple_advanced_mode'),
-      bar_effect_mode: modeChipsField(SIMPLE_ADVANCED_MODES, 'simple_advanced_mode'),
-      hide_mode: modeChipsField(SIMPLE_ADVANCED_MODES, 'simple_advanced_mode'),
-      'trend_indicator.mode': modeChipsField(SIMPLE_ADVANCED_MODES, 'simple_advanced_mode'),
+      ...Object.fromEntries(
+        SIMPLE_ADVANCED_FIELDS.map((name) => [name, modeChipsField(SIMPLE_ADVANCED_MODES, 'simple_advanced_mode')]),
+      ),
       icon_animation_mode: modeChipsField(ICON_ANIMATION_MODES),
       force_circular_background_mode: modeChipsField(CIRCULAR_BACKGROUND_MODES),
       enabled_toggle: modeChipsField(ENABLED_DISABLED_MODES, 'enabled_disabled_mode'),
@@ -311,12 +294,8 @@ class FieldBuilder {
 
   #buildField(field: FieldDef): EditorFieldElement {
     const el = this.#buildFieldElement(field);
-    // Apply initial visibility here rather than leaving it to the first
-    // update pass: updateAll now skips collapsed panels (see
-    // EditorDOMHelper), so a field that should start hidden inside one would
-    // otherwise keep its default-visible state until that panel is first
-    // opened - and flash for a frame as the panel animates open before
-    // #refreshPanel corrects it.
+    // updateAll skips collapsed panels: a field starting hidden inside one
+    // would otherwise flash visible when its panel first opens.
     if (field.showIf) {
       el.style.display = field.showIf(this.#deps.config(), this.#deps.configHelper().config) ? '' : 'none';
     }
@@ -343,13 +322,8 @@ class FieldBuilder {
       el.placeholder = String(field.placeholder(this.#deps.config() ?? {}, this.#deps.configHelper().config) ?? '');
     }
 
-    // Static text under the field (ha-selector forwards it to whichever
-    // selector renders) - spells out the shape a Jinja field is expected to
-    // return, since HA's template selector only shows the raw rendered
-    // value. Opt-in boolean, keyed by field.name with dots replaced by
-    // underscores - translations.js's add-key/flatten treats every '.' as a
-    // nesting level, same reason virtual jinja fields are already named
-    // watermark_low_jinja, not watermark.low.jinja.
+    // Static text under the field: the shape a Jinja field must return. Keyed
+    // by the name with dots as underscores (translations treat '.' as nesting).
     if (field.helper) {
       // helperKey overrides the field.name-derived key - e.g. bar_color/
       // badge_color sharing color's own "Returns String (#ff0000)".
@@ -358,9 +332,8 @@ class FieldBuilder {
     }
 
     if (field.isInGroup) el.classList.add(field.isInGroup);
-    // field-<type>: lets the stylesheet answer for a kind of input (a number
-    // selector's own 8px hint padding, a toggle's phantom label box) without
-    // every such field having to be tagged by hand at its call site.
+    // field-<type>: lets the stylesheet style a kind of input without tagging
+    // each field by hand.
     if (is.string(field.type)) el.classList.add(`field-${field.type}`);
 
     const { label, value, isInverted } = this.#resolveFieldMeta(field);
@@ -378,11 +351,10 @@ class FieldBuilder {
   }
 
   buildExpansionPanel(def: SectionDef): DocumentFragment | HTMLElement {
+    const built = Object.values(def.fields).map((field) => this.#buildField(field));
     if (def.flat) {
       const frag = document.createDocumentFragment();
-      for (const field of Object.values(def.fields)) {
-        frag.appendChild(this.#buildField(field));
-      }
+      frag.append(...built);
       return frag;
     }
 
@@ -390,11 +362,8 @@ class FieldBuilder {
     const title = def.title ?? '';
     panel.header = this.#hassProvider.localize(title);
     panel.outlined = true;
-    // Fields in a collapsed panel are skipped by updateAll (see
-    // EditorDOMHelper) - refresh them the moment the panel opens, so a change
-    // made while it was collapsed (another field, or a switch to the raw YAML
-    // editor and back) shows up right as they become visible. Fires on first
-    // open too, which is what makes an initially-collapsed panel correct.
+    // Collapsed panels are skipped by updateAll: refresh on open (first open
+    // too).
     panel.addEventListener('expanded-changed', (e) => {
       if ((e as CustomEvent<{ expanded: boolean }>).detail.expanded) this.#deps.refreshPanel(panel);
     });
@@ -409,10 +378,7 @@ class FieldBuilder {
     const body = document.createElement('div');
     body.className = 'panel-body';
 
-    for (const field of Object.values(def.fields)) {
-      body.appendChild(this.#buildField(field));
-    }
-
+    body.append(...built);
     panel.appendChild(body);
 
     return panel;

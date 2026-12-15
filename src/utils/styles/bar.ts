@@ -48,10 +48,7 @@ const BAR_CSS = css`
   --current-height-fallback: 100%;
 }
 
-.${CARD.layout.orientations.horizontal.label}.${CARD.style.bar.sizeOptions.xsmall} .${CARD.htmlStructure.elements.progressBar.container.class},
-.${CARD.layout.orientations.horizontal.label}.${CARD.style.bar.sizeOptions.small} .${CARD.htmlStructure.elements.progressBar.container.class},
-.${CARD.layout.orientations.horizontal.label}.${CARD.style.bar.sizeOptions.medium} .${CARD.htmlStructure.elements.progressBar.container.class},
-.${CARD.layout.orientations.horizontal.label}.${CARD.style.bar.sizeOptions.large} .${CARD.htmlStructure.elements.progressBar.container.class} {
+.${CARD.layout.orientations.horizontal.label}:is(.${CARD.style.bar.sizeOptions.xsmall}, .${CARD.style.bar.sizeOptions.small}, .${CARD.style.bar.sizeOptions.medium}, .${CARD.style.bar.sizeOptions.large}) .${CARD.htmlStructure.elements.progressBar.container.class} {
   max-width: var(${CARD.style.dynamic.progressBar.maxWidth.var}, ${CARD.style.dynamic.progressBar.maxWidth.default});
 }
 
@@ -155,9 +152,6 @@ ha-card.vertical.default.vertical-bar .${CARD.htmlStructure.elements.progressBar
 }
 
 /* --- Animation ---*/
-.horizontal-bar .${CARD.htmlStructure.elements.progressBar.inner.class} {
-  --inner-transform: translateX(-100%);
-}
 .horizontal-bar.transition-ready .${CARD.htmlStructure.elements.progressBar.inner.class} {
   --inner-transform: translateX(calc((var(--inner-size, 0) - 1) * 100%));
   transition: transform var(--progress-transition);

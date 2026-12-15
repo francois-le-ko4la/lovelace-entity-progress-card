@@ -1,6 +1,17 @@
 import { css } from './css-tag.js';
 import { CARD } from '../parameters.js';
 
+// 10%..70%: the fill's top rises from y1 + 60% to y1. Vertices come from the
+// --charge-* vars set on the animated icon below.
+const CHARGE_FRAMES = [60, 50, 40, 30, 20, 10, 0]
+  .map(
+    (drop, i) => `  ${(i + 1) * 10}% {
+    clip-path: polygon(var(--charge-head), var(--charge-x2) calc(var(--charge-y1) + ${drop}%),
+      var(--charge-x1) calc(var(--charge-y1) + ${drop}%), var(--charge-tail));
+  }`,
+  )
+  .join('\n');
+
 const ICON_ANIMATION_CSS = css`
 /**
  * === ICON ANIMATION (icon_animation:
@@ -65,55 +76,7 @@ const ICON_ANIMATION_CSS = css`
    compensate off-center glyph variants - see ViewCore.isBatteryIconShifted. */
 @keyframes epb-icon-charge {
   0%, 80% { clip-path: inset(0 0 0 0); }
-  10% {
-    clip-path: polygon(
-      0% 0%, 0% 100%, var(--epb-charge-x1, 34%) 100%, var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%), var(--epb-charge-x2, 67%) calc(var(--epb-charge-y1, 29%) + 60%),
-      var(--epb-charge-x1, 34%) calc(var(--epb-charge-y1, 29%) + 60%), var(--epb-charge-x1, 34%) 100%, 100% 100%, 100% 0%
-    );
-  }
-  20% {
-    clip-path: polygon(
-      0% 0%, 0% 100%, var(--epb-charge-x1, 34%) 100%, var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%), var(--epb-charge-x2, 67%) calc(var(--epb-charge-y1, 29%) + 50%),
-      var(--epb-charge-x1, 34%) calc(var(--epb-charge-y1, 29%) + 50%), var(--epb-charge-x1, 34%) 100%, 100% 100%, 100% 0%
-    );
-  }
-  30% {
-    clip-path: polygon(
-      0% 0%, 0% 100%, var(--epb-charge-x1, 34%) 100%, var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%), var(--epb-charge-x2, 67%) calc(var(--epb-charge-y1, 29%) + 40%),
-      var(--epb-charge-x1, 34%) calc(var(--epb-charge-y1, 29%) + 40%), var(--epb-charge-x1, 34%) 100%, 100% 100%, 100% 0%
-    );
-  }
-  40% {
-    clip-path: polygon(
-      0% 0%, 0% 100%, var(--epb-charge-x1, 34%) 100%, var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%), var(--epb-charge-x2, 67%) calc(var(--epb-charge-y1, 29%) + 30%),
-      var(--epb-charge-x1, 34%) calc(var(--epb-charge-y1, 29%) + 30%), var(--epb-charge-x1, 34%) 100%, 100% 100%, 100% 0%
-    );
-  }
-  50% {
-    clip-path: polygon(
-      0% 0%, 0% 100%, var(--epb-charge-x1, 34%) 100%, var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%), var(--epb-charge-x2, 67%) calc(var(--epb-charge-y1, 29%) + 20%),
-      var(--epb-charge-x1, 34%) calc(var(--epb-charge-y1, 29%) + 20%), var(--epb-charge-x1, 34%) 100%, 100% 100%, 100% 0%
-    );
-  }
-  60% {
-    clip-path: polygon(
-      0% 0%, 0% 100%, var(--epb-charge-x1, 34%) 100%, var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%), var(--epb-charge-x2, 67%) calc(var(--epb-charge-y1, 29%) + 10%),
-      var(--epb-charge-x1, 34%) calc(var(--epb-charge-y1, 29%) + 10%), var(--epb-charge-x1, 34%) 100%, 100% 100%, 100% 0%
-    );
-  }
-  70% {
-    clip-path: polygon(
-      0% 0%, 0% 100%, var(--epb-charge-x1, 34%) 100%, var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%), var(--epb-charge-x2, 67%) var(--epb-charge-y1, 29%),
-      var(--epb-charge-x1, 34%) var(--epb-charge-y1, 29%), var(--epb-charge-x1, 34%) 100%, 100% 100%, 100% 0%
-    );
-  }
+${CHARGE_FRAMES}
 }
 
 /* Every duration divides by the card_mod --epb-icon-animation-speed; spin and pulse
@@ -157,6 +120,11 @@ const ICON_ANIMATION_CSS = css`
 }
 
 .icon-anim-battery-charging .${CARD.htmlStructure.elements.icon.class} {
+  --charge-x1: var(--epb-charge-x1, 34%);
+  --charge-x2: var(--epb-charge-x2, 67%);
+  --charge-y1: var(--epb-charge-y1, 29%);
+  --charge-head: 0% 0%, 0% 100%, var(--charge-x1) 100%, var(--charge-x1) var(--charge-y1), var(--charge-x2) var(--charge-y1);
+  --charge-tail: var(--charge-x1) 100%, 100% 100%, 100% 0%;
   animation: epb-icon-charge calc(3s / var(--epb-icon-animation-speed, 1)) linear infinite;
 }
 

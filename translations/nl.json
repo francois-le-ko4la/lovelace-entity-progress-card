@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Standaardwaarde toegepast.",
-      "invalidEnumValue": "Waarde niet toegestaan.",
-      "invalidNoun": "Ongeldig of foutief geformatteerd: {noun}.",
-      "invalidTheme": "Onbekend thema.",
-      "invalidType": "Verwacht type: {type}.",
-      "missingRequiredProperty": "Vereiste eigenschap ontbreekt.",
-      "notFound": "Niet gevonden in HA: {noun}.",
+      "appliedDefaultValue": "Standaardwaarde toegepast",
+      "entityNotFound": "Entiteit niet gevonden",
+      "invalidEnumValue": "Waarde niet toegestaan",
+      "invalidFormat": "Ongeldig of foutief geformatteerd",
+      "invalidTheme": "Onbekend thema",
+      "invalidType": "Verwacht type: {type}",
+      "missingRequiredProperty": "Vereiste eigenschap ontbreekt",
       "words": {
-        "nouns": {
-          "action_object": "actie-object",
-          "attribute": "attribuut",
-          "entity": "entiteit",
-          "entity_id": "entity-ID",
-          "state_content": "statusinhoud"
-        },
         "types": {
           "array": "array",
           "boolean": "boolean",

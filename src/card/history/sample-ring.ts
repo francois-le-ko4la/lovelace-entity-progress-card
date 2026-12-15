@@ -4,6 +4,7 @@
  */
 
 type ValueArray = Float32Array | Float64Array;
+type HistoryPoint = { t: number; value: number };
 
 const INITIAL_CAPACITY = 64;
 
@@ -26,7 +27,7 @@ class SampleRing {
   }
 
   // Oldest first, for EPB.doctor.history().
-  toSamples(): { t: number; value: number }[] {
+  toSamples(): HistoryPoint[] {
     return Array.from({ length: this.#size }, (_, index) => ({ t: this.timeAt(index), value: this.valueAt(index) }));
   }
 
@@ -86,3 +87,4 @@ class SampleRing {
 }
 
 export { SampleRing };
+export type { HistoryPoint };

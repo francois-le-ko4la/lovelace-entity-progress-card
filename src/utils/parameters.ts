@@ -15,6 +15,7 @@ import { VERSION, META } from './meta.js';
 import { HA_CONTEXT } from './ha-context.js';
 import { CARD, HIDE_TARGETS, TEXT_HIDE_GROUP, type HideTarget } from './card-config.js';
 import { THEME, THEME_KEYS, PERCENT_THEME_KEYS } from './card-themes.js';
+import { safeLocalStorage } from './browser-support.js';
 
 // Injected by scripts/build.js - see development.md's Logging & debugging
 // section for why baked in rather than URL-derived like `debug` below.
@@ -103,15 +104,8 @@ const areasOf = (list: string | null): string[] =>
 // EPB.debug('card,editor') keeps areas across reloads, per copy (suffix):
 // merged with ?debug= at load, read once like it.
 const DEBUG_STORAGE_KEY = `epb-debug${SUFFIX ? `-${SUFFIX}` : ''}`;
-const storedDebug = (): string | null => {
-  try {
-    return localStorage.getItem(DEBUG_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-};
 const URL_DEBUG_AREAS = areasOf(MODULE_PARAMS.get('debug'));
-const STORED_DEBUG_AREAS = areasOf(storedDebug());
+const STORED_DEBUG_AREAS = areasOf(safeLocalStorage()?.getItem(DEBUG_STORAGE_KEY) ?? null);
 const DEBUG_AREAS = new Set([...URL_DEBUG_AREAS, ...STORED_DEBUG_AREAS]);
 const debugOn = (area: keyof typeof DEBUG_DEFAULTS): boolean =>
   DEBUG_DEFAULTS[area] || DEBUG_AREAS.has('all') || DEBUG_AREAS.has(area);

@@ -69,10 +69,6 @@ ${CARD.htmlStructure.card.element} {
   transition-property: background-color, box-shadow, border-color;
 }
 
-.horizontal {
-  --current-card-padding: 0 var(--spacing);
-}
-
 .vertical {
   --min-grid-rows-fallback: 2;
   --current-card-padding: var(--spacing);

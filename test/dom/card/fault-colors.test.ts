@@ -33,8 +33,10 @@ const mount = async (tag: string, config: Record<string, unknown>, hassState: st
   return { view, el };
 };
 
+const CARD_TAG = 'entity-progress-card';
+
 const VIEWS = [
-  ['entity-progress-card', {}],
+  [CARD_TAG, {}],
   ['entity-progress-card-template', { percent: 50 }],
 ] as const;
 
@@ -56,10 +58,11 @@ describe('a faulty entity paints the fixed fault colours', () => {
     });
   }
 
-  // The Template's own Jinja color stays in charge: it can test availability itself.
+  // The Template's own Jinja color stays in charge: it can test availability
+  // itself.
   for (const state of ['unknown', 'unavailable']) {
     test(`entity-progress-card: ${state} drops color for the inactive one, as Tile does (#154)`, async () => {
-      const { view } = await mount('entity-progress-card', { color: 'green' }, state);
+      const { view } = await mount(CARD_TAG, { color: 'green' }, state);
       assert.equal(view.iconColor, CARD.style.color.inactive);
     });
   }
@@ -75,7 +78,7 @@ describe('a custom color shows only while the entity is active, as Tile does (#1
     const hass = makeHass() as Hass;
     hass.states[LIGHT] = { entity_id: LIGHT, state, attributes: { brightness: 128 } };
     HassProviderSingleton.getInstance().hass = hass as unknown as HomeAssistant;
-    const el = document.createElement('entity-progress-card') as CardEl;
+    const el = document.createElement(CARD_TAG) as CardEl;
     el.setConfig?.({ type: 'custom:entity-progress-card', entity: LIGHT, color: 'green' });
     document.body.appendChild(el);
     el.hass = hass;
@@ -94,7 +97,7 @@ describe('a custom color shows only while the entity is active, as Tile does (#1
 
 describe('a full-scale marker has no value to point at on a faulty entity (#154)', () => {
   const hasNoValueClass = async (state: string) => {
-    const { el } = await mount('entity-progress-card', { bar_color_mode: 'segment_full', theme: 'battery' }, state);
+    const { el } = await mount(CARD_TAG, { bar_color_mode: 'segment_full', theme: 'battery' }, state);
     return el.shadowRoot?.querySelector('ha-card')?.classList.contains(CARD.style.dynamic.progressBar.noValue);
   };
 

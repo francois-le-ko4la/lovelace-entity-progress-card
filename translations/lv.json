@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Piemērota noklusējuma vērtība.",
-      "invalidEnumValue": "Neatļauta vērtība.",
-      "invalidNoun": "Nederīgs vai nepareizi strukturēts: {noun}.",
-      "invalidTheme": "Nezināma tēma.",
-      "invalidType": "Gaidītais tips: {type}.",
-      "missingRequiredProperty": "Trūkst obligātās īpašības.",
-      "notFound": "Nav atrasts HA: {noun}.",
+      "appliedDefaultValue": "Piemērota noklusējuma vērtība",
+      "entityNotFound": "Entītija nav atrasta",
+      "invalidEnumValue": "Neatļauta vērtība",
+      "invalidFormat": "Nederīgs vai nepareizi strukturēts",
+      "invalidTheme": "Nezināma tēma",
+      "invalidType": "Gaidītais tips: {type}",
+      "missingRequiredProperty": "Trūkst obligātās īpašības",
       "words": {
-        "nouns": {
-          "action_object": "darbības objekts",
-          "attribute": "atribūts",
-          "entity": "entītija",
-          "entity_id": "entītijas ID",
-          "state_content": "stāvokļa saturs"
-        },
         "types": {
           "array": "masīvs",
           "boolean": "loģiska vērtība",

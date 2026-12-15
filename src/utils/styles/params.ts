@@ -20,12 +20,8 @@ const PARAMS_CSS = css`
   --badge-size: 16px;
   --badge-icon-size: 12px;
   --badge-offset: -3px;
-  --progress-size-xs: ${px.bar.xsmall}px;
-  --progress-size-s: ${px.bar.small}px;
-  --progress-size-m: ${px.bar.medium}px;
   --progress-size-l: ${px.bar.large}px;
   --progress-size-xl: ${px.bar.xlarge}px;
-  --progress-size-overlay: ${px.overlayBar}px;
 
   /* === HEIGHT VARIABLES === */
   --name-height: ${px.nameLine}px;
@@ -61,7 +57,7 @@ const PARAMS_CSS = css`
   --ha-ripple-pressed-opacity: 0.12;
 
   /* === BORDER RADIUS === */
-  --ha-standard-border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
+  --ha-standard-border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px));
   /* CF5 - issue (medium) resolved - --feature-border-radius was referenced by
      the RADIUS EFFECT rule below but never defined, so a Feature's bar radius
      resolved invalid and fell back to 0 (always square, whatever the theme).
@@ -70,15 +66,15 @@ const PARAMS_CSS = css`
 }
 
 .${CARD.style.bar.sizeOptions.xsmall} {
-  --progress-size: var(--epb-progress-bar-size, var(--progress-size-xs));
+  --progress-size: var(--epb-progress-bar-size, ${px.bar.xsmall}px);
 }
 
 .${CARD.style.bar.sizeOptions.small} {
-  --progress-size: var(--epb-progress-bar-size, var(--progress-size-s));
+  --progress-size: var(--epb-progress-bar-size, ${px.bar.small}px);
 }
 
 .${CARD.style.bar.sizeOptions.medium} {
-  --progress-size: var(--epb-progress-bar-size, var(--progress-size-m));
+  --progress-size: var(--epb-progress-bar-size, ${px.bar.medium}px);
 }
 
 .${CARD.style.bar.sizeOptions.large} {
@@ -91,13 +87,13 @@ const PARAMS_CSS = css`
 }
 
 ha-card.overlay {
-  --progress-size: var(--epb-progress-bar-size, var(--progress-size-overlay));
-  --progress-container-height: var(--epb-progress-bar-size, var(--progress-size-overlay));
+  --progress-size: var(--epb-progress-bar-size, ${px.overlayBar}px);
+  --progress-container-height: var(--epb-progress-bar-size, ${px.overlayBar}px);
 }
 
 .bottom-container, .top-container {
-  --progress-size: var(--epb-progress-bar-size, var(--progress-size-xs));
-  --progress-container-height: var(--progress-size-xs);
+  --progress-size: var(--epb-progress-bar-size, ${px.bar.xsmall}px);
+  --progress-container-height: ${px.bar.xsmall}px;
 }
 
 /* A Feature's row height must not shrink to the bar's thickness: HA reserves a

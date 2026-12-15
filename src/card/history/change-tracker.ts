@@ -23,7 +23,6 @@ const CONTEXT_KEYS = [
 ] as const;
 
 class ChangeTracker {
-  #debug = CARD_CONTEXT.debug.hass;
   #log: LoggerInstance;
   #firstTime = true;
   #watchedEntities = new Set<string>();
@@ -31,60 +30,40 @@ class ChangeTracker {
   #entityCache: Record<string, EntityState | null> = {};
   #registryCache: Record<string, unknown[]> = {};
   #contextCache: unknown[] = [];
-  #updated = false;
-  #hassState = { isUpdated: false };
 
   constructor() {
-    this.#log = Logger.create('ChangeTracker', this.#debug ? SEV.debug : SEV.info);
+    this.#log = Logger.create('ChangeTracker', CARD_CONTEXT.debug.hass ? SEV.debug : SEV.info);
     traceInstance('ChangeTracker', CARD_CONTEXT.debug.instances);
   }
 
-  // ─── PUBLIC GETTERS / SETTERS ─────────────────────────────────────────────
+  // ─── PUBLIC API METHODS ───────────────────────────────────────────────────
 
-  set hassState(hass: HomeAssistant) {
-    this.#updated = false;
-    if (!hass) return;
-
-    if (this._hasChanged(hass)) {
-      this._updateCache(hass);
-      this.#updated = true;
-      this.#log.debug('HASS need update...!');
-    }
-    this.#hassState = { isUpdated: this.#updated };
-  }
-
-  get hassState(): { isUpdated: boolean } {
-    return this.#hassState;
-  }
-
-  get isUpdated(): boolean {
-    return this.#updated;
+  // true when this hass changed something the card watches.
+  update(hass: HomeAssistant): boolean {
+    if (!hass || !this.#hasChanged(hass)) return false;
+    this.#updateCache(hass);
+    this.#log.debug('HASS need update...!');
+    return true;
   }
 
   // ─── PRIVATE METHODS ──────────────────────────────────────────────────────
 
-  _hasChanged(newHass: HomeAssistant): boolean {
+  #hasChanged(newHass: HomeAssistant): boolean {
     if (this.#firstTime) {
       this.#firstTime = false;
       return true;
     }
-    // CF5 - issue (perf) resolved - previously returned true, running the full
-    // refresh pipeline on every hass update of the whole install for cards with
-    // no watched entity (Jinja-only template cards). Their content arrives
-    // exclusively via push template subscriptions; nothing in the pipeline
-    // reads hass directly. If a future render path does, revisit this.
+    // CF5 - issue (perf) resolved - a card with no watched entity (Jinja-only)
+    // refreshed on every hass update; its content arrives by push only.
     if (!is.nonEmptySet(this.#watchedEntities)) return false;
     if (CONTEXT_KEYS.some((key, index) => newHass?.[key] !== this.#contextCache[index])) return true;
 
     for (const entityId of this.#entitiesToCheck(newHass)) {
-      // CF5 - issue (perf) resolved - HA state objects are immutable (the
-      // frontend swaps in a new object on every change), so a reference check
-      // replaces the two full JSON.stringify serializations previously run per
-      // entity on every hass update
+      // CF5 - issue (perf) resolved - HA swaps a state object on change: a
+      // reference check replaces two JSON.stringify per entity.
       if ((newHass?.states?.[entityId] ?? null) !== this.#entityCache?.[entityId]) return true;
-      // CF5 - issue (medium) resolved - registry fields live in the registry,
-      // not the state object: compared by value, normalized like the cache (a
-      // raw `undefined` against a cached `null` read as a change).
+      // CF5 - issue (medium) resolved - registry fields compared by value,
+      // normalized like the cache (undefined vs null read as a change).
       const entry = newHass?.entities?.[entityId];
       const cached = this.#registryCache[entityId];
       if (HA_CONTEXT.registryFields.some((field, index) => (entry?.[field] ?? null) !== cached?.[index])) return true;
@@ -93,7 +72,7 @@ class ChangeTracker {
     return false;
   }
 
-  _updateCache(hass: HomeAssistant) {
+  #updateCache(hass: HomeAssistant) {
     this.#entityCache = {};
     this.#registryCache = {};
     this.#contextCache = CONTEXT_KEYS.map((key) => hass?.[key]);
@@ -112,8 +91,6 @@ class ChangeTracker {
     }
     return entityIds;
   }
-
-  // ─── PUBLIC API METHODS ───────────────────────────────────────────────────
 
   watchEntity(entityId: string) {
     if (entityId) {

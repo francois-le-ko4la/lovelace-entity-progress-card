@@ -2,7 +2,8 @@ import { CARD } from '../../../utils/parameters.js';
 import { is } from '../../../utils/common-checks.js';
 import { YamlSchemaFactory, rawThemeRange, entityOf, attributeOf, type ValueConfig } from '../schema.js';
 import { type LovelaceConfig } from '../../../utils/types.js';
-import { BaseConfigHelper, type Schema, nativeScaleMaxValue, attributeMappingOf } from './base.js';
+import { BaseConfigHelper, type Schema, nativeScaleMaxValue } from './base.js';
+import { percentMappingOf } from '../../values/ha-state.js';
 
 /**
  * Config helper for the standard card/badge/feature types: negotiates the
@@ -91,16 +92,12 @@ class CardConfigHelper extends BaseConfigHelper {
     return {
       ...normalized,
       ...(is.nonEmptyString(normalized?.entity) && is.nullish(normalized?.attribute)
-        ? { attribute: attributeMappingOf(normalized.entity)?.attribute }
+        ? { attribute: percentMappingOf(normalized.entity)?.attribute }
         : {}),
       ...(is.nonEmptyString(maxEntity) && is.nullish(attributeOf(normalized?.max_value as ValueConfig))
-        ? { max_value: { ...normalized.max_value, attribute: attributeMappingOf(maxEntity)?.attribute } }
+        ? { max_value: { ...normalized.max_value, attribute: percentMappingOf(maxEntity)?.attribute } }
         : {}),
     };
-  }
-
-  get stateContent(): string[] {
-    return this.config?.state_content ?? [];
   }
 }
 

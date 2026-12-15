@@ -4,7 +4,7 @@ import { is } from '../../../utils/common-checks.js';
 import { defineElement } from '../../../utils/register.js';
 import { ListEditorBase, type HaSelectorElement } from './base.js';
 
-// One custom_theme zone, same "partially filled while editing" caveat.
+// One custom_theme zone; may be partially filled while editing.
 type CustomThemeZone = {
   min?: number;
   max?: number;
@@ -14,31 +14,20 @@ type CustomThemeZone = {
   icon?: string;
 };
 
-/**
- * Custom element that renders an editable list of custom_theme zones, each a
- * contiguous { min, max, color?, icon_color?, bar_color?, icon? } range.
- * Mirrors EntityProgressBarStackEditor's row-list pattern (label, list, add
- * button, value-changed with the filtered array), with a richer per-row form.
- *
- * @extends HTMLElement
- */
+const isZoneFilled = (item: Record<string, unknown>): boolean =>
+  is.number(item.min) || is.number(item.max) || Boolean(item.color || item.icon_color || item.bar_color || item.icon);
 
+/**
+ * Editable list of custom_theme zones, each a contiguous
+ * { min, max, color?, icon_color?, bar_color?, icon? } range.
+ *
+ * @extends ListEditorBase
+ */
 class EntityProgressCustomThemeEditor extends ListEditorBase {
   static ELEMENT_NAME = suffixedName('entity-progress-custom-theme-editor');
   _addLabel = 'Add zone';
-
-  _buildDOM() {
-    this._buildListScaffold(CUSTOM_THEME_EDITOR_STYLE, this._addLabel);
-  }
-
-  _dispatch() {
-    this._dispatchRows(
-      (item) =>
-        is.number(item.min) ||
-        is.number(item.max) ||
-        Boolean(item.color || item.icon_color || item.bar_color || item.icon),
-    );
-  }
+  _styleText = CUSTOM_THEME_EDITOR_STYLE;
+  _isFilled = isZoneFilled;
 
   #numberField(item: CustomThemeZone, index: number, key: 'min' | 'max'): HaSelectorElement {
     return this._buildSelectorField({

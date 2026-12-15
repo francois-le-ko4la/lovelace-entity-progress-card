@@ -456,8 +456,13 @@ entities exposing numeric data through their attributes.
 
 A timer ignores `attribute`, [`min_value`](#min_value) and
 [`max_value`](#max_value): it always shows its elapsed time against its own
-duration (the attribute must still exist on the entity, or the card shows an
-attribute-not-found error).
+duration (the attribute must still exist on the entity, or the card shows only
+its state).
+
+An attribute missing from the entity is not an error: a device turned off often
+drops some (a TV its `volume_level`). The card then shows the entity's state
+(`Off`) with an empty bar, as Home Assistant's Tile card does, and the value
+comes back with the attribute.
 
 On a counter, number or input_number, `attribute` replaces the state only: the
 attribute is read as a plain number, still against the entity's own range unless
@@ -1211,9 +1216,10 @@ a Stacked/Proportional/Net mode switch.
 | `mode`     | `stacked` / `proportional` / `net` | `stacked` | See below                                                                                                                                                                                                              |
 | `entities` | List                               | —         | Each entry: `entity` _(required)_, `attribute` _(optional)_, `color` _(optional, falls back to an automatic shade of the main entity's own color; ignored in `net` mode)_, `subtract` _(optional boolean — see below)_ |
 
-An entry whose entity or attribute does not exist in Home Assistant is a
-configuration error, as for [`min_value`](#min_value). An entity that exists but
-is `unavailable` or `unknown` is left out of the total until it reports again.
+An entry whose entity does not exist in Home Assistant is a configuration error,
+as for [`min_value`](#min_value). An entity that exists but is `unavailable` or
+`unknown`, or misses its attribute, is left out of the total until it reports
+again.
 
 _Example (`stacked`, home battery breakdown)_:
 
@@ -1887,7 +1893,7 @@ keeps its size and its text; only the straight bar goes.
 - [`bar_segments`](#bar_segments) cuts the arc into blocks (with `center_zero`,
   that many per arm).
 - [`bar_effect`](#bar_effect) takes `glass`, `gradient` and `gradient_reverse`;
-  `radius`, `shimmer`, `shimmer_reverse` and `wave` have no effect here.
+  `radius`, `shimmer`, `shimmer_reverse`, `wave` and `boil` have no effect here.
 - `bar_orientation: ltr`/`rtl` read as `clockwise`/`counterclockwise`.
 - [`bar_stack`](#bar_stack) has no effect here yet.
 
@@ -2066,7 +2072,10 @@ _Available options_:
   in the opposite direction)
 - `wave`: turns an upward fill into water, with a moving wave on top and rising
   bubbles (`bar_orientation: up` with `bar_position: background`, `overlay` in
-  `layout: vertical`, or the upright bar of `layout: vertical`)
+  `layout: vertical`, or the upright bar of `layout: vertical`; not with
+  `center_zero`)
+- `boil`: `wave` brought to the boil, with bubbles rolling under the surface and
+  steam rising off it (same conditions as `wave`)
 
 _Examples_:
 
@@ -2097,14 +2106,15 @@ bar_effect: |-
 
 _Effect incompatibilities_ — some effects cannot be combined:
 
-| Effect selected    | Incompatible with                                            |
-| ------------------ | ------------------------------------------------------------ |
-| `glass`            | `gradient`, `gradient_reverse`                               |
-| `gradient`         | `gradient_reverse`, `glass`, `wave`                          |
-| `gradient_reverse` | `gradient`, `glass`, `wave`                                  |
-| `shimmer`          | `shimmer_reverse`, `wave`                                    |
-| `shimmer_reverse`  | `shimmer`, `wave`                                            |
-| `wave`             | `gradient`, `gradient_reverse`, `shimmer`, `shimmer_reverse` |
+| Effect selected    | Incompatible with                                                    |
+| ------------------ | -------------------------------------------------------------------- |
+| `glass`            | `gradient`, `gradient_reverse`                                       |
+| `gradient`         | `gradient_reverse`, `glass`, `wave`, `boil`                          |
+| `gradient_reverse` | `gradient`, `glass`, `wave`, `boil`                                  |
+| `shimmer`          | `shimmer_reverse`, `wave`, `boil`                                    |
+| `shimmer_reverse`  | `shimmer`, `wave`, `boil`                                            |
+| `wave`             | `gradient`, `gradient_reverse`, `shimmer`, `shimmer_reverse`, `boil` |
+| `boil`             | `gradient`, `gradient_reverse`, `shimmer`, `shimmer_reverse`, `wave` |
 
 The visual editor enforces these rules automatically by hiding incompatible
 chips when a conflicting effect is active. In YAML or Jinja, the first effect

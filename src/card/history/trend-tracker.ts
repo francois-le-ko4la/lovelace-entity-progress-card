@@ -5,7 +5,7 @@
 
 import { CARD } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
-import { SampleRing } from './sample-ring.js';
+import { SampleRing, type HistoryPoint } from './sample-ring.js';
 
 type Basis = 'average' | 'edge' | 'slope';
 type Sample = { t: number; percent: number };
@@ -18,16 +18,23 @@ type TrendTrackerOptions = {
 };
 
 class TrendTracker {
-  #windowMs: number | null;
-  #basis: Basis;
-  #thresholdPoints: number;
+  #windowMs: number | null = null;
+  #basis: Basis = 'average';
+  #thresholdPoints = 0;
   // Percents: Float32 is all a bar position needs.
   #ring = new SampleRing((length) => new Float32Array(length));
 
-  constructor({ windowMs = null, basis = 'average', thresholdPoints = 0 }: TrendTrackerOptions = {}) {
+  constructor(options: TrendTrackerOptions = {}) {
+    this.configure(options);
+  }
+
+  // An edited window, basis or threshold keeps the samples; a narrower window
+  // drops what it no longer covers.
+  configure({ windowMs = null, basis = 'average', thresholdPoints = 0 }: TrendTrackerOptions, now = Date.now()) {
     this.#windowMs = windowMs;
     this.#basis = basis;
     this.#thresholdPoints = thresholdPoints;
+    this.#evict(now);
   }
 
   // Bulk-loads samples (e.g. from HA's history API) before any live push -
@@ -45,7 +52,7 @@ class TrendTracker {
   }
 
   // value: a percent.
-  get samples(): { t: number; value: number }[] {
+  get samples(): HistoryPoint[] {
     return this.#ring.toSamples();
   }
 
@@ -53,15 +60,11 @@ class TrendTracker {
     return this.#ring.size >= 2;
   }
 
-  // null = not enough data yet (cold start, or window not covered by any
-  // sample) - distinct from a genuinely flat reading, callers show the
-  // existing "unknown" icon for it rather than asserting stability.
+  // null: not enough data yet, shown as the unknown icon, not as flat.
   direction(): Direction | null {
     if (!this.hasEnoughData) return null;
     const delta = this.#delta();
-    // `delta === 0` on its own: threshold 0 is the object form's own schema
-    // default, and `Math.abs(0) < 0` is false - a value that never moved used
-    // to fall through to the 'down' arrow.
+    // `delta === 0` apart: the threshold defaults to 0 and `|0| < 0` is false.
     if (delta === 0 || Math.abs(delta) < this.#thresholdPoints) return 'flat';
     return delta > 0 ? 'up' : 'down';
   }

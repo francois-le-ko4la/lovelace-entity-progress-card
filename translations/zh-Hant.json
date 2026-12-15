@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "已套用預設值。",
-      "invalidEnumValue": "值不被允許。",
-      "invalidNoun": "無效或格式錯誤：{noun}",
-      "invalidTheme": "主題未知。",
+      "appliedDefaultValue": "已套用預設值",
+      "entityNotFound": "找不到實體",
+      "invalidEnumValue": "值不被允許",
+      "invalidFormat": "無效或格式錯誤",
+      "invalidTheme": "主題未知",
       "invalidType": "預期的類型：{type}",
-      "missingRequiredProperty": "缺少必要屬性。",
-      "notFound": "在 HA 中找不到：{noun}",
+      "missingRequiredProperty": "缺少必要屬性",
       "words": {
-        "nouns": {
-          "action_object": "動作物件",
-          "attribute": "屬性",
-          "entity": "實體",
-          "entity_id": "實體 ID",
-          "state_content": "狀態內容"
-        },
         "types": {
           "array": "陣列",
           "boolean": "布林值",

@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Применета стандардна вредност.",
-      "invalidEnumValue": "Недозволена вредност.",
-      "invalidNoun": "Невалидно или лошо форматирано: {noun}.",
-      "invalidTheme": "Непозната тема.",
-      "invalidType": "Очекуван тип: {type}.",
-      "missingRequiredProperty": "Недостасува потребно својство.",
-      "notFound": "Не е пронајдено во HA: {noun}.",
+      "appliedDefaultValue": "Применета стандардна вредност",
+      "entityNotFound": "Ентитетот не е пронајден",
+      "invalidEnumValue": "Недозволена вредност",
+      "invalidFormat": "Невалидно или лошо форматирано",
+      "invalidTheme": "Непозната тема",
+      "invalidType": "Очекуван тип: {type}",
+      "missingRequiredProperty": "Недостасува потребно својство",
       "words": {
-        "nouns": {
-          "action_object": "објект на дејство",
-          "attribute": "атрибут",
-          "entity": "ентитет",
-          "entity_id": "ID на ентитетот",
-          "state_content": "содржина на состојба"
-        },
         "types": {
           "array": "низа",
           "boolean": "boolean",

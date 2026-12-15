@@ -1,17 +1,16 @@
 import { ALERT_ABOVE_ENTITY_PATH, ALERT_BELOW_ENTITY_PATH } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
 import { type LovelaceConfig } from '../../utils/types.js';
-import { statusLabelObj, rewrapStatusLabel, HAS_EFFECT, BAR_AROUND_ICON } from '../../card/config/schema.js';
+import {
+  statusLabelObj,
+  rewrapStatusLabel,
+  HAS_EFFECT,
+  densityOverrides,
+  hasStraightBar,
+} from '../../card/config/schema.js';
 import { resolveCenterZero } from '../../card/config/config-helpers.js';
 import { nestedValueField } from './value.js';
-import {
-  isAlertSimple,
-  enabledToggleField,
-  draftToggle,
-  EditorFieldsType,
-  DENSITY_SINGLE_ROW,
-  writeCenterZero,
-} from './base.js';
+import { isAlertSimple, enabledToggleField, draftToggle, EditorFieldsType, writeCenterZero } from './base.js';
 
 const alertField = (side: 'above' | 'below') => {
   const entityPath = side === 'above' ? ALERT_ABOVE_ENTITY_PATH : ALERT_BELOW_ENTITY_PATH;
@@ -19,19 +18,16 @@ const alertField = (side: 'above' | 'below') => {
 };
 
 // Shared master on/off toggle - same draft precedent as status_label_toggle.
-const alertToggleField = () => ({
-  ...enabledToggleField(
+const alertToggleField = () =>
+  enabledToggleField(
     'alert_when.toggle',
     (c) => Boolean(c.alert_when),
     draftToggle('alert_when', () => ({})),
     { noLabel: true },
-  ),
-});
+  );
 
-// Simple (above/below) vs Advanced (alert_when.jinja) - unlike valueField's
-// standard/entity/jinja triad, this swaps which *fields* are shown rather
-// than one field's own representation, so above/below/jinja each keep their
-// own draft slot restored on the way back into their mode.
+// Simple (above/below) vs Advanced (alert_when.jinja): swaps which fields are
+// shown, so above/below/jinja each keep their own draft.
 const alertModeField = () => {
   const aboveDraftKey = '_alert_when_above_draft';
   const belowDraftKey = '_alert_when_below_draft';
@@ -63,9 +59,8 @@ const alertModeField = () => {
   };
 };
 
-// Auto (the domain's own shape) vs always Forced - an Auto/Forced pill
-// rather than a switch, like every other master toggle. Its own field so
-// theme() and buildMulti() share one definition.
+// Auto (the domain's own shape) vs Forced, as a pill like the master toggles;
+// shared by theme() and buildMulti().
 const circularBackgroundField = () => ({
   force_circular_background_mode: {
     name: 'force_circular_background_mode',
@@ -80,20 +75,18 @@ const circularBackgroundField = () => ({
   },
 });
 
-// center_zero: boolean | {value, growth_percent} - shared by theme() and
-// Feature's own build below, no template/badge distinction needed.
-// Badge and badgeTemplate opt out (see YamlSchemaFactory's own
-// .delete(['multiline'])): the row is too small for a second line there.
-// The single-row densities clear it too (densityOverrides).
+// Badge variants opt out (YamlSchemaFactory deletes it): too small for a
+// second line. Single-row densities clear it too.
 const multilineField = (badge: boolean) =>
   badge
     ? {}
     : {
         multiline: EditorFieldsType.toggle('multiline', {
-          showIf: (c: LovelaceConfig) => !DENSITY_SINGLE_ROW.includes(c.density as string),
+          showIf: (c: LovelaceConfig) => densityOverrides(c).multiline !== false,
         }),
       };
 
+// center_zero: boolean | {value, growth_percent}.
 const centerZeroFields = () => ({
   center_zero: EditorFieldsType.toggle('center_zero', {
     virtual: true,
@@ -139,14 +132,13 @@ const barRingFields = () => {
       type: key === 'softness' ? 'pixels' : 'degrees',
       labelKey: `bar_ring_${key}`,
       width: 'half',
-      showIf: (c: LovelaceConfig) => c.bar_position === BAR_AROUND_ICON,
+      showIf: (c: LovelaceConfig) => !hasStraightBar(c),
     }),
   });
   return { ...field('start'), ...field('gap'), ...field('softness') };
 };
 
-// Virtual: status_label's bare-string shorthand is past what the generic
-// dot-path machinery reads (see statusLabelObj/rewrapStatusLabel, schema.ts).
+// Virtual: status_label's bare-string shorthand is past the dot-path machinery.
 const statusLabelField = (
   key: 'jinja' | 'position' | 'color_source',
   fallback: string,

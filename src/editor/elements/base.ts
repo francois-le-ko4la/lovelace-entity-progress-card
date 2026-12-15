@@ -13,6 +13,7 @@ import { type BaseConfigHelper } from '../../card/config/config-helpers.js';
 import { EditorDOMHelper, type FieldUpdateContext } from '../form/dom-helper.js';
 import { type LovelaceConfig, type FieldDef } from '../../utils/types.js';
 import { buildEditorHeader } from './base/header.js';
+import { fire } from './fire.js';
 import {
   ISOLATED_KEYS,
   assignOrUnset,
@@ -23,13 +24,7 @@ import {
   withContextEntity,
 } from '../data/config-flow.js';
 import { CONTEXT_ENTITY_KEY } from '../factory.js';
-import {
-  FieldBuilder,
-  resolveValue,
-  splitFieldName,
-  type EditorFieldElement,
-  type HaExpansionPanel,
-} from '../form/field-builder.js';
+import { FieldBuilder, resolveValue, splitFieldName, type EditorFieldElement } from '../form/field-builder.js';
 
 /**
  * Shared base for every per-card-type visual editor. Builds the
@@ -61,20 +56,21 @@ class EditorBase extends HTMLElement {
       },
     }, */
   };
+  // Whether the config is whole enough to tell where an option works: the
+  // Multi's shared level isn't, and settles its own way (editors.ts).
+  static _parksInertOptions = true;
+  // A Multi row's report would hold one row: the whole card's is on the Multi.
+  static _offersIssueReport = true;
   // ─── private state ────────────────────────────────────────────────────────
   #config: LovelaceConfig = {} as LovelaceConfig;
-  // The config as of the last setConfig() call - the stable "previous" the
-  // isolated-key diff compares against (this.#config is mutated by field
-  // handlers between round-trips, so it can't serve as the baseline).
+  // Baseline for the isolated-key diff: #config is mutated by field handlers
+  // between round-trips, so it can't serve.
   #lastConfig: LovelaceConfig = {} as LovelaceConfig;
-  // Always assigned first thing in the constructor - attachShadow()'s own
-  // return value, not the nullable `this.shadowRoot` getter.
+  // attachShadow()'s own return value, not the nullable `shadowRoot` getter.
   #shadow!: ShadowRoot;
   #hassProvider: HassProviderSingleton = HassProviderSingleton.getInstance();
   #dom: EditorDOMHelper = new EditorDOMHelper();
-  #boundOnChanged: ((e: Event) => void) | null = null;
   #pendingSentConfig: LovelaceConfig | null = null;
-  #sendConfigScheduled = false;
   #debug = CARD_CONTEXT.debug.editor;
   #log: LoggerInstance | null = null;
   // `declare`: EditorBase is never instantiated, every subclass has its own.
@@ -84,7 +80,7 @@ class EditorBase extends HTMLElement {
     hass: () => this.hass,
     configHelper: () => this._configHelper,
     dom: this.#dom,
-    refreshPanel: (panel) => this.#refreshPanel(panel),
+    refreshPanel: (panel) => this.#runFieldUpdate((ctx) => this.#dom.updatePanel(panel, ctx)),
   });
 
   // ─── LIFECYCLE ────────────────────────────────────────────────────────────
@@ -96,14 +92,12 @@ class EditorBase extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#boundOnChanged = this.#onChanged.bind(this);
     this.#render();
-    this.#shadow.addEventListener(HA_CONTEXT.events.valueChanged, this.#boundOnChanged);
+    this.#shadow.addEventListener(HA_CONTEXT.events.valueChanged, this.#onChanged);
   }
 
   disconnectedCallback() {
-    if (this.#boundOnChanged) this.#shadow.removeEventListener(HA_CONTEXT.events.valueChanged, this.#boundOnChanged);
-    this.#boundOnChanged = null;
+    this.#shadow.removeEventListener(HA_CONTEXT.events.valueChanged, this.#onChanged);
   }
 
   // ─── PUBLIC API ───────────────────────────────────────────────────────────
@@ -112,10 +106,8 @@ class EditorBase extends HTMLElement {
     if (!hass) return;
     this.#hassProvider.hass = hass;
     this.#dom.updateHass(hass);
-    // unit/decimal placeholders are entity-state-derived, so they must track
-    // hass like the card re-renders: config negotiation ran hass-independently
-    // (possibly before hass existed). Recompute the defaults and refresh just
-    // those fields - updatePlaceholder's cache makes it a no-op when unchanged.
+    // unit/decimal placeholders derive from entity state, but negotiation may
+    // have run before hass existed: recompute and refresh just those fields.
     this._configHelper.refreshDisplayDefaults();
     this.#updateFields(new Set(['unit', 'decimal']));
   }
@@ -124,8 +116,8 @@ class EditorBase extends HTMLElement {
     return this.#hassProvider.hass;
   }
 
-  // A feature's editor gets its host card's context (hui-element-editor.ts):
-  // the entity the feature renders when it sets none of its own.
+  // HA hands a feature's editor its host card's context
+  // (hui-element-editor.ts): the entity rendered when the feature sets none.
   // prettier-ignore
   set context(context: { entity_id?: string } | undefined) { // skipcq: JS-0041 -- Home Assistant only writes it
     const inherited = context?.entity_id;
@@ -139,24 +131,17 @@ class EditorBase extends HTMLElement {
 
   setConfig(config: LovelaceConfig) {
     if (!config) throw new Error(CARD.config.configError);
-    // _-prefixed keys are ephemeral UI state (e.g. _visible_actions): stripped
-    // from config-changed before dispatch so HA never saves them, but preserved
-    // here across setConfig calls so the editor state survives HA's
-    // config-changed → setConfig roundtrip.
+    // _-prefixed keys are ephemeral UI state: kept across setConfig, stripped
+    // before config-changed so HA never saves them.
     const uiState = Object.fromEntries(Object.entries(this.#config ?? {}).filter(([k]) => k.startsWith('_')));
-    // Diff against the last config setConfig itself saw, NOT this.#config: the
-    // field handlers (#handleStdField &c) update this.#config synchronously
-    // before #sendConfig round-trips, so by the time HA calls setConfig back
-    // this.#config already equals the incoming config (diff would be empty).
-    // #lastConfig is touched only here, so it's a stable "previous".
+    // Not diffed against #config: field handlers already updated it, so the
+    // diff would be empty.
     const changed = changedTopLevelKeys(config, this.#lastConfig);
     this.#lastConfig = config;
     this._configHelper.config = withContextEntity(config, uiState[CONTEXT_ENTITY_KEY]);
     this.#config = { ...config, ...uiState };
-    // If every changed key is a known-isolated leaf, only its own field needs
-    // refreshing - refresh just those instead of re-walking every visible
-    // field. Any gating or unknown key (or an ambiguous multi-change) falls
-    // back to the full pass.
+    // Only isolated leaf keys refresh just their own fields; anything else
+    // takes the full pass.
     if (changed.size > 0 && [...changed].every((key) => ISOLATED_KEYS.has(key))) {
       this.#updateFields(changed);
     } else {
@@ -197,25 +182,14 @@ class EditorBase extends HTMLElement {
 
   // ─── UPDATE (every setConfig) ─────────────────────────────────────────────
 
-  // CF5 - issue (major) resolved - setConfig() is called on every keystroke of
-  // the raw YAML editor too (HA keeps the visual editor instance mounted, just
-  // hidden, while "Edit in YAML" is active) — this used to run the full
-  // #applyUpdateFields() pass (iterate every registered field: showIf,
-  // selectorOf, context, value) synchronously on every single character typed,
-  // with no throttling, unlike #sendConfig which only covers the outgoing
-  // direction. rAF-coalescing here mirrors that fix for the incoming direction:
-  // whatever #config/_configHelper.config hold when the frame finally runs is
-  // always the latest, since those are still assigned synchronously in
-  // setConfig() — only the expensive DOM pass is deferred and collapsed to at
-  // most once per frame.
-  #updateFieldsScheduled = false;
-  // The widest scope requested for the pending frame: null = nothing yet,
-  // 'full' = walk every visible field, a Set = only the fields writing those
-  // keys. A 'full' request always wins; otherwise successive calls union
-  // their keys (two isolated edits in one frame → both refreshed).
+  // CF5 - issue (major) resolved - setConfig() runs on every YAML keystroke
+  // (the visual editor stays mounted): the full field pass is rAF-coalesced.
+  // Widest scope requested for the pending frame: null = no frame pending,
+  // 'full' wins, otherwise the keys of successive calls are unioned.
   #pendingScope: 'full' | Set<string> | null = null;
 
   #updateFields(changedKeys?: Set<string>) {
+    const frameScheduled = this.#pendingScope !== null;
     if (changedKeys === undefined) {
       this.#pendingScope = 'full';
     } else if (this.#pendingScope !== 'full') {
@@ -223,25 +197,18 @@ class EditorBase extends HTMLElement {
       for (const key of changedKeys) set.add(key);
       this.#pendingScope = set;
     }
-    if (this.#updateFieldsScheduled) return;
-    this.#updateFieldsScheduled = true;
+    if (frameScheduled) return;
     requestAnimationFrame(() => {
-      this.#updateFieldsScheduled = false;
       const scope = this.#pendingScope;
       this.#pendingScope = null;
-      if (scope === 'full') this.#applyUpdateFields();
-      else if (scope) this.#updateChangedFields(scope);
+      if (scope === 'full') this.#runFieldUpdate((ctx) => this.#dom.updateAll(ctx));
+      else if (scope) this.#runFieldUpdate((ctx) => this.#dom.updateKeys(scope, ctx));
     });
   }
 
-  // Shared by #applyUpdateFields (all visible fields) and #refreshPanel (one
-  // panel's fields) - both need the same resolveValue/negotiated/resolveType
-  // closures, differing only in which fields they walk. template/action
-  // fields (and custom_theme_editor) read from raw config to avoid Jinja
-  // flicker during typing: the validated config would fall back to a
-  // default the moment the expression is temporarily malformed. All other
-  // fields read from the negotiated config so entity defaults show up
-  // immediately.
+  // template/action fields (and custom_theme_editor) read the raw config: the
+  // validated one falls back to a default while an expression is malformed
+  // mid-typing. Others read the negotiated config so entity defaults show.
   #runFieldUpdate(walk: (ctx: FieldUpdateContext) => void) {
     const negotiated = this._configHelper.config;
     walk({
@@ -252,24 +219,9 @@ class EditorBase extends HTMLElement {
     });
   }
 
-  #applyUpdateFields() {
-    this.#runFieldUpdate((ctx) => this.#dom.updateAll(ctx));
-  }
-
-  #refreshPanel(panel: HaExpansionPanel) {
-    this.#runFieldUpdate((ctx) => this.#dom.updatePanel(panel, ctx));
-  }
-
-  #updateChangedFields(keys: Set<string>) {
-    this.#runFieldUpdate((ctx) => this.#dom.updateKeys(keys, ctx));
-  }
-
   // ─── SUB-EDITOR HOST ──────────────────────────────────────────────────────
-  // A subclass that hosts an editor of its own (the Multi swaps its whole form
-  // for one row's, see editors.ts) needs two things no field of its own can
-  // give it: the raw config to read defaults off, and a way to write a change
-  // back through the same path a field write takes - same round trip, same
-  // update pass, same _-prefixed stripping.
+  // For a subclass hosting an editor of its own (the Multi, see editors.ts):
+  // the raw config, and a write through the same path a field write takes.
   get _rawConfig(): LovelaceConfig {
     return this.#config;
   }
@@ -296,8 +248,7 @@ class EditorBase extends HTMLElement {
     if (newConfig === null) this.#dom.resetValue(def.name, def.resolveVirtual?.(this.#config));
     if (newConfig) {
       this.#config = newConfig;
-      // Update ourselves (next frame): HA may skip calling setConfig back if
-      // the stripped config is unchanged, so the round trip alone isn't enough.
+      // HA may skip setConfig back when the stripped config is unchanged.
       this.#updateFields();
       this.#sendConfig(newConfig);
     }
@@ -317,7 +268,7 @@ class EditorBase extends HTMLElement {
     this.#sendConfig(this.#config);
   }
 
-  #onChanged(e: Event) {
+  #onChanged = (e: Event) => {
     const target = e.target as EditorFieldElement;
     const key = target.id;
     const detail = (e as CustomEvent).detail;
@@ -338,63 +289,35 @@ class EditorBase extends HTMLElement {
 
     if (childKey !== null) this.#handleNestedField(parentKey, childKey, value);
     else this.#handleStdField(def, key, value);
-  }
-
-  // CF5 - issue (major) resolved - a single #sendConfig() round trip is
-  // expensive: dispatching config-changed makes HA call setConfig back on this
-  // editor (full schema re-validation + #updateFields over every registered
-  // field) AND re-render the separate preview card. A number field's native
-  // spinner arrows fire a native 'input' event on every repeat while held
-  // (browser auto-repeat, ~20-30/s) — each one used to trigger that full round
-  // trip synchronously, and once the round-trip cost caught up with the repeat
-  // rate the event queue backlogged faster than it could drain, which is what
-  // Chrome's "Page Unresponsive" warning reports. rAF-coalescing collapses any
-  // burst arriving within/faster than a frame into a single dispatch of the
-  // latest config — each individual input event now only does O(1) work (store
-  // + maybe schedule), so the browser can no longer fall behind regardless of
-  // how fast native events fire. The 1-frame delay (~16ms) is not perceptible.
-  // Whether the config is whole enough to tell where an option works: the
-  // Multi's shared level isn't, and settles its own way (editors.ts).
-  static _parksInertOptions = true;
-  // A Multi row's report would hold one row: the whole card's is on the Multi.
-  static _offersIssueReport = true;
+  };
 
   // Last word on a config before it leaves: options without effect are parked.
   _settle(config: LovelaceConfig): LovelaceConfig {
     return parkInertOptions(translateRingOrientation(config));
   }
 
+  // CF5 - issue (major) resolved - each config-changed round trip re-validates
+  // and re-renders the preview; a held number spinner (~20-30 input/s) made
+  // Chrome report "Page Unresponsive". Bursts are rAF-coalesced to one
+  // dispatch.
   #sendConfig(rawConfig: LovelaceConfig) {
+    const frameScheduled = this.#pendingSentConfig !== null;
     const config = this._settle(rawConfig);
     this.#config = config;
-    // Strip _-prefixed UI state keys (editor-only, must never reach the saved
-    // YAML) and any top-level key carrying a dot - no option here is ever
-    // spelled that way, a nested one is a map. The only thing that ever wrote
-    // one was lengthField addressing 'watermark.line_size' as a key instead of
-    // a path; the value was inert (the schema never read it), so a config
-    // still holding one loses nothing by having it swept on its next edit.
-    // Then normalize key order (entity on top, HA layout meta at the bottom -
-    // see #canonicalOrder).
+    // Strip _-prefixed UI keys and dotted top-level keys (no option is spelled
+    // so; a legacy lengthField wrote inert ones), then normalize key order.
     this.#pendingSentConfig = canonicalOrder(
       Object.fromEntries(
         Object.entries(config).filter(([key]) => !key.startsWith('_') && !key.includes('.')),
       ) as LovelaceConfig,
     );
-    if (this.#sendConfigScheduled) return;
-    this.#sendConfigScheduled = true;
+    if (frameScheduled) return;
 
     requestAnimationFrame(() => {
-      this.#sendConfigScheduled = false;
       const clean = this.#pendingSentConfig;
       this.#pendingSentConfig = null;
       this.#log?.debug('config-changed →', clean);
-      this.dispatchEvent(
-        new CustomEvent(HA_CONTEXT.events.configChanged, {
-          detail: { config: clean },
-          bubbles: true,
-          composed: true,
-        }),
-      );
+      fire(this, HA_CONTEXT.events.configChanged, { config: clean });
     });
   }
 }

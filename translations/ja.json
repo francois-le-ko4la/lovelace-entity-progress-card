@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "デフォルト値を適用しました。",
-      "invalidEnumValue": "許可されていない値です。",
-      "invalidNoun": "無効または不正な形式: {noun}",
-      "invalidTheme": "不明なテーマです。",
+      "appliedDefaultValue": "デフォルト値を適用しました",
+      "entityNotFound": "エンティティが見つかりません",
+      "invalidEnumValue": "許可されていない値です",
+      "invalidFormat": "無効または不正な形式",
+      "invalidTheme": "不明なテーマです",
       "invalidType": "期待される型: {type}",
-      "missingRequiredProperty": "必須プロパティがありません。",
-      "notFound": "HA内に見つかりません: {noun}",
+      "missingRequiredProperty": "必須プロパティがありません",
       "words": {
-        "nouns": {
-          "action_object": "アクションオブジェクト",
-          "attribute": "属性",
-          "entity": "エンティティ",
-          "entity_id": "エンティティID",
-          "state_content": "状態の内容"
-        },
         "types": {
           "array": "配列",
           "boolean": "ブール",

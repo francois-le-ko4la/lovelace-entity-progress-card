@@ -26,7 +26,7 @@ const mount = async (extra: Record<string, unknown>) => {
 };
 
 const raised = (el: Element) => el.shadowRoot?.querySelector('ha-card')?.classList.contains(RAISED) ?? false;
-const rows = (el: Element) => (el as unknown as { _cardView: { minGridRows: number } })._cardView.minGridRows;
+const rows = (el: Element) => (el as unknown as { _cardView: { grid: { minRows: number } } })._cardView.grid.minRows;
 
 describe('rainbow_full raises the vertical bar row', () => {
   const CASES: [string, Record<string, unknown>, boolean][] = [

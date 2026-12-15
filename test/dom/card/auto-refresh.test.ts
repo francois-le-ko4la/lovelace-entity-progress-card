@@ -21,7 +21,7 @@ const RELATIVE = { state_content: ['last_changed'] };
 
 type View = {
   nextTickAt: (now: number) => number | null;
-  seedPeakMarker: (points: { t: number; value: number }[]) => void;
+  peak: { seed: (points: { t: number; value: number }[]) => void };
 };
 type CardEl = HTMLElement & {
   setConfig?: (c: unknown) => void;
@@ -119,7 +119,7 @@ describe('when the next tick lands', () => {
         [TEST_ENTITY]: sensorState(minutesAgo(5)),
       },
     );
-    el._cardView?.seedPeakMarker([{ t: Date.now() - MINUTE, value: 40 }]);
+    el._cardView?.peak.seed([{ t: Date.now() - MINUTE, value: 40 }]);
     const { at, delay } = nextTick(el);
     assert.ok(delay !== null && delay <= MINUTE, `due in ${delay}ms`);
     assert.equal((at as number) % MINUTE, 0);

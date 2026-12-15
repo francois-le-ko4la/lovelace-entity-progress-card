@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "已应用默认值。",
-      "invalidEnumValue": "值不被允许。",
-      "invalidNoun": "无效或格式错误：{noun}",
-      "invalidTheme": "主题未知。",
+      "appliedDefaultValue": "已应用默认值",
+      "entityNotFound": "未找到实体",
+      "invalidEnumValue": "值不被允许",
+      "invalidFormat": "无效或格式错误",
+      "invalidTheme": "主题未知",
       "invalidType": "期望的类型：{type}",
-      "missingRequiredProperty": "缺少必需属性。",
-      "notFound": "在 HA 中未找到：{noun}",
+      "missingRequiredProperty": "缺少必需属性",
       "words": {
-        "nouns": {
-          "action_object": "动作对象",
-          "attribute": "属性",
-          "entity": "实体",
-          "entity_id": "实体 ID",
-          "state_content": "状态内容"
-        },
         "types": {
           "array": "数组",
           "boolean": "布尔",

@@ -8,8 +8,9 @@ import { CARD, HA_CONTEXT, suffixedName } from '../../utils/parameters.js';
 import { CHIPS_HOST_STYLE } from '../../utils/styles/editor.js';
 import { is } from '../../utils/common-checks.js';
 import { defineElement } from '../../utils/register.js';
+import { fire } from './fire.js';
 import type { LovelaceConfig } from '../../utils/types.js';
-import { BAR_AROUND_ICON, HAS_EFFECT, densityForcedHide } from '../../card/config/schema.js';
+import { HAS_EFFECT, densityForcedHide, hasStraightBar, isAutoColorMode } from '../../card/config/schema.js';
 
 /**
  * Shared base for the editor's chip-based selector custom elements: builds
@@ -26,9 +27,8 @@ import { BAR_AROUND_ICON, HAS_EFFECT, densityForcedHide } from '../../card/confi
 // set by the editor from translations - keyed dynamically per field, so kept
 // as a plain index signature rather than a fixed interface.
 abstract class ChipsBase extends HTMLElement {
-  // CF5 - issue (major) resolved - setLabels() is called by the editor before
-  // the element is connected, when the chips Map is still empty; labels are now
-  // stored and applied at build time
+  // CF5 - issue (major) resolved - setLabels() runs before connection, while
+  // the chips Map is empty: labels are stored and applied at build time.
   _labels: Record<string, string> | null = null;
   // Shared by every concrete chip set - written by _buildChipSet, read by
   // this class's own setLabels below and each subclass's own _render/toggle.
@@ -48,10 +48,8 @@ abstract class ChipsBase extends HTMLElement {
     this._render();
   }
 
-  // A chip list that answers to the config (density drops 'single_line' once
-  // the layout is vertical) changes after the element is built - the shadow
-  // tree is thrown away and rebuilt, not patched chip by chip. No-op before
-  // the first build, so a setter can call it freely.
+  // The chip list can change after build (density drops 'single_line' on a
+  // vertical layout): rebuilt, not patched. No-op before the first build.
   _rebuildChips() {
     if (!this.#shadow?.querySelector('.chip-set')) return;
     this.#shadow.replaceChildren();
@@ -82,9 +80,7 @@ abstract class ChipsBase extends HTMLElement {
   // Every chip set reports the same way, only the payload shape differs (an
   // array for the multi-selects, one mode name for EntityProgressModeChips).
   _emit(value: unknown) {
-    this.dispatchEvent(
-      new CustomEvent(HA_CONTEXT.events.valueChanged, { detail: { value }, bubbles: true, composed: true }),
-    );
+    fire(this, HA_CONTEXT.events.valueChanged, { value });
   }
 
   _createChip(value: string, onToggle: (value: string) => void): HTMLButtonElement {
@@ -161,11 +157,12 @@ class EntityProgressEffectChips extends MultiSelectChipsBase {
   static ELEMENT_NAME = suffixedName('entity-progress-effect-chips');
   // Three effects paint the fill themselves, so they only exist while nothing
   // else is painting it - one rule, not three copies to keep in agreement.
-  static #AUTO_COLOR_ONLY = (c: LovelaceConfig) => c.bar_color_mode === 'auto' || is.nullish(c.bar_color_mode);
+  static #AUTO_COLOR_ONLY = (c: LovelaceConfig) => isAutoColorMode(c.bar_color_mode);
   // The ring draws no .inner for radius or shimmer to act on.
-  static #STRAIGHT_BAR_ONLY = (c: LovelaceConfig) => c.bar_position !== BAR_AROUND_ICON;
+  static #STRAIGHT_BAR_ONLY = hasStraightBar;
   // The crest rides the top of a fill rising upward.
-  static #RISING_FILL_ONLY = (c: LovelaceConfig) => c.bar_orientation === 'up' && HAS_EFFECT.barOrientationUp(c);
+  static #RISING_FILL_ONLY = (c: LovelaceConfig) =>
+    c.bar_orientation === 'up' && HAS_EFFECT.barOrientationUp(c) && !c.center_zero;
   static #EFFECTS: { value: string; showIf?: (c: LovelaceConfig) => boolean }[] = [
     { value: 'radius', showIf: EntityProgressEffectChips.#STRAIGHT_BAR_ONLY },
     { value: 'glass', showIf: EntityProgressEffectChips.#AUTO_COLOR_ONLY },
@@ -186,20 +183,14 @@ class EntityProgressEffectChips extends MultiSelectChipsBase {
   _buildDOM() {
     this._buildChipSet(
       EntityProgressEffectChips.#EFFECTS.map((effect) => effect.value),
-      (value) => this.#toggle(value),
+      (value) => this._emit(this._toggled(value, EntityProgressEffectChips.#INCOMPATIBLE[value] ?? [])),
     );
-  }
-
-  #toggle(value: string) {
-    this._emit(this._toggled(value, EntityProgressEffectChips.#INCOMPATIBLE[value] ?? []));
   }
 
   _render() {
     if (!this._chips.size) return;
-    // A chip that goes from visible to hidden mid-selection (bar_color_mode
-    // switched away from 'auto' while e.g. 'gradient' was picked) must drop
-    // out of the selection too, not just visually disappear - otherwise it
-    // stays in config with no way left to remove it from this UI.
+    // A chip hidden mid-selection (bar_color_mode left 'auto') must leave the
+    // selection too, or it stays in config with no way to remove it.
     const stillHidden: string[] = [];
     for (const effect of EntityProgressEffectChips.#EFFECTS) {
       const chip = this._chips.get(effect.value);
@@ -238,9 +229,8 @@ class EntityProgressHideChips extends MultiSelectChipsBase {
     return this.#items;
   }
 
-  // Always set by EditorFactory.hideChipsItems, which derives the list from
-  // the variant's own schema - so a chip can never be offered for a target
-  // that jinjaOrArrayWithValidatedElem would strip on save.
+  // Derived from the variant's schema (EditorFactory.hideChipsItems), so no
+  // chip is offered that jinjaOrArrayWithValidatedElem would strip on save.
   set items(list: string[]) {
     this.#items = is.array(list) ? list : [];
   }
@@ -249,27 +239,20 @@ class EntityProgressHideChips extends MultiSelectChipsBase {
     this._buildChipSet(this.#items, (value) => this.#toggle(value));
   }
 
-  // Locked on, as the card hides them whatever this field says (the same
-  // densityForcedHide the view reads).
-  #forcedItems(): string[] {
-    return densityForcedHide(this._config);
-  }
-
-  // value/unit only ever affect text rendered *inside* secondary_info's own
-  // row - moot once that whole row is gone (#forcedItems above), not just
-  // redundant, so hidden from the picker entirely rather than shown disabled
-  // like name/secondary_info themselves (there's no forced state to convey).
+  // value/unit only render inside secondary_info's row: moot, so hidden from
+  // the picker, once density forces that row away.
   #mootItems(): string[] {
-    return this.#forcedItems().length ? ['value', 'unit'] : [];
+    return densityForcedHide(this._config).length ? ['value', 'unit'] : [];
   }
 
   #toggle(value: string) {
-    if (this.#forcedItems().includes(value)) return;
+    if (densityForcedHide(this._config).includes(value)) return;
     this._emit(this._toggled(value));
   }
 
   _render() {
-    const forced = this.#forcedItems();
+    // Locked on: the card hides these whatever the field says.
+    const forced = densityForcedHide(this._config);
     const moot = this.#mootItems();
     for (const [item, chip] of this._chips) {
       const isForced = forced.includes(item);
@@ -282,11 +265,8 @@ class EntityProgressHideChips extends MultiSelectChipsBase {
 
 defineElement(EntityProgressHideChips.ELEMENT_NAME, EntityProgressHideChips);
 
-// Single-select: exactly one mode is always active (no deselect-to-empty),
-// unlike EffectChips/HideChips's own array membership. One element for every
-// single-select mode field (value source, theme mode, simple/advanced...) -
-// `modes` is per-instance, set by EditorBase#buildModeChipsField, same
-// pattern as EntityProgressHideChips's own `items`.
+// Single-select: exactly one mode is always active (no deselect-to-empty).
+// `modes` is per-instance, like HideChips's `items`.
 class EntityProgressModeChips extends ChipsBase {
   static ELEMENT_NAME = suffixedName('entity-progress-mode-chips');
   #selected: string | null = null;
@@ -300,22 +280,18 @@ class EntityProgressModeChips extends ChipsBase {
     const next = is.nonEmptyArray(list) ? (list as string[]) : [];
     if (next.length === this.#modes.length && next.every((mode, i) => mode === this.#modes[i])) return;
     this.#modes = next;
-    // The selection can be the mode that just left the list (single_line on a
-    // card turning vertical) - the config is corrected in the same pass (see
-    // the layout field's own onChange), this only keeps the chips coherent.
+    // The selected mode may have just left the list (single_line on a vertical
+    // card); the config is fixed by the layout field's onChange.
     if (this.#selected !== null && !next.includes(this.#selected)) this.#selected = next[0] ?? null;
     this._rebuildChips();
   }
 
   _buildDOM() {
     this.#selected ??= this.#modes[0];
-    // 2-mode sets (Simple/Advanced, Preset/Custom) render as one fused
-    // segmented pill instead of separate chips - see .chip-set.segmented.
+    // 2-mode sets render as one fused pill (.chip-set.segmented).
     const segmented = this.#modes.length === 2;
-    // toggle, not add: a list that changes with the config (density drops
-    // single_line on a vertical card) rebuilds through here, and a set that
-    // grew back past two would otherwise keep the class its shorter self left
-    // behind - label and chips stuck on one row.
+    // toggle, not add: a rebuild after the list grew past two must drop the
+    // class.
     this.classList.toggle('inline-row', segmented);
     this._buildChipSet(this.#modes, (value) => this.#select(value), segmented ? 'segmented' : undefined);
   }

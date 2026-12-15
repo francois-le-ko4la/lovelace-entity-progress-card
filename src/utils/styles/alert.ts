@@ -4,11 +4,11 @@ import { CARD } from '../parameters.js';
 const ALERT_CSS = css`
 /* === ALERT (alert_when: {above/below, color, highlight, animation}) ===
    highlight: border colors the border, background tints the card instead.
-   ping is border-only (ViewCore.alertAnimation falls back for background).
+   ping is border-only (AlertView.animation falls back for background).
    Under prefers-reduced-motion the base color stays, so the alert still reads. */
 @keyframes epb-alert-border {
   0%, 100% { border-color: var(--alert-color-final); }
-  50% { border-color: var(--epb-card-border-color, var(--ha-card-border-color, var(--divider-color, #e0e0e0))); }
+  50% { border-color: var(--alert-neutral-border); }
 }
 
 /* Base tier: an opacity-animated ::before overlay instead of animating
@@ -22,8 +22,8 @@ const ALERT_CSS = css`
 }
 
 @keyframes epb-alert-background-modern {
-  0%, 100% { background-color: color-mix(in srgb, var(--alert-color-final) 15%, var(--ha-card-background, var(--card-background-color))); }
-  50% { background-color: var(--ha-card-background, var(--card-background-color)); }
+  0%, 100% { background-color: color-mix(in srgb, var(--alert-color-final) 15%, var(--alert-card-bg)); }
+  50% { background-color: var(--alert-card-bg); }
 }
 
 /* highlight: label's own pill-scoped variant - the card-border modes above
@@ -35,6 +35,8 @@ const ALERT_CSS = css`
 
 .alert-active {
   --alert-color-final: var(--alert-color, var(--error-color, #db4437));
+  --alert-neutral-border: var(--epb-card-border-color, var(--ha-card-border-color, var(--divider-color, #e0e0e0)));
+  --alert-card-bg: var(--ha-card-background, var(--card-background-color));
   border-color: var(--alert-color-final);
 }
 
@@ -46,7 +48,8 @@ const ALERT_CSS = css`
   animation: epb-alert-border 1.2s ease-in-out infinite;
 }
 
-.alert-active.alert-anim-ping:not(.alert-label) {
+.alert-active.alert-anim-ping:not(.alert-label),
+.alert-active.alert-label.alert-anim-ping .status-label {
   --epb-ping-color: var(--alert-color-final);
 
   animation: epb-ping 1.5s ease-out infinite;
@@ -55,11 +58,18 @@ const ALERT_CSS = css`
   will-change: box-shadow;
 }
 
+.alert-active.alert-label.alert-anim-ping .status-label {
+  --epb-ping-spread: 8px;
+}
+
+.alert-active:is(.alert-background, .alert-label) {
+  border-color: var(--alert-neutral-border);
+}
+
 /* Same overlay-vs-background-color reasoning as epb-alert-background's own
    comment above - old engines get this fixed-opacity tint instead. */
 .alert-active.alert-background {
-  border-color: var(--epb-card-border-color, var(--ha-card-border-color, var(--divider-color, #e0e0e0)));
-  background-color: var(--ha-card-background, var(--card-background-color));
+  background-color: var(--alert-card-bg);
 }
 
 .alert-active.alert-background::before {
@@ -72,39 +82,14 @@ const ALERT_CSS = css`
   pointer-events: none;
 }
 
-@supports (background: color-mix(in srgb, red, blue)) {
-  .alert-active.alert-background::before {
-    content: none;
-  }
-
-  .alert-active.alert-background {
-    background-color: color-mix(in srgb, var(--alert-color-final) 15%, var(--ha-card-background, var(--card-background-color)));
-  }
-}
-
 /* Blink: the overlay above swaps its fixed opacity for the animated one
    instead of getting a whole separate layer. */
 .alert-active.alert-background.alert-anim-blink::before {
   animation: epb-alert-background 1.2s ease-in-out infinite;
 }
 
-@supports (background: color-mix(in srgb, red, blue)) {
-  /* Modern tier: the original background-color + color-mix() animation on
-     ha-card itself, unchanged - overlay already off (see above). */
-  .alert-active.alert-background.alert-anim-blink {
-    animation: epb-alert-background-modern 1.2s ease-in-out infinite;
-  }
-}
-
-/* highlight: label - the status pill (Alert, alert.ts) carries the
-   alert, so the card's own border/background stays neutral here and blink/ping
-   target .status-label. :not(.alert-label) on the rules above keeps this mode
-   from also pulsing a border. --alert-color-final is inherited from
-   .alert-active, custom properties crossing the descendant boundary. */
-.alert-active.alert-label {
-  border-color: var(--epb-card-border-color, var(--ha-card-border-color, var(--divider-color, #e0e0e0)));
-}
-
+/* highlight: label - the status pill carries the alert (border kept neutral
+   above), --alert-color-final inherited from .alert-active. */
 .alert-active.alert-label.alert-anim-blink .status-label {
   animation: epb-alert-label-blink 1.2s ease-in-out infinite;
 }
@@ -117,9 +102,21 @@ const ALERT_CSS = css`
   will-change: box-shadow;
 }
 
-/* Modern tier for every epb-ping consumer at once: the ring takes a 70% alpha
-   wherever color-mix() resolves, staying solid everywhere else (issue #128). */
+/* Modern tier: background tint as color-mix() on ha-card itself (overlay off),
+   and every epb-ping ring at a 70% alpha (issue #128). */
 @supports (background: color-mix(in srgb, red, blue)) {
+  .alert-active.alert-background::before {
+    content: none;
+  }
+
+  .alert-active.alert-background {
+    background-color: color-mix(in srgb, var(--alert-color-final) 15%, var(--alert-card-bg));
+  }
+
+  .alert-active.alert-background.alert-anim-blink {
+    animation: epb-alert-background-modern 1.2s ease-in-out infinite;
+  }
+
   .icon-anim-ping .${CARD.htmlStructure.elements.shape.class} {
     --epb-ping-color: color-mix(in srgb, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default})) 70%, transparent);
   }

@@ -21,57 +21,45 @@ export class Alert {
     this.#deps = deps;
   }
 
-  get classes(): Map<string, boolean> {
-    const view = this.#deps.view();
-    const active = view.isAlertActive;
-    return new Map([
-      ['alert-active', active],
-      ['alert-background', active && view.resolvedAlertHighlight === 'background'],
-      ['alert-label', active && view.resolvedAlertHighlight === 'label'],
-      ['alert-anim-blink', active && view.alertAnimation === 'blink'],
-      ['alert-anim-ping', active && view.alertAnimation === 'ping'],
-    ]);
-  }
-
   apply() {
-    this.#deps.toggleClasses(this.classes);
-    this.#applyLabel();
-    // Re-applied here too (not just _addBaseParameter's one-time build pass)
-    // so Advanced mode's color override reaches border/background on push.
-    this.#deps
-      .dom()
-      .setStyle(
-        CARD.htmlStructure.card.element,
-        '--alert-color',
-        ThemeManager.adaptColor(this.#deps.view().resolvedAlertColor),
-      );
+    const { alert } = this.#deps.view();
+    const active = alert.isActive;
+    this.#deps.toggleClasses(
+      new Map([
+        ['alert-active', active],
+        ['alert-background', active && alert.highlight === 'background'],
+        ['alert-label', active && alert.highlight === 'label'],
+        ['alert-anim-blink', active && alert.animation === 'blink'],
+        ['alert-anim-ping', active && alert.animation === 'ping'],
+      ]),
+    );
+    this.#applyLabel(alert);
+    // On every push too: Advanced mode's color override reaches the border
+    // and background.
+    this.#deps.dom().setStyle(CARD.htmlStructure.card.element, '--alert-color', ThemeManager.adaptColor(alert.color));
   }
 
   // Advanced mode's own trigger (schema.ts's alert_when.jinja), shared by every
-  // variant, unlike above/below (_renderJinjaNumber, Card-only).
+  // variant, unlike above/below (Card-only).
   receiveJinja(content: unknown) {
     const view = this.#deps.view();
-    if (!view.hasJinjaAlertWhen) return;
+    if (!view.alert.hasJinja) return;
     view.jinjaState.setAlertResult(content);
     this.apply();
   }
 
   // Inactive: hands the pill back to status_label instead of blanking it.
-  #applyLabel() {
+  #applyLabel(alert: ViewCore['alert']) {
     const { statusLabel } = this.#deps;
-    const view = this.#deps.view();
-    if (view.resolvedAlertHighlight !== 'label') {
+    if (alert.highlight !== 'label') {
       statusLabel.release();
       return;
     }
-    if (!view.isAlertActive) {
+    if (!alert.isActive) {
       statusLabel.release();
       statusLabel.repaint();
       return;
     }
-    statusLabel.claim(
-      view.resolvedAlertLabel.trim(),
-      ThemeManager.adaptColor(view.resolvedAlertColor) ?? CARD.style.color.default,
-    );
+    statusLabel.claim(alert.label.trim(), ThemeManager.adaptColor(alert.color) ?? CARD.style.color.default);
   }
 }

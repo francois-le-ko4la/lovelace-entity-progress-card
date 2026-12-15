@@ -1,10 +1,9 @@
 // alert_when.above/.below on the view side (Card only; the template schema has
 // just the Jinja trigger). Same shape as WatermarkView.
 
-import { boundFrom, refreshBound, usableBoundValue, type Bound } from './bound-value.js';
+import { boundFrom, refreshBound, usableBoundValue, type Bound, type BoundConfig } from './bound-value.js';
 import type { JinjaState } from './jinja-state.js';
 
-type BoundConfig = Parameters<typeof boundFrom>[0];
 type AlertBoundsDeps = {
   config: () => { above?: BoundConfig; below?: BoundConfig } | undefined;
   jinjaState: JinjaState;

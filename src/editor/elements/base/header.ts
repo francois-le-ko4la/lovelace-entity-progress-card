@@ -7,6 +7,7 @@ import { type EditorDOMHelper } from '../../form/dom-helper.js';
 import { BUG_ICON_PATH, issueReport, copyText } from '../../data/issue-report.js';
 import { isInert, migrateDeprecatedConfig } from '../../data/config-flow.js';
 import { buildIconButton } from '../list-editors/buttons.js';
+import { fire } from '../fire.js';
 
 type HeaderDeps = {
   host: HTMLElement;
@@ -23,9 +24,7 @@ type HeaderDeps = {
 const copyIssueReport = async ({ host, shadow, hassProvider, lastConfig }: HeaderDeps) => {
   if (!(await copyText(issueReport(lastConfig(), host), shadow))) return;
   const message = hassProvider.localizeGroup(EDITOR_FIELD_NS)?.issue_report_copied ?? 'Copied to clipboard';
-  host.dispatchEvent(
-    new CustomEvent(HA_CONTEXT.events.notification, { detail: { message }, bubbles: true, composed: true }),
-  );
+  fire(host, HA_CONTEXT.events.notification, { message });
 };
 
 const buildMigrateButton = (deps: HeaderDeps): HTMLElement => {
@@ -34,11 +33,7 @@ const buildMigrateButton = (deps: HeaderDeps): HTMLElement => {
   const fieldName = '_migrate_config';
   button.id = fieldName;
   button.append(hassProvider.localizeGroup(EDITOR_FIELD_NS)?.migrate_config ?? 'Migrate config');
-  button.addEventListener('click', () => {
-    button.dispatchEvent(
-      new CustomEvent(HA_CONTEXT.events.valueChanged, { detail: { value: true }, bubbles: true, composed: true }),
-    );
-  });
+  button.addEventListener('click', () => fire(button, HA_CONTEXT.events.valueChanged, { value: true }));
 
   const field = {
     name: fieldName,

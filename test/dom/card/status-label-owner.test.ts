@@ -137,8 +137,9 @@ describe('alert_when.highlight: label owns the pill while the alert is on', () =
   });
 
   // A status push that lands during the alert is dropped before it is cached
-  // (_renderLabel returns first), so the pill falls back to the text it had
-  // when the alert took over. Pinned as is; changing it is a separate decision.
+  // (the status_label renderer returns first), so the pill falls back to the
+  // text it had when the alert took over. Pinned as is; changing it is a
+  // separate decision.
   test('when the alert clears, the pill goes back to the status text it had before', async () => {
     const { push, pill, card } = await mount(ALERTING);
     await push(STATUS, 'fine');

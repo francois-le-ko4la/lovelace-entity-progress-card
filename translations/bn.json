@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "ডিফল্ট মান প্রয়োগ করা হয়েছে।",
-      "invalidEnumValue": "অনুমোদিত মান নয়।",
-      "invalidNoun": "অবৈধ বা ত্রুটিপূর্ণ: {noun}।",
-      "invalidTheme": "থিম অজানা।",
-      "invalidType": "প্রত্যাশিত ধরন: {type}।",
-      "missingRequiredProperty": "প্রয়োজনীয় বৈশিষ্ট্য অনুপস্থিত।",
-      "notFound": "HA-তে পাওয়া যায়নি: {noun}।",
+      "appliedDefaultValue": "ডিফল্ট মান প্রয়োগ করা হয়েছে",
+      "entityNotFound": "সত্তা পাওয়া যায়নি",
+      "invalidEnumValue": "অনুমোদিত মান নয়",
+      "invalidFormat": "অবৈধ বা ত্রুটিপূর্ণ",
+      "invalidTheme": "থিম অজানা",
+      "invalidType": "প্রত্যাশিত ধরন: {type}",
+      "missingRequiredProperty": "প্রয়োজনীয় বৈশিষ্ট্য অনুপস্থিত",
       "words": {
-        "nouns": {
-          "action_object": "অ্যাকশন অবজেক্ট",
-          "attribute": "বৈশিষ্ট্য",
-          "entity": "সত্তা",
-          "entity_id": "সত্তা আইডি",
-          "state_content": "অবস্থার বিষয়বস্তু"
-        },
         "types": {
           "array": "অ্যারে",
           "boolean": "বুলিয়ান",

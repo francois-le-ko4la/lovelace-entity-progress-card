@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Применено значение по умолчанию.",
-      "invalidEnumValue": "Недопустимое значение.",
-      "invalidNoun": "Недействительно или повреждено: {noun}.",
-      "invalidTheme": "Неизвестная тема.",
-      "invalidType": "Ожидаемый тип: {type}.",
-      "missingRequiredProperty": "Отсутствует обязательное свойство.",
-      "notFound": "Не найдено в HA: {noun}.",
+      "appliedDefaultValue": "Применено значение по умолчанию",
+      "entityNotFound": "Сущность не найдена",
+      "invalidEnumValue": "Недопустимое значение",
+      "invalidFormat": "Недействительно или повреждено",
+      "invalidTheme": "Неизвестная тема",
+      "invalidType": "Ожидаемый тип: {type}",
+      "missingRequiredProperty": "Отсутствует обязательное свойство",
       "words": {
-        "nouns": {
-          "action_object": "объект действия",
-          "attribute": "атрибут",
-          "entity": "сущность",
-          "entity_id": "идентификатор сущности",
-          "state_content": "содержимое состояния"
-        },
         "types": {
           "array": "массив",
           "boolean": "логическое",

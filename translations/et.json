@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Vaikeväärtus rakendatud.",
-      "invalidEnumValue": "Lubamatu väärtus.",
-      "invalidNoun": "Vigane või valesti vormistatud: {noun}.",
-      "invalidTheme": "Tundmatu teema.",
-      "invalidType": "Oodatud tüüp: {type}.",
-      "missingRequiredProperty": "Puudub kohustuslik atribuut.",
-      "notFound": "Ei leitud HA-st: {noun}.",
+      "appliedDefaultValue": "Vaikeväärtus rakendatud",
+      "entityNotFound": "Olemit ei leitud",
+      "invalidEnumValue": "Lubamatu väärtus",
+      "invalidFormat": "Vigane või valesti vormistatud",
+      "invalidTheme": "Tundmatu teema",
+      "invalidType": "Oodatud tüüp: {type}",
+      "missingRequiredProperty": "Puudub kohustuslik atribuut",
       "words": {
-        "nouns": {
-          "action_object": "toiminguobjekt",
-          "attribute": "atribuut",
-          "entity": "olem",
-          "entity_id": "olemi ID",
-          "state_content": "oleku sisu"
-        },
         "types": {
           "array": "massiiv",
           "boolean": "tõeväärtus",

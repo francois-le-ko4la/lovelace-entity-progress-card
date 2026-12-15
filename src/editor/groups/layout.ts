@@ -13,6 +13,7 @@ import {
   completeLines,
   contentShape,
   contentHoldsBar,
+  isVerticalLayout,
   defaultLines,
   readLines,
   hideTargetOf,
@@ -21,12 +22,8 @@ import {
 } from '../../card/config/schema.js';
 import { EditorFieldsType, draftToggle, TITLE } from '../fields/base.js';
 
-// A CSS-length option (e.g. min_width) edited as a number+unit composite: a
-// slider (value) + a unit dropdown, both virtual over the single string
-// config key. A value that isn't a plain number+unit (calc(), auto…) falls
-// back to a raw text field. See utils/length.ts. Config stays a string, so
-// the schema is unchanged. `badge` narrows the unit list (px/% only) and
-// enables the px<->% conversion (its % is redefined, see core.ts / #124).
+// A CSS length as a slider + unit select, both virtual over one string key;
+// calc()/auto fall back to a text field (utils/length.ts).
 const lengthField = (
   key: string,
   opts: {
@@ -38,32 +35,24 @@ const lengthField = (
   },
   // eslint-disable-next-line sonarjs/max-lines-per-function -- flat decl.
 ) => {
-  const { units, convertRef, showIf, noLabel = false, customToggle = false } = opts;
+  const { units, convertRef, showIf = () => true, noLabel = false, customToggle = false } = opts;
   const read = (c: LovelaceConfig) => c[key];
-  // value omitted clears the key - same object either way, one less literal
-  // `undefined` at the call sites that mean "unset".
   const write = (c: LovelaceConfig, value?: unknown) => ({ ...c, [key]: value });
   const parsed = (c: LovelaceConfig) => parseLength(read(c));
-  const gate = (c: LovelaceConfig) => (showIf ? showIf(c) : true);
-  // The toggle only ever writes the literal 'auto' (see below) - a custom
-  // value that came from elsewhere (YAML calc(), an unknown unit…) still
-  // falls back to the raw text field below.
+  // The toggle only writes 'auto'; any other custom value uses the text field.
   const isAutoToggled = (c: LovelaceConfig) => customToggle && read(c) === 'auto';
   const hasUnit = units.length > 1; // a single unit (e.g. px) needs no dropdown
-  // Where the length goes while custom mode holds the key (see below).
   const customDraftKey = `_${key}_length_draft`;
   const fields: Record<string, unknown> = {};
   if (customToggle) {
-    // Lets the user reach 'auto' from the slider UI - without this, custom
-    // mode (see length.ts) can only be entered by already having a
-    // non-number+unit value in the config (e.g. set through YAML), never
-    // discoverable from the visual editor alone.
+    // Reaches 'auto' from the slider UI: custom mode is otherwise only
+    // entered through a YAML value.
     fields[`${key}_custom_toggle`] = {
       name: `${key}_custom_toggle`,
       target: key,
       type: 'toggle',
       virtual: true,
-      showIf: gate,
+      showIf,
       resolveVirtual: (c: LovelaceConfig) => parsed(c).custom,
       onVirtualChange: (value: boolean, config: LovelaceConfig) =>
         value
@@ -78,7 +67,7 @@ const lengthField = (
     noLabel,
     labelKey: key,
     width: hasUnit ? 'grow' : 'full', // leave room for the 90px unit select + gap
-    showIf: (c: LovelaceConfig) => !parsed(c).custom && gate(c),
+    showIf: (c: LovelaceConfig) => !parsed(c).custom && showIf(c),
     resolveVirtual: (c: LovelaceConfig) => {
       const parsedLength = parsed(c);
       return parsedLength.custom ? 0 : parsedLength.value;
@@ -95,10 +84,9 @@ const lengthField = (
     type: 'text',
     virtual: true,
     noLabel,
-    // Reuses the slider's own label: a `<key>_custom` translation never
-    // existed, so this rendered unlabelled.
+    // Reuses the slider's label: no `<key>_custom` translation exists.
     labelKey: key,
-    showIf: (c: LovelaceConfig) => parsed(c).custom && !isAutoToggled(c) && gate(c),
+    showIf: (c: LovelaceConfig) => parsed(c).custom && !isAutoToggled(c) && showIf(c),
     resolveVirtual: (c: LovelaceConfig) => (is.string(read(c)) ? (read(c) as string) : ''),
     onVirtualChange: (value: string, config: LovelaceConfig) => write(config, value || undefined),
   };
@@ -112,7 +100,7 @@ const lengthField = (
       required: true,
       isInGroup: 'length-unit', // CSS aligns it with the (labelled) slider row
       width: '90px',
-      showIf: (c: LovelaceConfig) => !parsed(c).custom && gate(c),
+      showIf: (c: LovelaceConfig) => !parsed(c).custom && showIf(c),
       resolveVirtual: (c: LovelaceConfig) => {
         const parsedLength = parsed(c);
         return parsedLength.custom ? units[0] : parsedLength.unit;
@@ -140,9 +128,7 @@ const themeMaxWidthFields = (badge: boolean) => {
       resolveVirtual: (c: LovelaceConfig) => Boolean(c.bar_max_width),
       onVirtualChange: draftToggle('bar_max_width', () => '300px'),
     }),
-    // The toggle above carries the "Bar max width" label, so the slider is
-    // noLabel. Same length component as min_width/height, locked to px (a
-    // single unit needs no dropdown).
+    // The toggle above carries the label.
     ...lengthField('bar_max_width', {
       units: ['px', '%'],
       noLabel: true,
@@ -151,24 +137,18 @@ const themeMaxWidthFields = (badge: boolean) => {
   };
 };
 
-// frameless/marginless: still valid for badges in the schema (raw YAML
-// still works) and documented as such - just not worth a control in the
-// badge editor, a deliberate choice, not a dead-CSS case. `height` is
-// genuinely deleted from the badge schema (see YamlSchemaFactory.badge).
-// A badge takes both too (YamlSchemaFactory.badge keeps them).
+// Valid for badges too (YamlSchemaFactory.badge keeps them); `height` is the
+// one deleted from the badge schema.
 const themeCardLayoutFields = () => ({
   frameless: EditorFieldsType.toggle('frameless', { width: 'half' }),
   marginless: EditorFieldsType.toggle('marginless', { width: 'half' }),
 });
 
-// A "Card size" toggle that reveals min_width (+ height on cards) without
-// forcing a value: `_show_size` is ephemeral UI state, same pattern as
-// `_visible_actions`. Also reads as on when a value already exists.
+// `_show_size` is ephemeral UI state (like `_visible_actions`): the toggle
+// reveals the lengths without forcing a value, and reads on when one exists.
 const cardSizeFields = (badge: boolean) => {
   const shown = (c: LovelaceConfig) => Boolean(c._show_size || c.min_width || c.height);
-  // Both lengths parked together while the section is off - same draft
-  // precedent as every other toggle here, and closing the section used to
-  // discard them outright.
+  // Both lengths are parked together while the section is off.
   const draftKey = '_card_size_draft';
   const draftOf = (c: LovelaceConfig) => (is.plainObject(c[draftKey]) ? (c[draftKey] as object) : null);
   return {
@@ -182,8 +162,7 @@ const cardSizeFields = (badge: boolean) => {
           ? {
               ...config,
               _show_size: true,
-              // Nothing parked: open on the height the card already has, so
-              // one opts into fixing it rather than inheriting a number.
+              // Nothing parked: open on the card's current height (auto).
               ...(draftOf(config) ?? (badge ? {} : { height: 'auto' })),
               [draftKey]: undefined,
             }
@@ -218,8 +197,7 @@ const applyDensityConstraints = (config: LovelaceConfig): LovelaceConfig => {
 
 // single_line is a horizontal row, single_column a vertical stack: each the
 // density the other layout cannot offer (densityOverrides).
-const otherLayoutDensity = (layout: unknown) =>
-  layout === CARD.layout.orientations.vertical.label ? 'single_line' : 'single_column';
+const otherLayoutDensity = (c: LovelaceConfig) => (isVerticalLayout(c) ? 'single_line' : 'single_column');
 
 const themeLayoutField = (badge: boolean) =>
   badge
@@ -229,13 +207,15 @@ const themeLayoutField = (badge: boolean) =>
           // A new layout wins over the density bound to the other one rather
           // than being undone by applyDensityConstraints: back to default.
           onChange: (value: unknown, config: LovelaceConfig) =>
-            config.density === otherLayoutDensity(value) ? { ...config, density: undefined } : config,
+            config.density === otherLayoutDensity({ ...config, layout: value })
+              ? { ...config, density: undefined }
+              : config,
         }),
         density: {
           name: 'density',
           type: 'density',
           virtual: true,
-          modes: (c: LovelaceConfig) => DENSITY_MODES.filter((mode) => mode !== otherLayoutDensity(c.layout)),
+          modes: (c: LovelaceConfig) => DENSITY_MODES.filter((mode) => mode !== otherLayoutDensity(c)),
           // 'default' resolves to no key at all, so a card that never left
           // it keeps a clean YAML.
           resolveVirtual: (c: LovelaceConfig) => (c.density as string) ?? 'default',
@@ -244,12 +224,9 @@ const themeLayoutField = (badge: boolean) =>
               ...config,
               density: value === 'default' ? undefined : value,
             });
-            // A card in a Sections view carries its own explicit
-            // grid_options, which always wins over getGridOptions()'s
-            // computed default - so compact has to pin it by hand and stash
-            // the previous value in _grid_options_draft (ephemeral, same
-            // pattern as custom_theme's _theme_draft). single_line doesn't:
-            // layout: horizontal is already 1 row / 2 columns.
+            // An explicit grid_options (Sections view) beats getGridOptions():
+            // compact pins it and stashes the old value in _grid_options_draft.
+            // single_line needs no pin: horizontal is already 1 row.
             if (value === 'compact') {
               return {
                 ...next,
@@ -381,34 +358,16 @@ const contentOrderField = (template: boolean, badge: boolean) => {
   };
 };
 
-// Also split out of theme(): frameless/marginless/height/min_width/layout
-// are the card's own sizing/shape, a different concern from its color/bar
-// appearance above. Smaller win than markers() (5 fields vs ~28) but the
-// same grouping logic - and it's the natural conceptual home for these
-// regardless of the performance angle.
 const layout = (badge: boolean) => ({
   title: TITLE.layout,
   icon: HA_CONTEXT.icons.aspectRatio,
-  // Shape, then size, then frame: layout governs density (whose own chip
-  // list answers to it), size only means something once the shape is
-  // settled, and frameless/marginless change nothing inside the card.
+  // Shape, then size, then frame: density answers to layout, and size only
+  // means something once the shape is settled.
   fields: {
     ...themeLayoutField(badge),
-    // min_width (+ height on cards) behind a "Card size" reveal toggle. Not
-    // gated on `badge` for min_width - valid for badges too (not in
-    // YamlSchemaFactory.badge's delete list).
     ...cardSizeFields(badge),
     ...themeCardLayoutFields(),
   },
 });
 
-export {
-  contentOrderField,
-  lengthField,
-  themeMaxWidthFields,
-  themeCardLayoutFields,
-  cardSizeFields,
-  themeLayoutField,
-  applyDensityConstraints,
-  layout,
-};
+export { contentOrderField, themeMaxWidthFields, applyDensityConstraints, layout };

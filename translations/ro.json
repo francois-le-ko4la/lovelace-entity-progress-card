@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Valoare implicită aplicată.",
-      "invalidEnumValue": "Valoare nepermisă.",
-      "invalidNoun": "Invalid sau formatat greșit: {noun}.",
-      "invalidTheme": "Temă necunoscută.",
-      "invalidType": "Tip așteptat: {type}.",
-      "missingRequiredProperty": "Lipsește o proprietate necesară.",
-      "notFound": "Nu a fost găsit în HA: {noun}.",
+      "appliedDefaultValue": "Valoare implicită aplicată",
+      "entityNotFound": "Entitatea nu a fost găsită",
+      "invalidEnumValue": "Valoare nepermisă",
+      "invalidFormat": "Invalid sau formatat greșit",
+      "invalidTheme": "Temă necunoscută",
+      "invalidType": "Tip așteptat: {type}",
+      "missingRequiredProperty": "Lipsește o proprietate necesară",
       "words": {
-        "nouns": {
-          "action_object": "obiectul acțiunii",
-          "attribute": "atribut",
-          "entity": "entitate",
-          "entity_id": "ID-ul entității",
-          "state_content": "conținutul stării"
-        },
         "types": {
           "array": "array",
           "boolean": "boolean",

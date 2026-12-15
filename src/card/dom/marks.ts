@@ -44,53 +44,27 @@ export class Marks {
   }
 
   watermarkClasses() {
-    const watermark = this.#deps.view().watermark;
+    const watermark = this.#deps.view().watermark.resolved;
     if (!watermark) return;
 
     const pb = CARD.htmlStructure.elements.progressBar;
     const ring = CARD.htmlStructure.elements.ringMarks;
-    // The bar's mark and its ring twin: only one of them is ever built.
-    (
-      [
-        [[pb.highWatermark.class, ring.high.class], watermark.high],
-        [[pb.lowWatermark.class, ring.low.class], watermark.low],
-      ] as const
-    ).forEach(([keys, mark]) => {
-      for (const markKey of keys) {
-        this.#show(markKey, mark.shown);
-        this.#shape(markKey, mark.type, MARK_TYPES, SCHEMA_DEFAULTS.watermark.type);
-      }
-    });
+    const fallback = SCHEMA_DEFAULTS.watermark.type;
+    this.#markClasses([pb.highWatermark.class, ring.high.class], watermark.high, MARK_TYPES, fallback);
+    this.#markClasses([pb.lowWatermark.class, ring.low.class], watermark.low, MARK_TYPES, fallback);
   }
 
   peakMarkerClasses() {
-    const marker = this.#deps.view().entityView?.peakMarker;
+    const marker = this.#deps.view().entityView?.peak.resolved;
     if (!marker) return;
 
     const pb = CARD.htmlStructure.elements.progressBar;
     const ring = CARD.htmlStructure.elements.ringMarks;
-    // The bar's mark and its ring twin: only one of them is ever built.
-    const markKeys = {
-      min: [pb.minMarker.class, ring.min.class],
-      max: [pb.maxMarker.class, ring.max.class],
-      avg: [pb.averageMarker.class, ring.avg.class],
-    };
-    (
-      [
-        ['min', marker.min],
-        ['max', marker.max],
-        ['avg', marker.average],
-      ] as const
-    ).forEach(([key, mark]) => {
-      for (const markKey of markKeys[key]) {
-        this.#show(markKey, mark.shown);
-        this.#shape(markKey, mark.type, MARK_TYPES, SCHEMA_DEFAULTS.peakMarker.type);
-      }
-    });
-    for (const markKey of [pb.rangeMarker.class, ring.range.class]) {
-      this.#show(markKey, marker.range.shown);
-      this.#shape(markKey, marker.range.type, MARK_ZONE_TYPES, PEAK_RANGE_TYPE_DEFAULT);
-    }
+    const fallback = SCHEMA_DEFAULTS.peakMarker.type;
+    this.#markClasses([pb.minMarker.class, ring.min.class], marker.min, MARK_TYPES, fallback);
+    this.#markClasses([pb.maxMarker.class, ring.max.class], marker.max, MARK_TYPES, fallback);
+    this.#markClasses([pb.averageMarker.class, ring.avg.class], marker.average, MARK_TYPES, fallback);
+    this.#markClasses([pb.rangeMarker.class, ring.range.class], marker.range, MARK_ZONE_TYPES, PEAK_RANGE_TYPE_DEFAULT);
   }
 
   // The position itself is resolved in the repaint, from the view's watermark.
@@ -108,28 +82,20 @@ export class Marks {
     const dom = this.#deps.dom();
     const cardKey = CARD.htmlStructure.card.element;
     const wm = CARD.style.dynamic.watermark;
-    (
-      [
-        [wm.low, watermark.low],
-        [wm.high, watermark.high],
-      ] as const
-    ).forEach(([vars, mark]) => this.#markCSS(cardKey, vars, mark));
+    this.#markCSS(cardKey, wm.low, watermark.low);
+    this.#markCSS(cardKey, wm.high, watermark.high);
     dom.setStyle(cardKey, wm.opacity.var, watermark.opacity);
     dom.setStyle(cardKey, wm.lineSize.var, watermark.line_size);
   }
 
-  peakMarkerCSS(marker: ViewBase['peakMarker']) {
+  peakMarkerCSS(marker: ViewBase['peak']['resolved']) {
     if (!marker) return;
     const dom = this.#deps.dom();
     const cardKey = CARD.htmlStructure.card.element;
     const pm = CARD.style.dynamic.peakMarker;
-    (
-      [
-        [pm.min, marker.min],
-        [pm.max, marker.max],
-        [pm.average, marker.average],
-      ] as const
-    ).forEach(([vars, mark]) => this.#markCSS(cardKey, vars, mark));
+    this.#markCSS(cardKey, pm.min, marker.min);
+    this.#markCSS(cardKey, pm.max, marker.max);
+    this.#markCSS(cardKey, pm.average, marker.average);
     dom.setStyle(cardKey, pm.lineSize.var, this.#deps.view().config.peak_marker?.line_size);
     // Geometry excepted: the band reads --peak-min-value/--peak-max-value,
     // both set just above whether their own mark is drawn or not.
@@ -137,16 +103,21 @@ export class Marks {
     dom.setOrRemoveStyle(cardKey, pm.range.color.var, marker.range.color);
   }
 
-  #show(markKey: string, shown: boolean) {
-    this.#deps.dom().toggleClass(markKey, CARD.style.dynamic.markShown, shown);
-  }
-
-  // The shape class sits on the mark itself, so one CSS rule per shape serves
-  // every family (watermark, peak_marker) instead of one per family x shape.
-  #shape(markKey: string, type: string, shapes: readonly string[], fallback: string) {
-    const shape = shapes.includes(type) ? type : fallback;
-    // Every shape is toggled: toggleClass alone would leave the previous one.
-    for (const candidate of shapes) this.#deps.dom().toggleClass(markKey, `wm-${candidate}`, candidate === shape);
+  // The bar's mark and its ring twin: only one of them is ever built. The
+  // shape class sits on the mark: one CSS rule per shape serves every family.
+  #markClasses(
+    markKeys: string[],
+    mark: { shown: boolean; type: string },
+    shapes: readonly string[],
+    fallback: string,
+  ) {
+    const dom = this.#deps.dom();
+    const shape = shapes.includes(mark.type) ? mark.type : fallback;
+    for (const markKey of markKeys) {
+      dom.toggleClass(markKey, CARD.style.dynamic.markShown, mark.shown);
+      // Every shape is toggled: toggleClass alone would leave the previous one.
+      for (const candidate of shapes) dom.toggleClass(markKey, `wm-${candidate}`, candidate === shape);
+    }
   }
 
   // The bare-number `-num` companion is read by the bar_segments position

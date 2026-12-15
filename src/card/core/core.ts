@@ -1,4 +1,4 @@
-import { VERSION, META, CARD_CONTEXT, suffixedName, HA_CONTEXT, CARD } from '../../utils/parameters.js';
+import { VERSION, META, CARD_CONTEXT, suffixedName, CARD } from '../../utils/parameters.js';
 import { CARD_CSS, adoptStyle } from '../../utils/styles.js';
 import { is } from '../../utils/common-checks.js';
 import { initLogger, cardNotice, type LoggerInstance } from '../../utils/log.js';
@@ -7,10 +7,10 @@ import { ChangeTracker } from '../history/change-tracker.js';
 import { HassProviderSingleton, loadEditor, type HomeAssistant } from '../../utils/hass-provider.js';
 import { type ViewCore } from '../view/core.js';
 import { type ViewBase } from '../view/base.js';
-import { type ResolvedWatermark } from '../view/watermark-view.js';
 import {
   markValue,
   entityOf,
+  jinjaOf,
   type ValueConfig,
   SCHEMA_DEFAULTS,
   BAR_SIZES,
@@ -19,7 +19,8 @@ import {
 } from '../config/schema.js';
 import { ResourceManager, DOMHelper, ActionHelper } from '../dom/dom-helpers.js';
 import { JinjaSubscriptions } from './core/jinja-subscriptions.js';
-import { HistorySeeding, type HistoryPoint } from '../history/history-seeding.js';
+import { HistorySeeding } from '../history/history-seeding.js';
+import type { HistoryPoint } from '../history/sample-ring.js';
 import { Marks } from '../dom/marks.js';
 import { TextContrast } from '../dom/text-contrast.js';
 import { buildSegmentCells, applyProgressCSS, type ProgressCssOptions } from './core/bar-css.js';
@@ -28,20 +29,8 @@ import { applyBarEffects, barEffectsOf } from './core/bar-effect.js';
 import { syncAlignedBars } from './core/aligned-bars-sync.js';
 import { watchInterference } from './core/interference.js';
 import { type LovelaceConfig, type Config } from '../../utils/types.js';
-import { applyJinjaNumber, JINJA_NUMBER_KEY, type JinjaNumberProp } from './base/jinja-number.js';
+import { applyJinjaNumber, type JinjaNumberProp } from './base/jinja-number.js';
 import { type StructureOptions } from '../dom/structure.js';
-
-// HABase#_applyTrendVisuals's own icon-per-direction map - shared by every
-// instance (never overridden, never mutated), not rebuilt per card.
-const TREND_ICONS: Record<string, string> = {
-  up: HA_CONTEXT.icons.chevronUpBox,
-  down: HA_CONTEXT.icons.chevronDownBox,
-  flat: HA_CONTEXT.icons.equalBox,
-  error: HA_CONTEXT.icons.progressQuestion,
-};
-
-// bar_ring.gap is capped so a sliver of arc always remains.
-const RING_MAX_GAP = 330;
 
 /**
  * Base class for Home Assistant custom elements (cards, badges, features).
@@ -121,11 +110,9 @@ class HACore extends HTMLElement {
     isConnected: () => this.isConnected,
     log: () => this._log,
     ensureResourceManager: () => this._ensureResourceManager(),
-    config: () => this._cardView.config,
+    view: () => this._cardView,
     handlers: (content) => this._getJinjaHandlers(content),
     canProcess: () => this._validateProcessJinjaFields(),
-    entityFault: () => this._hasEntityFault(),
-    context: () => this._getTemplateContext(),
     onFailure: (key, message) => this._onJinjaFailure(key, message),
     report: (message, detail) => this.#reportTemplateFailure(message, detail),
   });
@@ -219,7 +206,7 @@ class HACore extends HTMLElement {
     syncAlignedBars({
       element: this,
       shadow: this._shadow,
-      config: this._cardView.config,
+      view: this._cardView,
       resourceManager: this._resourceManager,
       dom: this._dom,
     });
@@ -246,7 +233,7 @@ class HACore extends HTMLElement {
     this._cardView.config = { ...config };
     this._jinjaSubscriptions.invalidate();
     this._registerWatchedEntities();
-    if (this.isRendered) this.reset(); // Card/Badge editor
+    if (this.#isRendered) this.reset(); // Card/Badge editor
     this.render(); // re-build the card
     if (this.hass) this._handleHassUpdate(); // Card/Badge editor
   }
@@ -293,9 +280,7 @@ class HACore extends HTMLElement {
     this._log?.debug('👉 HACore.set hass()');
     if (!hass) return;
 
-    const isFirstHass = !this.hass;
-    this._changeTracker.hassState = hass;
-    if (isFirstHass || this._changeTracker.hassState.isUpdated) {
+    if (this._changeTracker.update(hass)) {
       this._hassProvider.hass = hass;
       this._handleHassUpdate();
     }
@@ -351,7 +336,7 @@ class HACore extends HTMLElement {
       () => {
         // Clears the previous entity's marks before the fetch resolves - unlike
         // trend's TrendTracker, nothing else self-corrects in between.
-        this._cardView.entityView?.clearPeakMarker();
+        this._cardView.entityView?.peak.clear();
         this._updateCSS();
       },
     );
@@ -359,14 +344,10 @@ class HACore extends HTMLElement {
 
   #applyPeakMarkerHistory(points: HistoryPoint[]) {
     this._log?.debug(`peak_marker seeded from history: ${points.length} point(s)`);
-    this._cardView.entityView?.seedPeakMarker(points);
+    this._cardView.entityView?.peak.seed(points);
     this._updateCSS();
     // The window slides with no new reading: its eviction tick starts here.
     this._manageAutoRefresh();
-  }
-
-  get isRendered(): boolean {
-    return this.#isRendered;
   }
 
   reset() {
@@ -376,28 +357,14 @@ class HACore extends HTMLElement {
     this._shadow.innerHTML = '';
   }
 
-  get cardStyle(): string {
-    return (this.constructor as typeof HACore)._cardStyle;
-  }
-
   get baseClass(): string {
     return (this.constructor as typeof HACore)._baseClass;
-  }
-
-  get cardElement(): string {
-    return (this.constructor as typeof HACore)._cardElement;
-  }
-
-  // Resolved (and cached) lazily by type, not eagerly per class - see
-  // ObjStructure.forType.
-  get cardStructure(): ObjStructure {
-    return ObjStructure.forType((this.constructor as typeof HACore)._structureType);
   }
 
   // ─── CARD BUILDING ────────────────────────────────────────────────────────
 
   render() {
-    if (this.isRendered) return;
+    if (this.#isRendered) return;
     this.#isRendered = true;
     const element = this._createCardElements();
     // element.style is null when the shared constructed sheet is adopted
@@ -415,7 +382,7 @@ class HACore extends HTMLElement {
 
   get _structureOptions(): StructureOptions {
     return {
-      barType: this._cardView.config.center_zero ? 'centerZero' : 'default',
+      barType: this._cardView.isCenterZero ? 'centerZero' : 'default',
       barPosition: this._cardView.config.bar_position,
     };
   }
@@ -433,16 +400,17 @@ class HACore extends HTMLElement {
   }
 
   _createCardElements(): { style: HTMLStyleElement | null; card: HTMLElement } {
-    const style = adoptStyle(this._shadow, this.cardStyle);
+    const cls = this.constructor as typeof HACore;
+    const style = adoptStyle(this._shadow, cls._cardStyle);
 
-    const card = document.createElement(this.cardElement);
+    const card = document.createElement(cls._cardElement);
     this._dom.destroy();
     this._dom.register(CARD.htmlStructure.card.element, card);
     this._dom.setStyle(CARD.htmlStructure.card.element, CARD.style.dynamic.progressBar.value.var, 0);
     // Cloned from the per-options <template> cache; _structureOptions is read
     // fresh here so a setConfig that changes the structure picks the right
     // template.
-    card.replaceChildren(this.cardStructure.clone(this._structureOptions));
+    card.replaceChildren(ObjStructure.forType(cls._structureType).clone(this._structureOptions));
 
     // .ripple-zone (sibling of .container/.shape, see card-config.ts), not
     // ha-card - avoids nesting role="button" around .shape's own one below.
@@ -521,12 +489,8 @@ class HACore extends HTMLElement {
     CARD.htmlStructure.elements.ringProgress.class,
   ];
 
-  get domKeys(): string[] {
-    return (this.constructor as typeof HACore)._domKeys;
-  }
-
   _storeDOM() {
-    for (const key of this.domKeys) {
+    for (const key of (this.constructor as typeof HACore)._domKeys) {
       const el = this._shadow.querySelector(`.${CSS.escape(key)}`);
       if (el) this._dom.register(key, el as HTMLElement);
     }
@@ -563,7 +527,7 @@ class HACore extends HTMLElement {
         orientationClasses[config.bar_orientation as string] === cls ||
           (cls === orientationClasses.up && config.bar_orientation === 'down'),
       ]),
-      [CARD.style.dynamic.progressBar.centerZero, Boolean(config.center_zero)],
+      [CARD.style.dynamic.progressBar.centerZero, this._cardView.isCenterZero],
       ['rainbow-full-bar', isFullScaleColorMode(config.bar_color_mode)],
       ['rainbow-full-raised', raisesRainbowFullRow(config)],
       ['vertical-bar', isVerticalBar],
@@ -583,7 +547,7 @@ class HACore extends HTMLElement {
   // ─── DYNAMIC ELEMENTS UPDATE ──────────────────────────────────────────────
 
   _updateDynamicElements() {
-    this._toggleClasses(new Map([['dark-mode', Boolean(this.hass?.themes?.darkMode)]]));
+    this._dom.toggleClass(CARD.htmlStructure.card.element, 'dark-mode', Boolean(this.hass?.themes?.darkMode));
     this._updateCSS();
     this._jinjaSubscriptions.process();
   }
@@ -595,33 +559,37 @@ class HACore extends HTMLElement {
   _updateCSS() {
     const bar = this._cardView.entityView;
     if (!bar) return;
-    const gradient = bar.colorGradient;
-    this._toggleClasses(new Map([[CARD.style.dynamic.progressBar.noValue, !bar.isAvailable]]));
-    this._applyProgressCSS(bar.percent / 100, {
-      barColor: bar.barColor,
-      // Feature has no icon, but rainbow_full's value-mark pill still reads
-      // --icon-and-shape-color for its fill (styles.ts).
-      iconColor: bar.iconColor,
-      gradient,
-      // bar_stack's entity-driven gradient wins; themeDivergingGradient is
-      // center_zero's fallback when no bar_stack drives the two arms.
-      diverging: bar.divergingBarStack ?? bar.themeDivergingGradient,
-    });
-    this._textContrast.apply(gradient, bar.barColor, `${this.hass?.themes?.theme}|${this.hass?.themes?.darkMode}`);
-    this._applyWatermarkCSS(bar.watermark);
+    const paint = this._barPaint;
+    this._dom.toggleClass(
+      CARD.htmlStructure.card.element,
+      CARD.style.dynamic.progressBar.noValue,
+      !bar.status.isAvailable,
+    );
+    this._applyProgressCSS(bar.percent / 100, paint);
+    const themeKey = `${this.hass?.themes?.theme}|${this.hass?.themes?.darkMode}`;
+    this._textContrast.apply(paint.gradient, paint.barColor, themeKey);
+    this._marks.watermarkCSS(bar.watermark.resolved);
     this._marks.watermarkClasses();
-    this._marks.peakMarkerCSS(bar.peakMarker);
+    this._marks.peakMarkerCSS(bar.peak.resolved);
     // History-seeded (async, after the initial _buildStyle() pass): the marks'
     // own shown class needs recomputing here too, not just at render() time.
     this._marks.peakMarkerClasses();
   }
 
-  _applyProgressCSS(progressValue: number | null, options: ProgressCssOptions = {}) {
-    applyProgressCSS({ view: this._cardView, dom: this._dom }, progressValue, options);
+  // What every repaint paints with. iconColor even on a Feature: rainbow_full's
+  // value-mark pill reads --icon-and-shape-color (styles.ts).
+  get _barPaint(): Required<ProgressCssOptions> {
+    const view = this._cardView;
+    return {
+      iconColor: view.iconColor,
+      barColor: view.barColor,
+      gradient: view.colorGradient,
+      diverging: view.divergingGradient,
+    };
   }
 
-  _applyWatermarkCSS(watermark: ResolvedWatermark | null) {
-    this._marks.watermarkCSS(watermark);
+  _applyProgressCSS(progressValue: number | null, options: ProgressCssOptions = {}) {
+    applyProgressCSS({ view: this._cardView, dom: this._dom }, progressValue, options);
   }
 
   // ─── JINJA TEMPLATE RENDERING ─────────────────────────────────────────────
@@ -647,6 +615,14 @@ class HACore extends HTMLElement {
     );
   }
 
+  // min_value/max_value: Card and Feature, each with its own repaint.
+  _rangeJinjaHandlers(content: unknown, repaint: () => void): Record<string, () => void> {
+    return {
+      min_value: () => this._applyJinjaNumber(content, (c) => jinjaOf(c.min_value), 'minValue', repaint),
+      max_value: () => this._applyJinjaNumber(content, (c) => jinjaOf(c.max_value), 'maxValue', repaint),
+    };
+  }
+
   _applyJinjaNumber(
     content: unknown,
     getJinja: (c: Config) => string | undefined,
@@ -662,21 +638,12 @@ class HACore extends HTMLElement {
     return Boolean(this._resourceManager);
   }
 
-  _hasEntityFault(): boolean {
-    return Boolean(this._cardView.config?.entity && this._cardView.entityView?.hasStandardEntityError);
-  }
-
-  _getTemplateContext(): { entity?: string } {
-    const entity = this._cardView?.config?.entity;
-    return entity ? { entity } : {};
-  }
-
   // HA sets both on the element itself when it renders a card in an editor
   // preview or the card picker (frontend's hui-card.ts / hui-badge.ts), so a
   // half-typed template is expected there and must not shout on every
   // keystroke. Neither is declared by our own class: they arrive as plain own
   // properties, hence the cast.
-  get #isPreview(): boolean {
+  get _isPreview(): boolean {
     const self = this as unknown as { preview?: boolean; editMode?: boolean };
     return Boolean(self.preview ?? self.editMode);
   }
@@ -685,9 +652,9 @@ class HACore extends HTMLElement {
   // worth telling the user about only on a real dashboard - where it reads
   // like the deprecation notices, same prefix and same shape.
   #reportTemplateFailure(message: string, detail?: unknown) {
-    if (this.#isPreview) this._log?.debug(message, detail);
+    if (this._isPreview) this._log?.debug(message, detail);
     else cardNotice(message);
   }
 }
 
-export { JINJA_NUMBER_KEY, TREND_ICONS, RING_MAX_GAP, HACore };
+export { HACore };

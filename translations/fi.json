@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Oletusarvo asetettu.",
-      "invalidEnumValue": "Arvo ei ole sallittu.",
-      "invalidNoun": "Virheellinen tai väärin muotoiltu: {noun}.",
-      "invalidTheme": "Tuntematon teema.",
-      "invalidType": "Odotettu tyyppi: {type}.",
-      "missingRequiredProperty": "Pakollinen ominaisuus puuttuu.",
-      "notFound": "Ei löytynyt HA:sta: {noun}.",
+      "appliedDefaultValue": "Oletusarvo asetettu",
+      "entityNotFound": "Entiteettiä ei löytynyt",
+      "invalidEnumValue": "Arvo ei ole sallittu",
+      "invalidFormat": "Virheellinen tai väärin muotoiltu",
+      "invalidTheme": "Tuntematon teema",
+      "invalidType": "Odotettu tyyppi: {type}",
+      "missingRequiredProperty": "Pakollinen ominaisuus puuttuu",
       "words": {
-        "nouns": {
-          "action_object": "toiminto-objekti",
-          "attribute": "attribuutti",
-          "entity": "entiteetti",
-          "entity_id": "entiteetin tunniste",
-          "state_content": "tilasisältö"
-        },
         "types": {
           "array": "taulukko",
           "boolean": "totuusarvo",

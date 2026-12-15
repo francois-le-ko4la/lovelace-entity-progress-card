@@ -18,6 +18,7 @@ const ICON_NAMES = [
   'chevron-down-box',
   'equal-box',
   'progress-question',
+  'alert-circle',
   'alert-circle-outline',
   'exclamation-thick',
   'play',
@@ -414,7 +415,22 @@ const HA_CONTEXT = {
     // dispatched by an editor, caught by whoever hosts it
     configChanged: 'config-changed',
   },
-  elements: { selector: 'ha-selector', svgIcon: 'ha-svg-icon', actionHandler: 'action-handler' },
+  elements: {
+    selector: 'ha-selector',
+    svgIcon: 'ha-svg-icon',
+    actionHandler: 'action-handler',
+    alert: 'ha-alert',
+    warning: 'hui-warning',
+    errorCard: 'hui-error-card',
+  },
+  // hass.config.state while HA starts: entities are not loaded yet.
+  notRunning: 'NOT_RUNNING',
+  // HA's own texts, as Tile shows them (createEntityNotFoundWarning).
+  localizeKeys: {
+    entityNotFound: 'ui.card.common.entity_not_found',
+    badgeEntityNotFound: 'ui.badge.entity.not_found',
+    starting: 'ui.panel.lovelace.warning.starting',
+  },
   // State-object timestamps, shown as relative times.
   timestampProps: new Set(['last_changed', 'last_updated']) as ReadonlySet<string>,
   // Entity-registry fields the card reads.

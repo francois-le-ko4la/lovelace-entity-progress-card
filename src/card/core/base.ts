@@ -1,6 +1,5 @@
 import { META, suffixedName, HA_CONTEXT, CARD } from '../../utils/parameters.js';
 import { is, assertDefined } from '../../utils/common-checks.js';
-import { ThemeManager } from '../color/theme-manager.js';
 import { type HomeAssistant } from '../../utils/hass-provider.js';
 import { type ViewCore } from '../view/core.js';
 import { type ViewBase } from '../view/base.js';
@@ -10,7 +9,6 @@ import {
   TEXT_EFFECTS,
   BAR_AROUND_ICON,
   ICON_ANIMATIONS,
-  OWN_TRIGGER_ANIMATIONS,
   contentShape,
 } from '../config/schema.js';
 import { ActionHelper, type CacheValue } from '../dom/dom-helpers.js';
@@ -18,11 +16,24 @@ import { StatusLabel } from '../dom/status-label.js';
 import { BadgeIcon } from '../dom/badge-icon.js';
 import { IconManager } from './base/icon-manager.js';
 import { Alert } from '../dom/alert.js';
+import { CardMessage, type Message } from '../dom/card-message.js';
 import { type LovelaceConfig } from '../../utils/types.js';
 import { type StructureOptions } from '../dom/structure.js';
 import { gridOptionsOf } from './base/layout.js';
 import { splitAtFirstBreak } from './base/split-break.js';
-import { HACore, RING_MAX_GAP, TREND_ICONS, JINJA_NUMBER_KEY } from './core.js';
+import { HACore } from './core.js';
+import { JINJA_NUMBER_KEY } from './base/jinja-number.js';
+
+// Shared by every instance, never mutated: not rebuilt per card.
+const TREND_ICONS: Record<string, string> = {
+  up: HA_CONTEXT.icons.chevronUpBox,
+  down: HA_CONTEXT.icons.chevronDownBox,
+  flat: HA_CONTEXT.icons.equalBox,
+  error: HA_CONTEXT.icons.progressQuestion,
+};
+
+// bar_ring.gap is capped so a sliver of arc always remains.
+const RING_MAX_GAP = 330;
 
 /**
  * Extends HACore with entity rendering: icon, badge, shape, trend, hidden
@@ -62,7 +73,7 @@ class HABase extends HACore {
     isConnected: () => this.isConnected,
     log: () => this._log,
   });
-  #lastMessage: { content: string; sev: string } | null = null;
+  #message = new CardMessage({ shadow: () => this._shadow, hass: () => this.hass, isPreview: () => this._isPreview });
   #statusLabel = new StatusLabel(
     () => this._dom,
     () => this._cardView,
@@ -82,7 +93,7 @@ class HABase extends HACore {
       '_showIcon',
       '_showBadge',
       '_manageShape',
-      '_updateTrend',
+      '_sampleTrend',
       '_addBaseClasses',
       '_addBaseParameter',
       '_applyConditionalClasses',
@@ -91,7 +102,6 @@ class HABase extends HACore {
       '_applyAlertClasses',
       '_handleHiddenComponents',
       '_manageErrorMessage',
-      '_renderMessage',
       '_renderBadgeIcon',
       '_renderBadgeColor',
       '_renderIconAnimationWhen',
@@ -143,7 +153,7 @@ class HABase extends HACore {
   // skipcq: JS-0116 -- async is intentional, no await by design.
   async getCardSize(): Promise<number | undefined> {
     if (!this.#isSizeableCard) return undefined;
-    const cardSize = this._cardView.cardSize;
+    const cardSize = this._cardView.grid.size;
     this._log?.debug('getCardSize: ', cardSize);
     return cardSize;
   }
@@ -153,7 +163,7 @@ class HABase extends HACore {
   // mirrors how lovelace-mushroom's MushroomBaseCard keeps both).
   getLayoutOptions() {
     if (!this.#isSizeableCard) return undefined;
-    const cardLayoutOptions = this._cardView.cardLayoutOptions;
+    const cardLayoutOptions = this._cardView.grid.layoutOptions;
     this._log?.debug('getLayoutOptions: ', cardLayoutOptions);
     return cardLayoutOptions;
   }
@@ -163,6 +173,8 @@ class HABase extends HACore {
   // CARD.layout.gridColumnMultiplier.
   getGridOptions() {
     if (!this.#isSizeableCard) return undefined;
+    const errorSize = this.#message.gridOptions;
+    if (errorSize) return errorSize;
     const gridOptions = gridOptionsOf(this._cardView);
     this._log?.debug('getGridOptions: ', gridOptions);
     return gridOptions;
@@ -184,35 +196,38 @@ class HABase extends HACore {
 
   // ─── ERROR MESSAGE MANAGEMENT ─────────────────────────────────────────────
 
+  // A card replaced by a message renders no Jinja.
+  _validateProcessJinjaFields(): boolean {
+    return super._validateProcessJinjaFields() && !this.#message.isShown;
+  }
+
   _manageErrorMessage(): boolean {
-    const cardView = this._cardView.entityView;
-    if (
-      cardView?.msg &&
-      (is.nullish(this._cardView.entity) || (cardView.isAvailable && !cardView.hasValidatedConfig))
-    ) {
-      this._renderMessage(cardView.msg);
+    const msg = this.#blockingMessage();
+    if (msg) {
+      this.#message.show(msg);
+      this._jinjaSubscriptions.unsubscribeAll();
       return true;
     }
-    this.#lastMessage = null;
+    // The message replaced the card: an entity found again (HA was starting,
+    // an integration reloaded) gets its card back without a setConfig.
+    if (this.#message.clear()) {
+      this.reset();
+      this.render();
+    }
     return false;
   }
 
-  // msg.sev is one of 'info'/'warning'/'error', ha-alert's own alert-type
-  // values.
-  _renderMessage(msg: { content: string; sev: string }) {
-    if (msg === this.#lastMessage) return;
-    this.#lastMessage = msg;
-
-    let alert = this._shadow.querySelector('ha-alert');
-
-    if (!alert) {
-      alert = document.createElement('ha-alert');
-      this._shadow.replaceChildren(alert);
-    }
-
-    // ha-alert reads this as an attribute, not a property - keep setAttribute.
-    alert.setAttribute('alert-type', msg.sev);
-    alert.textContent = msg.content;
+  // As Tile: a missing entity replaces the card, unavailable/unknown still draw
+  // it. Badges keep drawing it: HA's own badge has no warning card.
+  #blockingMessage(): Message | null {
+    const view = this._cardView.entityView;
+    if (!view) return null;
+    const isNotFound = view.status.isNotFound && !this._isBadge;
+    if (view.status.isMissing && !this._isBadge) return this.#message.entityNotFound();
+    if (!view.msg) return null;
+    const isBlocking =
+      is.nullish(this._cardView.entity) || isNotFound || (view.status.isAvailable && !view.hasValidatedConfig);
+    return isBlocking ? view.msg : null;
   }
 
   // ─── CARD BUILDING ────────────────────────────────────────────────────────
@@ -227,7 +242,7 @@ class HABase extends HACore {
       hasLabel:
         is.nonEmptyString(statusLabelObj(this._cardView.config.status_label).jinja) ||
         this._cardView.config.alert_when?.highlight === 'label' ||
-        this._cardView.hasJinjaAlertWhen,
+        this._cardView.alert.hasJinja,
       multiline: Boolean(this._cardView.config.multiline),
       hideIcon: this._cardView.isStaticallyHidden(CARD.style.dynamic.hiddenComponent.icon.label),
       hideName: this._cardView.isStaticallyHidden(CARD.style.dynamic.hiddenComponent.name.label),
@@ -286,14 +301,13 @@ class HABase extends HACore {
         [config.min_width, CARD.style.dynamic.card.minWidth.var, minWidth],
         [config.height, CARD.style.dynamic.card.height.var, config.height],
         [config.bar_max_width, CARD.style.dynamic.progressBar.maxWidth.var, config.bar_max_width],
-        [config.alert_when?.color, '--alert-color', ThemeManager.adaptColor(config.alert_when?.color ?? null)],
         // issue #133 - badges have their own height model (--ha-badge-size),
         // card/template-only. Just the row count - the actual row-height
         // math lives in CSS (styles.ts's --current-card-height reads this
         // same var), set unconditionally so it can't go stale without a full
-        // re-render. See ViewCore.minGridRows, the source of truth this and
+        // re-render. See GridLayout.minRows, the source of truth this and
         // getGridOptions both read.
-        [!isBadge, '--min-grid-rows', this._cardView.minGridRows],
+        [!isBadge, '--min-grid-rows', this._cardView.grid.minRows],
       ] as [unknown, string, CacheValue][]
     ).forEach(([condition, prop, value]) => {
       if (condition) this._dom.setStyle(cardKey, prop, value);
@@ -306,9 +320,9 @@ class HABase extends HACore {
   #applyRingGeometry(cardKey: string) {
     const { start = 0, gap = 0, softness } = this._cardView.config.bar_ring ?? {};
     const openArc = Math.min(Math.max(gap, 0), RING_MAX_GAP);
-    const arcStart = this._cardView.config.center_zero ? start - (360 - openArc) / 2 : start;
-    const { isRing, isSegmented, config } = this._cardView;
-    const segments = Math.round(config.bar_segments as number) * (config.center_zero ? 2 : 1);
+    const { isRing, isSegmented, isCenterZero, config } = this._cardView;
+    const arcStart = isCenterZero ? start - (360 - openArc) / 2 : start;
+    const segments = Math.round(config.bar_segments as number) * (isCenterZero ? 2 : 1);
     const vars: [string, CacheValue, boolean][] = [
       ['--ring-segments', segments, isRing && isSegmented],
       ['--ring-start', `${arcStart}deg`, arcStart !== 0],
@@ -316,10 +330,7 @@ class HABase extends HACore {
       ['--ring-span-ratio', 1 - openArc / 360, openArc > 0],
       ['--ring-softness', `${Math.max(softness ?? 0, 0)}px`, softness !== undefined],
     ];
-    vars.forEach(([prop, value, isSet]) => {
-      if (isSet) this._dom.setStyle(cardKey, prop, value);
-      else this._dom.removeStyle(cardKey, prop);
-    });
+    vars.forEach(([prop, value, isSet]) => this._dom.setOrRemoveStyle(cardKey, prop, isSet ? value : null));
   }
 
   // Static-ish: clickable/frameless/marginless/multiline only depend on
@@ -341,46 +352,10 @@ class HABase extends HACore {
   }
 
   get _iconAnimationStyle(): Map<string, boolean> {
-    const effect = this._cardView.iconAnimationEffect;
-    // icon_animation: { effect, jinja } mode - once pushed, the resolved
-    // boolean fully replaces automatic entity-based detection. Fix:
-    // `iconAnimationActive === null` used to mean both "not in jinja
-    // mode" and "no push yet", falling back to autoDetect either way.
-    // hasJinjaIconAnimation checks the *config*, not the cache, so jinja
-    // mode disengages autoDetect immediately, default false until the push.
-    const override = this._cardView.jinjaState.iconAnimationActive;
-    const active = (autoDetect: () => boolean): boolean =>
-      this._cardView.hasJinjaIconAnimation ? (override ?? false) : autoDetect();
+    const running = this._cardView.iconAnimation.active;
     return new Map<string, boolean>([
-      // Derived from the schema's own list rather than restated: an animation
-      // added there and forgotten here used to be accepted by the config and
-      // then never paint its class.
-      ...ICON_ANIMATIONS.filter((name) => !OWN_TRIGGER_ANIMATIONS.includes(name)).map((name): [string, boolean] => [
-        `icon-anim-${name}`,
-        effect === name && active(() => this._cardView.isEntityActive),
-      ]),
-      [
-        // Not isEntityActive alone: appliance integrations (Home Connect,
-        // Miele) report the running program as a plain `sensor`, which
-        // isEntityActive's domain gate excludes on purpose - see
-        // ViewCore.isWashingMachineActive.
-        'icon-anim-washing-machine',
-        effect === 'washing_machine' && active(() => this._cardView.isWashingMachineActive),
-      ],
-      [
-        // Not isEntityActive: charging isn't a domain/state pair, it's an
-        // attribute (see ViewCore.isBatteryCharging) — its own trigger.
-        'icon-anim-battery-charging',
-        effect === 'battery_charging' && active(() => this._cardView.isBatteryCharging),
-      ],
-      [
-        // See ViewCore.isBatteryIconShifted: compensates the fill wipe for
-        // charging/bluetooth battery icon variants, without changing the icon.
-        'icon-anim-battery-charging-shifted',
-        effect === 'battery_charging' &&
-          active(() => this._cardView.isBatteryCharging) &&
-          this._cardView.isBatteryIconShifted,
-      ],
+      ...ICON_ANIMATIONS.map((name): [string, boolean] => [`icon-anim-${name.replace('_', '-')}`, running === name]),
+      ['icon-anim-battery-charging-shifted', running === 'battery_charging' && this._cardView.isBatteryIconShifted],
     ]);
   }
 
@@ -393,7 +368,7 @@ class HABase extends HACore {
     this._dom.setStyle(
       CARD.htmlStructure.card.element,
       CARD.style.dynamic.iconAndShape.animationSpeed.var,
-      String(this._cardView.iconAnimationSpeed),
+      String(this._cardView.iconAnimation.speed),
     );
   }
 
@@ -404,7 +379,7 @@ class HABase extends HACore {
   // Bridgehead used by a full render/refresh - re-applies all three layers.
   // A caller that knows only one layer can have changed (e.g. a Jinja push
   // touching only alert_when) should call that layer's own _apply*Classes
-  // method directly instead (see EntityProgressCardBase._renderJinjaNumber).
+  // method directly instead (see EntityProgressCardBase._getJinjaHandlers).
   _applyConditionalClasses() {
     this._applyStaticClasses();
     this._applyIconAnimationClasses();
@@ -437,7 +412,7 @@ class HABase extends HACore {
     this._showIcon();
     this._showBadge();
     this._manageShape();
-    this._updateTrend();
+    this._sampleTrend();
     this._updateCSS();
     this._repaintStatusLabel();
     // Re-applied on every refresh (not only at render): some conditions are
@@ -456,17 +431,19 @@ class HABase extends HACore {
     this._applyAlertClasses();
     this._repaintStatusLabel();
     const bar = this._cardView.entityView;
-    if (bar && this._cardView.config.trend_indicator) this._applyTrendVisuals(bar.trendNow());
+    if (bar && this._cardView.config.trend_indicator) this._applyTrendVisuals(bar.trend.now());
   }
 
-  _updateTrend() {
+  // One sample per entity pass; a template view has no entity view; its
+  // samples arrive by push (_pushTrend).
+  _sampleTrend() {
     const bar = this._cardView.entityView;
     if (!bar || !this._cardView.config.trend_indicator) return;
 
-    this._applyTrendVisuals(bar.getTrend());
+    this._applyTrendVisuals(bar.trend.push(bar.progress.rawPercent));
   }
 
-  // Shared with TemplateBase's own _updateTrend (template-base.ts).
+  // Shared with TemplateBase's _pushTrend (template-base.ts).
   _applyTrendVisuals(direction: string) {
     this._dom.setAttribute(
       CARD.htmlStructure.elements.trendIndicator.icon.class,
@@ -489,24 +466,9 @@ class HABase extends HACore {
   _showIcon() {
     if (!this._cardView) return;
 
-    const { entity: entityId, icon: curIcon } = this._cardView;
-    const stateObj = this._hassProvider.getEntityStateObj(entityId as string);
-    const hasIconOverride = is.nonEmptyString(curIcon);
-    const srcPicture = this._hassProvider.getEntityProp(entityId as string, HA_CONTEXT.attributes.entityPicture);
-    const hasPicture = is.nonEmptyString(srcPicture);
-
-    const iconContainer = this._dom.get(CARD.htmlStructure.elements.icon.class);
-    // Absent by design under a static hide: [icon] - the subtree is never
-    // built (see StructureOptions.hideIcon), so this is a no-op, not a fault.
-    if (!iconContainer) return;
-
-    if (hasPicture && !hasIconOverride) {
-      this.#iconManager.showPicture(stateObj, srcPicture);
-      return;
-    }
-
-    const stateObjIcon = this.#iconManager.stateObjFor(stateObj, curIcon, hasIconOverride, hasPicture);
-    if (stateObjIcon) this.#iconManager.showState(iconContainer, stateObjIcon);
+    const { entity, icon } = this._cardView;
+    const picture = this._hassProvider.getEntityProp(entity as string, HA_CONTEXT.attributes.entityPicture);
+    this.#iconManager.show(this._hassProvider.getEntityStateObj(entity as string), icon, picture);
   }
 
   // ─── SHAPE MANAGEMENT ─────────────────────────────────────────────────────
@@ -569,11 +531,9 @@ class HABase extends HACore {
       // content instead of config. Inline on ha-card since this can flip on
       // any refresh, not just once at config time.
       if (className === CARD.htmlStructure.elements.secondaryInfoMain.class) {
-        const cardKey = CARD.htmlStructure.card.element;
-        if (value === '') this._dom.setStyle(cardKey, '--detail-height', '0px');
-        else this._dom.removeStyle(cardKey, '--detail-height');
-
-        this._secondaryInfoEmpty.main = value === '';
+        const isEmpty = value === '';
+        this._dom.setOrRemoveStyle(CARD.htmlStructure.card.element, '--detail-height', isEmpty ? '0px' : null);
+        this._secondaryInfoEmpty.main = isEmpty;
         this._updateSecondaryInfoWrapperVisibility();
       }
     });
@@ -607,7 +567,7 @@ class HABase extends HACore {
         this._processStandardFields();
       },
       icon_animation: () => this._renderIconAnimationWhen(content),
-      'status_label.jinja': () => this._renderLabel(content),
+      'status_label.jinja': () => this.#statusLabel.render(content),
       'alert_when.jinja': () => this.#alert.receiveJinja(content),
     };
   }
@@ -637,11 +597,6 @@ class HABase extends HACore {
     }
   }
 
-  _renderLabel(content: unknown) {
-    this._log?.debug('📎 HACore._renderLabel():', { content });
-    this.#statusLabel.render(content);
-  }
-
   // Also run on every refresh and template color push: status_label may never
   // push again once percent settles.
   _repaintStatusLabel() {
@@ -652,8 +607,8 @@ class HABase extends HACore {
     this._log?.debug('📎 HACore._renderIconAnimationWhen():', { content });
     // Defensive: only apply while icon_animation is still in { effect, jinja }
     // mode - guards against a push arriving right as the user switches modes
-    // (mirrors EntityProgressCardBase._renderJinjaNumber).
-    if (!this._cardView.hasJinjaIconAnimation) return;
+    // (mirrors applyJinjaNumber).
+    if (!this._cardView.iconAnimation.hasJinja) return;
     this._cardView.jinjaState.setIconAnimationActive(content);
     // Every other Jinja setter re-applies its own changed layer - this one
     // didn't, so the value only took effect once something else re-ran

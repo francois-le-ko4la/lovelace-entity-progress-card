@@ -93,7 +93,7 @@ const layoutOf = (el: Element) =>
 const textOf = (el: Element, token: string) =>
   el.shadowRoot?.querySelector(`[data-block="${token}"]`)?.textContent ?? '';
 
-const rows = (el: Element) => (el as unknown as { _cardView: { minGridRows: number } })._cardView.minGridRows;
+const rows = (el: Element) => (el as unknown as { _cardView: { grid: { minRows: number } } })._cardView.grid.minRows;
 
 describe('content_order in the vertical stack', () => {
   test('the default lines build the markup they always did', async () => {

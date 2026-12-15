@@ -7,8 +7,7 @@ import { durationFactorOf, hasUsableHistory } from '../values/entity-helper.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LoggerInstance } from '../../utils/log.js';
 import type { Config } from '../../utils/types.js';
-
-export type HistoryPoint = { t: number; value: number };
+import type { HistoryPoint } from './sample-ring.js';
 
 type HistorySeedingHost = {
   config: () => Config;

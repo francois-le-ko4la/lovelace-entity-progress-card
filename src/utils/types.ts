@@ -39,4 +39,7 @@ declare const fieldDefBrand: unique symbol;
 // skipcq: JS-0323 -- deliberate dynamic field-definition bag (see above)
 type FieldDef = { readonly [fieldDefBrand]: true } & Record<string, any>;
 
-export type { LovelaceConfig, Config, FieldDef };
+// title: the message card's own title, HA's generic one when absent.
+type ConfigMessage = { content: string; sev: string; title?: string };
+
+export type { LovelaceConfig, Config, FieldDef, ConfigMessage };

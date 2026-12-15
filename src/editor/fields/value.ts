@@ -22,11 +22,8 @@ const valueSourceOf = (value: unknown): ValueSource => {
   return is.nonEmptyString(jinjaOf(value as ValueConfig)) ? 'jinja' : 'entity';
 };
 
-// Standard/entity/Jinja: a 2-state toggle can't express three mutually
-// exclusive shapes of one value (min_value/max_value below, watermark.low/
-// high and alert_when.above/below via nestedValueField). The mode left
-// behind is stashed in its own `_..._draft` key and restored when
-// re-entered; `read`/`write` are the only per-call-site difference.
+// Standard/entity/Jinja: three exclusive shapes of one value; the mode left
+// behind is stashed in its own `_..._draft` key and restored on re-entry.
 const valueModeField = (
   modeType: string,
   read: (c: LovelaceConfig) => unknown,
@@ -47,46 +44,30 @@ const valueModeField = (
       onVirtualChange: (mode: ValueSource, config: LovelaceConfig) => {
         const current = read(config);
         const source = valueSourceOf(current);
-        // Whatever `current` already is gets stashed into its own draft
-        // slot before switching away - the mode not being entered keeps (or
-        // refreshes) its draft, the one being entered consumes its own.
+        // `current` is stashed into its own draft slot; the entered mode
+        // consumes its own.
         const numberDraft = is.number(current) ? current : config[numberDraftKey];
         const entityDraft = source === 'entity' ? current : config[entityDraftKey];
         const jinjaDraft = source === 'jinja' ? jinjaOf(current as ValueConfig) : config[jinjaDraftKey];
-        if (mode === 'entity') {
-          return {
-            ...config,
-            ...write(config, entityDraft ?? { entity: '' }),
-            [numberDraftKey]: numberDraft,
-            [entityDraftKey]: undefined,
-            [jinjaDraftKey]: jinjaDraft,
-          };
-        }
-        if (mode === 'jinja') {
-          return {
-            ...config,
-            ...write(config, jinjaDraft ? { jinja: jinjaDraft } : { jinja: '{{ }}' }),
-            [numberDraftKey]: numberDraft,
-            [jinjaDraftKey]: undefined,
-            [entityDraftKey]: entityDraft,
-          };
-        }
+        const entered = mode === 'entity' || mode === 'jinja' ? mode : 'standard';
+        let enteredValue: unknown;
+        if (entered === 'entity') enteredValue = entityDraft ?? { entity: '' };
+        else if (entered === 'jinja') enteredValue = jinjaDraft ? { jinja: jinjaDraft } : { jinja: '{{ }}' };
+        else enteredValue = numberDraft ?? opts.standardDefault;
         return {
           ...config,
-          ...write(config, numberDraft ?? opts.standardDefault),
-          [numberDraftKey]: undefined,
-          [entityDraftKey]: entityDraft,
-          [jinjaDraftKey]: jinjaDraft,
+          ...write(config, enteredValue),
+          [numberDraftKey]: entered === 'standard' ? undefined : numberDraft,
+          [entityDraftKey]: entered === 'entity' ? undefined : entityDraft,
+          [jinjaDraftKey]: entered === 'jinja' ? undefined : jinjaDraft,
         };
       },
     },
   };
 };
 
-// What the card draws from when min_value/max_value is unset: the entity's own
-// range (input_number, number, counter, through the card's own ownRangeOf and
-// ProgressMath.ownRangeMin), else the negotiated config's (center_zero moves
-// the default min to -max), else the card's default.
+// What the card draws from when min/max is unset: the entity's own range, else
+// the negotiated config's (center_zero moves min to -max), else the default.
 const unsetBoundOf = (config: LovelaceConfig, negotiated: Config, key: 'min_value' | 'max_value'): number => {
   const side = key === 'min_value' ? 'min' : 'max';
   const negotiatedBound = negotiated?.[key];
@@ -115,8 +96,7 @@ const valueField = (key: 'min_value' | 'max_value', entityPath: string) => {
   );
   return {
     ...modeFields,
-    // The source selector carries the option name; the inputs under it are the
-    // same value read three ways, so they go unlabelled like the entity one.
+    // The selector carries the option name; the inputs under it go unlabelled.
     [modeType]: { ...modeFields[modeType], labelKey: SHARED_VALUE_LABEL[key] },
     [key]: EditorFieldsType.number(key, {
       noLabel: true,
@@ -164,20 +144,12 @@ const nestedValueField = (
   nestedUnder?: string,
   // eslint-disable-next-line max-params -- 4 required + 2 defaulted trailing.
 ) => {
-  // Dot form: slots this virtual field's own translation next to its sibling
-  // low_toggle/above, same parentKey.key group - not an untied flat key.
+  // Dot form: groups the translation with its sibling low_toggle/above.
   const modeType = `${parentKey}.${key}_mode`;
   const attrType = `${toCamel(`${parentKey}_${key}`)}Attribute`;
   const entityFieldName = `${parentKey}.${key}_entity`;
-  // readValue/writeValue: with nestedUnder (watermark.low/.high - the value
-  // sits one level deeper than alert_when.above/.below's, wrapped alongside
-  // as/opacity/color siblings, see types.watermarkMark), a short-form value
-  // (no wrapper) still reads fine, but every write settles into the wrapped
-  // form from then on, preserving whatever siblings already exist.
-  // markInner/isMarkOverride (not a bare nestedUnder-in-raw check): the only
-  // real caller here is watermark, and an override object with no `value` set
-  // yet (type/color touched first) must still read/write as one - see
-  // schema.ts's own isMarkOverride comment for why the naive check broke it.
+  // With nestedUnder (watermark), reads accept the short form and writes
+  // always wrap it, keeping siblings (see isMarkOverride).
   const readValue = (c: LovelaceConfig): ValueConfig => {
     const raw = c[parentKey]?.[key];
     if (!nestedUnder) return raw;
@@ -197,12 +169,10 @@ const nestedValueField = (
     }),
     [`${parentKey}.${key}`]: EditorFieldsType.number(`${parentKey}.${key}`, {
       showIf: (c: LovelaceConfig) => isEnabled(c) && source(c) === 'standard',
-      // defaultVal is only ever a real number for watermark (alert_when's own
-      // above/below have none) - shows once the mark has no explicit value.
+      // defaultVal is a number for watermark only (alert_when has none).
       ...(is.number(defaultVal) && { placeholder: () => String(defaultVal) }),
-      // nestedUnder only: parentKey.key is now 2 levels past the value (see
-      // writeValue) - past what the generic dot-path field resolves, so this
-      // goes through the same virtual read/write as every other field here.
+      // nestedUnder: the value sits past what the generic dot-path field
+      // resolves.
       ...(nestedUnder && {
         virtual: true,
         resolveVirtual: (c: LovelaceConfig) => (is.number(readValue(c)) ? readValue(c) : ''),
@@ -235,10 +205,8 @@ const nestedValueField = (
         [parentKey]: writeValue(config, { ...(readValue(config) as object), attribute: value || undefined }),
       }),
     }),
-    // Virtual (not a plain dot-path field): the template string lives 2 levels
-    // deep (<parentKey>.<key>.jinja, one more with nestedUnder), past what the
-    // generic nested-field machinery (#resolveValue/#handleNestedField)
-    // resolves — this reads/writes that path directly.
+    // Virtual: the template sits too deep for the generic nested-field
+    // machinery.
     [`${parentKey}_${key}_jinja`]: EditorFieldsType.tpl(`${parentKey}_${key}_jinja`, {
       noLabel: true,
       virtual: true,
@@ -254,11 +222,8 @@ const nestedValueField = (
   };
 };
 
-// A duration string ("2h") nested one level under parentKey, as a
-// number+unit composite - same slider+dropdown split as lengthField, minus
-// the calc()/custom fallback (types.duration only ever produces this shape).
-// Shared by peak_marker.window (required) and trend_indicator.window
-// (optional, gated by its own reveal toggle) - showIf decides which.
+// A duration string ("2h") under parentKey as a number+unit pair, shared by
+// peak_marker.window and trend_indicator.window (showIf decides which).
 const durationFields = (parentKey: string, key: string, showIf: (c: LovelaceConfig) => boolean) => {
   const fullKey = `${parentKey}.${key}`;
   const parsed = (c: LovelaceConfig) => parseDuration(c[parentKey]?.[key]);
@@ -295,8 +260,7 @@ const durationFields = (parentKey: string, key: string, showIf: (c: LovelaceConf
 };
 
 // Simple (array) vs Advanced (Jinja string) toggle, shared by bar_effect_mode
-// and hide_mode below - restores whichever shape was left behind via its own
-// draft.
+// and hide_mode; the shape left behind is restored from its own draft.
 const arrayOrJinjaModeField = (key: string) => {
   const modeType = `${key}_mode`;
   const arrayDraftKey = `_${key}_array_draft`;

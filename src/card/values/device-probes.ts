@@ -33,7 +33,7 @@ const entityReportsCharging: Probe = (hassProvider, entityId) => {
 };
 
 // Home Connect ('run') and Miele ('in_use') report on plain sensors, which
-// isEntityActive's domain gate excludes.
+// EntityHelper.isActive's domain gate excludes.
 const sensorReportsWashing: Probe = (hassProvider, entityId) => {
   if (HassProviderSingleton.getEntityDomain(entityId) !== HA_CONTEXT.domains.sensor) return false;
   const state = String(hassProvider.getEntityProp(entityId, 'state') ?? '').toLowerCase();

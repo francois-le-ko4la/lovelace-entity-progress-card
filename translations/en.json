@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Default value applied.",
-      "invalidEnumValue": "Not an allowed value.",
-      "invalidNoun": "Invalid or malformed: {noun}.",
-      "invalidTheme": "Unknown theme.",
-      "invalidType": "Expected type: {type}.",
-      "missingRequiredProperty": "Required property is missing.",
-      "notFound": "Not found in HA: {noun}.",
+      "appliedDefaultValue": "Default value applied",
+      "entityNotFound": "Entity not found",
+      "invalidEnumValue": "Not an allowed value",
+      "invalidFormat": "Invalid or malformed",
+      "invalidTheme": "Unknown theme",
+      "invalidType": "Expected type: {type}",
+      "missingRequiredProperty": "Required property is missing",
       "words": {
-        "nouns": {
-          "action_object": "action object",
-          "attribute": "attribute",
-          "entity": "entity",
-          "entity_id": "entity ID",
-          "state_content": "state content"
-        },
         "types": {
           "array": "array",
           "boolean": "boolean",

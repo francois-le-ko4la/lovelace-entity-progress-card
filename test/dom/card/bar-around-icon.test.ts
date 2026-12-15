@@ -58,7 +58,8 @@ describe('bar_position: icon', () => {
   test('xlarge thickens the ring, it adds no grid row', async () => {
     const ring = await mount(CARD, { ...RING, bar_size: 'xlarge' });
     const plain = await mount(CARD, {});
-    const rows = (el: Element) => (el as unknown as { _cardView: { minGridRows: number } })._cardView.minGridRows;
+    const rows = (el: Element) =>
+      (el as unknown as { _cardView: { grid: { minRows: number } } })._cardView.grid.minRows;
     assert.equal(rows(ring), rows(plain));
   });
 

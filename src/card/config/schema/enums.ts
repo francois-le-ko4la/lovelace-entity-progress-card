@@ -20,10 +20,12 @@ const BADGE_BAR_SIZES = ['xsmall', 'small', 'medium', 'large'];
 // place of ltr/rtl, and anything else the other way (translateOrientation).
 const RING_ORIENTATIONS = ['clockwise', 'counterclockwise'];
 
-const BAR_ORIENTATIONS = ['ltr', 'rtl', 'up', 'down', ...RING_ORIENTATIONS];
-
 // 'up'/'down' need .vertical.overlay, which Badge/Badge Template/Feature lack.
 const BAR_ORIENTATIONS_NO_UP = ['ltr', 'rtl'];
+
+const UPRIGHT_ORIENTATIONS = ['up', 'down'];
+
+const BAR_ORIENTATIONS = [...BAR_ORIENTATIONS_NO_UP, ...UPRIGHT_ORIENTATIONS, ...RING_ORIENTATIONS];
 
 const BAR_ORIENTATIONS_BADGE = [...BAR_ORIENTATIONS_NO_UP, ...RING_ORIENTATIONS];
 
@@ -58,6 +60,8 @@ const BAR_COLOR_MODES = ['auto', 'segment', 'rainbow', 'rainbow_full', 'segment_
 // The whole theme on the track, the value as a moving marker (#152).
 const FULL_SCALE_COLOR_MODES = ['rainbow_full', 'segment_full'];
 const isFullScaleColorMode = (mode: unknown) => FULL_SCALE_COLOR_MODES.includes(mode as string);
+
+const isAutoColorMode = (mode: unknown) => is.nullish(mode) || mode === 'auto';
 
 const BAR_SCALES = ['linear', 'log'];
 
@@ -96,9 +100,9 @@ const ALERT_ANIMATIONS = ['static', 'blink', 'ping'];
 const ICON_ANIMATIONS = ['spin', 'pulse', 'bounce', 'shake', 'ping', 'reveal', 'washing_machine', 'battery_charging'];
 
 // Every other animation above plays while the entity is simply active, and
-// core.ts derives its class from this very list. These two answer to their own
+// base.ts derives its class from this very list. These two answer to their own
 // condition instead (a running program reported as a plain sensor, a charging
-// attribute) - see HABase._iconAnimationStyle. An animation added above with
+// attribute) - see IconAnimationView.active. An animation added above with
 // no entry here is wired to the active-entity trigger by default.
 const OWN_TRIGGER_ANIMATIONS = ['washing_machine', 'battery_charging'];
 
@@ -218,6 +222,7 @@ export {
   RING_ORIENTATIONS,
   BAR_ORIENTATIONS,
   BAR_ORIENTATIONS_NO_UP,
+  UPRIGHT_ORIENTATIONS,
   BAR_ORIENTATIONS_BADGE,
   BAR_POSITIONS,
   BAR_AROUND_ICON,
@@ -230,6 +235,7 @@ export {
   DENSITY_MODES,
   BAR_COLOR_MODES,
   isFullScaleColorMode,
+  isAutoColorMode,
   BAR_SCALES,
   BAR_STACK_MODES,
   ICON_ACTION_FIELDS,

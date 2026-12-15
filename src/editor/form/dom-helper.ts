@@ -10,21 +10,15 @@ import type { LovelaceConfig, Config, FieldDef } from '../../utils/types.js';
 import { DOMHelper } from '../../card/dom/dom-helpers.js';
 import { SCHEMA_DEFAULTS, isToggleDomainEntity, markInner, type WatermarkMark } from '../../card/config/schema.js';
 
-// HA's ha-expansion-panel, reduced to what we read: its reflected `expanded`
-// boolean. `expanded-changed` (a CustomEvent<{ expanded: boolean }>) is
-// listened to in EditorBase, not here.
-type HaExpansionPanel = HTMLElement & { expanded: boolean };
+// HA's ha-expansion-panel, reduced to the properties the editor reads or sets.
+export type HaExpansionPanel = HTMLElement & { header: string; outlined: boolean; expanded: boolean };
 
 // A registered field element with the lazily-cached reference to its owning
 // panel (undefined = not yet resolved, null = flat/no panel).
 type PanelAwareField = HTMLElement & { _ownerPanel?: HaExpansionPanel | null };
 
-// A field's owning ha-expansion-panel (or null for the flat `general`
-// section), resolved once via closest() and cached on the element - the
-// fields are appended into their panel only after registration, so this can't
-// be captured earlier, but by the first update pass the tree is fully
-// assembled. `closest` stays inside the editor's own shadow tree (fields and
-// panels share it), so it never crosses a shadow boundary.
+// A field's owning panel (null for flat `general`), resolved lazily: fields
+// join their panel only after registration.
 const ownerPanel = (el: PanelAwareField): HaExpansionPanel | null => {
   if (el._ownerPanel === undefined) {
     el._ownerPanel = el.closest('ha-expansion-panel') as HaExpansionPanel | null;
@@ -32,8 +26,7 @@ const ownerPanel = (el: PanelAwareField): HaExpansionPanel | null => {
   return el._ownerPanel;
 };
 
-// What updateAll/updatePanel/updateKeys/_updateField all need to resolve one
-// field's current state - bundled since the four always travel together
+// What updateAll/updatePanel/updateKeys/_updateField need to resolve one field
 // (built once per pass by EditorBase#runFieldUpdate).
 type FieldUpdateContext = {
   config: LovelaceConfig;
@@ -42,10 +35,6 @@ type FieldUpdateContext = {
   resolveType: ((def: FieldDef, config: LovelaceConfig) => unknown) | null;
 };
 
-// Field definitions (`def`, typed `FieldDef`), the raw config (`config`,
-// typed `LovelaceConfig`) and the negotiated one (`negotiated`, typed
-// `Config`) are all dynamic `any`-shaped bags - branded so none of the three
-// can be swapped positionally in the functions below (see _updateField).
 class EditorDOMHelper extends DOMHelper {
   // ─── Field registration ───────────────────────────────────────────────────
 
@@ -112,23 +101,17 @@ class EditorDOMHelper extends DOMHelper {
     });
   }
 
-  // ─── Width ────────────────────────────────────────────────────────────────
-
   // ─── Placeholder ──────────────────────────────────────────────────────────
 
-  /**
-   * Greyed hint shown inside an empty field (e.g. unit/decimal's negotiated
-   * default). Recomputed each pass since it can depend on other config keys
-   * (decimal's default shifts with the chosen unit).
-   */
+  // Greyed hint of an empty field; recomputed each pass (decimal's follows the
+  // unit).
   updatePlaceholder(name: string, placeholder: string) {
     this._cachedUpdate(name, 'placeholder', placeholder, (el, v) => {
       el.placeholder = v;
     });
   }
 
-  // Guard kept out of _updateField (its own cognitive-complexity budget) - the
-  // field's placeholder is a fn of (rawConfig, negotiated) or absent.
+  // Kept out of _updateField for its cognitive-complexity budget.
   _applyPlaceholder(name: string, def: FieldDef, config: LovelaceConfig, negotiated: Config | null) {
     if (!def.placeholder) return;
     this.updatePlaceholder(name, String(def.placeholder(config, negotiated) ?? ''));
@@ -150,13 +133,8 @@ class EditorDOMHelper extends DOMHelper {
 
   // ─── Dynamic selector ─────────────────────────────────────────────────────
 
-  /**
-   * _cachedUpdate's counterpart for an object-valued property: the base one
-   * compares by identity, which never matches when each pass builds a fresh
-   * object - so every #updateFields() pass (every keystroke anywhere in the
-   * form, for every field with such a property) reassigned it and forced the
-   * child ha-selector to re-render. Compared on its serialised form instead.
-   */
+  // _cachedUpdate's identity check never matches a fresh object each pass and
+  // re-rendered the selector; compare the serialised form.
   // skipcq: JS-0323 -- el is whatever _domElements stores (see DOMHelper)
   #cachedObjectUpdate(name: string, suffix: string, value: unknown, apply: (el: any, value: unknown) => void) {
     const cacheKey = `${name}:${suffix}`;
@@ -183,10 +161,7 @@ class EditorDOMHelper extends DOMHelper {
 
   // ─── Bulk update ──────────────────────────────────────────────────────────
 
-  /**
-   * Iterates all registered fields and applies value, visibility,
-   * and dynamic selector updates based on the current config.
-   */
+  // Resolves the field's `context` map from the config, applied only on change.
   _applyContext(name: string, contextDef: Record<string, string>, config: LovelaceConfig) {
     const resolved = Object.fromEntries(
       Object.entries(contextDef).map(([key, configKey]) => [key, config[configKey] ?? '']),
@@ -196,8 +171,8 @@ class EditorDOMHelper extends DOMHelper {
     });
   }
 
-  // Shared by updateAll/updatePanel/updateKeys below - each only differs in
-  // which fields it wants to reach, not in how a reached field gets updated.
+  // Shared by updateAll/updatePanel/updateKeys: they differ only in which
+  // fields they reach.
   #forEachField(predicate: (def: FieldDef, panel: HaExpansionPanel | null) => boolean, ctx: FieldUpdateContext) {
     for (const [name, el] of this._domElements) {
       const def = el._fieldDef;
@@ -208,25 +183,19 @@ class EditorDOMHelper extends DOMHelper {
     }
   }
 
-  // Skips fields inside a collapsed panel (lazy-rendered, so recomputing them
-  // is pure waste) - EditorBase's updatePanel below catches them up the
-  // moment their panel expands.
+  // Skips fields in a collapsed panel (lazy-rendered); updatePanel catches them
+  // up.
   updateAll(ctx: FieldUpdateContext) {
     this.#forEachField((_def, panel) => !panel || panel.expanded, ctx);
   }
 
-  // Targeted counterpart to updateAll for a single panel's fields - called by
-  // EditorBase on `expanded-changed` so a just-opened panel catches up on any
-  // config change it skipped while collapsed.
+  // Called on `expanded-changed` so a just-opened panel catches up.
   updatePanel(panel: HaExpansionPanel, ctx: FieldUpdateContext) {
     this.#forEachField((_def, p) => p === panel, ctx);
   }
 
-  // Targeted counterpart to updateAll for just the fields writing one of
-  // `keys` - called by EditorBase when only "isolated" (nothing-else-depends-
-  // on-them) config keys changed, so the other fields don't need re-walking.
-  // A field's config key is `target ?? name`. Collapsed panels are skipped
-  // like in updateAll (the expand handler catches them up).
+  // For isolated config keys (nothing else depends on them); a field's key is
+  // `target ?? name`. Skips collapsed panels like updateAll.
   updateKeys(keys: Set<string>, ctx: FieldUpdateContext) {
     this.#forEachField((def, panel) => keys.has(def.target ?? def.name) && (!panel || panel.expanded), ctx);
   }
@@ -237,9 +206,8 @@ class EditorDOMHelper extends DOMHelper {
       this.updateVisibility(name, def.showIf(config, negotiated));
     }
 
-    // Dynamic type (e.g. bar_orientation offering 'up' only in the two
-    // combinations where it has a visible effect - see
-    // HACore#_addBaseClasses)
+    // Dynamic type (e.g. bar_orientation offers 'up' only where it has an
+    // effect).
     if (is.func(def.type) && resolveType) {
       this.updateSelector(name, resolveType(def, config));
     }
@@ -254,9 +222,8 @@ class EditorDOMHelper extends DOMHelper {
             return (obj as Record<string, unknown>)?.[k];
           }, config)
         : config[def.selectorOf];
-      // The source key can hold a non-string shape (watermark.low: { jinja }) —
-      // the native attribute selector expects an entity-id string, so anything
-      // else degrades to ''.
+      // The source can be a non-string shape (watermark.low: { jinja }); the
+      // attribute selector needs an entity-id string, so anything else is ''.
       this.updateSelector(name, { attribute: { entity_id: is.string(resolved) ? resolved : '' } });
     }
 
@@ -279,19 +246,14 @@ class EditorDOMHelper extends DOMHelper {
     const val = def.invert ? !raw : raw;
     this.updateValue(name, val);
 
-    // Allow elements with updateConfig (e.g. chips fields) to receive full
-    // config
     const el = this._domElements.get(name);
     if (el && is.func(el.updateConfig)) el.updateConfig(config);
 
-    // Inject effective default_action so ha-selector renders "Default
-    // (action-name)"
     if (def.type === 'action') this._updateActionSelector(name, def, config);
   }
 
-  // A chip set whose list depends on the config (density, see factory.ts) -
-  // applied before the value, which falls back to the first chip when the one
-  // it holds has just left the list.
+  // Applied before the value: it falls back to the first chip when its own left
+  // the list.
   _applyModes(name: string, def: FieldDef, config: LovelaceConfig) {
     if (!is.func(def.modes)) return;
     const chips = this._domElements.get(name);

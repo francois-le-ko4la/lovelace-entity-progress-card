@@ -59,6 +59,10 @@ const configBase = {
   configError: 'Invalid config',
   // State the card gives a missing entity; Home Assistant never reports it.
   entityNotFound: 'notFound',
+  // Its message code (card.msg.entityNotFound).
+  entityNotFoundCode: 'entityNotFound',
+  // What integrations publish in place of a missing reading (lower case).
+  attributePlaceholders: ['', 'unknown', 'unavailable', 'none', 'n/a'],
 };
 
 const htmlStructure = {
@@ -154,8 +158,7 @@ const htmlStructure = {
     secondaryInfoMain: { element: 'span', class: 'secondary-info-main', id: 'entity-value' },
     // content_order's own leaves: state_content's text, multiline info's lines.
     secondaryInfoState: { element: 'span', class: 'secondary-info-state' },
-    infoLines: { element: 'div', class: 'info-lines' },
-    // secondaryInfoExtra is "line 1": in single-line mode it's the only extra
+    infoLines: { element: 'div', class: 'info-lines' }, // secondaryInfoExtra is "line 1": in single-line mode it's the only extra
     // span; in multiline mode it's always the first of the two stacked lines
     // (see StructureElements.secondaryInfoLine, which never gives line 1 a
     // main).
@@ -254,6 +257,7 @@ const style = {
     unavailable: haStateColor('unavailable'),
     inactive: INACTIVE_COLOR,
     notFound: INACTIVE_COLOR,
+    error: haColor('red'),
   },
   icon: {
     notFound: { icon: HA_CONTEXT.icons.help },
@@ -305,7 +309,7 @@ const style = {
       color: { var: '--badge-color', default: haColor('orange') },
       backgroundColor: { var: '--badge-bgcolor', default: 'transparent' },
     },
-    // Internal vars only - JS (HACore._renderLabel) sets these, never the
+    // Internal vars only - JS (the status_label renderer) sets these, never the
     // public --epb-label-*/--epb-label-background-*/--epb-label-border-*
     // ones directly, so a card_mod override of any of the three public vars
     // always wins over the GitHub-Primer-style auto-derived color (see
@@ -446,7 +450,7 @@ const style = {
 
 // grid_max_rows/grid_max_columns start undefined (no ceiling) for both
 // orientations - typed in from the start (rather than left absent) so
-// ViewCore#cardLayoutOptions can assign a real number into them for
+// GridLayout.layoutOptions can assign a real number into them for
 // density: compact (pins the card's size outright, not just its floor)
 // without TypeScript narrowing the property away entirely.
 const layout = {

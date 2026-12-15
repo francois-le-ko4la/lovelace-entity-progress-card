@@ -5,9 +5,8 @@ const BREAK_RE = /<br\s*\/?>/gi;
 // Tree-aware: both halves re-wrap the ancestors the break sat in, so nested
 // tags keep their attributes. Returns [html, null] when there is no <br>.
 const domSplitOnce = (html: string): [string, string | null] => {
-  // Non-global on purpose: .test() on the /g BREAK_RE would carry lastIndex
-  // into the next call (this runs twice per render).
-  if (!/<br\s*\/?>/i.test(html)) return [html, null];
+  // search(), not test(): it ignores the /g regex's lastIndex.
+  if (html.search(BREAK_RE) < 0) return [html, null];
 
   const root = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html').body;
   let found = false;

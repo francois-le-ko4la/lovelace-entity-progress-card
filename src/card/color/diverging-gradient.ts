@@ -1,9 +1,15 @@
 import { type ThemeManager } from './theme-manager.js';
 
-// Shared by ViewBase.themeDivergingGradient/ViewCore's own
-// templateThemeDivergingGradient below - center_zero's two independent
-// per-arm theme gradients, differing only in how each resolves its own
-// window/valueRange/defaultColor.
+// center_zero's two arms: a gradient and a fill size each.
+type DivergingGradients = {
+  posGradient: string | null;
+  negGradient: string | null;
+  posSize: number;
+  negSize: number;
+};
+
+// center_zero's per-arm theme gradients, for BarColors.themeDivergingGradient
+// and the template views' divergingGradient.
 const buildDivergingGradient = (params: {
   theme: ThemeManager;
   signedPercent: number;
@@ -14,13 +20,11 @@ const buildDivergingGradient = (params: {
   posWindow: [number, number];
   negWindow: [number, number];
   valueRange: { min: number; max: number } | null;
-}) => {
+}): DivergingGradients | null => {
   const { theme, signedPercent, mode, defaultColor, isVertical, isSegmented, posWindow, negWindow, valueRange } =
     params;
-  // Capped at 100, not just floored at 0 - a raw/Jinja percent isn't bounded
-  // the way ProgressMath's own division is; posSize/negSize feed
-  // --stack-size-pos/-neg directly, and a value above 1 there pushes the
-  // fill past .half's own overflow: hidden instead of just filling it.
+  // Capped too: a raw/Jinja percent is unbounded, and a size above 1 pushes
+  // the fill past .half's overflow: hidden.
   const posFill = Math.min(100, Math.max(0, signedPercent));
   const negFill = Math.min(100, Math.max(0, -signedPercent));
   // A percent-scaled theme reads each arm's own 0-100%: the positive arm shows
@@ -40,4 +44,19 @@ const buildDivergingGradient = (params: {
   return { posGradient, negGradient, posSize: posFill / 100, negSize: negFill / 100 };
 };
 
-export { buildDivergingGradient };
+type ArmWindows = [[number, number], [number, number]];
+
+// A signed theme already spans -100..100; a regular one mirrors its zones onto
+// each arm, from the zero.
+const armWindows = (isSigned: boolean, zeroPercent: number): ArmWindows =>
+  isSigned
+    ? [
+        [0, 100],
+        [0, -100],
+      ]
+    : [
+        [zeroPercent, 100],
+        [zeroPercent, 0],
+      ];
+
+export { armWindows, buildDivergingGradient, type ArmWindows, type DivergingGradients };

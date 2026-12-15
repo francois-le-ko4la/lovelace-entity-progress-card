@@ -22,6 +22,10 @@ export {
   ACTION_FIELDS,
   DENSITY_MODES,
   isFullScaleColorMode,
+  isAutoColorMode,
+  RING_ORIENTATIONS,
+  BAR_ORIENTATIONS_NO_UP,
+  UPRIGHT_ORIENTATIONS,
   ROW_IDENTITY_FIELDS,
   AGGREGATOR_FIELDS,
   PEAK_RANGE_TYPE_DEFAULT,
@@ -35,6 +39,7 @@ export {
   entityOf,
   attributeOf,
   jinjaOf,
+  iconAnimationOf,
   markInner,
   markShown,
   markValue,
@@ -53,6 +58,9 @@ export {
 } from './schema/marks.js';
 export {
   translateOrientation,
+  hasStraightBar,
+  hasBarStack,
+  isVerticalLayout,
   isUpright,
   contentShape,
   contentHoldsBar,
@@ -66,6 +74,7 @@ export {
   HAS_EFFECT,
   raisesRainbowFullRow,
   densityOverrides,
+  densityCapsXlarge,
   densityForcedHide,
   OPTIONS_WITHOUT_EFFECT,
 } from './schema/rules.js';

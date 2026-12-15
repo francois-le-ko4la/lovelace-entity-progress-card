@@ -10,7 +10,9 @@ import { resolveDurationUnit } from '../../utils/display-defaults.js';
 import { traceInstance } from '../../utils/log.js';
 import { HassProviderSingleton } from '../../utils/hass-provider.js';
 import { NumberFormatter } from './formatting.js';
-import { domainProfile, stateColor } from './ha-state.js';
+import { domainProfile, entityProfile, isStateActive, stateColor } from './ha-state.js';
+import { attributeStateOf, type AttributeState } from './attribute-state.js';
+import { computeIsBatteryCharging, isWashingSensorActive } from './device-probes.js';
 
 // The schema's `name` validator is keyed off this too: a token added here with
 // no resolver below is a compile error, not a silently dropped part of a name.
@@ -24,7 +26,7 @@ const KINDS_WITHOUT_HISTORY: ReadonlySet<ValueKind> = new Set(['timer', 'counter
 
 // A duration (device class or time unit) converts its own state only.
 const valueKindOf = (entityId: string, attribute: unknown): ValueKind => {
-  const kind = domainProfile(HassProviderSingleton.getEntityDomain(entityId)).kind;
+  const kind = entityProfile(entityId).kind;
   if (kind) return kind;
   if (is.nonEmptyString(attribute)) return 'default';
   const hass = HassProviderSingleton.getInstance();
@@ -45,7 +47,7 @@ const durationFactorOf = (entityId: string, configUnit: string | undefined): num
 // The range an entity carries itself (input_number, number, counter), shared by
 // the card's reading and the editor's min_value/max_value hint.
 const ownRangeOf = (entityId: unknown): { min: unknown; max: unknown } | null => {
-  const range = domainProfile(HassProviderSingleton.getEntityDomain(entityId)).range;
+  const range = entityProfile(entityId).range;
   if (!range || !is.string(entityId)) return null;
   const hass = HassProviderSingleton.getInstance();
   return { min: hass.getEntityAttribute(entityId, range[0]), max: hass.getEntityAttribute(entityId, range[1]) };
@@ -66,6 +68,10 @@ class EntityHelper {
   #reading: Reading = scalarReading(0);
   #entityId: string | null = null;
   #attribute: string | null = null;
+  // The configured one: #attribute also takes the domain's default
+  // (brightness).
+  #configAttribute: string | null = null;
+  #attributeState: AttributeState = 'ok';
   #color: string | null = null;
   #subtract = false;
   #isMain = false;
@@ -115,11 +121,18 @@ class EntityHelper {
 
   set attribute(newValue: string | null) {
     this.#attribute = newValue;
+    this.#configAttribute = newValue;
     this.#valueKind = null;
   }
 
   get attribute(): string | null {
     return this.#attribute;
+  }
+
+  // The attribute read: the configured one, else the domain's default (a
+  // light's brightness).
+  get attributeState(): AttributeState {
+    return this.#attributeState;
   }
 
   set color(newValue: string | null) {
@@ -189,6 +202,45 @@ class EntityHelper {
     return this.#isValid;
   }
 
+  // A running timer pushes no hass state each second, nor HA's render_template
+  // for a now() field (#127): the local tick has to.
+  get isActiveTimer(): boolean {
+    return this.isTimer && this.#state === HA_CONTEXT.entity.state.active;
+  }
+
+  get isIdleTimer(): boolean {
+    return this.isTimer && this.#state === HA_CONTEXT.entity.state.idle;
+  }
+
+  get isTimer(): boolean {
+    return this.valueKind === 'timer';
+  }
+
+  get isDuration(): boolean {
+    return this.valueKind === 'duration';
+  }
+
+  get isMissing(): boolean {
+    return this.#state === CARD.config.entityNotFound;
+  }
+
+  // A same-device scan: once per hass, and only when something reads it.
+  #batteryCharging: { hass: unknown; value: boolean } | null = null;
+
+  get isBatteryCharging(): boolean {
+    const { hass } = this.#hassProvider;
+    if (this.#batteryCharging?.hass !== hass) {
+      this.#batteryCharging = { hass, value: computeIsBatteryCharging(this.#entity) };
+    }
+    return this.#batteryCharging.value;
+  }
+
+  // The 'run'/'in_use' status sits on another sensor of the device, with no
+  // name shared across brands.
+  get isWashingMachineActive(): boolean {
+    return this.isActive || isWashingSensorActive(this.#entity);
+  }
+
   get isAvailable(): boolean {
     return this.#hassProvider.isEntityAvailable(this.#entity);
   }
@@ -209,7 +261,7 @@ class EntityHelper {
     return this.#hassProvider.getEntityProp(this.#entity, HA_CONTEXT.attributes.friendlyName);
   }
 
-  _nameResolver(): string {
+  #nameResolver(): string {
     const resolvers: Record<NameTokenType, (item: NameToken) => string | null> = {
       text: (item) => item.text ?? null,
       entity: () => this.#hassProvider.getEntityName(this.#entity),
@@ -218,7 +270,7 @@ class EntityHelper {
       floor: () => this.#hassProvider.getEntityFloor(this.#entity),
     };
 
-    const tokens = assertDefined(this.#nameTokens, 'EntityHelper._nameResolver() called with no tokens set');
+    const tokens = assertDefined(this.#nameTokens, 'EntityHelper.#nameResolver() called with no tokens set');
 
     return tokens
       .map((item) => {
@@ -235,7 +287,7 @@ class EntityHelper {
   }
 
   get nameComposition(): string {
-    return this.#nameTokens ? this._nameResolver() : this.name;
+    return this.#nameTokens ? this.#nameResolver() : this.name;
   }
 
   get formatedEntityState(): string {
@@ -269,6 +321,25 @@ class EntityHelper {
   get valueKind(): ValueKind {
     this.#valueKind ??= valueKindOf(this.#entity, this.#attribute);
     return this.#valueKind;
+  }
+
+  // HA's own active/inactive split, which Tile's color follows.
+  get isStateActive(): boolean {
+    return this.#domain === null || isStateActive(this.#domain, String(this.#state ?? ''));
+  }
+
+  // icon_animation needs a domain with a real working state (fan spinning,
+  // media playing): a battery sensor's numeric state would animate forever.
+  get isActive(): boolean {
+    if (!this.isUsable || this.#domain === null) return false;
+    const traits = domainProfile(this.#domain);
+    const state = String(this.#state ?? '').toLowerCase();
+    return (
+      traits.animatable === true &&
+      state !== '' &&
+      !traits.stillStates?.includes(state) &&
+      isStateActive(this.#domain, state)
+    );
   }
 
   // Read five times per render: resolved once per refresh.
@@ -308,16 +379,21 @@ class EntityHelper {
     if (this.#entityId === null) return;
     this.#defaultColor = undefined;
     this.#isValid = this.#hassProvider.hasEntity(this.#entity);
+    this.#attributeState = 'ok';
 
     if (!this.#isValid) {
       this.#state = CARD.config.entityNotFound;
       return;
     }
 
+    const defaultAttribute = this.valueKind === 'default' ? (this.#percentMapping?.attribute ?? null) : null;
+    const readAttribute = this.#configAttribute ?? defaultAttribute;
+    if (readAttribute)
+      this.#attributeState = attributeStateOf(this.#hassProvider.getEntityAttribute(this.#entity, readAttribute));
+
     if (this.#attribute)
-      // CF5 - issue (major) resolved - getEntityAttribute returns null (never
-      // undefined) when missing, so this check always passed and invalid
-      // attributes produced NaN downstream
+      // CF5 - issue (major) resolved - getEntityAttribute returns null, never
+      // undefined: an invalid attribute produced NaN.
       this.#isValid = this.#hassProvider.getEntityAttribute(this.#entity, this.#attribute) !== null;
 
     this.#state = this.#hassProvider.getEntityProp(this.#entity, 'state');
@@ -358,12 +434,8 @@ class EntityHelper {
     let startedAt: number | null = null;
     switch (this.#state) {
       case HA_CONTEXT.entity.state.idle: {
-        // elapsed/duration aren't real millisecond durations here (no timer
-        // is running) - just the generic [0, 100] placeholder range.
-        // Pre-multiplied so the shared `/ CARD.config.msFactor` below cancels
-        // out to that same [0, 100] range instead of collapsing it to
-        // [0, 0.1], which sent anything reading the reading (e.g. a
-        // watermark's high/low position) wildly out of bounds.
+        // No timer running: the [0, 100] placeholder, pre-multiplied so the
+        // shared msFactor division keeps it (a watermark read [0, 0.1]).
         elapsed = CARD.config.value.min * CARD.config.msFactor;
         duration = CARD.config.value.max * CARD.config.msFactor;
         break;
@@ -414,9 +486,8 @@ class EntityHelper {
   _manageDurationEntity() {
     const unit = this.#hassProvider.getEntityProp<string>(this.#entity, HA_CONTEXT.attributes.unit);
     const value = parseFloat(this.#state as string);
-    // CF5 - issue (critical) resolved - getEntityProp returns null (never
-    // undefined), so the guard never matched and a missing unit crashed in
-    // durationToSeconds
+    // CF5 - issue (critical) resolved - getEntityProp returns null, never
+    // undefined: a missing unit crashed durationToSeconds.
     const target = is.nullish(unit) ? null : (this.#durationUnit ?? unit);
     const converted = target === null ? null : NumberFormatter.convertDurationUnit(value, unit, target);
     this.#workingUnit = converted === null ? null : target;

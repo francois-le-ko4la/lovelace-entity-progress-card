@@ -26,17 +26,9 @@ export class StatusLabel {
     this.#view = view;
   }
 
-  get text(): string | null {
-    return this.#text;
-  }
-
-  get color(): string | null {
-    return this.#color;
-  }
-
   // A plain return is the text; a native dict `{label, color}` sets both.
   // A null color means no override: the caller falls back to the bar's own.
-  receive(content: unknown) {
+  #receive(content: unknown) {
     if (is.plainObject(content)) {
       this.#text = String(content.label ?? '').trim();
       // is.nonEmptyString: an explicit `color: ''` must fall back too.
@@ -47,13 +39,9 @@ export class StatusLabel {
     }
   }
 
-  get alertOwns(): boolean {
-    return this.#alertOwns;
-  }
-
   render(content: unknown) {
     if (this.#alertOwns) return;
-    this.receive(content);
+    this.#receive(content);
     this.repaint();
   }
 
@@ -64,12 +52,12 @@ export class StatusLabel {
     const view = this.#view();
     const fallbackColor =
       statusLabelObj(view.config?.status_label).color_source === 'icon' ? view.iconColor : view.barColor;
-    this.paint(this.#text, this.#color ?? fallbackColor ?? CARD.style.color.default);
+    this.#paint(this.#text, this.#color ?? fallbackColor ?? CARD.style.color.default);
   }
 
   claim(text: string, color: string) {
     this.#alertOwns = true;
-    this.paint(text, color);
+    this.#paint(text, color);
   }
 
   release() {
@@ -85,27 +73,21 @@ export class StatusLabel {
     this.#painted = null;
   }
 
-  paint(text: string, color: string) {
+  #paint(text: string, color: string) {
     if (this.#painted?.text === text && this.#painted?.color === color) return;
     const dom = this.#dom();
     const key = CARD.htmlStructure.elements.label.class;
     dom.setText(key, text);
     const el = dom.get(key);
     if (!el || !text) return;
-    // Scratch property: the browser normalizes the raw color into rgb(...).
-    el.style.setProperty('outline-color', color);
-    const components = ThemeManager.labelColorComponents(getComputedStyle(el).outlineColor);
-    el.style.removeProperty('outline-color');
+    const components = ThemeManager.resolveColorOn(el, color);
     // setConfig renders before HA inserts the card: a detached element resolves
     // nothing, and caching that first attempt left the pill grey for good.
     if (!components) return;
     this.#painted = { text, color };
     const label = CARD.style.dynamic.label;
-    el.style.setProperty(label.r.var, String(components.r));
-    el.style.setProperty(label.g.var, String(components.g));
-    el.style.setProperty(label.b.var, String(components.b));
-    el.style.setProperty(label.h.var, String(components.h));
-    el.style.setProperty(label.s.var, String(components.s));
-    el.style.setProperty(label.l.var, String(components.l));
+    for (const key of ['r', 'g', 'b', 'h', 's', 'l'] as const) {
+      el.style.setProperty(label[key].var, String(components[key]));
+    }
   }
 }

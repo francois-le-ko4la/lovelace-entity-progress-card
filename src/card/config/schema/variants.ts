@@ -337,8 +337,8 @@ const YamlSchemaFactory = {
             color: types.optionalString(),
             // label: the status pill instead of tinting the whole card - only
             // shown while the alert is active, takes over the pill from a
-            // plain `status_label:` Jinja if both are set (see
-            // HACore._renderLabel's early-out). No visual effect on a Badge,
+            // plain `status_label:` Jinja if both are set (see the
+            // status_label renderer's early-out). No visual effect on a Badge,
             // same as `status_label` itself (too small a scale).
             highlight: types.enumsWithDefault(ALERT_HIGHLIGHTS, 'border'),
             // Left genuinely optional (no forced default): the effective

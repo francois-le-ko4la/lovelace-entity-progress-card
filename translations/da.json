@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Standardværdi anvendt.",
-      "invalidEnumValue": "Ikke en tilladt værdi.",
-      "invalidNoun": "Ugyldig eller fejlbehæftet: {noun}.",
-      "invalidTheme": "Ukendt tema.",
-      "invalidType": "Forventet type: {type}.",
-      "missingRequiredProperty": "Påkrævet egenskab mangler.",
-      "notFound": "Ikke fundet i HA: {noun}.",
+      "appliedDefaultValue": "Standardværdi anvendt",
+      "entityNotFound": "Enhed ikke fundet",
+      "invalidEnumValue": "Ikke en tilladt værdi",
+      "invalidFormat": "Ugyldig eller fejlbehæftet",
+      "invalidTheme": "Ukendt tema",
+      "invalidType": "Forventet type: {type}",
+      "missingRequiredProperty": "Påkrævet egenskab mangler",
       "words": {
-        "nouns": {
-          "action_object": "handlingsobjekt",
-          "attribute": "attribut",
-          "entity": "enhed",
-          "entity_id": "enheds-ID",
-          "state_content": "tilstandsindhold"
-        },
         "types": {
           "array": "array-",
           "boolean": "boolesk ",

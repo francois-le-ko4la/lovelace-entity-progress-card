@@ -4,12 +4,22 @@
  */
 
 import { HA_CONTEXT, stateColorName, type DomainProfile } from '../../utils/ha-context.js';
+import { HassProviderSingleton } from '../../utils/hass-provider.js';
 
 const NO_PROFILE: DomainProfile = {};
 const { stateActivity } = HA_CONTEXT;
 
 const domainProfile = (domain: string | null): DomainProfile =>
   (domain && HA_CONTEXT.domainProfiles[domain]) || NO_PROFILE;
+
+const entityProfile = (entityId: unknown): DomainProfile =>
+  domainProfile(HassProviderSingleton.getEntityDomain(entityId));
+
+// The runtime, validation and the editor agree on which entities are timers.
+const isTimerEntity = (entityId: unknown): boolean => entityProfile(entityId).kind === 'timer';
+
+// The attribute (and scale) a domain reads its percent from.
+const percentMappingOf = (entityId: unknown) => entityProfile(entityId).percent;
 
 const isToggleDomain = (domain: string | null): boolean => domain !== null && HA_CONTEXT.toggleDomains.has(domain);
 
@@ -115,4 +125,4 @@ const stateColor = (
   return HA_CONTEXT.stateColoredDomains.has(domain) ? domainStateColor(domain, deviceClass, state, active) : null;
 };
 
-export { domainProfile, isToggleDomain, isStateActive, stateColor };
+export { domainProfile, entityProfile, isTimerEntity, isToggleDomain, isStateActive, percentMappingOf, stateColor };

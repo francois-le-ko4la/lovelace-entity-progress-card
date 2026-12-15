@@ -1,7 +1,8 @@
 import { HA_CONTEXT, suffixedName } from '../../../utils/parameters.js';
-import { is, assertDefined } from '../../../utils/common-checks.js';
+import { is } from '../../../utils/common-checks.js';
 import type { HomeAssistant } from '../../../utils/hass-provider.js';
 import { buildAddButton, buildDeleteButton } from './buttons.js';
+import { fire } from '../fire.js';
 
 // `ha-selector`: its `.selector`/`.value` shape depends on the configured
 // selector type - too heterogeneous to model beyond "some value".
@@ -24,19 +25,16 @@ const MULTI_FEATURE_ROW_EDITOR_NAME = suffixedName('entity-progress-multi-featur
 const EDIT_ROW_EVENT = 'epb-edit-row';
 
 /**
- * Shared base for custom elements that edit an array of row-objects: a label, a
- * list container, connectedCallback's build-once-then-render lifecycle, the
- * value setter, and delete-by-index all follow the exact same shape regardless
- * of what a row actually contains. Concrete subclasses implement _buildDOM()/
- * _render()/_dispatch() — the same template-method pattern ChipsBase already
- * uses for the chip family (_buildDOM overridden per concrete chip type).
+ * Shared base for custom elements that edit an array of row-objects: label,
+ * list, add button, build-once-then-render lifecycle and delete-by-index.
+ * Subclasses supply the stylesheet, the row class and the row contents.
  *
  * @extends HTMLElement
  */
-// Rows are heterogeneous plain objects (bar_stack entities vs custom_theme
-// zones have entirely different shapes) - kept as loose `Record<string,
-// unknown>` rather than a shared interface neither concrete editor actually
-// has in common beyond "object".
+// Rows differ in shape per list (bar_stack entities vs custom_theme zones):
+// kept loose rather than a shared interface.
+const hasEntity = (item: Record<string, unknown>): boolean => Boolean(item.entity);
+
 abstract class ListEditorBase extends HTMLElement {
   _labelText = '';
   _value: Record<string, unknown>[] = [];
@@ -45,25 +43,47 @@ abstract class ListEditorBase extends HTMLElement {
   _addBtn: HTMLElement | null = null;
   _addLabel = '';
   _hass: HomeAssistant | null = null;
-  // Always assigned first thing in connectedCallback, before _buildDOM()
-  // (the only place that reads it) can run.
+  // Assigned first thing in connectedCallback, before _buildDOM() reads it.
   _shadow!: ShadowRoot;
 
-  abstract _buildDOM(): void;
-  abstract _dispatch(): void;
-
-  // Wrapper class of one rendered row, and its contents. Only these differ
-  // between the concrete lists - the loop below is the same for both.
+  abstract _styleText: string;
   abstract _rowClass: string;
   abstract _buildRow(item: Record<string, unknown>, index: number): Node[];
 
+  // Rows that do not count are dropped from the dispatched value.
+  _isFilled: (item: Record<string, unknown>) => boolean = hasEntity;
+
+  _buildDOM() {
+    const style = document.createElement('style');
+    style.textContent = this._styleText;
+    this._labelEl = document.createElement('div');
+    this._labelEl.className = 'lbl';
+    this._labelEl.textContent = this._labelText;
+    this._list = document.createElement('div');
+    this._addBtn = buildAddButton(this._addLabel, () => {
+      this._value = [...this._value, {}];
+      this._render();
+    });
+    const addRow = document.createElement('div');
+    addRow.className = 'add-row';
+    addRow.appendChild(this._addBtn);
+    this._shadow.append(style, this._labelEl, this._list, addRow);
+  }
+
+  _dispatch() {
+    const clean = this._value.filter((item) => this._isFilled(item));
+    fire(this, HA_CONTEXT.events.valueChanged, { value: clean.length ? clean : undefined });
+  }
+
   _render() {
-    this._listEl.innerHTML = '';
+    const list = this._list;
+    if (!list) return;
+    list.innerHTML = '';
     this._value.forEach((item, index) => {
       const row = document.createElement('div');
       row.className = this._rowClass;
       row.append(...this._buildRow(item, index));
-      this._listEl.appendChild(row);
+      list.appendChild(row);
     });
   }
 
@@ -81,15 +101,6 @@ abstract class ListEditorBase extends HTMLElement {
     this._shadow = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
     if (!this._list) this._buildDOM();
     this._render();
-  }
-
-  // _render() only ever runs after _buildDOM() has set _list (connectedCallback
-  // runs them back to back, and the `value` setter/_deleteRow/_updateItem below
-  // only reach _render() through rows _buildDOM() already created) - this
-  // getter documents and enforces that precondition once, instead of a bare
-  // `this._list!` at every call site.
-  get _listEl(): HTMLElement {
-    return assertDefined(this._list, `${this.constructor.name}._render() called before _buildDOM()`);
   }
 
   get label(): string {
@@ -112,7 +123,7 @@ abstract class ListEditorBase extends HTMLElement {
 
   set value(val: unknown[]) {
     this._value = is.array(val) ? val.filter(is.plainObject) : [];
-    if (this._list) this._render();
+    this._render();
   }
 
   _deleteRow(index: number) {
@@ -127,8 +138,6 @@ abstract class ListEditorBase extends HTMLElement {
     this._dispatch();
   }
 
-  // Shared by every #<x>Field builder in the concrete editors below - only
-  // the selector shape, label, initial value and resulting patch differ.
   _buildSelectorField({
     selector,
     value,
@@ -159,21 +168,8 @@ abstract class ListEditorBase extends HTMLElement {
     return el;
   }
 
-  // Shared by both concrete editors - only which rows count as filled differs.
-  _dispatchRows(isFilled: (item: Record<string, unknown>) => boolean) {
-    const clean = this._value.filter(isFilled);
-    this.dispatchEvent(
-      new CustomEvent(HA_CONTEXT.events.valueChanged, {
-        detail: { value: clean.length ? clean : undefined },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  }
-
-  // The entity picker a row leads with. Shared because the reset it carries
-  // is a rule, not a detail: picking another entity drops the attribute that
-  // belonged to the previous one.
+  // Picking another entity drops the attribute that belonged to the previous
+  // one.
   _entityField(item: Record<string, unknown>, index: number): HaSelectorElement {
     return this._buildSelectorField({
       selector: { entity: {} },
@@ -184,7 +180,6 @@ abstract class ListEditorBase extends HTMLElement {
     });
   }
 
-  // One `ui-color` row writing `key` back - both editors build several.
   _colorField(index: number, key: string, label: string, current: unknown): HaSelectorElement {
     return this._buildSelectorField({
       selector: { 'ui-color': {} },
@@ -195,8 +190,6 @@ abstract class ListEditorBase extends HTMLElement {
     });
   }
 
-  // Row title + delete button - same header on a bar-stack row and a theme
-  // zone, only the class names and the title differ.
   _buildRowHeader(headerClass: string, titleClass: string, title: string, index: number): HTMLElement {
     const header = document.createElement('div');
     header.className = headerClass;
@@ -208,25 +201,6 @@ abstract class ListEditorBase extends HTMLElement {
       buildDeleteButton(() => this._deleteRow(index)),
     );
     return header;
-  }
-
-  // Style + label + list + "+ Add ..." row: every concrete _buildDOM() only
-  // differs in its own stylesheet and the button's initial label.
-  _buildListScaffold(styleText: string, addLabel: string) {
-    const style = document.createElement('style');
-    style.textContent = styleText;
-    this._labelEl = document.createElement('div');
-    this._labelEl.className = 'lbl';
-    this._labelEl.textContent = this._labelText;
-    this._list = document.createElement('div');
-    this._addBtn = buildAddButton(addLabel, () => {
-      this._value = [...this._value, {}];
-      this._render();
-    });
-    const addRow = document.createElement('div');
-    addRow.className = 'add-row';
-    addRow.appendChild(this._addBtn);
-    this._shadow.append(style, this._labelEl, this._list, addRow);
   }
 }
 

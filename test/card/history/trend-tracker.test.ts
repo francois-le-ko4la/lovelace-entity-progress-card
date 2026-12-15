@@ -202,3 +202,26 @@ describe('directionAt - the window slides without a new reading', () => {
     assert.equal(tracker.directionAt(WINDOW + 500), null);
   });
 });
+
+describe('configure - options change, samples stay', () => {
+  test('a raised threshold re-reads the same samples', () => {
+    const tracker = feed(new TrendTracker({ windowMs: WINDOW, thresholdPoints: 0 }), [
+      [1000, 50],
+      [2000, 50.5],
+    ]);
+    assert.equal(tracker.direction(), 'up');
+    tracker.configure({ windowMs: WINDOW, thresholdPoints: 1 }, 2000);
+    assert.equal(tracker.hasEnoughData, true);
+    assert.equal(tracker.direction(), 'flat');
+  });
+
+  test('a narrower window drops what it no longer covers', () => {
+    const tracker = feed(new TrendTracker({ windowMs: WINDOW }), [
+      [1000, 40],
+      [5000, 50],
+      [6000, 60],
+    ]);
+    tracker.configure({ windowMs: 2000 }, 6000);
+    assert.equal(tracker.samples.length, 2);
+  });
+});

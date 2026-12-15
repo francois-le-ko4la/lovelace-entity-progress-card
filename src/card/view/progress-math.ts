@@ -30,12 +30,11 @@ const numberOr = (value: unknown, fallback: number): number => (is.number(value)
 // An invalid value falls back to its default rather than failing: the card
 // keeps rendering on a half-resolved entity.
 function resolveProgressInput(raw: RawProgress, { scale, centerZero }: ProgressSettings): ProgressInput {
-  const decimal = raw.decimal;
   return {
     min: numberOr(raw.min, CARD.config.value.min),
     max: numberOr(raw.max, CARD.config.value.max),
     current: numberOr(raw.current, 0),
-    decimal: is.number(decimal) && Number.isInteger(decimal) && decimal >= 0 ? decimal : CARD.config.decimal.percentage,
+    decimal: is.unsignedInteger(raw.decimal) ? raw.decimal : CARD.config.decimal.percentage,
     reversed: raw.reversed,
     scale: scale === 'log' ? 'log' : 'linear',
     centerZero,
@@ -101,9 +100,8 @@ class ProgressMath {
       return halfRange === 0 ? 0 : ((value - centerZero.zeroValue) / halfRange) * 100;
     }
     if (this.isLogScale) {
-      // Clamped to min before the log: a below-range value would otherwise
-      // give NaN/-Infinity instead of the "0%, let CSS clamp it" a linear
-      // scale gives.
+      // Clamped to min first: below range, the log gives NaN/-Infinity, not the
+      // 0% a linear scale gives.
       const clamped = Math.max(value, min);
       return ((Math.log(clamped) - Math.log(min)) / (Math.log(max) - Math.log(min))) * 100;
     }
@@ -111,10 +109,8 @@ class ProgressMath {
     return fullRange === 0 ? 0 : ((value - min) / fullRange) * 100;
   }
 
-  // What a percentage is allowed to be on this bar. Static because the
-  // Jinja path clamps a pushed number with no input to build (template-base.ts
-  // _managePercent). The fill is translateX-based, so it does not self-clamp:
-  // past the bounds it overshoots the container and the bar draws a gap.
+  // Static: a Jinja percent has no input. A translateX fill never self-clamps,
+  // past the bounds the bar draws a gap.
   static clampPercent(percent: number, centerZero: boolean): number {
     return centerZero ? Math.max(-100, Math.min(100, percent)) : Math.max(0, Math.min(100, percent));
   }
@@ -126,16 +122,17 @@ class ProgressMath {
     return is.number(ownMin) && ownMin < centerZero.zeroValue ? ownMin : -max;
   }
 
-  // A threshold on the bar's own 0-100 scale: center_zero's percent runs
-  // -100..100, a mark's position does not, hence the halving and re-centering.
-  watermarkFor(value: number): number {
-    const percent = this.percentFor(value);
-    return this.#input.centerZero === null ? percent : 50 + percent / 2;
+  // center_zero's percent runs -100..100; a mark's position runs 0..100.
+  static recenter(percent: number, isCenterZero: boolean): number {
+    return isCenterZero ? 50 + percent / 2 : percent;
   }
 
-  // Which arm a value sits on, and how wide it is. Asked for the current value
-  // by `range`, and for whatever is being projected by percentFor - a
-  // watermark is not the current value.
+  watermarkFor(value: number): number {
+    return ProgressMath.recenter(this.percentFor(value), this.#input.centerZero !== null);
+  }
+
+  // The width of the arm `value` sits on: the projected value's, which for a
+  // watermark is not the current one.
   #halfRangeFor(centerZero: CenterZero, value: number): number {
     const { min, max } = this.#input;
     return value >= centerZero.zeroValue ? max - centerZero.zeroValue : centerZero.zeroValue - min;

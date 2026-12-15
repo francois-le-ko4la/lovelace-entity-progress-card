@@ -266,10 +266,7 @@ ha-card.vertical.default.${CARD.style.dynamic.hiddenComponent.progress_bar.class
   --current-container-padding-top: 0;
 }
 
-ha-card.type-entities .${CARD.htmlStructure.sections.content.class} {
-  --current-content-height: unset;
-}
-
+ha-card.type-entities .${CARD.htmlStructure.sections.content.class},
 .progress-badge .${CARD.htmlStructure.sections.content.class} {
   --current-content-height: unset;
 }
@@ -342,7 +339,8 @@ ha-card.horizontal.default:not(.xlarge)
   font-size: 10px;
 }
 
-.progress-badge .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+.progress-badge .${CARD.htmlStructure.elements.secondaryInfoWrapper.class},
+ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
   --group-min-width: unset;
   --group-max-width: unset;
 }
@@ -384,10 +382,6 @@ ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.nameContent.clas
   --group-min-width: 0;
   --group-max-width: none;
 }
-ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
-  --group-min-width: unset;
-  --group-max-width: unset;
-}
 ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.progressBar.container.class} {
   min-width: unset;
 }
@@ -400,22 +394,10 @@ ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.progressBar.cont
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  --text-color: var(--epb-detail-color, var(--primary-text-color));
-  --text-font-size: var(--epb-detail-font-size, var(--current-row-detail-font-size, var(--ha-font-size-s)));
-  --text-font-weight: var(--epb-detail-font-weight, var(--ha-font-weight-body));
-  --text-height: var(--detail-height);
-  --text-line-height: max(var(--detail-height), 1.2em);
-  --text-letter-spacing: var(--epb-detail-letter-spacing, var(--detail-letter-spacing));
 }
 /* Mixed font sizes on the name's line: baseline, as compact_below's row. */
 .${CARD.htmlStructure.sections.contentLine.class}.lead {
   align-items: baseline;
-  --text-color: var(--epb-name-color, var(--primary-text-color));
-  --text-font-size: var(--epb-name-font-size, var(--ha-font-size-m));
-  --text-font-weight: var(--epb-name-font-weight, var(--ha-font-weight-medium));
-  --text-height: var(--name-height);
-  --text-line-height: max(var(--name-height), 1.2em);
-  --text-letter-spacing: var(--epb-name-letter-spacing, var(--name-letter-spacing));
 }
 .${CARD.htmlStructure.sections.contentLine.class} > .${CARD.htmlStructure.elements.progressBar.container.class} {
   align-self: center;
@@ -508,6 +490,11 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --group-flex-grow: 0;
   --group-text-align: center;
   --group-box-sizing: border-box;
+  --current-secondary-info-flex-direction: column;
+  --current-secondary-info-align-items: center;
+  --current-secondary-info-gap: unset;
+  --current-secondary-info-width: 100%;
+  --current-secondary-info-min-width: 0;
 }
 
 .${CARD.layout.orientations.vertical.label} .${CARD.style.bar.sizeOptions.large} {
@@ -563,7 +550,8 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   text-shadow: var(--text-shadow);
 }
 
-.${CARD.htmlStructure.elements.nameValue.class} {
+.${CARD.htmlStructure.elements.nameValue.class},
+.${CARD.htmlStructure.sections.contentLine.class}.lead {
   --text-color: var(--epb-name-color, var(--primary-text-color));
   --text-font-size: var(--epb-name-font-size, var(--ha-font-size-m));
   --text-font-weight: var(--epb-name-font-weight, var(--ha-font-weight-medium));
@@ -574,7 +562,6 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
      only grows past it via the em term, which tracks the real font-size. */
   --text-line-height: max(var(--name-height), 1.2em);
   --text-letter-spacing: var(--epb-name-letter-spacing, var(--name-letter-spacing));
-  --text-margin-right: 0;
 }
 
 .${CARD.htmlStructure.elements.secondaryInfoValue.class} {
@@ -584,6 +571,10 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.${CARD.htmlStructure.elements.secondaryInfoValue.class},
+.${CARD.htmlStructure.sections.contentLine.class} {
   --text-color: var(--epb-detail-color, var(--primary-text-color));
   --text-font-size: var(--epb-detail-font-size, var(--current-row-detail-font-size, var(--ha-font-size-s)));
   --text-font-weight: var(--epb-detail-font-weight, var(--ha-font-weight-body));
@@ -592,7 +583,6 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
      max(fixed-floor, em-term) reasoning. */
   --text-line-height: max(var(--detail-height), 1.2em);
   --text-letter-spacing: var(--epb-detail-letter-spacing, var(--detail-letter-spacing));
-  --text-margin-right: 0;
 }
 
 .progress-badge .${CARD.htmlStructure.elements.nameValue.class} {
@@ -644,15 +634,17 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 :is(.overlay, .background):is(.text-effect-halo, .text-effect-outline)
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   --halo-blur: var(--epb-text-effect-blur, 1px);
+  --halo-tail: var(--halo-blur) var(--text-effect-color);
+  --halo-neg: calc(var(--text-effect-size) * -1);
   --text-shadow:
-    var(--text-effect-size) 0 var(--halo-blur) var(--text-effect-color),
-    calc(var(--text-effect-size) * -1) 0 var(--halo-blur) var(--text-effect-color),
-    0 var(--text-effect-size) var(--halo-blur) var(--text-effect-color),
-    0 calc(var(--text-effect-size) * -1) var(--halo-blur) var(--text-effect-color),
-    var(--text-effect-size) var(--text-effect-size) var(--halo-blur) var(--text-effect-color),
-    calc(var(--text-effect-size) * -1) calc(var(--text-effect-size) * -1) var(--halo-blur) var(--text-effect-color),
-    var(--text-effect-size) calc(var(--text-effect-size) * -1) var(--halo-blur) var(--text-effect-color),
-    calc(var(--text-effect-size) * -1) var(--text-effect-size) var(--halo-blur) var(--text-effect-color);
+    var(--text-effect-size) 0 var(--halo-tail),
+    var(--halo-neg) 0 var(--halo-tail),
+    0 var(--text-effect-size) var(--halo-tail),
+    0 var(--halo-neg) var(--halo-tail),
+    var(--text-effect-size) var(--text-effect-size) var(--halo-tail),
+    var(--halo-neg) var(--halo-neg) var(--halo-tail),
+    var(--text-effect-size) var(--halo-neg) var(--halo-tail),
+    var(--halo-neg) var(--text-effect-size) var(--halo-tail);
 }
 
 :is(.overlay, .background).text-effect-outline
@@ -716,14 +708,6 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --current-secondary-info-gap: var(--spacing);
   --current-secondary-info-width: auto;
   --current-secondary-info-min-width: auto;
-}
-
-.${CARD.layout.orientations.vertical.label} {
-  --current-secondary-info-flex-direction: column;
-  --current-secondary-info-align-items: center;
-  --current-secondary-info-gap: unset;
-  --current-secondary-info-width: 100%;
-  --current-secondary-info-min-width: 0;
 }
 
 .progress-badge {

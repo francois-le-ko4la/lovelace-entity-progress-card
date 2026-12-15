@@ -7,6 +7,9 @@ import { CARD_CONTEXT } from '../../utils/parameters.js';
 import { traceInstance } from '../../utils/log.js';
 import { ThemeManager } from './theme-manager.js';
 import { EntityHelper } from '../values/entity-helper.js';
+import { type Config } from '../../utils/types.js';
+import { assertDefined } from '../../utils/common-checks.js';
+import { hasBarStack } from '../config/schema.js';
 
 type EntityCollectionAddEntityOptions = {
   attribute?: string | null;
@@ -27,19 +30,12 @@ class EntityCollectionHelper {
     return helper.current ?? 0;
   }
 
-  // Width/share math always wants a magnitude - a negative raw value must never
-  // turn into a negative width (nonsensical for a gradient stop or an arm
-  // size).
   static #magnitude(helper: EntityHelper): number {
     return Math.abs(EntityCollectionHelper.#numericValue(helper));
   }
 
-  // An entity counts as a negative contributor if explicitly marked `subtract`,
-  // or if its own raw value is already negative (e.g. a grid-power sensor
-  // signed by convention - see the `net` mode note in configuration.md).
-  // Checking both - rather than just blindly negating when `subtract` is set -
-  // means `subtract: true` on an already-negative value can't double-negate it
-  // back to positive.
+  // Not a negation: `subtract` on an already-negative sensor (grid power)
+  // must not flip it back to positive.
   static #isNegative(helper: EntityHelper): boolean {
     return helper.subtract || EntityCollectionHelper.#numericValue(helper) < 0;
   }
@@ -63,7 +59,7 @@ class EntityCollectionHelper {
     return this.#mode;
   }
 
-  addEntity(
+  #addEntity(
     entityId: string,
     { attribute = null, color = null, subtract = false, isMain = false }: EntityCollectionAddEntityOptions = {},
   ) {
@@ -83,35 +79,12 @@ class EntityCollectionHelper {
     });
   }
 
-  // Plain magnitude sum, mode-agnostic - the fill amount for
-  // 'stacked'/'proportional' (both centered and not) and the non-centered
-  // text/value. See getNetValue() for the sign-aware total ('net' mode, and
-  // 'stacked'/'proportional' + center_zero's label).
-  getTotalValue(): number {
-    return EntityCollectionHelper.#magnitudeSum(this.getAvailableEntities());
-  }
-
-  getAvailableEntities(): EntityHelper[] {
+  #available(): EntityHelper[] {
     return this.#entities.filter((helper) => helper.isValid && helper.isAvailable);
   }
 
-  // Algebraic total (positive arm's magnitude sum minus negative arm's): 'net'
-  // mode's own total, and also what 'stacked'/'proportional' should show as
-  // their text/value once center_zero splits them into two arms - a single flat
-  // "88%" reading makes no sense once the bar itself is showing two
-  // independent, possibly-opposing lengths (see ViewBase).
-  getNetValue(): number {
-    const { positive, negative } = EntityCollectionHelper.#splitByNegative(this.getAvailableEntities());
-    return EntityCollectionHelper.#magnitudeSum(positive) - EntityCollectionHelper.#magnitudeSum(negative);
-  }
-
-  // Auto-shaded fallback (darkest -> pure base color, by position among
-  // entities lacking an explicit color) for an entity with no color override -
-  // the only differentiation available before bar_stack.entities[].color
-  // existed. The main entity is never part of this: it always keeps its own
-  // negotiated curColor, unshaded, regardless of its position in the collection
-  // (index 0 in 'stacked', last in 'proportional' - shading by raw position
-  // used to darken whichever one landed first).
+  // Shaded by rank among uncoloured non-main entities: the main one keeps
+  // curColor wherever the mode puts it.
   static #entityColor(helper: EntityHelper, index: number, total: number, curColor: string): string {
     if (helper.isMain) return curColor;
     if (helper.color) return ThemeManager.adaptColor(helper.color) ?? curColor;
@@ -120,25 +93,24 @@ class EntityCollectionHelper {
   }
 
   getEntitiesColor(curColor: string | null, progressRatio = 1, range = 0, isVertical = false): string | null {
-    const available = this.getAvailableEntities();
+    const available = this.#available();
     if (!available.length || !curColor) return null;
-    return this.#mode === 'stacked'
-      ? EntityCollectionHelper.#stackedGradient(available, curColor, progressRatio, range, isVertical)
-      : EntityCollectionHelper.#proportionalGradient(available, curColor, progressRatio, range, isVertical);
+    return this.#builder()(available, curColor, progressRatio, range, isVertical);
   }
 
-  // 'stacked'/'proportional' + center_zero only ('net' has its own
-  // single-segment path, see ViewBase.barColor): entities split into two
-  // independent arms (see #splitByNegative), each laid out with the exact same
-  // per-mode algorithm as the non-centered case (on magnitudes, see
-  // #magnitude), just scoped to its own half-range (max-zeroValue /
-  // zeroValue-min).
+  #builder() {
+    return this.#mode === 'stacked'
+      ? EntityCollectionHelper.#stackedGradient
+      : EntityCollectionHelper.#proportionalGradient;
+  }
+
+  // center_zero, not 'net' (one flat segment, BarColors.barColor): each arm
+  // runs the mode's own layout on its half-range.
   getDivergingGradients(curColor: string | null, { min, max, zeroValue }: Record<string, number>, isVertical = false) {
-    const available = this.getAvailableEntities();
+    const available = this.#available();
     if (!available.length || !curColor) return null;
 
-    const build =
-      this.#mode === 'stacked' ? EntityCollectionHelper.#stackedGradient : EntityCollectionHelper.#proportionalGradient;
+    const build = this.#builder();
     const arm = (entities: EntityHelper[], range: number) => {
       if (!entities.length || range <= 0) return { gradient: null, size: 0 };
       const size = Math.min(1, Math.max(0, EntityCollectionHelper.#magnitudeSum(entities) / range));
@@ -151,11 +123,7 @@ class EntityCollectionHelper {
     return { posGradient: pos.gradient, negGradient: neg.gradient, posSize: pos.size, negSize: neg.size };
   }
 
-  // Shared by #proportionalGradient/#stackedGradient below - both walk the
-  // entities front to back, pushing each one's shaded [start, end] stops,
-  // stopping past 100% (a no-op for proportional, load-bearing for stacked's
-  // absolute widths). Only each entity's own width differs - passed as
-  // `widthOf`.
+  // Stops past 100%: a no-op for proportional, clips stacked's absolute widths.
   static #buildGradientStops(
     available: EntityHelper[],
     curColor: string,
@@ -180,18 +148,13 @@ class EntityCollectionHelper {
     return gradientStops;
   }
 
-  // With translateX-based fill, the inner element is 100% wide but only the
-  // rightmost progressRatio% is visible - every gradient below offsets its
-  // stops so they land inside that visible portion instead of starting from
-  // position 0.
+  // .inner is 100% wide, shifted by translate: only its last progressRatio
+  // shows.
   static #revealOffset(progressRatio: number): number {
     return (1 - progressRatio) * 100;
   }
 
-  // 'proportional' mode (legacy `additions` behavior, a.k.a. "100% stacked"):
-  // each entity's share is renormalized against the combined total, so the
-  // visible fill is always divided between entities regardless of how that
-  // total compares to min_value/max_value.
+  // 'proportional' (legacy `additions`): shares of the combined total.
   static #proportionalGradient(
     available: EntityHelper[],
     curColor: string,
@@ -212,12 +175,8 @@ class EntityCollectionHelper {
     return `linear-gradient(${ThemeManager.gradientDirection(isVertical)}, ${gradientStops.join(', ')})`;
   }
 
-  // 'stacked' mode: each entity occupies its own literal width on the card's
-  // min_value/ max_value scale (not renormalized against the others) - entities
-  // placed in list order, starting right after the previous one. Leftover space
-  // past the last entity stays empty (no gap-filling color), and entities are
-  // clipped/skipped once the cumulative width reaches 100% instead of shrinking
-  // everyone to fit.
+  // 'stacked': each entity's own width on the min/max scale; past 100% is
+  // clipped, never shrunk to fit.
   static #stackedGradient(
     available: EntityHelper[],
     curColor: string,
@@ -239,12 +198,39 @@ class EntityCollectionHelper {
       : null;
   }
 
-  get count(): number {
-    return this.#entities.length;
+  // bar_stack's entities, the main one included.
+  configure(config: Config) {
+    // CF5 - issue (major) resolved - cleared, or each setConfig re-adds all.
+    this.#entities = [];
+    if (!hasBarStack(config)) return;
+    const { mode, entities } = config.bar_stack;
+    this.mode = mode;
+    const addMain = () =>
+      this.#addEntity(assertDefined(config.entity, 'bar_stack main entity requires config.entity'), {
+        attribute: config.attribute ?? null,
+        isMain: true,
+      });
+    const addOne = ({ entity, attribute, color, subtract }: (typeof entities)[number]) =>
+      this.#addEntity(entity, { attribute, color, subtract });
+    // Main first, then the list; without center_zero, `subtract` has no arm
+    // to go to, so those entities come before the main one as a tell.
+    if (!config.centerZero.enabled) {
+      entities.filter((e) => e.subtract).forEach(addOne);
+      addMain();
+      entities.filter((e) => !e.subtract).forEach(addOne);
+    } else {
+      addMain();
+      entities.forEach(addOne);
+    }
   }
 
-  clear() {
-    this.#entities = [];
+  // Two opposing arms (center_zero) make a magnitude sum meaningless: the
+  // algebraic total, as 'net' always uses.
+  value(isCenterZero: boolean): number {
+    const available = this.#available();
+    if (this.#mode !== 'net' && !isCenterZero) return EntityCollectionHelper.#magnitudeSum(available);
+    const { positive, negative } = EntityCollectionHelper.#splitByNegative(available);
+    return EntityCollectionHelper.#magnitudeSum(positive) - EntityCollectionHelper.#magnitudeSum(negative);
   }
 }
 

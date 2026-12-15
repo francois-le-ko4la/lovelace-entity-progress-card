@@ -31,10 +31,7 @@ export class TextContrast {
     if (this.#resolved?.fill === fill && this.#resolved.themeKey === themeKey) return this.#resolved.color;
     const el = this.#dom().get(CARD.htmlStructure.card.element);
     if (!el) return null;
-    // Scratch property: the browser resolves var()/color-mix() to a colour.
-    el.style.setProperty('outline-color', fill);
-    const rgb = ThemeManager.labelColorComponents(getComputedStyle(el).outlineColor);
-    el.style.removeProperty('outline-color');
+    const rgb = ThemeManager.resolveColorOn(el, fill);
     // A detached card resolves nothing: not cached, the next pass retries.
     if (!rgb) return null;
     const color = contrastTextColor(rgb);

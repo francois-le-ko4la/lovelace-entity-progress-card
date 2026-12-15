@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "डिफ़ॉल्ट मान लागू किया गया।",
-      "invalidEnumValue": "अनुमत मान नहीं।",
-      "invalidNoun": "अमान्य या गलत तरीके से बना: {noun}।",
-      "invalidTheme": "थीम अज्ञात।",
-      "invalidType": "अपेक्षित प्रकार: {type}।",
-      "missingRequiredProperty": "आवश्यक गुण गायब है।",
-      "notFound": "HA में नहीं मिला: {noun}।",
+      "appliedDefaultValue": "डिफ़ॉल्ट मान लागू किया गया",
+      "entityNotFound": "एंटिटी नहीं मिली",
+      "invalidEnumValue": "अनुमत मान नहीं",
+      "invalidFormat": "अमान्य या गलत तरीके से बना",
+      "invalidTheme": "थीम अज्ञात",
+      "invalidType": "अपेक्षित प्रकार: {type}",
+      "missingRequiredProperty": "आवश्यक गुण गायब है",
       "words": {
-        "nouns": {
-          "action_object": "एक्शन ऑब्जेक्ट",
-          "attribute": "एट्रिब्यूट",
-          "entity": "एंटिटी",
-          "entity_id": "एंटिटी आईडी",
-          "state_content": "स्थिति सामग्री"
-        },
         "types": {
           "array": "एरे",
           "boolean": "बूलियन",

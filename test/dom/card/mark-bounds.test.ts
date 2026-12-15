@@ -41,7 +41,11 @@ const hassWith = (limit: string) => {
 
 const mount = async (extra: Record<string, unknown>, limit = '30') => {
   const el = document.createElement('entity-progress-card') as CardEl;
-  const full = (config: Record<string, unknown>) => ({ type: 'custom:entity-progress-card', entity: TEST_ENTITY, ...config });
+  const full = (config: Record<string, unknown>) => ({
+    type: 'custom:entity-progress-card',
+    entity: TEST_ENTITY,
+    ...config,
+  });
   el.setConfig?.(full(extra));
   document.body.appendChild(el);
   el.hass = hassWith(limit);

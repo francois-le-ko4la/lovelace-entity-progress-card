@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Standardverdi brukt.",
-      "invalidEnumValue": "Ikke en tillatt verdi.",
-      "invalidNoun": "Ugyldig eller feil formatert: {noun}.",
-      "invalidTheme": "Ukjent tema.",
-      "invalidType": "Forventet type: {type}.",
-      "missingRequiredProperty": "Påkrevd egenskap mangler.",
-      "notFound": "Ikke funnet i HA: {noun}.",
+      "appliedDefaultValue": "Standardverdi brukt",
+      "entityNotFound": "Enhet ikke funnet",
+      "invalidEnumValue": "Ikke en tillatt verdi",
+      "invalidFormat": "Ugyldig eller feil formatert",
+      "invalidTheme": "Ukjent tema",
+      "invalidType": "Forventet type: {type}",
+      "missingRequiredProperty": "Påkrevd egenskap mangler",
       "words": {
-        "nouns": {
-          "action_object": "handlingsobjekt",
-          "attribute": "attributt",
-          "entity": "enhet",
-          "entity_id": "enhets-ID",
-          "state_content": "tilstandsinnhold"
-        },
         "types": {
           "array": "verdi av typen array",
           "boolean": "boolsk verdi",

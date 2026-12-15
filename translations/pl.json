@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Zastosowano wartość domyślną.",
-      "invalidEnumValue": "Niedozwolona wartość.",
-      "invalidNoun": "Nieprawidłowe lub uszkodzone: {noun}.",
-      "invalidTheme": "Nieznany motyw.",
-      "invalidType": "Oczekiwany typ: {type}.",
-      "missingRequiredProperty": "Brakuje wymaganej właściwości.",
-      "notFound": "Nie znaleziono w HA: {noun}.",
+      "appliedDefaultValue": "Zastosowano wartość domyślną",
+      "entityNotFound": "Nie znaleziono encji",
+      "invalidEnumValue": "Niedozwolona wartość",
+      "invalidFormat": "Nieprawidłowe lub uszkodzone",
+      "invalidTheme": "Nieznany motyw",
+      "invalidType": "Oczekiwany typ: {type}",
+      "missingRequiredProperty": "Brakuje wymaganej właściwości",
       "words": {
-        "nouns": {
-          "action_object": "obiekt akcji",
-          "attribute": "atrybut",
-          "entity": "encja",
-          "entity_id": "ID encji",
-          "state_content": "zawartość stanu"
-        },
         "types": {
           "array": "tablica",
           "boolean": "boolean",

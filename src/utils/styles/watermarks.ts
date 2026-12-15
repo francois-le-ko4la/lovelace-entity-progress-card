@@ -78,6 +78,8 @@ const WATERMARKS_CSS = css`
      elsewhere it stays genuinely unset and var()'s fallback takes over. Every
      consumer keeps reading this one variable either way. */
   --wm-half-tri: var(--wm-half-tri-base-modern, var(--wm-half-tri-base));
+  /* striped and triangle paint their own (.mark.wm-*, more specific). */
+  --mark-background: var(--wm-color);
 }
 
 /* Feature-gated via @supports rather than the usual "declare the consuming
@@ -113,9 +115,6 @@ const WATERMARKS_CSS = css`
   --wm-color: var(--epb-high-watermark-color, var(--high-watermark-color, ${CARD.style.dynamic.watermark.high.color.default}));
   opacity: var(--epb-high-watermark-opacity, var(--epb-watermark-opacity, var(--high-watermark-opacity-value, 0.8)));
 }
-.mark:is(.wm-area, .wm-blended, .wm-line, .wm-round) {
-  --mark-background: var(--wm-color);
-}
 
 /* ---------- show ----------
    On the mark, like its shape class: one rule covers watermark, peak_marker
@@ -125,14 +124,11 @@ const WATERMARKS_CSS = css`
 }
 
 /* ---------- Area, Blended, Striped positioning ---------- */
-.${CARD.htmlStructure.elements.progressBar.lowWatermark.class}:is(.wm-area, .wm-blended, .wm-striped),
-.${CARD.htmlStructure.elements.progressBar.minMarker.class}:is(.wm-area, .wm-blended, .wm-striped),
-.${CARD.htmlStructure.elements.progressBar.averageMarker.class}:is(.wm-area, .wm-blended, .wm-striped) {
+:is(.${CARD.htmlStructure.elements.progressBar.lowWatermark.class}, .${CARD.htmlStructure.elements.progressBar.minMarker.class}, .${CARD.htmlStructure.elements.progressBar.averageMarker.class}):is(.wm-area, .wm-blended, .wm-striped) {
   --mark-left: 0;
   --mark-width: var(--wm-value);
 }
-.${CARD.htmlStructure.elements.progressBar.highWatermark.class}:is(.wm-area, .wm-blended, .wm-striped),
-.${CARD.htmlStructure.elements.progressBar.maxMarker.class}:is(.wm-area, .wm-blended, .wm-striped) {
+:is(.${CARD.htmlStructure.elements.progressBar.highWatermark.class}, .${CARD.htmlStructure.elements.progressBar.maxMarker.class}):is(.wm-area, .wm-blended, .wm-striped) {
   --mark-right: 0;
   --mark-width: calc(100% - var(--wm-value));
 }
@@ -145,14 +141,11 @@ const WATERMARKS_CSS = css`
 
 /* The horizontal rules above set the width from the value: a vertical zone
    spans the whole bar instead. */
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.lowWatermark.class}:is(.wm-area, .wm-blended, .wm-striped),
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.minMarker.class}:is(.wm-area, .wm-blended, .wm-striped),
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.averageMarker.class}:is(.wm-area, .wm-blended, .wm-striped) {
+.vertical-bar :is(.${CARD.htmlStructure.elements.progressBar.lowWatermark.class}, .${CARD.htmlStructure.elements.progressBar.minMarker.class}, .${CARD.htmlStructure.elements.progressBar.averageMarker.class}):is(.wm-area, .wm-blended, .wm-striped) {
   --mark-width: 100%;
   --mark-height: var(--wm-value);
 }
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.highWatermark.class}:is(.wm-area, .wm-blended, .wm-striped),
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.maxMarker.class}:is(.wm-area, .wm-blended, .wm-striped) {
+.vertical-bar :is(.${CARD.htmlStructure.elements.progressBar.highWatermark.class}, .${CARD.htmlStructure.elements.progressBar.maxMarker.class}):is(.wm-area, .wm-blended, .wm-striped) {
   --mark-width: 100%;
   --mark-bottom: var(--wm-value);
   --mark-height: calc(100% - var(--wm-value));

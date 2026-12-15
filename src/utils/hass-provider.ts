@@ -11,22 +11,12 @@ import { is, has, getOrCreate } from './common-checks.js';
 import { Logger, type LoggerInstance } from './log.js';
 import { relativeAge } from './clock.js';
 
-// Phantom brand (never actually present at runtime) marking a value as "the
-// real HA hass object", vs. plain `any` - guards against passing some OTHER
-// concretely-typed value (e.g. an `entityId: string`) into a
-// `HomeAssistant`-typed slot, or vice versa, such as an argument-order mixup.
-// It does NOT catch a wrong value that is itself already `any` - `any` is
-// assignable to and from every type, brands included.
+// Phantom brand, absent at runtime: no other typed value (an entityId) fits a
+// HomeAssistant slot. `any` still does.
 declare const hassBrand: unique symbol;
 
-// Minimal, hand-maintained structural shape for the fields this card
-// actually reads off hass - not a full copy of custom-card-helpers'
-// HomeAssistant (doesn't cover entities/devices/areas/floors; Mushroom
-// maintains its own extended copy for that reason). Catches a typo'd field
-// name at compile time that `Record<string, unknown>` alone never would; the
-// trailing `& Record<string, unknown>` keeps every other real HA field from
-// becoming a type error. Fields listed are exactly the ones grepped out of
-// this file, core.ts, and theme-manager.ts.
+// Only the fields the card reads: a typo fails to compile, any other HA field
+// still fits.
 type EntityRegistryEntry = { name?: string; device_id?: string; area_id?: string } & Record<string, unknown>;
 type DeviceRegistryEntry = { name?: string; name_by_user?: string | null; area_id?: string } & Record<string, unknown>;
 type AreaRegistryEntry = { name?: string; floor_id?: string } & Record<string, unknown>;
@@ -157,8 +147,6 @@ const sameDeviceEntities = (entities: Record<string, EntityRegistryEntry> | unde
   return (entitiesByDevice(entities).get(deviceId) ?? []).filter((id) => id !== entityId);
 };
 
-// Read as a relative time ('5 minutes ago') - which ages with no state change.
-
 // Last resort when the bundle's own URL can't be read: HACS installs this card
 // under its repository name.
 const HACS_DIRECTORY = '/hacsfiles/lovelace-entity-progress-card/';
@@ -229,48 +217,19 @@ function cachedTranslationTree(lang: string, localize?: Localize): Record<string
   return getOrCreate(translationTreeCache, lang, () => buildTranslationTree(lang, localize));
 }
 
-/**
- * Singleton wrapper around Home Assistant's `hass` object: entity/device/
- * area lookups, attribute resolution, localization (`localize()`), and
- * number/relative-time formatting. Accessed via `getInstance()` — the
- * constructor throws if called directly, so every consumer shares the same
- * instance and the same current `hass` reference.
- */
+const rtfCache = new Map<string, Intl.RelativeTimeFormat>();
+
+// getInstance() only: every consumer shares one instance and one hass.
 class HassProviderSingleton {
   static #instance: HassProviderSingleton | null = null;
-  static #allowInit = false;
-  static #entityMap: Record<string, { source: 'attribute' | 'state' | 'entity' }> = {
-    device_class: { source: 'attribute' },
-    friendly_name: { source: 'attribute' },
-    icon: { source: 'attribute' },
-    unit_of_measurement: { source: 'attribute' },
-    finishes_at: { source: 'attribute' },
-    duration: { source: 'attribute' },
-    remaining: { source: 'attribute' },
-    entity_picture: { source: 'attribute' },
-    state: { source: 'state' },
-    last_changed: { source: 'state' },
-    last_updated: { source: 'state' },
-    display_precision: { source: 'entity' },
-  };
+  static #stateProps = new Set(['state', 'last_changed', 'last_updated']);
   #debug = CARD_CONTEXT.debug.hass;
   #log: LoggerInstance | null = null;
-  // The actual Home Assistant `hass` object - a huge, versioned, externally
-  // owned shape (see home-assistant-frontend). Deliberately untyped: modeling
-  // it precisely isn't worth it for the handful of properties read below,
-  // all already defensively optional-chained against a missing/partial hass.
   #hass: HomeAssistant | null = null;
-  #isValid = false;
   #translations: Record<string, unknown> = {};
-  #rtf: Intl.RelativeTimeFormat | null = null;
-  #rtfLanguage: string | null = null;
 
-  constructor() {
-    if (!HassProviderSingleton.#allowInit) {
-      throw new Error('Use HassProviderSingleton.getInstance() instead of new.');
-    }
+  private constructor() {
     this.#log = Logger.create('HassProviderSingleton', this.#debug ? SEV.debug : SEV.info);
-    HassProviderSingleton.#allowInit = false;
   }
 
   // ─── PUBLIC GETTERS / SETTERS ─────────────────────────────────────────────
@@ -282,10 +241,9 @@ class HassProviderSingleton {
     this.#hass = hass;
     const currentLanguage = this.language;
     if (firstHass || previousLanguage !== currentLanguage) this.#loadTranslations(currentLanguage);
-    this.#isValid = true;
     if (firstHass) {
       this.#log?.debug(
-        `first HASS: HA core=${this.version ?? '?'}, lang=${currentLanguage}, connected=${hass.connection?.connected ?? '?'}`,
+        `first HASS: HA core=${this.#version ?? '?'}, lang=${currentLanguage}, connected=${hass.connection?.connected ?? '?'}`,
       );
     } else if (previousLanguage !== currentLanguage) {
       this.#log?.debug(`language changed: ${previousLanguage} → ${currentLanguage}`);
@@ -298,39 +256,23 @@ class HassProviderSingleton {
     return this.#hass;
   }
 
-  get isValid() {
-    return this.#isValid;
-  }
-
   get language(): string {
     const lang = this.#hass?.language;
     return lang && has.own(TRANSLATIONS_CARD, lang) ? lang : CARD.config.language;
   }
 
-  // Codes sharing a template+noun pair instead of a full sentence each -
-  // see #getMessage below.
-  static #NOUN_CODES: Record<string, [template: string, noun: string]> = {
-    attributeNotFound: ['notFound', 'attribute'],
-    entityNotFound: ['notFound', 'entity'],
-    invalidEntityId: ['invalidNoun', 'entity_id'],
-    invalidStateContent: ['invalidNoun', 'state_content'],
-    invalidActionObject: ['invalidNoun', 'action_object'],
-  };
-
   getMessage(code: string | null): string {
+    // Tile's own wording first; ours on HA releases without the key (localize
+    // returns '').
+    const haText =
+      code === CARD.config.entityNotFoundCode ? this.#hass?.localize?.(HA_CONTEXT.localizeKeys.entityNotFound) : null;
+    if (haText) return haText;
     const msg = this.localizeGroup('card.msg');
 
     const typeMatch = code?.match(/^invalidType([A-Z]\w+)$/);
     if (typeMatch) {
       const type = this.localizeGroup('card.msg.words.types')[typeMatch[1].toLowerCase()];
       if (msg.invalidType && type) return msg.invalidType.replace('{type}', type);
-    }
-
-    const nounEntry = code ? HassProviderSingleton.#NOUN_CODES[code] : undefined;
-    if (nounEntry) {
-      const [template, nounKey] = nounEntry;
-      const noun = this.localizeGroup('card.msg.words.nouns')[nounKey];
-      if (msg[template] && noun) return msg[template].replace('{noun}', noun);
     }
 
     return msg[code ?? ''] || `Unknown message code: ${code}`;
@@ -352,13 +294,12 @@ class HassProviderSingleton {
     };
     const numberFormatMap: Record<string, string> = {
       ...HA_CONTEXT.numberFormat,
-      language: localeFromLang(this.language),
       system: Intl.NumberFormat().resolvedOptions().locale,
     };
     return (userDef && numberFormatMap[userDef]) || localeFromLang(this.language);
   }
 
-  get version(): string | null {
+  get #version(): string | null {
     return this.#hass?.config?.version ?? null;
   }
 
@@ -369,7 +310,7 @@ class HassProviderSingleton {
   }
 
   get hasNewShapeStrategy(): boolean {
-    const [year, month] = (this.version ?? '0.0').split('.').map(Number);
+    const [year, month] = (this.#version ?? '0.0').split('.').map(Number);
     return year > 2025 || (year === 2025 && month >= 3);
   }
 
@@ -420,37 +361,33 @@ class HassProviderSingleton {
   }
 
   static getInstance(): HassProviderSingleton {
-    if (!HassProviderSingleton.#instance) {
-      HassProviderSingleton.#allowInit = true;
-      HassProviderSingleton.#instance = new HassProviderSingleton();
-    }
-    return HassProviderSingleton.#instance;
+    return (HassProviderSingleton.#instance ??= new HassProviderSingleton());
   }
 
   getEntityProp<T = unknown>(entityId: string, prop: string, format = false): T {
     return (format ? this.#formatEntityProp(entityId, prop) : this.#resolveEntityProp(entityId, prop)) as T;
   }
 
+  // state: one the entity is not in (a bound whose attribute is gone), else
+  // its own.
+  formatEntityStateAs(entityId: string, state?: string): string {
+    const stateObj = this.getEntityStateObj(entityId);
+    if (!stateObj) return this.getMessage(CARD.config.entityNotFoundCode);
+    return this.#hass?.formatEntityState?.(state ? { ...stateObj, state } : stateObj) ?? '';
+  }
+
   #resolveEntityProp(entityId: string, prop: string): unknown {
-    const mapping = HassProviderSingleton.#entityMap[prop];
-    if (!mapping) return null;
-
-    const resolvers: Record<string, () => unknown> = {
-      attribute: () => this.getEntityAttribute(entityId, prop),
-      state: () => this.getEntityStateObj(entityId)?.[prop] ?? null,
-      entity: () => this.#entityEntry(entityId)?.[prop] ?? null,
-    };
-
-    return resolvers[mapping.source]?.() ?? null;
+    if (prop === 'display_precision') return this.#entityEntry(entityId)?.[prop] ?? null;
+    if (HassProviderSingleton.#stateProps.has(prop)) return this.getEntityStateObj(entityId)?.[prop] ?? null;
+    return this.getEntityAttribute(entityId, prop);
   }
 
   #formatEntityProp(entityId: string, prop: string): string {
     if (HA_CONTEXT.timestampProps.has(prop))
-      return this.getRelativeTime(this.#resolveEntityProp(entityId, prop) as string | null);
+      return this.#relativeTime(this.#resolveEntityProp(entityId, prop) as string | null);
 
+    if (prop === 'state') return this.formatEntityStateAs(entityId);
     const stateObj = this.getEntityStateObj(entityId);
-    if (prop === 'state')
-      return stateObj ? (this.#hass?.formatEntityState?.(stateObj) ?? '') : this.getMessage('entityNotFound');
 
     return this.#hass?.formatEntityAttributeValue?.(stateObj, prop) ?? '';
   }
@@ -468,15 +405,11 @@ class HassProviderSingleton {
   }
 
   getEntityAttribute<T = unknown>(entityId: string, attribute: string): T {
-    if (!attribute) return null as T;
-    const attributes = this.#getAttributes(entityId);
-    return (attribute in attributes ? attributes[attribute] : null) as T;
+    return (this.#getAttributes(entityId)[attribute] ?? null) as T;
   }
 
-  // CF5 - issue (critical) resolved - an entity without a unique_id is
-  // absent from hass.entities entirely, so every read of the registry has to
-  // tolerate the miss; going through here states that once instead of at each
-  // of the seven call sites.
+  // CF5 - issue (critical) resolved - an entity without a unique_id is absent
+  // from hass.entities: every registry read goes through here.
   #entityEntry(entityId: string): Record<string, unknown> | undefined {
     return this.#hass?.entities?.[entityId];
   }
@@ -492,21 +425,13 @@ class HassProviderSingleton {
 
   getEntityDevice(entityId: string): string | null {
     const device = this.#deviceEntry(entityId);
-    // CF5 - issue (medium) resolved - only `.name` (the integration-assigned
-    // default) was read, ignoring `.name_by_user` (set when the user renames
-    // the device in Settings). HA's own computeDeviceNameDisplay prioritizes
-    // name_by_user || name - same precedence here, so a renamed device shows
-    // its renamed name instead of the original manufacturer one.
+    // CF5 - issue (medium) resolved - a renamed device shows its new name, as
+    // HA's computeDeviceNameDisplay.
     return device?.name_by_user || device?.name || null;
   }
 
-  // Used by ViewCore.isBatteryCharging/isWashingMachineActive to look at
-  // other entities on the same device as the card's own `entity`, each then
-  // filtering by state, not by entity_id: an id-based guess (e.g. requiring
-  // "charg" in the name) misses integrations that don't name their status
-  // entity after what it reports - Home Assistant's own Companion App calls
-  // its charging-status sensor battery_state, not anything containing
-  // "charg".
+  // Every other entity of the card's device: siblings are matched by state,
+  // never by id (the Companion App's charging sensor is battery_state).
   getSameDeviceEntities(entityId: string): string[] {
     return sameDeviceEntities(this.#hass?.entities, entityId);
   }
@@ -540,10 +465,12 @@ class HassProviderSingleton {
     return state !== unavailable && state !== unknown;
   }
 
-  getRelativeTime(curTime: string | null): string {
+  #relativeTime(curTime: string | null): string {
     if (!curTime) return '';
     const { value, unit } = relativeAge(Date.now() - new Date(curTime).getTime());
-    return this.#getRelativeTimeFormat().format(-value, unit);
+    const lang = this.language;
+    const rtf = getOrCreate(rtfCache, lang, () => new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }));
+    return rtf.format(-value, unit);
   }
 
   getNumericAttributes(entityId: string): Record<string, number> {
@@ -557,14 +484,6 @@ class HassProviderSingleton {
   // lang is always this.language, already checked against the shipped ones.
   #loadTranslations(lang: string) {
     this.#translations = cachedTranslationTree(lang, this.#hass?.localize);
-  }
-
-  #getRelativeTimeFormat(): Intl.RelativeTimeFormat {
-    if (!this.#rtf || this.#rtfLanguage !== this.language) {
-      this.#rtfLanguage = this.language;
-      this.#rtf = new Intl.RelativeTimeFormat(this.language, { numeric: 'auto' });
-    }
-    return this.#rtf;
   }
 }
 

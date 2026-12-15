@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Đã áp dụng giá trị mặc định.",
-      "invalidEnumValue": "Giá trị không được phép.",
-      "invalidNoun": "Không hợp lệ hoặc sai định dạng: {noun}.",
-      "invalidTheme": "Chủ đề không xác định.",
-      "invalidType": "Loại mong đợi: {type}.",
-      "missingRequiredProperty": "Thiếu thuộc tính bắt buộc.",
-      "notFound": "Không tìm thấy trong HA: {noun}.",
+      "appliedDefaultValue": "Đã áp dụng giá trị mặc định",
+      "entityNotFound": "Không tìm thấy thực thể",
+      "invalidEnumValue": "Giá trị không được phép",
+      "invalidFormat": "Không hợp lệ hoặc sai định dạng",
+      "invalidTheme": "Chủ đề không xác định",
+      "invalidType": "Loại mong đợi: {type}",
+      "missingRequiredProperty": "Thiếu thuộc tính bắt buộc",
       "words": {
-        "nouns": {
-          "action_object": "đối tượng hành động",
-          "attribute": "thuộc tính",
-          "entity": "thực thể",
-          "entity_id": "ID thực thể",
-          "state_content": "nội dung trạng thái"
-        },
         "types": {
           "array": "mảng",
           "boolean": "boolean",

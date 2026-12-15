@@ -48,4 +48,13 @@ function cloneValue<T>(value: T): T {
   return IN_SUPPORTED_MATRIX ? structuredClone(value) : manualClone(value);
 }
 
-export { IN_SUPPORTED_MATRIX, cloneValue };
+// Private windows and blocked site data throw on access.
+const safeLocalStorage = (): Storage | null => {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+};
+
+export { IN_SUPPORTED_MATRIX, cloneValue, safeLocalStorage };

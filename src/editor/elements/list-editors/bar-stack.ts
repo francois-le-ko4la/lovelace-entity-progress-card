@@ -3,29 +3,19 @@ import { BAR_STACK_EDITOR_STYLE } from '../../../utils/styles/editor.js';
 import { defineElement } from '../../../utils/register.js';
 import { ListEditorBase, type HaSelectorElement } from './base.js';
 
-// One row of bar_stack.entities, as built up field-by-field by the editor -
-// unlike the fully-validated shape the schema produces, a row here can be
-// partially empty ({}) while the user is still filling it in.
+// One bar_stack.entities row; may be partially empty while being filled in.
 type BarStackRow = { entity?: string; attribute?: string; color?: string; subtract?: boolean };
 
 /**
- * ListEditorBase for `bar_stack.entities`: each row is an additional
- * entity (with `attribute`/`color`/`subtract`) aggregated into the bar
- * alongside the card's main entity.
+ * ListEditorBase for `bar_stack.entities`: extra entities aggregated into the
+ * bar alongside the card's main entity.
  *
  * @extends ListEditorBase
  */
 class EntityProgressBarStackEditor extends ListEditorBase {
   static ELEMENT_NAME = suffixedName('entity-progress-bar-stack-editor');
   _addLabel = 'Add entity';
-
-  _buildDOM() {
-    this._buildListScaffold(BAR_STACK_EDITOR_STYLE, this._addLabel);
-  }
-
-  _dispatch() {
-    this._dispatchRows((item) => Boolean(item.entity));
-  }
+  _styleText = BAR_STACK_EDITOR_STYLE;
 
   #attributeField(item: BarStackRow, index: number): HaSelectorElement {
     return this._buildSelectorField({
@@ -37,11 +27,8 @@ class EntityProgressBarStackEditor extends ListEditorBase {
     });
   }
 
-  // 'net': subtracted from the algebraic total. 'stacked'/'proportional' +
-  // center_zero: placed on the negative arm instead of the positive one. No
-  // effect otherwise (harmless no-op) - kept simple rather than conditionally
-  // hiding this per-row based on sibling fields (mode, center_zero) the row
-  // editor doesn't otherwise need to know about.
+  // Only acts in 'net' and 'stacked'/'proportional' + center_zero; always shown
+  // so the row need not know its sibling fields.
   #subtractField(item: BarStackRow, index: number): HaSelectorElement {
     return this._buildSelectorField({
       selector: { boolean: {} },

@@ -1,15 +1,19 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertUndefined } from '../../helpers.js';
-import { YamlSchemaFactory } from '../../../src/card/config/schema.js';
+import { YamlSchemaFactory, contentOrderKey } from '../../../src/card/config/schema.js';
 import { cardLayoutOptions, type GridInputs } from '../../../src/card/view/core/grid-layout.js';
 
-const layoutOf = (overrides: Record<string, unknown>) =>
-  cardLayoutOptions({
-    config: YamlSchemaFactory.card.validate({ entity: 'sensor.test', ...overrides }).config as GridInputs['config'],
+const layoutOf = (overrides: Record<string, unknown>) => {
+  const config = YamlSchemaFactory.card.validate({ entity: 'sensor.test', ...overrides })
+    .config as GridInputs['config'];
+  return cardLayoutOptions({
+    config,
     isHidden: () => false,
     isRing: false,
+    contentOrder: contentOrderKey(config ?? {}),
   });
+};
 
 describe('cardLayoutOptions - density: compact', () => {
   test('pins the height but only floors the width (#151)', () => {

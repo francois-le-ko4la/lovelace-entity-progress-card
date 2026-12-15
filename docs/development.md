@@ -281,7 +281,7 @@ this is the diagram's "Config helpers + validation" layer; see
 | `EntityHelper`                                            | Wraps one entity (unbound when the card has none): its value kind (`timer`, `counter`, `number`, `duration`, `default`, from `HA_CONTEXT.domains` then the device class or a time unit), value extraction, validity/availability, default color (resolved once per refresh). The same class reads the main entity **and** every entity-valued end (`min_value`/`max_value`/`watermark`/`alert_when` through `bound-value.ts`, `bar_stack` entities), so a per-domain reading rule applies to all of them: an explicit `attribute` replaces a `counter`/`number`/`input_number` state and keeps that entity's own range (#150).                                                                                                                                                                                                                                                                                  |
 | `hasUsableHistory`                                        | The one rule for what the recorder keeps a usable numeric history of (no attribute, no `timer`/`counter` value kind): the card fetches history by it, the editor offers `peak_marker` by it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `boundFrom` / `boundValue` / `boundUsable`                | `bound-value.ts`: a `min_value`/`max_value`/`watermark`/`alert_when` end - a number, an `EntityHelper` or `null` (unset, or fed by Jinja) - decided once from the config; `null` and numbers are never in a fault state.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `ha-state.ts`                                             | HA's own reading of a domain/state pair, over the `HA_CONTEXT` mirrors of HA frontend/core: `isStateActive` (`state_active.ts`), `stateColor` (`state_color.ts`: the first `--state-*-color` candidate HA's themes define wins, cached per domain/device class/state, battery and group rules included), `isToggleDomain` (where the tile card icon toggles by default), `domainProfile` (our own per-domain value kind, percent attribute, animation). An activity that is not a domain/state pair (a washing machine or a charging car reported as a plain `sensor`) has its own `ViewCore` predicate (`isWashingMachineActive`, …); never fold it into `isEntityActive`.                                                                                                                                                                                                                                     |
+| `ha-state.ts`                                             | HA's own reading of a domain/state pair, over the `HA_CONTEXT` mirrors of HA frontend/core: `isStateActive` (`state_active.ts`), `stateColor` (`state_color.ts`: the first `--state-*-color` candidate HA's themes define wins, cached per domain/device class/state, battery and group rules included), `isToggleDomain` (where the tile card icon toggles by default), `domainProfile` (our own per-domain value kind, percent attribute, animation). An activity that is not a domain/state pair (a washing machine or a charging car reported as a plain `sensor`) has its own `EntityHelper` predicate (`isWashingMachineActive`, …); never fold it into `isActive`.                                                                                                                                                                                                                                       |
 | `EntityCollectionHelper`                                  | The `bar_stack` feature: `proportional` mode renormalizes shares against the combined total (a.k.a. "100% stacked"), `stacked` places each entity at its own position on the min/max scale, `net` reduces everything to one algebraic total. Width/share math always runs on `#magnitude` (`Math.abs`) - a raw negative value must never produce a negative width. An entity counts as negative (`net`'s sign, or the arm it lands in with `center_zero`) via `#isNegative`: marked `subtract`, **or** its own raw value is already negative - checking both instead of just flipping the sign on `subtract` avoids double-negating an already-negative value back to positive. With `center_zero`, `stacked`/`proportional` split by that same `#isNegative` into two independent arm gradients (`getDivergingGradients`) applied via dedicated CSS variables (`--stack-*`) instead of the single shared fill. |
 | `resolveProgressInput` / `progress-display.ts`            | Validates what a refresh resolves into a `ProgressInput` (a refused value falls back to its default); pure functions print it: unit, timer and locale formatting, theme value. The view holds the resulting `Progress` and rebuilds it on each refresh.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `ProgressMath`                                            | The percentage formulas themselves (min/max, reversed, `bar_scale`, center-zero), immutable: the whole input comes in through the constructor, so no formula reads what it was not given. `resolveProgressInput` feeds it. `percentFor` is unclamped on purpose: marks and markers past the range need it; clamping belongs to painting.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -438,7 +438,7 @@ set hass
  │       │   ├─ _cardView.refresh(hass)      # recompute values/percent/theme
  │       │   ├─ _manageErrorMessage()        # error card state; stops here if shown
  │       │   └─ _updateDynamicElements()
- │       │       ├─ _showIcon / _showBadge / _manageShape / _updateTrend
+ │       │       ├─ _showIcon / _showBadge / _manageShape / _sampleTrend
  │       │       ├─ _updateCSS()             # CSS custom properties via DOMHelper
  │       │       ├─ _repaintStatusLabel()
  │       │       ├─ _applyConditionalClasses()
@@ -576,7 +576,8 @@ Conventions relied upon:
   `hass-action` events; HA executes more-info/toggle/navigate.
 - **Native components** are reused in the editor (`ha-selector`,
   `ha-expansion-panel`, `ha-button`, `ha-svg-icon`) and in the card (`ha-card`,
-  `ha-icon`, `ha-state-icon`, `ha-alert`). This keeps look & feel aligned with
+  `ha-icon`, `ha-state-icon`, `hui-warning`/`hui-error-card` for messages, with
+  `ha-alert` while they are not loaded). This keeps look & feel aligned with
   each HA release, at the cost of depending on their (stable) public behavior.
 - **Theming** goes through HA CSS custom properties (`--primary-color`,
   `--state-icon-color`, `--ha-card-*`) plus the card's public `--epb-*` API (see
@@ -585,6 +586,18 @@ Conventions relied upon:
   hook listed in [Theme Guide](theme.md). A variable the card sets
   programmatically as a render channel (`--stack-*`, `--mark-*`, `--current-*`)
   never takes it.
+- **`--current-*` slots** bridge a class on `ha-card` to a property on a
+  descendant: the layout and position rules (`.horizontal`, `.vertical`,
+  `.overlay`...) write the slot, and one base rule reads it, so each property
+  has a single reading point. Three families:
+  - layout slots (`--current-card-padding`, `--current-content-height`...):
+    written by CSS only. A layout's own value is still written even when it
+    equals the reader's fallback: custom properties inherit, so it resets what
+    an enclosing card of the other layout set (Multi rows);
+  - host slots (`--current-row-*`): written in JS by a host that owns its
+    children's box (`EntityProgressMultiBase._distributeHeight`);
+  - priority slots (`--current-specific-*`): read before every other source, for
+    exceptions that must win whatever the layout (`hide: progress_bar`).
 - **State colors and activity mirror HA frontend**: `HA_CONTEXT` copies HA's
   `--state-*-color` names, `STATE_COLORED_DOMAIN`, `state_active.ts` and the
   battery steps, each pinned to its source; `ha-state.ts` reads them. An
@@ -811,7 +824,7 @@ level of nested dot-path keys (`watermark.low`, `alert_when.above`) the same way
 `#resolveValue` does for editor fields. The resolved number is cached on the
 view (`jinjaMinValue`, `jinjaWatermarkLow`, `jinjaAlertAbove`, …) and read with
 `??` ahead of the static value in `#setStdValues`/the `watermark`
-getter/`isAlertActive` — never written directly into a `Bound`, which only
+getter/`alert.isActive` — never written directly into a `Bound`, which only
 understands numbers and entity IDs.
 
 Key mechanics (`JinjaSubscriptions.process` / `subscribe`,
@@ -878,11 +891,13 @@ Principles:
 - The negotiated config (`_configHelper.config`) is what views consume; the raw
   config is what the editor round-trips, so user YAML is never rewritten behind
   their back.
-- **Two stages.** The schema never reads hass. Entity and attribute existence is
-  checked afterwards by `checkConfig` → `_checkHAEnvironment`, with one
+- **Two stages.** The schema never reads hass. Entity existence is checked
+  afterwards by `checkConfig` → `_checkHAEnvironment`, with one
   `checkValueConfig` rule for every value-shaped option and every
   `bar_stack.entities` entry: a new entity-bearing option adds its call there,
-  never a validator check.
+  never a validator check. A missing attribute is a runtime state, not a config
+  error (a device turned off drops it, as on Tile): the view's `status.fault`
+  and `boundState` read it as the entity's state or `unavailable`.
 - **Order on `set config`**: `_customizeConfig` (migration) → `_applyDefaults`
   (domain-derived defaults, e.g. the `attribute` of the entity and of an
   entity-valued `max_value`) → schema `parse`.

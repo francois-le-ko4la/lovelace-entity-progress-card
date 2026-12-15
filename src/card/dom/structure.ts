@@ -89,12 +89,8 @@ const StructureElements = {
   backgroundContainer: () => Element(CARD.htmlStructure.sections.backgroundContainer).html(CONTENT_SLOT),
   bottomContainer: () => Element(CARD.htmlStructure.sections.bottomContainer).html(CONTENT_SLOT),
 
-  // No ripple here anymore (was: ripple() + icon()) - the icon's own click
-  // feedback is CSS-only now (opacity/scale on :hover/:active, gated by
-  // .clickable-icon - see styles.ts), same technique ha-tile-icon uses
-  // instead of a second <ha-ripple>. .shape re-enables pointer-events itself
-  // (also gated by .clickable-icon) so it still receives its own clicks
-  // rather than falling through to the card-level ripple underneath.
+  // No <ha-ripple>: icon click feedback is CSS (.clickable-icon), as in
+  // ha-tile-icon; .shape re-enables pointer-events to get its own clicks.
   iconAndShape: (options: StructureOptions = {}) =>
     Element(CARD.htmlStructure.elements.shape).html(
       Element(CARD.htmlStructure.elements.icon).html() +
@@ -102,19 +98,18 @@ const StructureElements = {
     ),
   badge: () =>
     Element(CARD.htmlStructure.elements.badge.container).html(Element(CARD.htmlStructure.elements.badge.icon).html()),
-  nameContent: (minimal = false) =>
+  // mini: the template variants, with no name_info and no value span.
+  nameContent: (mini = false) =>
     Element(CARD.htmlStructure.elements.nameContent).html(
       Element(CARD.htmlStructure.elements.ellipsisWrapper).html(
         Element(CARD.htmlStructure.elements.nameValue).html(
           Element(CARD.htmlStructure.elements.nameMain).html() +
-            (minimal ? '' : Element(CARD.htmlStructure.elements.nameExtra).html()),
+            (mini ? '' : Element(CARD.htmlStructure.elements.nameExtra).html()),
         ),
       ),
     ),
-  // One line of a multiline secondary-info block: line 1 is always extra-only
-  // (never a main, whatever the caller passes); line 2 adds the main span only
-  // when this card type actually has one (card/badge: yes, template: no slot at
-  // all - see StructureElements.secondaryInfoWrapperMinimal).
+  // Line 1 is extra-only; line 2 adds main when the card type has one
+  // (template has none).
   secondaryInfoLine: (index: 1 | 2, hasMain: boolean) =>
     infoLine(
       index === 1 ? CARD.htmlStructure.elements.secondaryInfoExtra : CARD.htmlStructure.elements.secondaryInfoExtra2,
@@ -127,30 +122,21 @@ const StructureElements = {
       StructureElements.secondaryInfoLine(1, hasMain) + StructureElements.secondaryInfoLine(2, hasMain),
     ),
 
-  // Single-line counterpart to secondaryInfoLine above - one wrapper instead
-  // of two stacked lines, and no per-line class.
   secondaryInfoWrapperSingleLine: (hasMain: boolean) =>
     Element(CARD.htmlStructure.elements.secondaryInfoWrapper).html(
       infoLine(CARD.htmlStructure.elements.secondaryInfoExtra, hasMain),
     ),
 
-  secondaryInfoWrapper: (options: StructureOptions = {}) =>
+  secondaryInfoWrapper: (options: StructureOptions, mini: boolean) =>
     options.multiline
-      ? StructureElements.secondaryInfoWrapperMultiline(true)
-      : StructureElements.secondaryInfoWrapperSingleLine(true),
-
-  secondaryInfoWrapperMinimal: (options: StructureOptions = {}) =>
-    options.multiline
-      ? StructureElements.secondaryInfoWrapperMultiline(false)
-      : StructureElements.secondaryInfoWrapperSingleLine(false),
+      ? StructureElements.secondaryInfoWrapperMultiline(!mini)
+      : StructureElements.secondaryInfoWrapperSingleLine(!mini),
 
   progressBar: (options: StructureOptions) => {
     const extraClass = options.barPosition === 'overlay' ? 'overlay' : '';
     const isCenterZero = options.barType === 'centerZero';
-    // bar_segments' cells are NOT built here: a variable number of real divs,
-    // built directly in JS (buildSegmentCells) after this static
-    // template is cloned in - this template is cached per unique options set,
-    // and bar_segments ranges freely, unlike every other option here.
+    // No segment cells: their count varies freely and this template is cached
+    // per option set; buildSegmentCells adds them after the clone.
     const markClass = 'watermark mark';
     const marks =
       Element(CARD.htmlStructure.elements.progressBar.lowWatermark, markClass).html() +
@@ -171,12 +157,8 @@ const StructureElements = {
         marks
       : Element(CARD.htmlStructure.elements.progressBar.inner, 'positive').html() + marks;
 
-    // valueMarker is a sibling of .bar, not one of the marks nested inside it
-    // (see the block above) - .bar has overflow: hidden (needed to clip the
-    // fill sweep/segments to its own thin frame), which would clip the
-    // marker down to the bar's own height too, drowning it at small
-    // bar_size. .bar-container has no such clipping, so the marker can be
-    // taller than the (possibly tiny) bar it marks and still read clearly.
+    // valueMarker sits outside .bar: its overflow: hidden would clip the marker
+    // to a thin bar's height.
     return Element(CARD.htmlStructure.elements.progressBar.container, extraClass).html(
       Element(
         CARD.htmlStructure.elements.progressBar.bar,
@@ -186,7 +168,7 @@ const StructureElements = {
     );
   },
 
-  createSecondaryInfo: (options: StructureOptions, secondaryInfoWrapperFn: (options: StructureOptions) => string) => {
+  secondaryInfo: (options: StructureOptions, mini: boolean) => {
     const { layout = '', barPosition = '' } = options;
     // Only the default position nests the bar inside .secondary-info; the
     // other six used to be listed here, a copy of BAR_POSITIONS minus one.
@@ -202,7 +184,7 @@ const StructureElements = {
     // Everywhere else only the wrapper goes: .secondary-info itself may be
     // holding the progress bar (see the barPosition/layout test just below),
     // and that is exactly what .hide-secondary-info targets in CSS too.
-    let content = options.hideSecondaryInfo ? '' : secondaryInfoWrapperFn(options);
+    let content = options.hideSecondaryInfo ? '' : StructureElements.secondaryInfoWrapper(options, mini);
 
     if (!options.singleLine && nestsBar && !excludedLayouts.includes(layout)) {
       content += StructureElements.progressBar(options);
@@ -210,12 +192,6 @@ const StructureElements = {
 
     return Element(CARD.htmlStructure.elements.secondaryInfo).html(content);
   },
-
-  secondaryInfo: (options: StructureOptions) =>
-    StructureElements.createSecondaryInfo(options, StructureElements.secondaryInfoWrapper),
-
-  secondaryInfoMinimal: (options: StructureOptions) =>
-    StructureElements.createSecondaryInfo(options, StructureElements.secondaryInfoWrapperMinimal),
 
   createContent: (options: StructureOptions, rightContent: string) => {
     const isOverlay = options.barPosition === 'overlay';
@@ -247,13 +223,10 @@ const StructureElements = {
   // the bar becomes a separate sibling row below it - a real, explicit
   // structural difference (like below/top/bottom/overlay), not a CSS
   // rearrangement of the default DOM.
-  createContentBody: (
-    options: StructureOptions,
-    nameHtml: string,
-    secondaryInfoFn: (options: StructureOptions) => string,
-  ) => {
+  createContentBody: (options: StructureOptions, mini: boolean) => {
     if (options.contentOrder) return StructureElements.createOrderedBody(options);
-    const body = (options.hideName ? '' : nameHtml) + secondaryInfoFn(options);
+    const body =
+      (options.hideName ? '' : StructureElements.nameContent(mini)) + StructureElements.secondaryInfo(options, mini);
     if (options.barPosition === 'compact_below') {
       return Element(CARD.htmlStructure.sections.nameSecondaryRow).html(body) + StructureElements.progressBar(options);
     }
@@ -324,20 +297,8 @@ const StructureElements = {
     return lines.map(line).join('') + (options.contentShape === 'line' ? leaves.bar() : '');
   },
 
-  contentFull: (options: StructureOptions) =>
-    StructureElements.createContent(
-      options,
-      StructureElements.createContentBody(options, StructureElements.nameContent(), StructureElements.secondaryInfo),
-    ),
-  contentMini: (options: StructureOptions) =>
-    StructureElements.createContent(
-      options,
-      StructureElements.createContentBody(
-        options,
-        StructureElements.nameContent(true),
-        StructureElements.secondaryInfoMinimal,
-      ),
-    ),
+  content: (options: StructureOptions, mini = false) =>
+    StructureElements.createContent(options, StructureElements.createContentBody(options, mini)),
 
   ringLayers: () =>
     Element(CARD.htmlStructure.elements.ringFill).html() +
@@ -379,31 +340,29 @@ const StructureElements = {
   },
 };
 
-// Shared by card/template below - identical assembly, only the content
-// function (contentFull vs contentMini) differs.
-const buildCardLike = (options: StructureOptions, contentFn: (options: StructureOptions) => string) =>
+const buildCardLike = (options: StructureOptions, mini: boolean) =>
   StructureElements.wrapWithBarPosition(
     StructureElements.container(options).replace(
       CONTENT_SLOT,
       StructureElements.trendIndicator(options) +
         StructureElements.label(options) +
         (options.hideIcon ? '' : StructureElements.iconSection(options)) +
-        contentFn(options),
+        StructureElements.content(options, mini),
     ),
     options,
   );
 
 const StructureTemplates = {
-  card: (options: StructureOptions = {}) => buildCardLike(options, StructureElements.contentFull),
+  card: (options: StructureOptions = {}) => buildCardLike(options, false),
 
   badge: (options: StructureOptions = {}) => {
     return StructureElements.container(options).replace(
       CONTENT_SLOT,
-      (options.hideIcon ? '' : StructureElements.iconSectionWoBadge(options)) + StructureElements.contentFull(options),
+      (options.hideIcon ? '' : StructureElements.iconSectionWoBadge(options)) + StructureElements.content(options),
     );
   },
 
-  template: (options: StructureOptions = {}) => buildCardLike(options, StructureElements.contentMini),
+  template: (options: StructureOptions = {}) => buildCardLike(options, true),
   feature: (options: StructureOptions = {}) => {
     const { barPosition = '' } = options;
     const containers: Record<string, () => string> = {
@@ -423,13 +382,8 @@ const StructureTemplates = {
  * on those, not on the entity's live state.
  */
 class ObjStructure {
-  // CF5 - issue (perf) resolved - card.innerHTML re-parsed the full HTML string
-  // on every render (each card creation, each editor keystroke). The structure
-  // is now built once per unique option set into a <template> and cloned
-  // (~5-10x faster than parsing). The DOM depends on the config's structure
-  // options (barType, barPosition, layout, ...), so the cache is keyed on the
-  // exact options object: any setConfig producing different structure options
-  // gets its own template, identical configs share one.
+  // CF5 - issue (perf) resolved - innerHTML re-parsed on every render; one
+  // cloned <template> per structure-option set (~5-10x faster).
   #templates = new Map<string, HTMLTemplateElement>();
   _cardType: string;
 

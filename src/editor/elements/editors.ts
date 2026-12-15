@@ -55,23 +55,19 @@ type SubEditorElement = HTMLElement & {
 };
 
 /**
- * Hosts the row list and, when a row is opened, its whole editor in place of
- * its own form. The swap happens here rather than inside the list because the
- * list is one field of this form: swapping in place would leave these panels
- * stacked under the row's own.
+ * Hosts the row list and, when a row is opened, its editor in place of its own
+ * form (swapped here: the list is only one field of this form).
  *
  * @extends EditorBase
  */
 class MultiEditorBase extends EditorBase {
-  // Per-subclass like the aggregators' own _forcedHide (multi.ts): a Feature's
-  // rows and a Card's rows are not the same schema, so they are not the same
-  // editor either - the chips alone would give it away.
+  // Per-subclass like multi.ts's _forcedHide: Feature and Card rows differ
+  // in schema.
   static _rowEditorTag: string = MULTI_CARD_ROW_EDITOR_NAME;
-  #sub: SubEditorElement | null = null;
-  #back: HTMLElement | null = null;
-  // Where a value belongs depends on the rows there are, so adding, removing
-  // or reordering one settles the shared level exactly like editing one does -
-  // and parks nothing: a partial config can't tell where an option works.
+  #open: { sub: SubEditorElement; back: HTMLElement } | null = null;
+  // Rows decide where a value belongs, so row changes settle the shared level
+  // like edits do; parks nothing, a partial config can't tell where options
+  // work.
   static _parksInertOptions = false;
 
   _settle(config: LovelaceConfig): LovelaceConfig {
@@ -102,11 +98,9 @@ class MultiEditorBase extends EditorBase {
     const tag = (this.constructor as typeof MultiEditorBase)._rowEditorTag;
     const sub = document.createElement(tag) as SubEditorElement;
     sub.hass = this.hass as HomeAssistant;
-    // The row's effective config, not its overrides: what it shows is what
-    // that row actually renders.
+    // The effective config, not the overrides: shows what the row renders.
     sub.setConfig?.({ ...shared, ...row } as unknown as LovelaceConfig);
-    // EditorBase dispatches config-changed bubbling AND composed: left alone
-    // it reaches Home Assistant, which reads one row as the whole card.
+    // Composed config-changed would reach HA, which reads one row as the card.
     sub.addEventListener(HA_CONTEXT.events.configChanged, (e: Event) => {
       e.stopPropagation();
       this.#writeRow(index, (e as CustomEvent).detail.config as LovelaceConfig);
@@ -124,16 +118,14 @@ class MultiEditorBase extends EditorBase {
 
     const form = this._formEl;
     if (form) form.style.display = 'none';
-    this.#sub = sub;
-    this.#back = back;
+    this.#open = { sub, back };
     this.shadowRoot?.append(back, sub);
   }
 
   #closeRow() {
-    this.#sub?.remove();
-    this.#back?.remove();
-    this.#sub = null;
-    this.#back = null;
+    this.#open?.sub.remove();
+    this.#open?.back.remove();
+    this.#open = null;
     const form = this._formEl;
     if (form) form.style.display = '';
   }
@@ -145,14 +137,10 @@ class MultiEditorBase extends EditorBase {
     const next = cascade({ ...config, entities: rows } as unknown as LovelaceConfig);
     this._replaceConfig(next);
 
-    // Home Assistant closes this loop for a top-level editor: config-changed
-    // goes out, setConfig comes back, the fields re-read themselves. Nothing
-    // does that for a sub-editor whose event is caught here, so its own fields
-    // kept showing what they held before the write - a hide chip clicked on,
-    // the icon gone from the card, and the chip still dark. Feeding the row
-    // back is also what shows the cascade's own moves.
+    // HA's setConfig round trip never reaches a sub-editor whose event is
+    // caught here: feed the row back so fields (and cascade moves) refresh.
     const written = rowsOf(next)[index];
-    if (written) this.#sub?.setConfig?.({ ...sharedOf(next), ...written } as unknown as LovelaceConfig);
+    if (written) this.#open?.sub.setConfig?.({ ...sharedOf(next), ...written } as unknown as LovelaceConfig);
   }
 }
 

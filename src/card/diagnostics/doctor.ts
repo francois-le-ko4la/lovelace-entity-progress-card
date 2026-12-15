@@ -8,6 +8,7 @@ import { environmentReport } from '../../utils/diagnostic.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { cleanupOf, notesByPath, notesOf } from './card-audit.js';
 import { toYaml } from './yaml-writer.js';
+import type { HistoryPoint } from '../history/sample-ring.js';
 
 type Node = Record<string, unknown>;
 // Read loosely: a template view has no percent, an unrendered card no view.
@@ -17,16 +18,17 @@ type InspectedView = {
   percent?: number;
   msg?: { content: string; sev: string } | null;
   hasValidatedConfig?: boolean;
-  isNotFound?: boolean;
-  isUnavailable?: boolean;
-  isUnknown?: boolean;
-  faultyEntity?: { role: string; jinja?: string } | null;
+  status?: {
+    isNotFound: boolean;
+    isUnavailable: boolean;
+    isUnknown: boolean;
+    fault: { role: string; jinja?: string } | null;
+  };
   drawnFrom?: { value: number; min: number; max: number };
   _currentValue?: { reading?: unknown; state?: unknown };
-  peakSamples?: Sample[];
-  _trendTracker?: { samples: Sample[] } | null;
+  peak?: { samples: HistoryPoint[] };
+  trend?: { samples: HistoryPoint[] };
 };
-type Sample = { t: number; value: number };
 type InspectedCard = HTMLElement & {
   _givenConfig?: Node | null;
   _jinjaSubscriptions?: { diagnose: () => Node[] };
@@ -77,7 +79,7 @@ const outerCardOf = (card: HTMLElement): string => {
 type Cleanup = ReturnType<typeof cleanupOf> | null;
 
 const cleanupOfCard = (card: HTMLElement): Cleanup => {
-  const given = (card as HTMLElement & { _givenConfig?: Node | null })._givenConfig;
+  const given = (card as InspectedCard)._givenConfig;
   return given ? cleanupOf(given) : null;
 };
 
@@ -91,12 +93,12 @@ const configStateOf = (view: InspectedView, cleanup: Cleanup): string => {
 
 const entityStateOf = (view: InspectedView): string => {
   if (!is.string(view.config?.entity)) return '';
-  const fault = view.faultyEntity;
+  const fault = view.status?.fault;
   const blamed =
     fault && fault.role !== 'entity' ? ` (${fault.role}${fault.jinja === undefined ? '' : ', Jinja'})` : '';
-  if (view.isNotFound) return `🚫 not found${blamed}`;
-  if (view.isUnavailable) return `⏳ unavailable${blamed}`;
-  if (view.isUnknown) return `❓ unknown${blamed}`;
+  if (view.status?.isNotFound) return `🚫 not found${blamed}`;
+  if (view.status?.isUnavailable) return `⏳ unavailable${blamed}`;
+  if (view.status?.isUnknown) return `❓ unknown${blamed}`;
   return '✅ ok';
 };
 
@@ -105,13 +107,15 @@ const detailsOf = (view: InspectedView, cleanup: Cleanup): string => {
   return [...(message ? [message] : []), ...(cleanup ? notesOf(cleanup) : [])].join('; ');
 };
 
+const oneDecimal = (percent: number): number => Math.round(percent * 10) / 10;
+
 // Empty when there is nothing to compute: no percent (template view), an
 // entity without a state or a degenerate range.
 const drawnOf = (view: InspectedView): string => {
   const drawn = view.drawnFrom;
-  if (view.isNotFound || view.isUnavailable || view.isUnknown) return '';
+  if (view.status?.fault) return '';
   if (!drawn || !is.number(view.percent) || drawn.min === drawn.max) return '';
-  return `min ${drawn.min} · max ${drawn.max} · value ${drawn.value} · ${Math.round(view.percent * 10) / 10}%`;
+  return `min ${drawn.min} · max ${drawn.max} · value ${drawn.value} · ${oneDecimal(view.percent)}%`;
 };
 
 // What the debug button of the editor adds to its report: the preview card of
@@ -133,7 +137,7 @@ const rowOf = (card: HTMLElement) => {
     entity: is.string(config.entity) ? config.entity : '',
     name: safely(() => view.name ?? ''),
     value: safely(() => view._currentValue?.reading ?? ''),
-    percent: safely(() => (is.number(view.percent) ? Math.round(view.percent * 10) / 10 : '')),
+    percent: safely(() => (is.number(view.percent) ? oneDecimal(view.percent) : '')),
     drawn: safely(() => drawnOf(view)),
     config: safely(() => configStateOf(view, cleanup)),
     'entity state': safely(() => entityStateOf(view)),
@@ -182,7 +186,7 @@ const jinja = (target: unknown): Node[] | null => {
   return rows;
 };
 
-const samplesTable = (samples: Sample[]) =>
+const samplesTable = (samples: HistoryPoint[]) =>
   samples.map(({ t, value }) => ({ time: new Date(t).toLocaleString(), value }));
 
 // trend_indicator's samples are percents, peak_marker's the raw readings.
@@ -191,15 +195,18 @@ const history = (target: unknown): Node | null => {
   if (!card) return null;
   const view = viewOf(card);
   const report = {
-    trend: samplesTable(view._trendTracker?.samples ?? []),
-    peak: samplesTable(view.peakSamples ?? []),
+    trend: samplesTable(view.trend?.samples ?? []),
+    peak: samplesTable(view.peak?.samples ?? []),
   };
-  console.info(`trend_indicator: ${report.trend.length} sample(s), %`);
-  // eslint-disable-next-line no-console -- a console command's own table
-  if (report.trend.length > 0) console.table(report.trend);
-  console.info(`peak_marker: ${report.peak.length} sample(s), raw values`);
-  // eslint-disable-next-line no-console -- a console command's own table
-  if (report.peak.length > 0) console.table(report.peak);
+  const sections = [
+    ['trend_indicator', '%', report.trend],
+    ['peak_marker', 'raw values', report.peak],
+  ] as const;
+  for (const [option, unit, rows] of sections) {
+    console.info(`${option}: ${rows.length} sample(s), ${unit}`);
+    // eslint-disable-next-line no-console -- a console command's own table
+    if (rows.length > 0) console.table(rows);
+  }
   return report;
 };
 

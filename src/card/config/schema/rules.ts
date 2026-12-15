@@ -7,12 +7,20 @@ import {
   HORIZONTAL,
   DENSITY_COMPACT_BAR_POSITIONS,
   RING_ORIENTATIONS,
+  UPRIGHT_ORIENTATIONS,
   CONTENT_ORDER_TOKENS,
   isFullScaleColorMode,
+  isAutoColorMode,
 } from './enums.js';
 import { statusLabelObj } from './marks.js';
 
 const hasStraightBar = (c: ConfigLike) => c.bar_position !== BAR_AROUND_ICON;
+
+// bar_stack draws several entities: the main one plus at least one listed.
+const hasBarStack = <C extends ConfigLike>(c: C): c is C & { bar_stack: { entities: [unknown, ...unknown[]] } } =>
+  is.nonEmptyArray((c.bar_stack as { entities?: unknown } | undefined)?.entities);
+
+const isVerticalLayout = (c: ConfigLike) => c.layout === CARD.layout.orientations.vertical.label;
 
 // The orientation a config's bar_position speaks: a value of the other family
 // is translated, anything else (up, down, unset) is left alone.
@@ -31,7 +39,7 @@ const hasStack = (c: ConfigLike) => is.nonEmptyArray((c.bar_stack as { entities?
 // The full-scale marker pill needs a 16px bar row, vertical's only from large:
 // styles.ts grows it (.rainbow-full-raised), minGridRows reserves the row.
 const raisesRainbowFullRow = (c: ConfigLike) =>
-  c.layout === CARD.layout.orientations.vertical.label &&
+  isVerticalLayout(c) &&
   isFullScaleColorMode(c.bar_color_mode) &&
   ['xsmall', 'small', 'medium'].includes(c.bar_size as string);
 
@@ -69,6 +77,9 @@ const densityOverrides = (c: ConfigLike): ConfigLike => {
   };
 };
 
+// The densities that draw xlarge as large: the editor offers it nowhere else.
+const densityCapsXlarge = (c: ConfigLike) => 'bar_size' in densityOverrides({ ...c, bar_size: SIZES.xlarge });
+
 // A raw config read as its density shapes it: single_column says vertical
 // without a layout key.
 const settled = (c: ConfigLike): ConfigLike => ({ ...c, ...densityOverrides(c) });
@@ -76,14 +87,10 @@ const settled = (c: ConfigLike): ConfigLike => ({ ...c, ...densityOverrides(c) }
 // name, secondary_info and the bar stacked in one column.
 const isVerticalStack = (raw: ConfigLike) => {
   const config = settled(raw);
-  return (
-    config.layout === CARD.layout.orientations.vertical.label &&
-    (config.bar_position ?? 'default') === 'default' &&
-    isStackDensity(config)
-  );
+  return isVerticalLayout(config) && (config.bar_position ?? 'default') === 'default' && isStackDensity(config);
 };
 
-const isUpright = (c: ConfigLike) => ['up', 'down'].includes(c.bar_orientation as string);
+const isUpright = (c: ConfigLike) => UPRIGHT_ORIENTATIONS.includes(c.bar_orientation as string);
 
 // How content_order lays its lines out: stacked rows (vertical), two lines
 // (horizontal), compact_below's single line over the bar, or single_line's row
@@ -100,7 +107,7 @@ const contentShape = (raw: ConfigLike): ContentShape | null => {
   if (position === 'compact_below') return horizontal ? 'line' : null;
   if (position !== 'default' && !BAR_OUTSIDE_TEXT.includes(position)) return null;
   if (horizontal) return 'lines';
-  return config.layout === CARD.layout.orientations.vertical.label ? 'stack' : null;
+  return isVerticalLayout(config) ? 'stack' : null;
 };
 // Only bar_position: default puts the bar among the texts.
 const contentHoldsBar = (c: ConfigLike) => (c.bar_position ?? 'default') === 'default';
@@ -174,7 +181,7 @@ const HAS_EFFECT = {
   barOrientationUp: (raw: ConfigLike) => {
     const config = settled(raw);
     return (
-      (config.layout === CARD.layout.orientations.vertical.label && config.bar_position === 'overlay') ||
+      (isVerticalLayout(config) && config.bar_position === 'overlay') ||
       config.bar_position === 'background' ||
       isVerticalStack(config)
     );
@@ -196,7 +203,7 @@ const HAS_EFFECT = {
   compactBelow: (c: ConfigLike) => (c.layout ?? HORIZONTAL) === HORIZONTAL,
   // center_zero included: themeDivergingGradient reprojects the zones per arm.
   barColorMode: hasTheme,
-  interpolate: (c: ConfigLike) => hasTheme(c) && (is.nullish(c.bar_color_mode) || c.bar_color_mode === 'auto'),
+  interpolate: (c: ConfigLike) => hasTheme(c) && isAutoColorMode(c.bar_color_mode),
   // Neither has a single fill fraction for cells to cut into.
   barSegments: (c: ConfigLike) => !isFullScaleColorMode(c.bar_color_mode) && !hasStack(c),
   // A text column beside the bar: a single_line row's, or the value next to a
@@ -209,7 +216,7 @@ const HAS_EFFECT = {
 // The hide targets compact + vertical takes off whatever hide says: the card
 // toggles their class from it, the hide chips lock the same ones.
 const densityForcedHide = (c: ConfigLike): string[] =>
-  c.density === 'compact' && c.layout === CARD.layout.orientations.vertical.label
+  c.density === 'compact' && isVerticalLayout(c)
     ? [CARD.style.dynamic.hiddenComponent.name.label, CARD.style.dynamic.hiddenComponent.secondary_info.label]
     : [];
 
@@ -232,7 +239,7 @@ const INERT_OPTIONS: InertOption[] = [
   {
     key: 'bar_orientation',
     hasEffect: (c) => {
-      if (['up', 'down'].includes(c.bar_orientation as string)) return HAS_EFFECT.barOrientationUp(c);
+      if (isUpright(c)) return HAS_EFFECT.barOrientationUp(c);
       return !RING_ORIENTATIONS.includes(c.bar_orientation as string) || !hasStraightBar(c);
     },
     fallback: 'ltr',
@@ -258,6 +265,9 @@ const OPTIONS_WITHOUT_EFFECT: InertOption[] = [
 
 export {
   translateOrientation,
+  hasStraightBar,
+  hasBarStack,
+  isVerticalLayout,
   isUpright,
   contentShape,
   contentHoldsBar,
@@ -271,6 +281,7 @@ export {
   raisesRainbowFullRow,
   HAS_EFFECT,
   densityOverrides,
+  densityCapsXlarge,
   densityForcedHide,
   INERT_OPTIONS,
   OPTIONS_WITHOUT_EFFECT,

@@ -20,13 +20,12 @@ const isInert = (config: LovelaceConfig, { key, hasEffect }: (typeof OPTIONS_WIT
 // once it has one again - unless set anew in between.
 const parkInertOptions = (config: LovelaceConfig): LovelaceConfig => {
   const next = { ...config };
-  for (const option of OPTIONS_WITHOUT_EFFECT) {
-    const { key, hasEffect, fallback } = option;
+  for (const { key, hasEffect, fallback } of OPTIONS_WITHOUT_EFFECT) {
     const draftKey = `_${key}_inert_draft`;
     const value = next[key];
     const draft = next[draftKey];
     if (!is.nullish(value)) {
-      if (!isInert(next, option)) {
+      if (hasEffect(next)) {
         Reflect.deleteProperty(next, draftKey);
         continue;
       }

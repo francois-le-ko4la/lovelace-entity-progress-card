@@ -2,20 +2,13 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "ใช้ค่าเริ่มต้นแล้ว",
+      "entityNotFound": "ไม่พบเอนทิตี",
       "invalidEnumValue": "ค่าไม่ได้รับอนุญาต",
-      "invalidNoun": "ไม่ถูกต้องหรือมีรูปแบบผิดพลาด: {noun}",
+      "invalidFormat": "ไม่ถูกต้องหรือมีรูปแบบผิดพลาด",
       "invalidTheme": "ไม่รู้จักธีม",
       "invalidType": "ประเภทที่คาดไว้: {type}",
       "missingRequiredProperty": "ขาดคุณสมบัติที่จำเป็น",
-      "notFound": "ไม่พบใน HA: {noun}",
       "words": {
-        "nouns": {
-          "action_object": "ออบเจ็กต์การกระทำ",
-          "attribute": "แอตทริบิวต์",
-          "entity": "เอนทิตี",
-          "entity_id": "ไอดีเอนทิตี",
-          "state_content": "เนื้อหาสถานะ"
-        },
         "types": {
           "array": "อาร์เรย์",
           "boolean": "บูลีน",

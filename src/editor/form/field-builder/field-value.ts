@@ -11,13 +11,6 @@ function splitFieldName(name: string): { parentKey: string; childKey: string | n
   return { parentKey, childKey };
 }
 
-// `config` is either source: resolveValue picks negotiated or raw per field
-// type before calling this.
-function fallbackOf(def: FieldDef, config: LovelaceConfig | Config, empty: unknown): unknown {
-  if (def.default === undefined) return empty;
-  return is.func(def.default) ? def.default(config) : def.default;
-}
-
 function resolveValue(def: FieldDef, rawConfig: LovelaceConfig, negotiated: Config | null = null): unknown {
   const empty = EMPTY_IS_UNDEFINED.has(def.type as string) ? undefined : '';
   if (!rawConfig) return empty;
@@ -34,7 +27,8 @@ function resolveValue(def: FieldDef, rawConfig: LovelaceConfig, negotiated: Conf
 
   const { parentKey, childKey } = splitFieldName(def.name);
   const key = def.target ?? def.name;
-  const fallback = fallbackOf(def, config, empty);
+  let fallback: unknown = empty;
+  if (def.default !== undefined) fallback = is.func(def.default) ? def.default(config) : def.default;
 
   const val = childKey !== null ? config[parentKey]?.[childKey] : config[key];
   return val !== undefined ? val : fallback;

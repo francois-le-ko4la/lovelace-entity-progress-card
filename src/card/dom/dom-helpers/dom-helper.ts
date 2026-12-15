@@ -192,25 +192,11 @@ class DOMHelper {
     this.#applyNow(key, 'text', value, applyText, true);
   }
 
-  // CF5 - issue (security) resolved - Jinja results are injected via innerHTML
-  // and may interpolate attacker-influenceable strings (media titles, network
-  // device names…); allowlist sanitization keeps the HTML formatting feature
-  // while neutralizing script execution No BR here on purpose: name/name_info
-  // have no multiline option at all (see
-  // StructureElements.secondaryInfoWrapperMinimal) and must never wrap, while
-  // custom_info/secondary's own <br> is already consumed by
-  // splitAtFirstBreak (core/base/split-break.ts) before it ever reaches this
-  // sanitizer - a literal
-  // <br> surviving to this point would only ever be an unhandled edge case, not
-  // a feature to preserve.
+  // CF5 - issue (security) resolved - Jinja HTML goes through innerHTML:
+  // allowlist. No BR: splitAtFirstBreak eats <br>, name/name_info never wrap.
   static #SAFE_HTML_TAGS = new Set(['B', 'I', 'U', 'SPAN', 'DIV']);
-  // #129 discussion: this filters by property NAME only, not value - none
-  // of these execute code or load an external resource (unlike
-  // background-image/content, deliberately excluded: url() could leak data).
-  // `position`/`z-index` are a known, accepted exception: `position: fixed`
-  // escapes the card's own `overflow: hidden` and could overlay the whole
-  // dashboard (not just this card) - allowed anyway, by explicit request, in
-  // favor of the simpler name-only filter over a value-level one.
+  // By name only (#129): none runs code or loads url(). `position: fixed` can
+  // overlay the dashboard; accepted, by request, over a value-level filter.
   static #SAFE_STYLE_PROPS = new Set([
     'color',
     'background-color',
@@ -224,7 +210,7 @@ class DOMHelper {
   ]);
   static #DROP_CONTENT_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT']);
 
-  static sanitizeHTML(value: CacheValue): string {
+  static #sanitizeHTML(value: CacheValue): string {
     const html = String(value);
     if (!html.includes('<')) return html; // fast path: no markup, nothing to sanitize
     const body = new DOMParser().parseFromString(html, 'text/html').body;
@@ -274,7 +260,7 @@ class DOMHelper {
    */
   setHTML(key: string, value: CacheValue) {
     this._cachedUpdate(key, 'html', value, (el, v) => {
-      el.innerHTML = DOMHelper.sanitizeHTML(v);
+      el.innerHTML = DOMHelper.#sanitizeHTML(v);
     });
   }
 

@@ -4,6 +4,7 @@
 import { VERSION, CARD_CONTEXT, HA_CONTEXT, isBundleEntry } from './parameters.js';
 import { CONSTRUCTED_SHEETS, CONSTRUCTIBLE_STYLESHEETS } from './styles.js';
 import { currentHass, editorFileReport, sidecarUrl } from './hass-provider.js';
+import { safeLocalStorage } from './browser-support.js';
 
 interface RegisteredEntry {
   type: string;
@@ -207,17 +208,10 @@ const printed = (report: string): string => {
 };
 
 const DEBUG_AREA_NAMES = [...Object.keys(CARD_CONTEXT.debug), 'all'];
-const storage = (): Storage | null => {
-  try {
-    return localStorage;
-  } catch {
-    return null;
-  }
-};
 
 // Flags are read when a card is built: a change waits for the next reload.
 const debug = (areas?: string | false): string => {
-  const store = storage();
+  const store = safeLocalStorage();
   if (!store) return printed('debug: this browser blocks localStorage, use ?debug= on the resource URL.');
   const key = CARD_CONTEXT.debugStorageKey;
   if (areas === undefined) return printed(`debug: saved ${store.getItem(key) || 'none'}`);

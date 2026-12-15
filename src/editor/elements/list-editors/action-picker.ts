@@ -3,6 +3,7 @@ import { ACTION_PICKER_STYLE } from '../../../utils/styles/editor.js';
 import { is } from '../../../utils/common-checks.js';
 import { defineElement } from '../../../utils/register.js';
 import { buildAddButton } from './buttons.js';
+import { fire } from '../fire.js';
 
 // "+" picker for the interactions panel: reveals one hidden action field at
 // a time. value: { visible, hidden }; picking a key dispatches the new array.
@@ -93,13 +94,7 @@ class EntityProgressActionPicker extends HTMLElement {
 
   #pick(key: string) {
     this.#closeMenu();
-    this.dispatchEvent(
-      new CustomEvent(HA_CONTEXT.events.valueChanged, {
-        detail: { value: [...this.#visible, key] },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+    fire(this, HA_CONTEXT.events.valueChanged, { value: [...this.#visible, key] });
   }
 }
 

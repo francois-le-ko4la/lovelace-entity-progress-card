@@ -4,21 +4,9 @@ import { type LovelaceConfig, type Config } from '../../utils/types.js';
 import { type SchemaVariant, markIds, type PeakPoint } from '../../card/config/schema.js';
 import { hasUsableHistory } from '../../card/values/entity-helper.js';
 
-// hide's chips in the order the editor shows them; the set itself comes from
-// the schema (see hideChipsItems).
-// Hiding a component takes its own settings with it: nothing left to paint on
-// is nothing left to configure. One table rather than forty scattered showIf
-// clauses - the rule reads at a glance, and a new field joins it in one line.
-//
-// Static `hide` only. A Jinja one can flip on any push and its result is
-// unknowable here, so it never gates anything: those fields must stay
-// reachable. Same static/dynamic split as ViewCore.isStaticallyHidden, which
-// is what decides whether the markup is dropped or merely hidden.
-//
-// What is deliberately NOT here: anything that also feeds the number. A hidden
-// bar still leaves bar_stack, center_zero, bar_scale and min/max deciding what
-// the value reads, and `theme` still colours the icon. Showing an inert field
-// is a nuisance; hiding one that still does something is a bug.
+// Hiding a component hides its settings (static `hide` only; Jinja is
+// unknowable).
+// Never fields that also feed the number: inert is a nuisance, hidden a bug.
 const ICON_FIELDS = [
   'icon_group',
   'icon',
@@ -27,8 +15,8 @@ const ICON_FIELDS = [
   'icon_animation_mode',
   'icon_animation_jinja',
   'force_circular_background_mode',
-  // The badge lives inside the icon section (StructureElements.iconSection),
-  // and the icon's own gestures have nothing left to aim at.
+  // The badge lives in the icon section; the icon's gestures have nothing to
+  // aim at.
   'badge.toggle',
   'badge_icon',
   'badge.color_toggle',
@@ -108,8 +96,7 @@ const gateOnHide = <T extends Record<string, { fields: Record<string, unknown> }
   return tree;
 };
 
-// One literal per section title: build()/buildFeature()/buildMulti() each
-// name the same handful.
+// One literal per section title, shared by the three builders.
 const TITLE = {
   content: 'editor.title.content',
   theme: 'editor.title.theme',
@@ -121,13 +108,12 @@ const TITLE = {
   interaction: 'editor.title.interaction',
 } as const;
 
-// The panels markers() splits into, in the order it returns them - the one
-// list buildMultiRow reads to carry them over.
+// The panels markers() splits into, in its order; buildMultiRow carries them
+// over.
 const MARKER_SECTIONS = ['watermark', 'peak_marker', 'indicators', 'alerts'] as const;
 
-// What a Multi Feature row has no schema for (YamlSchemaFactory.multiFeatureRow
-// deletes trend_indicator/status_label/badge_*/alert_when): a 42px slice has no
-// corner to annotate, no frame to color and no pill to light up.
+// Sections a Multi Feature row has no schema for (multiFeatureRow deletes
+// them): a 42px slice has nothing to annotate.
 const FEATURE_ROW_DROPPED_SECTIONS: readonly string[] = ['indicators', 'alerts'];
 
 // A variant with none of a family's fields gets no panel rather than an empty
@@ -135,16 +121,13 @@ const FEATURE_ROW_DROPPED_SECTIONS: readonly string[] = ['indicators', 'alerts']
 const nonEmptySections = <T extends Record<string, { fields: Record<string, unknown> }>>(sections: T): T =>
   Object.fromEntries(Object.entries(sections).filter(([, def]) => Object.keys(def.fields).length > 0)) as T;
 
-// Which schema variant validates a plain card/badge/template editor - the
-// dropdown lists and hide chips read their options off it. Out of theme()'s
-// own body, where it was four inline branches of cognitive load.
+// The schema variant that validates a card/badge/template editor; dropdown
+// lists and hide chips read their options off it.
 const cardVariant = (template: boolean, badge: boolean): SchemaVariant =>
   badge ? (template && 'badgeTemplate') || 'badge' : (template && 'template') || 'card';
 
-// The same targets as HIDE_TARGETS, in the editor's own order: shape sits next
-// to the icon it draws behind, not last where the schema happened to append it.
-// Membership is typed; that none is missing is asserted in schema.test.ts - a
-// tuple can't state that about itself.
+// HIDE_TARGETS in the editor's order (shape next to its icon); completeness is
+// asserted in schema.test.ts.
 const HIDE_DISPLAY_ORDER: readonly HideTarget[] = [
   'icon',
   'shape',
@@ -158,20 +141,12 @@ const HIDE_DISPLAY_ORDER: readonly HideTarget[] = [
   'progress_bar',
 ];
 
-// The densities densityOverrides clears multiline for.
-const DENSITY_SINGLE_ROW = ['compact', 'single_line', 'single_column'];
-
-// Field definitions are heterogeneous option bags (showIf/resolveVirtual/
-// onVirtualChange/width/target/... vary per field) - kept as `Record<string,
-// any>` rather than one interface trying to cover every combination
-// EditorBase/EditorDOMHelper actually consume.
 const field =
   (type: string) =>
   (name: string, o: Record<string, unknown> = {}) => ({ name, type, ...o });
 
-// Subtraction with a tripwire: a field that isn't there any more means the
-// card moved or renamed it, and a silent no-op would quietly hand a Multi row
-// an option its schema rejects on save. Loud is the point.
+// Throws on a missing field: a silent no-op would hand a Multi row an option
+// its schema rejects on save.
 const dropFields = <S extends { fields: Record<string, unknown> }>(section: S, keys: string[]): S => {
   const fields = { ...section.fields };
   for (const key of keys) {
@@ -197,10 +172,9 @@ const EditorFieldsType = {
   sectionLabel: field('section_label'),
 };
 
-// The 5 master toggles (watermark/peak_marker/badge/status_label/alert_when)
-// render as an Enabled/Disabled pill instead of a plain switch - visually
-// distinct from the plain toggles nested under them once on. The three that
-// own a whole panel pass noLabel: their panel title already names them.
+// The 5 master toggles render as an Enabled/Disabled pill, distinct from the
+// plain ones. A toggle owning a whole panel passes noLabel (the title names
+// it).
 const enabledToggleField = (
   name: string,
   resolveEnabled: (c: LovelaceConfig) => boolean,
@@ -219,16 +193,7 @@ const enabledToggleField = (
 
 const toCamel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 
-// Shared by min_value/max_value below: both share the exact same explicit
-// shape (number (legacy) | { entity, attribute } | { jinja }, see schema.ts
-// and config-helpers.js's checkValueConfig) and, unlike watermark.low/high
-// (see wmSide below), sit at the top level of the config - one dot-path deep
-// at most - so entity/attribute/jinja can stay plain dot-path fields instead
-// of virtual ones.
-// min_value/max_value read the shared Minimum/Maximum label - the same words
-// the peak marks use (see PEAK_SHARED_LABEL).
-// The shared labels this file points at most (see editor.shared in the
-// translations): named once rather than repeated at every field.
+// The shared labels pointed at most (editor.shared in the translations).
 const LABEL_COLOR = 'shared.col';
 
 const LABEL_POSITION = 'shared.pos';
@@ -250,8 +215,8 @@ const draftToggle =
     };
   };
 
-// A tile feature with no entity of its own renders its tile's (features.ts):
-// EditorBase keeps that one under this key, which never reaches the YAML.
+// A tile feature with no entity renders its tile's: kept under this key, never
+// saved.
 const CONTEXT_ENTITY_KEY = '_context_entity';
 
 const effectiveEntity = (c: LovelaceConfig): string | undefined => {
@@ -266,20 +231,14 @@ const peakMarkerOn = (c: LovelaceConfig) => peakMarkerEligible(c) && Boolean(c.p
 
 const PEAK_MARKS = markIds('peak_marker').filter((mark): mark is PeakPoint => mark !== 'range');
 
-// min and max say the same word as the min_value/max_value options above, so
-// they read the same key - average has no such twin and keeps its own.
+// min/max share the min_value/max_value words; average has no twin.
 const PEAK_SHARED_LABEL: Partial<Record<PeakPoint, string>> = {
   min: 'shared.min',
   max: 'shared.max',
 };
 
-// alert_when.above/.below - same explicit shape as min_value/max_value/
-// watermark.low/high, via the shared nestedValueField above. Unlike
-// watermark there's no per-side disable toggle or _as/_color options - just
-// the value itself - and no numeric default to fall back to (alert_when.
-// above/below are genuinely optional).
-// Simple mode only - Advanced mode (alert_when.jinja) replaces above/below
-// as the trigger entirely, see alertModeField below.
+// Simple mode only: Advanced (alert_when.jinja) replaces above/below as the
+// trigger.
 const isAlertSimple = (c: LovelaceConfig) => Boolean(c.alert_when) && !is.nonEmptyString(c.alert_when?.jinja);
 
 // Anything past a bare `true` is spelled out as the object.
@@ -287,9 +246,6 @@ const writeCenterZero = (config: LovelaceConfig, zeroValue: number, growthPercen
   ...config,
   center_zero: zeroValue || growthPercent ? { value: zeroValue, growth_percent: growthPercent } : true,
 });
-
-// icon_animation is an effect name, or { effect, jinja }.
-const animationEffect = (value: unknown) => (is.plainObject(value) ? value.effect : value);
 
 const badgeShown = (c: LovelaceConfig) => Boolean(c.badge_icon) || Boolean(c.badge_color);
 
@@ -303,7 +259,6 @@ export {
   nonEmptySections,
   cardVariant,
   HIDE_DISPLAY_ORDER,
-  DENSITY_SINGLE_ROW,
   dropFields,
   EditorFieldsType,
   enabledToggleField,
@@ -321,6 +276,5 @@ export {
   PEAK_SHARED_LABEL,
   isAlertSimple,
   writeCenterZero,
-  animationEffect,
   badgeShown,
 };

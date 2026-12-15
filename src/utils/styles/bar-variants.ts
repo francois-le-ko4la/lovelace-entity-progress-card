@@ -11,7 +11,8 @@ const waveCrest = (width: number) =>
 // Chrome < 120 and Safari only read the prefixed mask properties.
 const mask = (property: string, value: string) => `-webkit-mask-${property}: ${value}; mask-${property}: ${value};`;
 // Up only: down fills from the top, and its crest would hang upside down.
-const RISING_BAR = `.vertical-bar:not(.${CARD.style.dynamic.progressBar.orientation.down})`;
+// center_zero excluded: only the positive half would turn to water.
+const RISING_BAR = `.vertical-bar:not(.${CARD.style.dynamic.progressBar.orientation.down}):not(.${CARD.style.dynamic.progressBar.centerZero})`;
 const { wave: WAVE, boil: BOIL } = CARD.style.dynamic.progressBar.effect;
 const INNER = `.${CARD.htmlStructure.elements.progressBar.inner.class}.positive`;
 const WAVE_INNER = `${RISING_BAR}:is(.${WAVE.class}, .${BOIL.class}) ${INNER}`;
@@ -50,15 +51,22 @@ const BAR_VARIANTS_CSS = css`
 }
 
 /* === VARIANTS === */
-/* ----- glass ----- */
-.${CARD.style.dynamic.progressBar.effect.glass.class} {
-  --progress-effect: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
-  --progress-effect-neg: linear-gradient(270deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+/* The fill's direction (down: down-peak.ts), so glass and gradient are
+   written once for every orientation. */
+.horizontal-bar {
+  --fx-dir: 90deg;
+  --fx-dir-rev: 270deg;
 }
 
-.vertical-bar.${CARD.style.dynamic.progressBar.effect.glass.class} {
-  --progress-effect: linear-gradient(0deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
-  --progress-effect-neg: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+.vertical-bar {
+  --fx-dir: 0deg;
+  --fx-dir-rev: 180deg;
+}
+
+/* ----- glass ----- */
+.${CARD.style.dynamic.progressBar.effect.glass.class} {
+  --progress-effect: linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+  --progress-effect-neg: linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
 }
 
 /* ----- gradient / gradient-reverse ----- */
@@ -67,44 +75,22 @@ const BAR_VARIANTS_CSS = css`
    lightens it without color-mix(). Modern tier gated behind @supports below. */
 .${CARD.style.dynamic.progressBar.effect.gradient.class},
 .${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
-  --progress-effect-gradient: var(--progress-effect-gradient-modern, linear-gradient(90deg, rgba(255, 255, 255, 0.4), transparent));
-  --progress-effect-gradient-rev: var(--progress-effect-gradient-rev-modern, linear-gradient(270deg, rgba(255, 255, 255, 0.4), transparent));
+  --progress-effect-gradient: var(--progress-effect-gradient-modern, linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.4), transparent));
+  --progress-effect-gradient-rev: var(--progress-effect-gradient-rev-modern, linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.4), transparent));
 }
 
 @supports (background: color-mix(in srgb, red, blue)) {
   .${CARD.style.dynamic.progressBar.effect.gradient.class},
   .${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
     --progress-effect-gradient-modern: linear-gradient(
-      90deg,
+      var(--fx-dir),
       color-mix(in srgb, white 40%, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})),
       var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})
     );
     --progress-effect-gradient-rev-modern: linear-gradient(
-      270deg,
+      var(--fx-dir-rev),
       color-mix(in srgb, white 40%, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})),
       var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})
-    );
-  }
-}
-
-.vertical-bar.${CARD.style.dynamic.progressBar.effect.gradient.class},
-.vertical-bar.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
-  --progress-effect-gradient: var(--progress-effect-gradient-up-modern, linear-gradient(0deg, rgba(255, 255, 255, 0.4), transparent));
-  --progress-effect-gradient-rev: var(--progress-effect-gradient-rev-up-modern, linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent));
-}
-
-@supports (background: color-mix(in srgb, red, blue)) {
-  .vertical-bar.${CARD.style.dynamic.progressBar.effect.gradient.class},
-  .vertical-bar.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
-    --progress-effect-gradient-up-modern: linear-gradient(
-      0deg,
-      color-mix(in srgb, white 40%, var(--progress-bar-color, var(--state-icon-color))),
-      var(--progress-bar-color, var(--state-icon-color))
-    );
-    --progress-effect-gradient-rev-up-modern: linear-gradient(
-      180deg,
-      color-mix(in srgb, white 40%, var(--progress-bar-color, var(--state-icon-color))),
-      var(--progress-bar-color, var(--state-icon-color))
     );
   }
 }
@@ -128,37 +114,19 @@ const BAR_VARIANTS_CSS = css`
    gradient/gradient-reverse: opaque gradient on ::before → solid color underneath (no seams).
    glass: the effect IS a translucent white gradient over the track → .inner must stay
    transparent, otherwise the solid color underneath washes the effect out entirely. */
-.horizontal-bar:is(
+:is(
   .${CARD.style.dynamic.progressBar.effect.gradient.class},
   .${CARD.style.dynamic.progressBar.effect.gradientReverse.class}
-) .${CARD.htmlStructure.elements.progressBar.inner.class}.positive,
-.vertical-bar:is(
-  .${CARD.style.dynamic.progressBar.effect.gradient.class},
-  .${CARD.style.dynamic.progressBar.effect.gradientReverse.class}
-) .${CARD.htmlStructure.elements.progressBar.inner.class}.positive,
-.horizontal-bar.center-zero:is(
-  .${CARD.style.dynamic.progressBar.effect.gradient.class},
-  .${CARD.style.dynamic.progressBar.effect.gradientReverse.class}
-) .${CARD.htmlStructure.elements.progressBar.inner.class}.negative,
-.vertical-bar.center-zero:is(
-  .${CARD.style.dynamic.progressBar.effect.gradient.class},
-  .${CARD.style.dynamic.progressBar.effect.gradientReverse.class}
-) .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
+) .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative) {
   --inner-background: var(--epb-progress-bar-color, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default}));
 }
 
-.horizontal-bar.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive,
-.vertical-bar.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive,
-.horizontal-bar.center-zero.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative,
-.vertical-bar.center-zero.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
+.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative) {
   --inner-background: transparent;
 }
 
 /* --- The gradient layer itself: one box, four scale directions below --- */
-.horizontal-bar${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before,
-.horizontal-bar.center-zero${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before,
-.vertical-bar${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before,
-.vertical-bar.center-zero${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before {
+${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -193,10 +161,7 @@ const BAR_VARIANTS_CSS = css`
 }
 
 /* --- Transition: sync ::before scale with .inner translate (transition-ready only) --- */
-.horizontal-bar.transition-ready${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before,
-.horizontal-bar.center-zero.transition-ready${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before,
-.vertical-bar.transition-ready${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before,
-.vertical-bar.center-zero.transition-ready${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before {
+.transition-ready${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative)::before {
   transition: transform var(--progress-transition);
 }
 
@@ -222,12 +187,10 @@ const BAR_VARIANTS_CSS = css`
 
 /* --- Horizontal --- */
 .${CARD.style.dynamic.progressBar.effect.shimmer.class} {
-  --shimmer-direction: 90deg;
   --shimmer-animation: shimmer-ltr;
 }
 
 .${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} {
-  --shimmer-direction: 90deg;
   --shimmer-animation: shimmer-rtl;
 }
 

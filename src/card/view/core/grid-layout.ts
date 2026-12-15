@@ -5,7 +5,6 @@ import {
   DENSITY_COMPACT_BAR_POSITIONS,
   contentHoldsBar,
   contentKeyLines,
-  contentOrderKey,
   contentShape,
   isUpright,
   raisesRainbowFullRow,
@@ -15,6 +14,8 @@ type GridInputs = {
   config: Config | undefined;
   isHidden: (component: string) => boolean;
   isRing: boolean;
+  // The view's cached content_order key.
+  contentOrder: string | undefined;
 };
 
 const orientationOf = (config: Config) =>
@@ -25,13 +26,13 @@ const cardSize = (config: Config | undefined): number =>
 
 // Rows an ordered stack's lines fill, icon above, a below bar under, an overlay
 // bar behind (0 for a position not measured).
-const orderedStackRows = (config: Config, isHidden: (component: string) => boolean): number => {
+const orderedStackRows = ({ config, isHidden, contentOrder }: GridInputs & { config: Config }): number => {
   const below = config.bar_position === 'below';
   const overlay = config.bar_position === 'overlay';
   const inText = contentHoldsBar(config);
   const upright = isUpright(config);
   if (contentShape(config) !== 'stack' || !(inText || below || overlay)) return 0;
-  const lines = contentKeyLines(contentOrderKey(config)).filter((line) => line.length > 0);
+  const lines = contentKeyLines(contentOrder).filter((line) => line.length > 0);
   if (lines.length === 0) return 0;
   const { stackHeights: px, rowPitch } = CARD.layout;
   const bar = upright ? px.uprightBar : (px.bar[config.bar_size ?? CARD.style.bar.sizeOptions.small] ?? px.bar.small);
@@ -54,7 +55,8 @@ const orderedStackRows = (config: Config, isHidden: (component: string) => boole
 
 // issue #133: hiding the icon changes the base rows only, never the extra one
 // bar_size/bar_position need. Feeds Sections and HABase's CSS min-height.
-const minGridRows = ({ config, isHidden, isRing }: GridInputs): number => {
+const minGridRows = (inputs: GridInputs): number => {
+  const { config, isHidden, isRing } = inputs;
   if (!config) return CARD.layout.orientations.horizontal.grid.grid_min_rows;
   const layout = orientationOf(config);
   const { hiddenComponent } = CARD.style.dynamic;
@@ -77,7 +79,7 @@ const minGridRows = ({ config, isHidden, isRing }: GridInputs): number => {
     // An upright bar in the stack needs a height of its own.
     (contentShape(config) === 'stack' && contentHoldsBar(config) && isUpright(config)) ||
     raisesRainbowFullRow(config);
-  return Math.max(baseRows + (needsExtraRow ? 1 : 0), orderedStackRows(config, isHidden));
+  return Math.max(baseRows + (needsExtraRow ? 1 : 0), orderedStackRows({ ...inputs, config }));
 };
 
 // issue #134: a compact card needs one column of width.
@@ -105,5 +107,26 @@ const cardLayoutOptions = (inputs: GridInputs) => {
   return layout.grid;
 };
 
-export { cardLayoutOptions, cardSize, minGridColumns, minGridRows };
+// The view's grid answers, read off inputs rebuilt on each call.
+class GridLayout {
+  readonly #inputs: () => GridInputs;
+
+  constructor(inputs: () => GridInputs) {
+    this.#inputs = inputs;
+  }
+
+  get size(): number {
+    return cardSize(this.#inputs().config);
+  }
+
+  get minRows(): number {
+    return minGridRows(this.#inputs());
+  }
+
+  get layoutOptions() {
+    return cardLayoutOptions(this.#inputs());
+  }
+}
+
+export { cardLayoutOptions, cardSize, minGridRows, GridLayout };
 export type { GridInputs };

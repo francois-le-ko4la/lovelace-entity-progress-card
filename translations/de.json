@@ -1,21 +1,14 @@
 {
   "card": {
     "msg": {
-      "appliedDefaultValue": "Standardwert angewendet.",
-      "invalidEnumValue": "Kein zulässiger Wert.",
-      "invalidNoun": "Ungültig oder fehlerhaft: {noun}.",
-      "invalidTheme": "Unbekanntes Theme.",
-      "invalidType": "Erwarteter Typ: {type}.",
-      "missingRequiredProperty": "Erforderliche Eigenschaft fehlt.",
-      "notFound": "Nicht gefunden in HA: {noun}.",
+      "appliedDefaultValue": "Standardwert angewendet",
+      "entityNotFound": "Entität nicht gefunden",
+      "invalidEnumValue": "Kein zulässiger Wert",
+      "invalidFormat": "Ungültig oder fehlerhaft",
+      "invalidTheme": "Unbekanntes Theme",
+      "invalidType": "Erwarteter Typ: {type}",
+      "missingRequiredProperty": "Erforderliche Eigenschaft fehlt",
       "words": {
-        "nouns": {
-          "action_object": "Aktionsobjekt",
-          "attribute": "Attribut",
-          "entity": "Entität",
-          "entity_id": "Entity-ID",
-          "state_content": "Statusinhalt"
-        },
         "types": {
           "array": "Array",
           "boolean": "Boolesch",

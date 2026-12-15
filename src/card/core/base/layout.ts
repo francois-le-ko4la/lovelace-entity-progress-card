@@ -5,7 +5,7 @@ import { type ViewCore } from '../../view/core.js';
 // cardLayoutOptions the older 4-column getLayoutOptions returns.
 const gridOptionsOf = (view: ViewCore) => {
   const { grid_rows, grid_min_rows, grid_max_rows, grid_columns, grid_min_columns, grid_max_columns } =
-    view.cardLayoutOptions;
+    view.grid.layoutOptions;
   const multiplier = CARD.layout.gridColumnMultiplier;
   return {
     rows: grid_rows,

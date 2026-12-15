@@ -16,6 +16,10 @@ const attributeOf = (cfg: ValueConfig): string | undefined =>
 
 const jinjaOf = (cfg: ValueConfig): string | undefined => (is.plainObject(cfg) ? (cfg.jinja as string) : undefined);
 
+// icon_animation is an effect name, or { effect, jinja }.
+const iconAnimationOf = (raw: unknown): { effect?: string; jinja?: string } =>
+  is.plainObject(raw) ? (raw as { effect?: string; jinja?: string }) : { effect: is.string(raw) ? raw : undefined };
+
 // watermark.low/.high's own shape (types.watermarkMark): false (hidden) |
 // true | ValueConfig (value only) | { value, as, type, opacity, color }
 // (per-mark override). mark*() reads through it the same way entityOf/etc.
@@ -161,6 +165,7 @@ export {
   entityOf,
   attributeOf,
   jinjaOf,
+  iconAnimationOf,
   isMarkOverride,
   nestValueShapeUnderValue,
   markShown,

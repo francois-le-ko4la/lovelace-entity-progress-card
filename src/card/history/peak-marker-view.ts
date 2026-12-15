@@ -12,7 +12,7 @@ import {
 } from '../config/schema.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { PeakTracker } from './peak-tracker.js';
-import type { Reading } from '../values/entity-helper.js';
+import type { HistoryPoint } from './sample-ring.js';
 
 type PeakMarkType = 'line' | 'round' | 'triangle' | 'blended' | 'area' | 'striped';
 type PeakZoneType = 'area' | 'blended' | 'striped';
@@ -43,7 +43,7 @@ export type ResolvedPeakMarker = {
 
 type PeakDeps = {
   config: () => unknown;
-  reading: () => Reading;
+  current: () => number | null;
   toPercent: (rawValue: number) => number;
 };
 
@@ -60,11 +60,11 @@ export class PeakMarkerView {
     return this.#tracker !== null;
   }
 
-  get samples(): { t: number; value: number }[] {
+  get samples(): HistoryPoint[] {
     return this.#tracker?.samples ?? [];
   }
 
-  seed(points: { t: number; value: number }[]) {
+  seed(points: HistoryPoint[]) {
     const window = (this.#deps.config() as { window?: unknown } | undefined)?.window;
     if (!is.number(window)) return;
     this.#tracker = new PeakTracker(window * 1000);
@@ -80,9 +80,8 @@ export class PeakMarkerView {
 
   update() {
     if (!this.#tracker) return;
-    const reading = this.#deps.reading();
-    const current = reading.kind === 'scalar' ? reading.value : reading.kind === 'ranged' ? reading.current : null;
-    if (is.number(current)) this.#tracker.push(current);
+    const current = this.#deps.current();
+    if (current !== null) this.#tracker.push(current);
     const peaks = this.#tracker.peaks();
     this.#positions = peaks && {
       min: this.#deps.toPercent(peaks.min),
