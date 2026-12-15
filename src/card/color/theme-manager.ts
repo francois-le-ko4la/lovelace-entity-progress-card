@@ -52,7 +52,7 @@ class ThemeManager {
 
   // ─── PUBLIC GETTERS / SETTERS ─────────────────────────────────────────────
 
-  set theme(newTheme: unknown) {
+  #applyTheme(newTheme: unknown) {
     if (is.nullish(newTheme) || !has.validKey(THEME, newTheme)) {
       this.#reset();
       return;
@@ -65,14 +65,14 @@ class ThemeManager {
     this.#isSigned = preset.signed;
     // The instance outlives a config edit (each view holds its own), so a
     // built-in theme has to clear what a previous custom_theme set - the
-    // customTheme setter below returns early when there is nothing to apply.
+    // #applyCustomTheme below returns early when there is nothing to apply.
     this.#isCustomTheme = false;
   }
 
   // Only a presence/shape check: per-zone validity (numeric min < max, sorted)
   // is already guaranteed by the schema's customTheme validator, the sole path
   // a config reaches here through — see BaseConfigHelper.set config.
-  set customTheme(newTheme: unknown) {
+  #applyCustomTheme(newTheme: unknown) {
     if (!is.nonEmptyArray(newTheme)) return;
     this.#currentStyle = newTheme as ThemeZone[];
     this.#isValid = true;
@@ -130,8 +130,8 @@ class ThemeManager {
   // ─── PUBLIC API METHODS ───────────────────────────────────────────────────
 
   configure({ theme, customTheme, interpolate }: { theme: unknown; customTheme: unknown; interpolate: unknown }) {
-    this.theme = theme;
-    this.customTheme = customTheme;
+    this.#applyTheme(theme);
+    this.#applyCustomTheme(customTheme);
     this.#interpolate = Boolean(interpolate);
   }
 

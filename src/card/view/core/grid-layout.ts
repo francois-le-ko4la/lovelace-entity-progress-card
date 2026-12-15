@@ -128,5 +128,5 @@ class GridLayout {
   }
 }
 
-export { cardLayoutOptions, cardSize, minGridRows, GridLayout };
+export { cardLayoutOptions, GridLayout };
 export type { GridInputs };

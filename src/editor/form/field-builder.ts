@@ -386,4 +386,4 @@ class FieldBuilder {
 }
 
 export { FieldBuilder, resolveValue, splitFieldName };
-export type { EditorFieldElement, HaExpansionPanel };
+export type { EditorFieldElement };

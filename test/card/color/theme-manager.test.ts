@@ -3,32 +3,40 @@ import assert from 'node:assert/strict';
 import { ThemeManager } from '../../../src/card/color/theme-manager.js';
 import { haColor } from '../../../src/utils/ha-context.js';
 
+const withTheme = (theme: unknown) => {
+  const manager = new ThemeManager();
+  manager.configure({ theme, customTheme: undefined, interpolate: false });
+  return manager;
+};
+
+const withZones = (customTheme: unknown) => {
+  const manager = new ThemeManager();
+  manager.configure({ theme: undefined, customTheme, interpolate: false });
+  return manager;
+};
+
 describe('ThemeManager - built-in theme zone at a given percent', () => {
   test('critical_when_high at 42% lands in the 0-60 green zone', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'critical_when_high';
+    const theme = withTheme('critical_when_high');
     theme.value = 42;
     assert.equal(theme.barColor, haColor('green'));
     assert.equal(theme.iconColor, haColor('green'));
   });
 
   test('critical_when_high at 75% lands in the 70-80 yellow zone', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'critical_when_high';
+    const theme = withTheme('critical_when_high');
     theme.value = 75;
     assert.equal(theme.barColor, haColor('yellow'));
   });
 
   test('critical_when_high at 95% lands in the 90-100 red zone', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'critical_when_high';
+    const theme = withTheme('critical_when_high');
     theme.value = 95;
     assert.equal(theme.barColor, haColor('red'));
   });
 
   test('zone boundaries are min-inclusive, max-exclusive', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'critical_when_high';
+    const theme = withTheme('critical_when_high');
     theme.value = 69.999;
     assert.equal(theme.barColor, haColor('green'), 'just under 70 is still the 60-70 zone');
     theme.value = 70;
@@ -36,15 +44,13 @@ describe('ThemeManager - built-in theme zone at a given percent', () => {
   });
 
   test('a value below the first zone clamps to the first zone', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'critical_when_high';
+    const theme = withTheme('critical_when_high');
     theme.value = -20;
     assert.equal(theme.barColor, haColor('green'));
   });
 
   test('a value above the last zone clamps to the last zone', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'critical_when_high';
+    const theme = withTheme('critical_when_high');
     theme.value = 150;
     assert.equal(theme.barColor, haColor('red'));
   });
@@ -54,11 +60,10 @@ describe('ThemeManager - custom_theme (user-defined zones)', () => {
   test('picks the zone matching the current value', () => {
     // Hex, not an HA color name - keeps this test about zone-matching only,
     // adaptColor's own name->var resolution is covered separately below.
-    const theme = new ThemeManager();
-    theme.customTheme = [
+    const theme = withZones([
       { min: 0, max: 50, color: '#ff0000' },
       { min: 50, max: 100, color: '#0000ff' },
-    ];
+    ]);
     theme.value = 42;
     assert.equal(theme.barColor, '#ff0000');
     theme.value = 60;
@@ -66,21 +71,19 @@ describe('ThemeManager - custom_theme (user-defined zones)', () => {
   });
 
   test('a value in a gap between two non-tiling zones disengages the theme', () => {
-    const theme = new ThemeManager();
-    theme.customTheme = [
+    const theme = withZones([
       { min: 0, max: 40, color: 'red' },
       { min: 60, max: 100, color: 'blue' },
-    ];
+    ]);
     theme.value = 50;
     assert.equal(theme.barColor, null);
   });
 
   test('with one zone nested in another, the lowest min wins, never the inner zone past its max', () => {
-    const theme = new ThemeManager();
-    theme.customTheme = [
+    const theme = withZones([
       { min: 0, max: 100, color: '#ff0000' },
       { min: 10, max: 20, color: '#00ff00' },
-    ];
+    ]);
     theme.value = 50;
     assert.equal(theme.barColor, '#ff0000');
     theme.value = 15;
@@ -91,14 +94,11 @@ describe('ThemeManager - custom_theme (user-defined zones)', () => {
 });
 
 describe('ThemeManager - segment_full (#152)', () => {
-  const twoZones = () => {
-    const theme = new ThemeManager();
-    theme.customTheme = [
+  const twoZones = () =>
+    withZones([
       { min: 0, max: 40, color: '#ff0000' },
       { min: 40, max: 100, color: '#0000ff' },
-    ];
-    return theme;
-  };
+    ]);
   const HARD_STOPS = '#ff0000 0.00%, #ff0000 40.00%, #0000ff 40.00%, #0000ff 100.00%';
 
   test('paints every zone with hard edges, whatever the value', () => {
@@ -114,8 +114,7 @@ describe('ThemeManager - segment_full (#152)', () => {
 
 describe('ThemeManager - linear theme (light) without interpolation', () => {
   test('picks the step the value falls into, no blending, by default', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'light';
+    const theme = withTheme('light');
     theme.value = 42; // 5 steps over 0-100 -> step size 25, index 1
     assert.equal(theme.iconColor, '#877F67');
   });
@@ -151,8 +150,7 @@ describe('ThemeManager.adaptColor - HA color name -> CSS var, everything else pa
 
 describe('ThemeManager - invalid/unset theme', () => {
   test('an unknown theme name leaves the manager invalid with no colors', () => {
-    const theme = new ThemeManager();
-    theme.theme = 'not-a-real-theme';
+    const theme = withTheme('not-a-real-theme');
     theme.value = 50;
     assert.equal(theme.iconColor, null);
     assert.equal(theme.barColor, null);
@@ -161,7 +159,7 @@ describe('ThemeManager - invalid/unset theme', () => {
 
 describe('switching between a custom theme and a built-in one', () => {
   // The instance is created once per view and reconfigured on every config
-  // edit, so each setter has to clear what the other one set - a page reload
+  // edit, so each step has to clear what the other one set - a page reload
   // would hide this, a live editor session does not.
   test('a built-in theme clears the custom-theme flag a previous config set', () => {
     const theme = new ThemeManager();
@@ -181,11 +179,7 @@ describe('switching between a custom theme and a built-in one', () => {
 });
 
 describe('ThemeManager - center_zero arms on a percent-scaled theme', () => {
-  const themed = (name: string) => {
-    const theme = new ThemeManager();
-    theme.theme = name;
-    return theme;
-  };
+  const themed = (name: string) => withTheme(name);
 
   test('a percent theme is scaled per arm, a signed or raw-unit one is not', () => {
     assert.equal(themed('critical_when_high').isPercentScaled, true);
