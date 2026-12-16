@@ -40,7 +40,7 @@ const buildMigrateButton = (deps: HeaderDeps): HTMLElement => {
     virtual: true,
     // Also for options without effect: the click's own write parks them.
     showIf: (config: LovelaceConfig) =>
-      hasDeprecatedOptions(config) ||
+      hasDeprecatedOptions(config, (configHelper().constructor as typeof BaseConfigHelper)._deprecationScope) ||
       (parksInertOptions && OPTIONS_WITHOUT_EFFECT.some((option) => isInert(config, option))),
     onVirtualChange: (_value: unknown, config: LovelaceConfig) => migrateDeprecatedConfig(config, configHelper()),
   } as unknown as FieldDef;

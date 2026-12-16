@@ -33,20 +33,23 @@ const types = {
   // SKIP_PROPERTY isn't threaded into T here (an item that skips is dropped,
   // not returned as SKIP_PROPERTY inside the array) - matches runtime
   // behavior, the array itself never contains the sentinel.
-  array:
-    <T>(itemValidator: Validator<T>): Validator<Exclude<T, typeof SKIP_PROPERTY>[]> =>
-    (value: unknown, path: Path = []) => {
-      if (!is.array(value)) throw invalid(path, ERROR_CODES.invalidTypeArray);
+  // _item: what each entry is, for the audit's unknown keys (unknownKeys).
+  array: <T>(itemValidator: Validator<T>): Validator<Exclude<T, typeof SKIP_PROPERTY>[]> =>
+    Object.assign(
+      (value: unknown, path: Path = []) => {
+        if (!is.array(value)) throw invalid(path, ERROR_CODES.invalidTypeArray);
 
-      const validItems: Exclude<T, typeof SKIP_PROPERTY>[] = [];
-      value.forEach((item: unknown, index: number) => {
-        const validatedItem = itemValidator(item, [...path, index]);
-        if ((validatedItem as unknown) !== SKIP_PROPERTY) {
-          validItems.push(validatedItem as Exclude<T, typeof SKIP_PROPERTY>);
-        }
-      });
-      return validItems;
-    },
+        const validItems: Exclude<T, typeof SKIP_PROPERTY>[] = [];
+        value.forEach((item: unknown, index: number) => {
+          const validatedItem = itemValidator(item, [...path, index]);
+          if ((validatedItem as unknown) !== SKIP_PROPERTY) {
+            validItems.push(validatedItem as Exclude<T, typeof SKIP_PROPERTY>);
+          }
+        });
+        return validItems;
+      },
+      { _item: itemValidator },
+    ),
 
   // Exclude<T, typeof SKIP_PROPERTY>: a skipped field is simply absent from
   // the result object at runtime, never stored as the sentinel - same fix
@@ -213,7 +216,11 @@ const types = {
     // First branch that carries a list wins: an enum|jinja union's options are
     // the enum branch's, the jinja branch has none of its own.
     const source = validators.find((v) => (v as { allowedValues?: readonly unknown[] }).allowedValues);
-    return withOptions(fn as Validator<T[number] extends Validator<infer U> ? U : never>, source ?? {});
+    // An object value matches one of the object branches: their keys together
+    // are the ones it may hold (unknownKeys).
+    const shapes = validators.flatMap((v) => (v as { _schema?: Record<string, unknown> })._schema ?? []);
+    const union = withOptions(fn as Validator<T[number] extends Validator<infer U> ? U : never>, source ?? {});
+    return source || shapes.length === 0 ? union : withOptions(union, { _schema: Object.assign({}, ...shapes) });
   },
 
   arrayWithValidatedElem: <T extends readonly unknown[]>(allowedValues: T): Validator<T[number][]> => {

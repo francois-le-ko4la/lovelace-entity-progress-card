@@ -10,13 +10,18 @@ candidate safely before it becomes stable.
 
 - **[`bar_color_mode`][bar_color_mode] `segment_full`**: every theme zone as a
   solid block across the whole bar, with a marker at the value (`rainbow_full`
-  without the blending).  
+  without the blending). With [`bar_stack`][bar_stack], it falls back to
+  `segment`.  
   ➡️ [Enhancement]: Customizable color segments for the template card #152
   (@FoxP)
 - **[`bar_effect`][bar_effect] `boil`**: `wave` with a rolling boil and steam
   rising above the liquid, on an upright bar (`bar_orientation: up`).
 
 ### 🔧 Improvements
+
+- **`EPB.doctor`** and the editor's issue report say whether the card's config
+  needs migrating, and mark options the card type does not have (nested ones
+  included) and values it refuses.
 
 #### Icon colors match the Tile card
 
@@ -49,7 +54,8 @@ candidate safely before it becomes stable.
 
 - **[`state_content`][state_content]** shows the state in place of the value:
   what is left of the list, or the state when nothing is.
-  [`hide: [state_content]`][hide] hides it.
+  [`hide: [state_content]`][hide] hides it. A missing entity, a faulty bound or
+  a failed Jinja keep the error line.
 - [`custom_info`][custom_info], [`name_info`][name_info],
   [`status_label`][status_label] and [`alert_when`][alert_when] `jinja` and
   [`hide`][hide] keep running: they can say why the reading is missing (a pump
@@ -60,7 +66,8 @@ candidate safely before it becomes stable.
 #### Errors shown as on the Tile card
 
 - A missing entity replaces the card with Home Assistant's warning, as Tile
-  does; badges show Home Assistant's own missing-entity badge.
+  does; badges show Home Assistant's own missing-entity badge, Multi rows and
+  features keep drawing the entity.
 - Configuration errors show Home Assistant's own title; the detail appears in
   edit mode.
 - Error messages name the option first and use Home Assistant's wording:
@@ -72,6 +79,8 @@ candidate safely before it becomes stable.
 - A missing [`watermark`][watermark] or [`alert_when`][alert_when] attribute
   only drops its mark or threshold.
 - Configuration errors are also logged in the browser console.
+- A malformed entity ID, action or `state_content` item reads
+  `<option> · Invalid or malformed`.
 
 ### 🐛 Fixes
 
@@ -86,8 +95,9 @@ candidate safely before it becomes stable.
   attribute instead of the state (both bounds took the same value: `Div0`).  
   ➡️ [Bug]: input_number attributes ignored in min_value/max_value, causing Div0
   #150 (@timlaing)
-- **[Multi-Card and Multi-Feature][multi]** no longer log `disable_unit` and
-  `text_shadow` deprecation warnings for every row when neither is set.  
+- Deprecation warnings in the browser console: Multi-Card and Multi-Feature no
+  longer log them for options left unset, and each card type only reports the
+  options it has.  
   ➡️ Multi-card logs disable_unit / text_shadow deprecation warnings even when
   omitted #157 (@house2001)
 - **[`center_zero`][center_zero]** with [`bar_orientation`][bar_orientation]
@@ -118,12 +128,22 @@ candidate safely before it becomes stable.
 
 ### 🧹 Under the hood
 
-- View, editor and stylesheet code reorganised and de-duplicated; no visible
-  change.
+- View, editor, stylesheet and config migration code reorganised and
+  de-duplicated; no visible change.
 
 ## 1.6.5-rc5
 
 ### 🔧 Improvements
+
+- **`EPB.doctor.copy()`** and the editor's issue report: a
+  `migrate config : yes | no` line, from the card's deprecated options.
+- **`EPB.doctor.audit()`**, `copy()` and the issue report mark options the card
+  type does not have (`unknown option`), at any depth (`watermark.hight`,
+  `bar_stack.entities.0.colr`), and only report the deprecated options that type
+  has.
+- **`EPB.doctor.audit()`**, `copy()` and the issue report mark values the schema
+  refuses (`invalid` / `warning`), unopened views included; `cards()` shows them
+  as `❌ invalid`.
 
 #### Errors shown as on the Tile card
 
@@ -168,6 +188,8 @@ candidate safely before it becomes stable.
 - **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
   `threshold` applies at once, keeping the samples already collected, instead of
   waiting for an entity change.
+- Deprecation notices in the browser console: each card type only reports the
+  options it has.
 
 ### 📚 Documentation
 
@@ -198,6 +220,8 @@ candidate safely before it becomes stable.
 - Unused getters, setters and helpers removed across colors, themes, resources,
   status label and Home Assistant access; card bundle 374.5 KB → 364.4 KB.
 - Source: 26,510 → 25,381 lines.
+- Deprecated options in one table (`deprecations.ts`): migration, console
+  notices and the editor's **Migrate config** read the same rows.
 
 ## 1.6.5-rc4
 

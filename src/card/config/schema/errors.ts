@@ -103,6 +103,7 @@ type OptionCarrier = {
   allowedValues?: readonly unknown[];
   _schema?: Record<string, unknown>;
   _optionsSchema?: Record<string, unknown>;
+  _item?: unknown;
 };
 
 // Carries a wrapped validator's allowed values onto its wrapper, the same
@@ -117,6 +118,7 @@ const withOptions = <F>(wrapper: F, source: unknown): F => {
   // defaults into real ones (measured: alert_when, bar_stack).
   const children = src._optionsSchema ?? src._schema;
   if (children) patch._optionsSchema = children;
+  if (src._item) patch._item = src._item;
   return Object.keys(patch).length > 0 ? (Object.assign(wrapper as object, patch) as F) : wrapper;
 };
 

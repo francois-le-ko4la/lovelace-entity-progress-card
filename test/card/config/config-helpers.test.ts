@@ -7,6 +7,7 @@ import {
   MultiRowConfigHelper,
   MultiFeatureRowConfigHelper,
 } from '../../../src/card/config/config-helpers.js';
+import { migrateDeprecated } from '../../../src/card/config/deprecations.js';
 import type { LovelaceConfig } from '../../../src/utils/types.js';
 import { HassProviderSingleton } from '../../../src/utils/hass-provider.js';
 
@@ -135,19 +136,20 @@ const staleKeysCleared = (watermark: Record<string, unknown> | undefined) =>
     'disable_high',
   ].every((key) => watermark?.[key] === undefined);
 
-describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shapes', () => {
+// Multi scope: every row, so each option is tested alone.
+const migrateAll = (config: LovelaceConfig) => migrateDeprecated(config, 'multi');
+
+describe('watermark migration - deprecated watermark shapes', () => {
   for (const side of ['low', 'high'] as const) {
     test(`bare-entity-id watermark.${side} migrates to {entity}`, () => {
-      const migrated = BaseConfigHelper._migrateWatermarkOptions(
-        asConfig({ watermark: { [side]: THRESHOLD_ENTITY } }),
-      ) as LegacyWatermark;
+      const migrated = migrateAll(asConfig({ watermark: { [side]: THRESHOLD_ENTITY } })) as LegacyWatermark;
 
       assert.deepEqual(migrated.watermark?.[side], { entity: THRESHOLD_ENTITY, attribute: undefined });
       assert.ok(staleKeysCleared(migrated.watermark));
     });
 
     test(`watermark.${side}_attribute carries over onto the migrated {entity, attribute} map`, () => {
-      const migrated = BaseConfigHelper._migrateWatermarkOptions(
+      const migrated = migrateAll(
         asConfig({ watermark: { [side]: THRESHOLD_ENTITY, [`${side}_attribute`]: 'level' } }),
       ) as LegacyWatermark;
 
@@ -155,7 +157,7 @@ describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shape
     });
 
     test(`disable_${side} wins outright, even alongside a stale ${side}_color`, () => {
-      const migrated = BaseConfigHelper._migrateWatermarkOptions(
+      const migrated = migrateAll(
         asConfig({ watermark: { [side]: 20, [`disable_${side}`]: true, [`${side}_color`]: 'red' } }),
       ) as LegacyWatermark;
 
@@ -164,7 +166,7 @@ describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shape
     });
 
     test(`watermark.${side}: false already-modern shorthand wins even without disable_${side}`, () => {
-      const migrated = BaseConfigHelper._migrateWatermarkOptions(
+      const migrated = migrateAll(
         asConfig({ watermark: { [side]: false, [`${side}_color`]: 'red' } }),
       ) as LegacyWatermark;
 
@@ -172,7 +174,7 @@ describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shape
     });
 
     test(`${side}_as/${side}_color alone wrap a raw value into the {value, as, color} override form`, () => {
-      const migrated = BaseConfigHelper._migrateWatermarkOptions(
+      const migrated = migrateAll(
         asConfig({ watermark: { [side]: 20, [`${side}_as`]: 'percent', [`${side}_color`]: 'blue' } }),
       ) as LegacyWatermark;
 
@@ -180,7 +182,7 @@ describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shape
     });
 
     test(`${side}_as alone (no color) wraps without a color key`, () => {
-      const migrated = BaseConfigHelper._migrateWatermarkOptions(
+      const migrated = migrateAll(
         asConfig({ watermark: { [side]: 20, [`${side}_as`]: 'percent' } }),
       ) as LegacyWatermark;
 
@@ -189,9 +191,7 @@ describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shape
   }
 
   test('only the side with legacy keys is touched - the other stays exactly as authored', () => {
-    const migrated = BaseConfigHelper._migrateWatermarkOptions(
-      asConfig({ watermark: { low: 20, high: THRESHOLD_ENTITY } }),
-    ) as LegacyWatermark;
+    const migrated = migrateAll(asConfig({ watermark: { low: 20, high: THRESHOLD_ENTITY } })) as LegacyWatermark;
 
     assert.equal(migrated.watermark?.low, 20);
     assert.deepEqual(migrated.watermark?.high, { entity: THRESHOLD_ENTITY, attribute: undefined });
@@ -199,12 +199,12 @@ describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shape
 
   test('a config with no legacy watermark keys is returned untouched', () => {
     const config = asConfig({ watermark: { low: 20, high: 80 } });
-    assert.equal(BaseConfigHelper._migrateWatermarkOptions(config), config);
+    assert.equal(migrateAll(config), config);
   });
 
   test('a config with no watermark at all is returned untouched', () => {
     const config = asConfig({ entity: TEST_ENTITY });
-    assert.equal(BaseConfigHelper._migrateWatermarkOptions(config), config);
+    assert.equal(migrateAll(config), config);
   });
 });
 
@@ -212,16 +212,14 @@ describe('BaseConfigHelper._migrateWatermarkOptions - deprecated watermark shape
 // meant, the old one only leaves - on the card and in Migrate config alike.
 describe('a new key already written wins over its deprecated one', () => {
   test('value_position leaves an explicit reverse_secondary_info_row alone', () => {
-    const migrated = BaseConfigHelper._migrateValuePosition(
-      asConfig({ value_position: 'right', reverse_secondary_info_row: false }),
-    );
+    const migrated = migrateAll(asConfig({ value_position: 'right', reverse_secondary_info_row: false }));
     assert.equal(migrated.reverse_secondary_info_row, false);
     assertUndefined(migrated.value_position);
   });
 
   test('show_value leaves an explicit hide alone, a Jinja one included', () => {
     for (const hide of [['unit'], '{{ [] }}']) {
-      const migrated = BaseConfigHelper._migrateShowValue(asConfig({ show_value: false, hide }));
+      const migrated = migrateAll(asConfig({ show_value: false, hide }));
       assert.deepEqual(migrated.hide, hide);
       assertUndefined(migrated.show_value);
     }
@@ -238,9 +236,7 @@ describe('a new key already written wins over its deprecated one', () => {
 
   test('a watermark side in the override shape keeps its own as, color and visibility', () => {
     const low = { value: 20, as: 'percent', color: 'blue' };
-    const migrated = BaseConfigHelper._migrateWatermarkOptions(
-      asConfig({ watermark: { low, low_as: 'auto', low_color: 'red', disable_low: true } }),
-    );
+    const migrated = migrateAll(asConfig({ watermark: { low, low_as: 'auto', low_color: 'red', disable_low: true } }));
     assert.deepEqual(migrated.watermark.low, low);
     for (const key of ['low_as', 'low_color', 'disable_low']) assertUndefined(migrated.watermark[key]);
   });

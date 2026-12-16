@@ -2,7 +2,8 @@ import { CARD } from '../../../utils/parameters.js';
 import { is } from '../../../utils/common-checks.js';
 import { YamlSchemaFactory, rawThemeRange, entityOf, attributeOf, type ValueConfig } from '../schema.js';
 import { type LovelaceConfig } from '../../../utils/types.js';
-import { BaseConfigHelper, type Schema, nativeScaleMaxValue } from './base.js';
+import { BaseConfigHelper, type Schema } from './base.js';
+import { type DeprecationScope } from '../deprecations.js';
 import { percentMappingOf } from '../../values/ha-state.js';
 
 /**
@@ -20,6 +21,7 @@ class CardConfigHelper extends BaseConfigHelper {
   // that each YamlSchemaFactory getter has its own precise Infer<> shape,
   // needs the wider declared type to narrow from.
   _yamlSchema: Schema = YamlSchemaFactory.card;
+  static _deprecationScope: DeprecationScope = 'card';
 
   // center_zero with no explicit min_value would otherwise default to 0,
   // making the negative half meaningless. Default it to the symmetric
@@ -37,53 +39,6 @@ class CardConfigHelper extends BaseConfigHelper {
     if (!is.nullish(bottom)) return { ...config, min_value: bottom };
     const maxForSymmetry = is.number(config?.max_value) ? config.max_value : CARD.config.value.max;
     return { ...config, min_value: -maxForSymmetry };
-  }
-
-  // Legacy-syntax rewriting only — the defaults live in _applyDefaults. CF5 -
-  // issue (major) resolved - max_value used to be number|entity-id-string with
-  // the mode sniffed at runtime (is.number/is.string), the exact pattern that
-  // caused min_value's freeze bug. Bare-entity-string configs (pre-1.6) are
-  // migrated here into the explicit { entity, attribute } map before
-  // validation, so every downstream consumer only ever sees a number or that
-  // map — no sniffing left anywhere. The deprecation warning for the bare form
-  // is logged separately, see BaseConfigHelper.#logDeprecatedOption.
-  static _migrateLegacyOptions(config: LovelaceConfig): LovelaceConfig {
-    let normalized = config;
-    if (is.nonEmptyString(config?.max_value)) {
-      normalized = {
-        ...config,
-        max_value: { entity: config.max_value, attribute: config.max_value_attribute },
-        max_value_attribute: undefined,
-      };
-    }
-    normalized = BaseConfigHelper._migrateLegacyOptions(normalized);
-    // disable_unit used to be a dedicated boolean; 'unit' is now just another
-    // hide target, consistent with icon/name/value/progress_bar. Skip the fold
-    // when hide is a Jinja template (a string): merging into user-authored
-    // template logic isn't possible, so disable_unit is left untouched and the
-    // runtime keeps honoring it as a fallback (see ViewBase's
-    // #progressConfig, hasDisabledUnit).
-    if (config?.disable_unit === true && !is.jinja(config?.hide)) {
-      const currentHide = is.array(config.hide) ? config.hide : [];
-      normalized = {
-        ...normalized,
-        hide: currentHide.includes('unit') ? currentHide : [...currentHide, 'unit'],
-        disable_unit: undefined,
-      };
-    }
-    // additions (bare array) -> bar_stack.entities, under the 'proportional'
-    // mode so the renormalized-total rendering behaves exactly as before (see
-    // #logDeprecatedOption).
-    if (is.array(config?.additions)) {
-      normalized = {
-        ...normalized,
-        // A bar_stack already written is the new form: additions only leaves.
-        ...(config.bar_stack === undefined && { bar_stack: { mode: 'proportional', entities: config.additions } }),
-        additions: undefined,
-      };
-    }
-    if (nativeScaleMaxValue(config) !== null) normalized = { ...normalized, max_value: undefined };
-    return normalized;
   }
 
   static _applyDefaults(config: LovelaceConfig): LovelaceConfig {

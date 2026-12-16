@@ -4,6 +4,7 @@ import { HABase } from '../core/base.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { Config } from '../../utils/types.js';
 import { jinjaOf } from '../config/schema.js';
+import { BadgeConfigHelper, CardConfigHelper } from '../config/config-helpers.js';
 import { CARD_LAYOUT_METHODS } from './layout-methods.js';
 
 /**
@@ -141,6 +142,7 @@ class EntityProgressCardBase extends HABase {
 class EntityProgressCard extends EntityProgressCardBase {
   _cardView = new CardView();
   static _baseClass: string = META.types.card.typeName;
+  static configHelper = CardConfigHelper;
 
   // ─── STATIC METHODS ───────────────────────────────────────────────────────
 
@@ -157,6 +159,7 @@ class EntityProgressCard extends EntityProgressCardBase {
 class EntityProgressBadge extends EntityProgressCardBase {
   _cardView = new BadgeView();
   static _baseClass: string = META.types.badge.typeName;
+  static configHelper = BadgeConfigHelper;
   static _structureType = 'badge';
   static _hasInnerBadge = false;
 

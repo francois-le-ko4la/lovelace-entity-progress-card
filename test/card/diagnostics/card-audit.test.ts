@@ -1,6 +1,11 @@
-import { test, describe } from 'node:test';
+import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { auditDashboard, notesByPath } from '../../../src/card/diagnostics/card-audit.js';
+import {
+  CardConfigHelper,
+  MultiCardConfigHelper,
+  TemplateConfigHelper,
+} from '../../../src/card/config/config-helpers.js';
 
 const CARD = 'custom:entity-progress-card';
 const MULTI_CARD = 'custom:entity-progress-multi-card';
@@ -131,5 +136,73 @@ describe('notesByPath - each note at the key it is about, for the issue report Y
   test('a Multi on its default look: the note sits on the card itself', () => {
     const notes = notesByPath({ type: MULTI_CARD, entities: ['sensor.a'] });
     assert.match(notes.get('')?.[0] ?? '', /since 1\.6\.3/);
+  });
+});
+
+// The audit reads each type's helper off its registered element: Node has no
+// customElements, so the registry is stubbed with the two types under test.
+describe('notesByPath - keys outside the card type schema', () => {
+  const UNKNOWN = 'unknown option';
+  const TEMPLATE = 'custom:entity-progress-card-template';
+  const REGISTRY: Record<string, { configHelper: unknown }> = {
+    'entity-progress-card': { configHelper: CardConfigHelper },
+    'entity-progress-card-template': { configHelper: TemplateConfigHelper },
+    'entity-progress-multi-card': { configHelper: MultiCardConfigHelper },
+  };
+  const host = globalThis as { customElements?: unknown };
+
+  before(() => {
+    host.customElements = { get: (tag: string) => REGISTRY[tag] };
+  });
+  after(() => {
+    delete host.customElements;
+  });
+
+  test('a Template: card-only options are unknown, its own deprecated one is not', () => {
+    const notes = notesByPath({
+      type: TEMPLATE,
+      percent: '{{ 50 }}',
+      max_value: 'sensor.max',
+      disable_unit: true,
+      text_shadow: true,
+      grid_options: { columns: 6 },
+      card_mod: { style: '' },
+    });
+    assert.deepEqual(Object.fromEntries(notes), {
+      max_value: [UNKNOWN],
+      disable_unit: [UNKNOWN],
+      text_shadow: ['deprecated'],
+    });
+  });
+
+  test('a Multi: a typo at the shared level and in a row, each at its own key', () => {
+    const notes = notesByPath({
+      type: MULTI_CARD,
+      bar_colour: 'red',
+      entities: ['sensor.a', { entity: 'sensor.b', colr: 'red', show_value: false }],
+    });
+    assert.deepEqual(notes.get('bar_colour'), [UNKNOWN]);
+    assert.deepEqual(notes.get('entities.1.colr'), [UNKNOWN]);
+    assert.deepEqual(notes.get('entities.1.show_value'), ['deprecated']);
+  });
+
+  test('a key no schema level reads, at any depth; an old shape the card converts is not one', () => {
+    const notes = notesByPath({
+      type: CARD,
+      entity: 'sensor.x',
+      watermark: { hight: 80, low: 10, high_color: 'red' },
+      bar_stack: { entities: [{ entity: 'sensor.y', colr: 'red' }] },
+    });
+    assert.deepEqual(notes.get('watermark.hight'), [UNKNOWN]);
+    assert.deepEqual(notes.get('bar_stack.entities.0.colr'), [UNKNOWN]);
+    assert.equal(notes.has('watermark.high_color'), false);
+  });
+
+  test('a value the schema refuses is noted at its key, on the card and in a Multi row', () => {
+    // A value outside an enum only warns: the card falls back to the default.
+    const template = notesByPath({ type: TEMPLATE, percent: '{{ 50 }}', bar_size: 'huge' });
+    assert.match(template.get('bar_size')?.[0] ?? '', /^warning: /);
+    const multi = notesByPath({ type: MULTI_CARD, entities: [{ entity: 'sensor.a', decimal: -1 }] });
+    assert.match(multi.get('entities.0.decimal')?.[0] ?? '', /^invalid: /);
   });
 });

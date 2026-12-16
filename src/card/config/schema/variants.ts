@@ -299,7 +299,7 @@ const YamlSchemaFactory = {
         // Mutually exclusive with trend_indicator (HAS_EFFECT.trendIndicator):
         // both occupy the same top corner - position picks which side.
         status_label: types.statusLabel(),
-        // Deprecated: _migrateTextShadow turns it into text_effect.
+        // Deprecated: migrateTextShadow turns it into text_effect.
         text_shadow: types.optionalBooleanWithDefault(false),
         text_effect: types.enumsWithDefault(TEXT_EFFECTS, 'none'),
 

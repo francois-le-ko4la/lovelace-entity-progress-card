@@ -6,12 +6,8 @@
 import { is } from '../../utils/common-checks.js';
 import { type LovelaceConfig } from '../../utils/types.js';
 import { BaseConfigHelper } from '../../card/config/config-helpers.js';
-import {
-  THEME_ALIASES,
-  ACTION_FIELDS,
-  OPTIONS_WITHOUT_EFFECT,
-  translateOrientation,
-} from '../../card/config/schema.js';
+import { ACTION_FIELDS, OPTIONS_WITHOUT_EFFECT, translateOrientation } from '../../card/config/schema.js';
+import { rewriteForEditor } from '../../card/config/deprecations.js';
 
 const isInert = (config: LovelaceConfig, { key, hasEffect }: (typeof OPTIONS_WITHOUT_EFFECT)[number]) =>
   !is.nullish(config[key]) && !hasEffect(config);
@@ -115,14 +111,8 @@ const withContextEntity = (config: LovelaceConfig, inherited: unknown): Lovelace
 
 // The active helper's own migrations, so a Multi row migrates what its button
 // flags. navigate_to/show_more_info are dropped: inert since v1.2.0.
-const migrateDeprecatedConfig = (config: LovelaceConfig, configHelper: BaseConfigHelper): LovelaceConfig => {
-  let migrated = (configHelper.constructor as typeof BaseConfigHelper)._customizeConfig(config);
-  const themeAlias = THEME_ALIASES[migrated.theme];
-  if (themeAlias) migrated = { ...migrated, theme: themeAlias };
-  if (migrated.navigate_to !== undefined) migrated = { ...migrated, navigate_to: undefined };
-  if (migrated.show_more_info !== undefined) migrated = { ...migrated, show_more_info: undefined };
-  return migrated;
-};
+const migrateDeprecatedConfig = (config: LovelaceConfig, configHelper: BaseConfigHelper): LovelaceConfig =>
+  rewriteForEditor((configHelper.constructor as typeof BaseConfigHelper)._customizeConfig(config));
 
 export {
   ISOLATED_KEYS,

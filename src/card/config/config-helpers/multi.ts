@@ -3,6 +3,7 @@ import { YamlSchemaFactory, ROW_IDENTITY_FIELDS } from '../schema.js';
 import { type LovelaceConfig } from '../../../utils/types.js';
 import { BaseConfigHelper, type Schema } from './base.js';
 import { CardConfigHelper } from './card.js';
+import { type DeprecationScope } from '../deprecations.js';
 
 /**
  * Config helper for both Multi aggregators. No defaults of its own: an
@@ -14,12 +15,15 @@ import { CardConfigHelper } from './card.js';
  * @extends BaseConfigHelper
  */
 class MultiConfigHelper extends BaseConfigHelper {
+  static _deprecationScope: DeprecationScope = 'multi';
+  // What one of its entities may carry, for the audit's unknown options.
+  static _rowSchema: {
+    unknownKeys: (data: Record<string, unknown>) => string[];
+    parse: (data: Record<string, unknown>) => { errors: unknown[] };
+  } = YamlSchemaFactory.multiRow;
+
   static _customizeConfig(config: LovelaceConfig): LovelaceConfig {
-    return CardConfigHelper._customizeConfig(
-      MultiConfigHelper._migrateShowValue(
-        MultiConfigHelper._migrateValuePosition(MultiConfigHelper._migrateSharedRowIdentity(config)),
-      ),
-    );
+    return MultiConfigHelper._migrateLegacyOptions(MultiConfigHelper._migrateSharedRowIdentity(config));
   }
 
   // A name or an icon at the shared level is what an earlier build produced by
@@ -86,6 +90,7 @@ class MultiCardConfigHelper extends MultiConfigHelper {
  */
 class MultiFeatureConfigHelper extends MultiConfigHelper {
   _yamlSchema = YamlSchemaFactory.multiFeature;
+  static _rowSchema = YamlSchemaFactory.multiFeatureRow;
 }
 
 export { MultiRowConfigHelper, MultiFeatureRowConfigHelper, MultiCardConfigHelper, MultiFeatureConfigHelper };

@@ -6,6 +6,7 @@ import { HABase } from '../core/base.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { ProgressMath } from '../view/progress-math.js';
+import { BadgeTemplateConfigHelper, TemplateConfigHelper } from '../config/config-helpers.js';
 import { CARD_LAYOUT_METHODS } from './layout-methods.js';
 
 /**
@@ -183,6 +184,7 @@ class EntityProgressTemplateBase extends HABase {
  */
 class EntityProgressTemplateCard extends EntityProgressTemplateBase {
   static _baseClass: string = META.types.template.typeName;
+  static configHelper = TemplateConfigHelper;
 
   static get _loggedMethods() {
     return [...super._loggedMethods, ...CARD_LAYOUT_METHODS];
@@ -196,6 +198,7 @@ class EntityProgressTemplateCard extends EntityProgressTemplateBase {
  */
 class EntityProgressTemplateBadge extends EntityProgressTemplateBase {
   static _baseClass: string = META.types.badgeTemplate.typeName;
+  static configHelper = BadgeTemplateConfigHelper;
   // A badge has no icon/name/secondary row - back to the bare stub.
   static _stubExtras: Record<string, unknown> = {};
   static _structureType = 'badge';

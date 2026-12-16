@@ -2,6 +2,7 @@ import { META, suffixedName, HA_CONTEXT } from '../../utils/parameters.js';
 import { FeatureView, type ViewBase } from '../view/base.js';
 import { DOMHelper } from '../dom/dom-helpers.js';
 import { HACore } from '../core/core.js';
+import { FeatureConfigHelper } from '../config/config-helpers.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 
@@ -15,6 +16,7 @@ class EntityProgressFeatures extends HACore {
   // Always a FeatureView: narrows HACore's ViewCore.
   _cardView: ViewBase = new FeatureView();
   static _baseClass: string = META.types.feature.typeName;
+  static configHelper = FeatureConfigHelper;
   static _cardElement = 'div';
 
   // ─── STATIC ───────────────────────────────────────────────────────────────

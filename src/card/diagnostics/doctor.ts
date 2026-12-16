@@ -84,9 +84,10 @@ const cleanupOfCard = (card: HTMLElement): Cleanup => {
 };
 
 const configStateOf = (view: InspectedView, cleanup: Cleanup): string => {
-  if (view.hasValidatedConfig === false) return '❌ invalid';
+  if (view.hasValidatedConfig === false || cleanup?.invalid.some(({ isError }) => isError)) return '❌ invalid';
   if (cleanup?.deprecated.length) return '⚠️ deprecated';
-  if (cleanup && (cleanup.inert.length > 0 || cleanup.rows.some((keys) => keys.length > 0))) return '🧹 no effect';
+  const leftovers = cleanup ? [cleanup.inert, cleanup.unknown, ...cleanup.rows] : [];
+  if (leftovers.some((keys) => keys.length > 0)) return '🧹 no effect';
   if (cleanup?.newLook) return '🎨 new look';
   return '✅ ok';
 };
@@ -157,10 +158,11 @@ const FENCE = '```';
 
 // Ready to paste into a GitHub issue: the environment dump() prints, then the
 // card's YAML with its deprecated options and options without effect marked.
-const issueReportFor = (config: LovelaceConfig, drawn: string): string =>
-  [
+const issueReportFor = (config: LovelaceConfig, drawn: string): string => {
+  const toMigrate = cleanupOf(config).deprecated.length > 0;
+  return [
     `${FENCE}text`,
-    environmentReport(),
+    environmentReport([`migrate config : ${toMigrate ? 'yes (editor: Migrate config)' : 'no'}`]),
     FENCE,
     '',
     `${FENCE}yaml`,
@@ -169,6 +171,7 @@ const issueReportFor = (config: LovelaceConfig, drawn: string): string =>
     FENCE,
     '',
   ].join('\n');
+};
 
 const cardAt = (target: unknown): InspectedCard | null => {
   const card = is.number(target) ? (collect(document, [])[target] ?? null) : hostCardOf(target);

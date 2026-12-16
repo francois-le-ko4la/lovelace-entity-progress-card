@@ -276,6 +276,7 @@ class EntityProgressMultiBase extends HACore {
 
 class EntityProgressMultiCard extends EntityProgressMultiBase {
   static _baseClass: string = META.types.multiCard.typeName;
+  static configHelper = MultiCardConfigHelper;
   _configHelper = new MultiCardConfigHelper();
 
   // Snap to the Sections grid: one grid item, `_rows` tall. TODO(live): tune
@@ -321,6 +322,7 @@ class EntityProgressMultiCard extends EntityProgressMultiBase {
 // needs the base's defaults (bare render, fixed compact per-child height).
 class EntityProgressMultiFeature extends EntityProgressMultiBase {
   static _baseClass: string = META.types.multiFeature.typeName;
+  static configHelper = MultiFeatureConfigHelper;
   // A few px of icon can't carry a circular background - the schema drops the
   // option (YamlSchemaFactory.multiFeature), this drops the shape itself.
   static _forcedHide: string[] = ['shape'];

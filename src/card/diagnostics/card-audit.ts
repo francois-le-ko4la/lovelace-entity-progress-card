@@ -2,21 +2,52 @@
 // shouldn't need - read from Home Assistant's own configs, unopened views too.
 
 import { is } from '../../utils/common-checks.js';
-import { HA_CONTEXT } from '../../utils/parameters.js';
-import { currentHass, type HomeAssistant } from '../../utils/hass-provider.js';
+import { HA_CONTEXT, SEV } from '../../utils/parameters.js';
+import { currentHass, HassProviderSingleton, type HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { deprecatedOptionsOf } from '../config/config-helpers.js';
+import type { DeprecationScope } from '../config/deprecations.js';
 import { OPTIONS_WITHOUT_EFFECT } from '../config/schema.js';
 
 type Node = Record<string, unknown>;
 type Finding = { where: string; notes: string[] };
 type Dashboard = { title: string; urlPath: string | null };
 // rows: each Multi row's options without effect, by row index.
-type Cleanup = { deprecated: string[]; inert: string[]; rows: string[][]; newLook: boolean };
+// unknown: dotted paths of keys the card's schema does not have. invalid: what
+// the schema refuses, at the deepest key the YAML holds.
+type Invalid = { path: string; note: string; isError: boolean };
+type Cleanup = {
+  deprecated: string[];
+  inert: string[];
+  rows: string[][];
+  unknown: string[];
+  invalid: Invalid[];
+  newLook: boolean;
+};
+type ParseError = { path: unknown; errorCode: string | null; severity: string | null };
+type CardSchema = { unknownKeys: (data: Node) => string[]; parse: (data: Node) => { errors: ParseError[] } };
+type HelperClass = {
+  new (): { _yamlSchema: CardSchema | null };
+  _deprecationScope: DeprecationScope;
+  _rowSchema?: CardSchema;
+  _customizeConfig: (config: LovelaceConfig) => LovelaceConfig;
+  _applyDefaults: (config: LovelaceConfig) => LovelaceConfig;
+};
 
 const OURS = 'custom:entity-progress-';
 const MULTI = 'custom:entity-progress-multi-';
 const SEPARATOR = ' › ';
+// Home Assistant's own card keys, card-mod's and UIX's.
+const HOST_KEYS = new Set([
+  'type',
+  'grid_options',
+  'layout_options',
+  'view_layout',
+  'visibility',
+  'disabled',
+  'card_mod',
+  'uix',
+]);
 const NEW_LOOK_NOTE = 'rows show icon, name and value since 1.6.3 - hide: [icon, name, secondary_info] keeps bare bars';
 
 const inertOptionsOf = (config: Node): string[] =>
@@ -27,20 +58,98 @@ const inertOptionsOf = (config: Node): string[] =>
 const rowsOf = (multi: Node): Node[] =>
   (is.array(multi.entities) ? multi.entities : []).map((row) => (is.plainObject(row) ? row : { entity: row }));
 
+// A type registered by another bundle (an older release) has no helper: every
+// deprecation applies and no key is called unknown.
+const helperOfType = (type: unknown): HelperClass | undefined => {
+  const element = is.string(type) ? globalThis.customElements?.get(type.replace(/^custom:/, '')) : undefined;
+  return (element as { configHelper?: HelperClass } | undefined)?.configHelper;
+};
+
+// The longest leading part of a path the YAML holds: a migrated shape (a
+// max_value string turned object) has keys the user never wrote.
+const presentPathOf = (card: Node, segments: string[]): string[] => {
+  let level: unknown = card;
+  let depth = 0;
+  for (const segment of segments) {
+    if (!is.plainObject(level) && !is.array(level)) break;
+    const next: unknown = (level as Record<string, unknown>)[segment];
+    if (next === undefined) break;
+    level = next;
+    depth += 1;
+  }
+  return segments.slice(0, depth);
+};
+
+const describeErrors = (card: Node, errors: ParseError[], prefix: string[]): Invalid[] => {
+  const provider = HassProviderSingleton.getInstance();
+  return errors.map(({ path, errorCode, severity }) => {
+    const segments = [...prefix, ...(is.array(path) ? path.map(String) : [])];
+    const present = presentPathOf(card, segments);
+    const message = provider.getMessage(errorCode);
+    const isError = severity !== SEV.warning;
+    const where = present.length === segments.length ? '' : `${segments.join('.')} · `;
+    return { path: present.join('.'), note: `${isError ? 'invalid' : 'warning'}: ${where}${message}`, isError };
+  });
+};
+
+// The card's own pipeline minus its console notices: migrations, defaults,
+// then every error the schema finds. A Multi leaves its rows' values to each
+// row's own schema, as its row cards do.
+const invalidOf = (card: Node, migrated: LovelaceConfig, helper: HelperClass, schema: CardSchema): Invalid[] => {
+  const rowSchema = helper._rowSchema;
+  const rows = rowSchema && is.array(migrated.entities) ? migrated.entities : [];
+  return [
+    ...describeErrors(card, schema.parse(helper._applyDefaults(migrated)).errors, []),
+    ...rows.flatMap((row, index) =>
+      rowSchema && is.plainObject(row)
+        ? describeErrors(card, rowSchema.parse(row).errors, ['entities', `${index}`])
+        : [],
+    ),
+  ];
+};
+
+// Walked on the migrated config, so an old shape the card still converts is
+// not called unknown; only keys the user wrote are reported. A deprecated key
+// is skipped itself, not what sits under it.
+const unknownOf = (card: Node, migrated: Node, helper: HelperClass, schema: CardSchema, deprecated: string[]) => {
+  const isTheirs = (path: string) => {
+    const segments = path.split('.');
+    const [head] = segments;
+    const isWritten = presentPathOf(card, segments).length === segments.length;
+    return isWritten && !HOST_KEYS.has(head) && !(segments.length === 1 && deprecated.includes(head));
+  };
+  const rowSchema = helper._rowSchema;
+  const rows = rowSchema && is.array(migrated.entities) ? migrated.entities : [];
+  return [
+    ...schema.unknownKeys(migrated),
+    ...rows.flatMap((row, index) =>
+      rowSchema && is.plainObject(row) ? rowSchema.unknownKeys(row).map((key) => `entities.${index}.${key}`) : [],
+    ),
+  ].filter(isTheirs);
+};
+
 const cleanupOf = (card: Node): Cleanup => {
   const isMulti = is.string(card.type) && card.type.startsWith(MULTI);
   const rows = isMulti ? rowsOf(card) : [];
+  const helper = helperOfType(card.type);
+  const schema = helper ? new helper()._yamlSchema : null;
+  const deprecated = deprecatedOptionsOf(card as LovelaceConfig, helper?._deprecationScope ?? 'multi');
+  const migrated = helper && schema ? helper._customizeConfig(card as LovelaceConfig) : null;
   return {
-    deprecated: deprecatedOptionsOf(card as LovelaceConfig),
+    deprecated,
     // A Multi's shared level is a partial config: each row is judged whole.
     inert: isMulti ? [] : inertOptionsOf(card),
     rows: rows.map((row) => inertOptionsOf({ ...card, ...row })),
+    unknown: helper && schema && migrated ? unknownOf(card, migrated, helper, schema, deprecated) : [],
+    invalid: helper && schema && migrated ? invalidOf(card, migrated, helper, schema) : [],
     newLook: isMulti && [card, ...rows].every((level) => level.hide === undefined && level.show_value === undefined),
   };
 };
 
-const notesOf = ({ deprecated, inert, rows, newLook }: Cleanup): string[] => [
+const notesOf = ({ deprecated, inert, rows, unknown, invalid, newLook }: Cleanup): string[] => [
+  ...invalid.map(({ path, note }) => (path ? `${path}: ${note}` : note)),
   ...(deprecated.length > 0 ? [`deprecated: ${deprecated.join(', ')}`] : []),
+  ...(unknown.length > 0 ? [`unknown option: ${unknown.join(', ')}`] : []),
   ...(inert.length > 0 ? [`no effect: ${inert.join(', ')}`] : []),
   ...rows.flatMap((keys, index) => (keys.length > 0 ? [`row ${index + 1}, no effect: ${keys.join(', ')}`] : [])),
   ...(newLook ? [NEW_LOOK_NOTE] : []),
@@ -51,7 +160,7 @@ const isSetOn = (level: unknown, key: string): boolean => is.plainObject(level) 
 // Each note at the key it is about, as a dotted path into the card's YAML: a
 // row's own key when the row sets it, the shared one otherwise; '' is the card.
 const notesByPath = (card: Node): Map<string, string[]> => {
-  const { deprecated, inert, rows, newLook } = cleanupOf(card);
+  const { deprecated, inert, rows, unknown, invalid, newLook } = cleanupOf(card);
   const notes = new Map<string, string[]>();
   const add = (path: string, note: string) => notes.set(path, [...(notes.get(path) ?? []), note]);
   const entities = is.array(card.entities) ? card.entities : [];
@@ -61,6 +170,8 @@ const notesByPath = (card: Node): Map<string, string[]> => {
     if (paths.length === 0) add('', `deprecated: ${key}`);
     for (const path of paths) add(path, 'deprecated');
   }
+  for (const { path, note } of invalid) add(path, note);
+  for (const path of unknown) add(path, 'unknown option');
   for (const key of inert) add(key, 'no effect');
   const inherited = new Map<string, number[]>();
   rows.forEach((keys, index) => {

@@ -40,6 +40,28 @@ function getSchemaOptions(validator: Validator<unknown>): readonly unknown[] | u
   return (validator as { allowedValues?: readonly unknown[] }).allowedValues;
 }
 
+// What a validator says of a value's own keys: an object's fields, the object
+// branch of a union, an array's items. A custom validator says nothing.
+type Shape = { _schema?: Record<string, Shape>; _optionsSchema?: Record<string, Shape>; _item?: Shape };
+
+function unknownKeysOfValue(field: Shape, value: unknown, path: string[]): string[] {
+  const children = field._optionsSchema ?? field._schema;
+  if (children && is.plainObject(value)) return unknownKeysIn(children, value, path);
+  const item = field._item;
+  if (item && is.array(value))
+    return value.flatMap((entry, index) => unknownKeysOfValue(item, entry, [...path, `${index}`]));
+  return [];
+}
+
+function unknownKeysIn(schema: Record<string, Shape>, data: Record<string, unknown>, path: string[]): string[] {
+  // A migration clears an old key to undefined rather than deleting it.
+  return Object.entries(data).flatMap(([key, value]) => {
+    if (value === undefined) return [];
+    const field = schema[key];
+    return field ? unknownKeysOfValue(field, value, [...path, key]) : [[...path, key].join('.')];
+  });
+}
+
 // Options carried by a struct beyond its field set. A derived schema
 // (delete/extend/reorder) inherits them: dropping them would silently
 // re-enable a rule the source variant opted out of.
@@ -314,6 +336,11 @@ function struct<T>(
     fields: () => {
       return Object.keys(requireObjectSchema('get fields from'));
     },
+
+    // Dotted paths of the keys no validator reads, at any depth the schema
+    // describes: the parse ignores them without a word.
+    unknownKeys: (data: Record<string, unknown>): string[] =>
+      unknownKeysIn(requireObjectSchema('walk') as Record<string, Shape>, data, []),
 
     fieldDefault: (name: string) => {
       return getSchemaDefault(requireObjectSchema('get a field default from')[name]);
