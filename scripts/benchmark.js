@@ -1,0 +1,753 @@
+'use strict';
+
+// Measures what bundles cost, before and while they run, and keeps every run.
+//
+//   load     size of the bundle, its editor file and translation files (as the
+//            release ships them), parse/compile time, bytecode;
+//   runtime  `set hass` per Card, Template and Badge, a running timer's tick,
+//            a 50-element view updated then mounted, heap per element and
+//            what a mount/unmount leaves, render_template subscriptions sent
+//            for options holding plain text. Happy-dom, one Node.js process
+//            per bundle;
+//   browser  the same in headless Chromium (Playwright, installed apart: see
+//            the report's protocol), one page per bundle.
+//
+//   node scripts/benchmark.js [options] bundle...
+//
+// A bundle is a release tag (downloaded with gh: 1.6.4), a file
+// (dist/entity-progress-card.js), or label=file (1.6.5-rc6=dist/...js) - a
+// label shaped as a version names the version the run is recorded under.
+//
+// Options:
+//   --rounds N        runtime runs per bundle, alternated (a, b, a, b...)
+//   --iterations N    hass updates per scenario and round (default 200)
+//   --only list       comma-separated: load, runtime (every happy-dom group),
+//                     browser, or groups (update, tick, dashboard, mount,
+//                     memory, subscriptions). Default: everything. A run
+//                     limited this way adds its scenarios to the history; the
+//                     report takes each scenario from its latest run.
+//   --reference V     the bundle every other is set against (default: first)
+//   --note "text"     what the script cannot see (what else runs on the host)
+//   --metrics dir     appends the run to dir/<version>.json, one per version
+//   --report file.md  writes the report from every run in --metrics
+//   --update bundle   one new version into the history: 3 rounds, the last
+//                     run's note, docs/metrics, docs/performance.md
+//
+// Every published release once, then each new one alone:
+//   node scripts/benchmark.js --rounds 3 --metrics docs/metrics \
+//     --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3
+//   node scripts/benchmark.js --update 1.6.5
+// Regenerate the report alone: node scripts/benchmark.js --metrics docs/metrics
+//   --report docs/performance.md
+//
+// Only ratios carry over, never the absolute figures, and only between runs of
+// one machine: a new machine means measuring every version again.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const esbuild = require('esbuild');
+const { spawnSync, execFileSync } = require('child_process');
+
+const { measureLoad, SPLITS, versionKey } = require('./lib/bench-load.js');
+
+const ROOT = path.resolve(__dirname, '..');
+// Inside the project, not a temp dir: happy-dom stays external, and Node
+// resolves it from the bundle's own location.
+const OUT_DIR = path.join(ROOT, 'test-dist');
+const RELEASES = path.join(OUT_DIR, 'releases');
+const VERSION_SHAPE = /^\d+\.\d+\.\d+(?:-rc\d+)?$/;
+// What every version is set against in the trend.
+const REFERENCE = '1.6.4';
+const UPDATE_DEFAULTS = { rounds: 3, metrics: 'docs/metrics', report: 'docs/performance.md' };
+// What makes two runs' figures comparable.
+const MACHINE_KEYS = ['device', 'cpu', 'memory', 'node', 'happyDom'];
+const HAPPY_GROUPS = ['update', 'tick', 'dashboard', 'mount', 'memory', 'subscriptions'];
+// Ticks and subscriptions say nothing more in a browser.
+const BROWSER_GROUPS = ['update', 'dashboard', 'mount', 'memory'];
+const BROWSER_PREFIX = 'chromium · ';
+const PLAYWRIGHT_DIR = process.env.EPB_PLAYWRIGHT_DIR ?? path.join(os.tmpdir(), 'epb-playwright');
+const PLAYWRIGHT_INSTALL =
+  `mkdir -p ${PLAYWRIGHT_DIR} && cd ${PLAYWRIGHT_DIR} && npm init -y && npm i playwright` +
+  ' && npx playwright install --with-deps chromium';
+// Precise memory and gc for the memory scenarios.
+const CHROMIUM_ARGS = ['--js-flags=--expose-gc', '--enable-precise-memory-info'];
+// Absolute in the trend: a ratio of figures near zero means nothing.
+const ABSOLUTE_UNITS = new Set(['KB/cycle']);
+
+// ---------- input ----------
+
+function parseArgs(argv) {
+  const options = {
+    rounds: 1,
+    iterations: 200,
+    only: null,
+    reference: null,
+    note: null,
+    metrics: null,
+    report: null,
+    update: false,
+    bundles: [],
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--rounds') options.rounds = Math.max(1, Number(argv[++i]));
+    else if (arg === '--iterations') options.iterations = Math.max(10, Number(argv[++i]));
+    else if (arg === '--only') options.only = argv[++i];
+    else if (arg === '--reference') options.reference = argv[++i];
+    else if (arg === '--note') options.note = argv[++i];
+    else if (arg === '--metrics') options.metrics = argv[++i];
+    else if (arg === '--report') options.report = argv[++i];
+    else if (arg === '--update') {
+      options.update = true;
+      i++;
+      const match = argv[i].match(/^([^=]+)=(.+)$/);
+      options.bundles.push(match ? { label: match[1], file: match[2] } : { label: null, file: argv[i] });
+    } else {
+      const match = arg.match(/^([^=]+)=(.+)$/);
+      options.bundles.push(match ? { label: match[1], file: match[2] } : { label: null, file: arg });
+    }
+  }
+  return options;
+}
+
+// What --only asks for: load, the happy-dom groups, the browser.
+function selection(only) {
+  if (!only) return { load: true, groups: HAPPY_GROUPS, browser: true };
+  const items = only.split(',').map((item) => item.trim());
+  const unknown = items.filter((item) => !['load', 'runtime', 'browser', ...HAPPY_GROUPS].includes(item));
+  if (unknown.length) throw new Error(`--only: unknown ${unknown.join(', ')}`);
+  const groups = items.includes('runtime') ? HAPPY_GROUPS : HAPPY_GROUPS.filter((g) => items.includes(g));
+  return { load: items.includes('load'), groups, browser: items.includes('browser') };
+}
+
+// A bare release tag: its assets, all of them, fetched once.
+function download(tag) {
+  const dir = path.join(RELEASES, tag);
+  const file = path.join(dir, 'entity-progress-card.js');
+  if (!fs.existsSync(file)) {
+    fs.mkdirSync(dir, { recursive: true });
+    console.log(`downloading release ${tag}…`);
+    execFileSync('gh', ['release', 'download', tag, '-p', 'entity-progress-card*', '-D', dir, '--clobber'], {
+      cwd: ROOT,
+      stdio: 'inherit',
+    });
+  }
+  return file;
+}
+
+function describe(bundle) {
+  const isTag = !fs.existsSync(bundle.file) && VERSION_SHAPE.test(bundle.file);
+  const file = isTag ? download(bundle.file) : bundle.file;
+  if (!fs.existsSync(file)) throw new Error(`No such file: ${file}`);
+  const text = fs.readFileSync(file, 'utf8');
+  const embedded = text.match(/["'`](\d+\.\d+\.\d+(?:-rc\d+)?)["'`]/)?.[1] ?? 'unknown';
+  const label = bundle.label ?? (isTag ? bundle.file : embedded);
+  return {
+    label,
+    file,
+    // The label wins: a build made before its VERSION bump still reads the
+    // previous version.
+    version: VERSION_SHAPE.test(label) ? label : embedded,
+    build: text.includes('entity-progress-card-dev') ? 'dev' : 'prod',
+    sha256: crypto.createHash('sha256').update(text).digest('hex').slice(0, 12),
+  };
+}
+
+// ---------- measure ----------
+
+// The stubs import the happy-dom setup, which has no business in a page.
+const withoutDomSetup = {
+  name: 'without-dom-setup',
+  setup(build) {
+    build.onResolve({ filter: /dom-setup\.js$/ }, () => ({ path: 'dom-setup', namespace: 'empty' }));
+    build.onLoad({ filter: /.*/, namespace: 'empty' }, () => ({ contents: '' }));
+  },
+};
+
+async function buildHarness() {
+  const lib = path.join(__dirname, 'lib');
+  const node = path.join(OUT_DIR, 'bench-runtime.mjs');
+  const browser = path.join(OUT_DIR, 'bench-browser.js');
+  const common = { bundle: true, logLevel: 'error' };
+  esbuild.buildSync({
+    ...common,
+    entryPoints: [path.join(lib, 'bench-runtime.mjs')],
+    platform: 'node',
+    format: 'esm',
+    outfile: node,
+    packages: 'external',
+  });
+  await esbuild.build({
+    ...common,
+    entryPoints: [path.join(lib, 'bench-browser.mjs')],
+    platform: 'browser',
+    format: 'iife',
+    outfile: browser,
+    plugins: [withoutDomSetup],
+  });
+  return { node, browser };
+}
+
+function measureRuntime(harness, bundle, iterations, groups) {
+  const out = path.join(OUT_DIR, 'bench-runtime.json');
+  const result = spawnSync(process.execPath, ['--expose-gc', harness.node], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      EPB_BENCH_BUNDLE: path.resolve(bundle.file),
+      EPB_BENCH_OUT: out,
+      EPB_BENCH_ITERATIONS: String(iterations),
+      EPB_BENCH_GROUPS: groups.join(','),
+    },
+  });
+  if (result.status !== 0) throw new Error(`${bundle.file}: ${result.stderr || `exit ${result.status}`}`);
+  return JSON.parse(fs.readFileSync(out, 'utf8'));
+}
+
+// Playwright stays out of package.json: about 150 MB nobody else needs.
+function loadPlaywright() {
+  try {
+    return require(require.resolve('playwright', { paths: [PLAYWRIGHT_DIR] }));
+  } catch {
+    return null;
+  }
+}
+
+// A blank page per bundle: its own custom element registry.
+async function measureBrowser(browser, harness, bundle, iterations) {
+  const page = await browser.newPage();
+  try {
+    await page.setContent('<!doctype html><html><body></body></html>');
+    await page.addScriptTag({ path: path.resolve(bundle.file) });
+    await page.addScriptTag({ path: harness.browser });
+    const output = await page.evaluate((options) => window.epbBench(options), { iterations, groups: BROWSER_GROUPS });
+    const prefix = (object) =>
+      Object.fromEntries(Object.entries(object).map(([key, value]) => [`${BROWSER_PREFIX}${key}`, value]));
+    return { ...output, results: prefix(output.results), unsupported: prefix(output.unsupported) };
+  } finally {
+    await page.close();
+  }
+}
+
+const read = (file) => {
+  try {
+    return fs.readFileSync(file, 'utf8').trim();
+  } catch {
+    return null;
+  }
+};
+
+const git = (...args) => {
+  try {
+    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return null;
+  }
+};
+
+// The machine the figures come from: they only hold for a comparable one.
+function environment(note, chromium) {
+  const cgroup = read('/proc/1/cgroup') ?? '';
+  const osRelease = read('/etc/os-release')?.match(/^PRETTY_NAME="?([^"\n]+)"?/m)?.[1];
+  const cpus = os.cpus();
+  return {
+    // The board model where the kernel exposes it; /proc/cpuinfo still has it
+    // inside a container.
+    device:
+      read('/proc/device-tree/model')?.replace(/\0/g, '') ??
+      read('/proc/cpuinfo')?.match(/^Model\s*:\s*(.+)$/m)?.[1] ??
+      null,
+    cpu: `${cpus[0]?.model ?? 'unknown'} × ${cpus.length}`,
+    memory: `${(os.totalmem() / 1024 ** 3).toFixed(1)} GB`,
+    system: `${osRelease ?? os.type()} · kernel ${os.release()} · ${os.arch()}`,
+    container: fs.existsSync('/.dockerenv') || /docker|containerd|kubepods|lxc/.test(cgroup),
+    loadAverage: os.loadavg().map((load) => Number(load.toFixed(2))),
+    node: process.version,
+    happyDom: JSON.parse(read(path.join(ROOT, 'node_modules/happy-dom/package.json')) ?? '{}').version ?? null,
+    chromium,
+    commit: git('rev-parse', '--short', 'HEAD'),
+    localChanges: Boolean(git('status', '--porcelain')),
+    note,
+  };
+}
+
+// The command as someone else would type it: a path inside the repository
+// relative to it, a note quoted.
+const commandLine = (argv) =>
+  [
+    'node scripts/benchmark.js',
+    ...argv.map((arg, i) => {
+      if (argv[i - 1] === '--note') return JSON.stringify(arg);
+      const [label, file] = arg.includes('=') ? arg.split('=') : [null, arg];
+      const relative = path.relative(ROOT, path.resolve(file));
+      const shown = fs.existsSync(file) && !relative.startsWith('..') ? relative : file;
+      return label ? `${label}=${shown}` : shown;
+    }),
+  ].join(' ');
+
+// Alternated, so a slower minute of the machine lands on every bundle alike.
+async function measureRounds(options, wanted, bundles, browser) {
+  if (!wanted.groups.length && !browser) return;
+  const harness = await buildHarness();
+  for (const bundle of bundles) bundle.rounds = [];
+  for (let round = 0; round < options.rounds; round++) {
+    for (const bundle of bundles) {
+      console.log(`runtime: round ${round + 1}/${options.rounds} · ${bundle.label}…`);
+      const parts = [];
+      if (wanted.groups.length) parts.push(measureRuntime(harness, bundle, options.iterations, wanted.groups));
+      if (browser) parts.push(await measureBrowser(browser, harness, bundle, options.iterations));
+      bundle.rounds.push({
+        ...parts[0],
+        results: Object.assign({}, ...parts.map((part) => part.results)),
+        unsupported: Object.assign({}, ...parts.map((part) => part.unsupported)),
+      });
+    }
+  }
+}
+
+async function run(options, argv) {
+  const wanted = selection(options.only);
+  const bundles = options.bundles.map(describe);
+  const reference = options.reference ?? (options.update ? REFERENCE : bundles[0].label);
+  if (!options.update && !bundles.some((bundle) => bundle.label === reference)) {
+    throw new Error(`no bundle labelled ${reference}`);
+  }
+  const id = new Date().toISOString();
+
+  if (wanted.load) {
+    console.log('load: size, compile…');
+    measureLoad(bundles).forEach((load, index) => {
+      bundles[index].load = load;
+    });
+  }
+  let browser = null;
+  if (wanted.browser) {
+    const playwright = loadPlaywright();
+    if (playwright) browser = await playwright.chromium.launch({ args: CHROMIUM_ARGS });
+    else console.warn(`browser: Playwright not found in ${PLAYWRIGHT_DIR}, skipped. Install: ${PLAYWRIGHT_INSTALL}`);
+  }
+  const chromium = browser ? browser.version() : null;
+  try {
+    await measureRounds(options, wanted, bundles, browser);
+  } finally {
+    // A browser left open keeps the process alive.
+    if (browser) await browser.close().catch(() => {});
+  }
+  const env = environment(options.note, chromium);
+  const measured = [...(wanted.load ? ['load'] : []), ...wanted.groups, ...(browser ? ['browser'] : [])];
+  const command = commandLine(argv);
+  return bundles.map((bundle, order) => ({
+    run: id,
+    order,
+    reference,
+    command,
+    environment: env,
+    bundle: { label: bundle.label, build: bundle.build, sha256: bundle.sha256 },
+    measured,
+    load: bundle.load ?? null,
+    runtime: bundle.rounds
+      ? {
+          harness: bundle.rounds[0].harness,
+          cards: bundle.rounds[0].cards,
+          registry: bundle.rounds[0].registry,
+          iterations: bundle.rounds[0].iterations,
+          unsupported: bundle.rounds[0].unsupported,
+          rounds: bundle.rounds.map((round) => round.results),
+        }
+      : null,
+    version: bundle.version,
+  }));
+}
+
+// ---------- store ----------
+
+function record(dir, entries) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const { version, ...entry } of entries) {
+    const file = path.join(dir, `${version}.json`);
+    const history = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { version, runs: [] };
+    history.runs.push(entry);
+    fs.writeFileSync(file, `${JSON.stringify(history, null, 2)}\n`);
+  }
+}
+
+function loadHistory(dir) {
+  if (!dir || !fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .flatMap((name) => {
+      const { version, runs } = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      return runs.map((entry) => ({ ...entry, version }));
+    });
+}
+
+// ---------- figures ----------
+
+const median = (values) => {
+  const sorted = values.filter((v) => v !== undefined).sort((a, b) => a - b);
+  return sorted.length ? sorted[Math.floor(sorted.length / 2)] : undefined;
+};
+
+// Per scenario, the median of the rounds.
+const runtimeOf = (entry) => {
+  const figures = {};
+  for (const round of entry.runtime?.rounds ?? []) {
+    for (const [scenario, cell] of Object.entries(round))
+      (figures[scenario] ??= { unit: cell.unit, all: [] }).all.push(cell);
+  }
+  return Object.fromEntries(
+    Object.entries(figures).map(([scenario, { unit, all }]) => [
+      scenario,
+      { unit, value: median(all.map((c) => c.value)), p90: median(all.map((c) => c.p90)) },
+    ]),
+  );
+};
+
+const byVersion = (a, b) => {
+  const [x, y] = [versionKey(a.version) ?? [0], versionKey(b.version) ?? [0]];
+  for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return 0;
+};
+
+const kb = (bytes) => (bytes === null || bytes === undefined ? 'n/a' : `${(bytes / 1024).toFixed(1)} KB`);
+const pct = (value, ref) =>
+  value === undefined || ref === undefined || ref === 0 ? 'n/a' : `${Math.round((value / ref) * 100)}`;
+const delta = (value, ref) =>
+  value === undefined || ref === undefined || ref === 0 ? '' : `${(((value - ref) / ref) * 100).toFixed(0)}%`;
+
+function format(cell) {
+  if (cell?.value === undefined) return 'n/a';
+  if (cell.unit === 'count') return String(cell.value);
+  const digits = cell.unit.startsWith('ms') ? 2 : 1;
+  return `${cell.value.toFixed(digits)} ${cell.unit.split('/')[0]}`;
+}
+
+// ---------- console ----------
+
+function printRun(entries) {
+  const labels = entries.map((e) => e.bundle.label);
+  const width = Math.max(14, ...labels.map((label) => label.length + 2));
+  const rows = [];
+  if (entries[0].load) {
+    const load = (pick) => entries.map((e) => pick(e.load));
+    rows.push(
+      ['main bundle', load((l) => kb(l.main.raw))],
+      ['main bundle, gzip', load((l) => kb(l.main.gzip))],
+      ['editor file', load((l) => (l.editor ? kb(l.editor.raw) : 'in bundle'))],
+      ['translation files', load((l) => (l.translations ? kb(l.translations.raw) : 'in bundle'))],
+      ['compile lazy (Q1)', load((l) => `${l.compileLazy.q1Mean.toFixed(1)} ms`)],
+      ['compile eager (Q1)', load((l) => `${l.compileEager.q1Mean.toFixed(1)} ms`)],
+      ['bytecode eager', load((l) => kb(l.compileEager.bytecode))],
+    );
+  }
+  if (entries[0].runtime) {
+    const figures = entries.map(runtimeOf);
+    for (const scenario of [...new Set(figures.flatMap(Object.keys))]) {
+      rows.push([scenario, figures.map((f) => format(f[scenario]))]);
+    }
+  }
+  const labelWidth = Math.max(...rows.map(([label]) => label.length)) + 2;
+  console.log(`\n  ${''.padEnd(labelWidth)}${labels.map((l) => l.padStart(width)).join('')}`);
+  for (const [label, cells] of rows) {
+    console.log(`  ${label.padEnd(labelWidth)}${cells.map((c) => c.padStart(width)).join('')}`);
+  }
+  console.log('');
+}
+
+// ---------- report ----------
+
+function writeReport(file, history, metricsDir) {
+  if (history.length === 0) throw new Error(`no run recorded in ${metricsDir}`);
+  const byRun = (a, b) => a.run.localeCompare(b.run);
+  // The newest version's latest run, not the latest run: an --update of an
+  // older version must not take its place.
+  const newestEntry = [...history].sort((a, b) => byVersion(a, b) || byRun(a, b)).at(-1);
+  const { reference } = newestEntry;
+  const harness = [...history].sort(byRun).findLast((e) => e.runtime)?.runtime.harness;
+  const eligible = history.filter((e) => e.reference === reference).sort(byRun);
+  const versions = [...new Set(eligible.map((e) => e.version))].sort((a, b) =>
+    byVersion({ version: a }, { version: b }),
+  );
+  const newest = versions.at(-1);
+  const entriesOf = (version) => eligible.filter((e) => e.version === version);
+
+  const memo = new Map();
+  const figuresOf = (entry) => {
+    if (!memo.has(entry)) memo.set(entry, runtimeOf(entry));
+    return memo.get(entry);
+  };
+  // Each scenario from the latest run that measured it: a run limited with
+  // --only adds scenarios without measuring the others again.
+  const sourceOf = (version, scenario) =>
+    entriesOf(version)
+      .filter((e) => e.runtime?.harness === harness && figuresOf(e)[scenario])
+      .at(-1) ?? null;
+  const cellOf = (version, scenario) => {
+    const entry = sourceOf(version, scenario);
+    return entry ? { ...figuresOf(entry)[scenario], entry } : null;
+  };
+  // The reference measured in the same run, else in its latest run that has
+  // the scenario.
+  const refCellOf = (cell, scenario) => {
+    if (!cell) return null;
+    const same = history.find((e) => e.run === cell.entry.run && e.version === reference && figuresOf(e)[scenario]);
+    const entry = same ?? sourceOf(reference, scenario);
+    return entry ? figuresOf(entry)[scenario] : null;
+  };
+  const loadOf = (version) =>
+    entriesOf(version)
+      .filter((e) => e.load)
+      .at(-1)?.load ?? null;
+  const scenarios = [...new Set(eligible.filter((e) => e.runtime).flatMap((e) => Object.keys(figuresOf(e))))];
+  const env = entriesOf(newest).at(-1).environment;
+  const chromium = eligible.findLast((e) => e.environment.chromium)?.environment.chromium;
+  const note = env.note ?? eligible.findLast((e) => e.environment.note)?.environment.note;
+  const runs = [...new Map(eligible.map((e) => [e.run, e])).values()];
+  const metricsLink = path.relative(path.dirname(path.resolve(file)), path.resolve(metricsDir));
+
+  const lines = [
+    '# Entity Progress Card - performance',
+    '',
+    `Generated by \`scripts/benchmark.js\` from the runs recorded in`,
+    `[\`${metricsLink}/\`](${metricsLink}/):`,
+    'one file per version, every run kept, every round of every scenario.',
+    '',
+    '> [!NOTE]',
+    '> This page gives information to those who want it, measures the impact of',
+    '> some features, and checks that the project stays usable in as many',
+    '> contexts as possible.',
+    '>',
+    '> Results are provided as is, with no guarantee of the same results in your',
+    '> environment: hardware, browser, load and configuration change the',
+    '> figures. This is a synthetic benchmark (happy-dom or headless Chromium, a',
+    '> simulated Home Assistant): it measures specific code paths, not your',
+    '> dashboard. Only the ratio between versions is meaningful, and a gap within',
+    "> about ±10 % is noise. It compares this card's versions with each other,",
+    '> not with other cards or projects. Measured by the maintainers of the',
+    '> project.',
+    '>',
+    '> The raw metrics are published for transparency, but they must be read',
+    '> with care. The exact commands are below: run them yourself.',
+    '',
+    '## Trend',
+    '',
+    '### Load',
+    '',
+    "Each version's latest run. Sizes do not depend on the machine; compile",
+    'times (mean of the fastest quarter of 40 compilations) do.',
+    '',
+    '| Version | Main bundle | gzip | Editor file | Translation files | Compile lazy | Compile eager |',
+    '| :-- | --: | --: | --: | --: | --: | --: |',
+    ...versions
+      .filter((version) => loadOf(version))
+      .map((version) => {
+        const l = loadOf(version);
+        return (
+          `| ${version} | ${kb(l.main.raw)} | ${kb(l.main.gzip)} | ${l.editor ? kb(l.editor.raw) : 'in bundle'} |` +
+          ` ${l.translations ? `${kb(l.translations.raw)} (${l.translations.files})` : 'in bundle'} |` +
+          ` ${l.compileLazy.q1Mean.toFixed(1)} ms | ${l.compileEager.q1Mean.toFixed(1)} ms |`
+        );
+      }),
+    '',
+    `Editor file: out of the main bundle since ${SPLITS.editor}, loaded the`,
+    `first time an editor opens. Translation files: since ${SPLITS.translations};`,
+    'English stays in the main bundle, each other language is one file (count',
+    'in brackets) fetched when needed.',
+    '',
+    '### Runtime',
+    '',
+    `The table below takes the reference release (${reference}) as base 100`,
+    'and shows the ratio of each version to it. Memory retained per cycle is',
+    'absolute: a ratio of figures near zero means nothing.',
+    '',
+    `| Scenario | ${versions.join(' | ')} |`,
+    `| :-- | ${versions.map(() => '--:').join(' | ')} |`,
+    ...scenarios.map((scenario) => {
+      const cells = versions.map((version) => {
+        const cell = cellOf(version, scenario);
+        if (cell && ABSOLUTE_UNITS.has(cell.unit)) return format(cell);
+        return pct(cell?.value, refCellOf(cell, scenario)?.value);
+      });
+      return `| ${scenario} | ${cells.join(' | ')} |`;
+    }),
+    '',
+    '## Absolute figures',
+    '',
+    'Median of the rounds of the latest run that measured each scenario; the',
+    'bundles of one run are measured alternately, round after round.',
+    '',
+    '| Version | Build | SHA-256 (12) | Runs |',
+    '| :-- | :-- | :-- | :-- |',
+    ...versions.map((version) => {
+      const entry = entriesOf(version).at(-1);
+      const dates = entriesOf(version).map((e) => e.run.slice(0, 16).replace('T', ' '));
+      return `| ${version} | ${entry.bundle.build} | \`${entry.bundle.sha256}\` | ${dates.join(', ')} |`;
+    }),
+    '',
+  ];
+  if (scenarios.length) {
+    lines.push(
+      `| Scenario | ${versions.join(' | ')} | Δ |`,
+      `| :-- | ${versions.map(() => '--:').join(' | ')} | --: |`,
+      ...scenarios.map((scenario) => {
+        const newestCell = cellOf(newest, scenario);
+        return (
+          `| ${scenario} | ${versions.map((version) => format(cellOf(version, scenario))).join(' | ')} |` +
+          ` ${delta(newestCell?.value, refCellOf(newestCell, scenario)?.value)} |`
+        );
+      }),
+      '',
+      `Δ: ${newest} against ${reference}, measured in the same run where there is`,
+      'one, else in its latest run.',
+      '',
+      'Units: µs per element (synchronous part of one `set hass` or tick), ms',
+      'per update or per mount of the whole view (its frame included), KB of',
+      'heap, or a number of subscriptions.',
+      '',
+    );
+    const gaps = versions.flatMap((version) =>
+      [...new Set(entriesOf(version).flatMap((e) => Object.keys(e.runtime?.unsupported ?? {})))]
+        .filter((scenario) => !cellOf(version, scenario))
+        .map((scenario) => {
+          const why = entriesOf(version).findLast((e) => e.runtime?.unsupported?.[scenario]).runtime.unsupported[
+            scenario
+          ];
+          return `- ${version} · ${scenario}: ${why}`;
+        }),
+    );
+    if (gaps.length) lines.push('Reported n/a:', '', ...gaps, '');
+  }
+  lines.push(
+    '## Environment',
+    '',
+    '| | |',
+    '| :-- | :-- |',
+    ...(env.device ? [`| Device | ${env.device} |`] : []),
+    `| CPU | ${env.cpu} |`,
+    `| Memory | ${env.memory} |`,
+    `| System | ${env.system} |`,
+    `| In a container | ${env.container ? 'yes' : 'no'} |`,
+    `| Node.js | ${env.node} |`,
+    `| happy-dom | ${env.happyDom ?? 'n/a'} |`,
+    `| Chromium (headless) | ${chromium ?? 'n/a'} |`,
+    ...(note ? [`| Setup | ${note} |`] : []),
+    '',
+    '## Protocol',
+    '',
+    '1. Clone the repository and install its dependencies: `npm ci`. Releases',
+    '   are fetched with the GitHub CLI (`gh`); without it, download every',
+    '   `entity-progress-card*` asset of the release into one folder and pass',
+    '   `<version>=<folder>/entity-progress-card.js`.',
+    '2. For the Chromium scenarios, install Playwright apart from the project',
+    '   (`EPB_PLAYWRIGHT_DIR` points elsewhere):',
+    '',
+    '   ```sh',
+    `   ${PLAYWRIGHT_INSTALL.replace(PLAYWRIGHT_DIR, '/tmp/epb-playwright').replace(PLAYWRIGHT_DIR, '/tmp/epb-playwright')}`,
+    '   ```',
+    '',
+    '3. For a version not released yet, build it: `npm run build:prod` writes',
+    '   `dist/entity-progress-card.js` and the files shipped beside it.',
+    '4. Close what else runs on the machine, then run the commands of the runs',
+    '   above, oldest first:',
+    '',
+    '   ```sh',
+    ...runs.map((e) => `   ${e.command}`),
+    '   ```',
+    '',
+    'Load, per bundle: sizes as the release ships them, then 40 compilations in',
+    "Node.js's V8, lazy (as a browser first parses) and eager (every function).",
+    '',
+    'Runtime, for each bundle in its own Node.js process (happy-dom, a DOM',
+    'implementation for Node.js) and its own Chromium page (`chromium ·`):',
+    '',
+    '- a simulated Home Assistant with a 3000-entity registry, no network;',
+    '- 20 elements per scenario (Card, Template, Badge), each fed `hass` updates',
+    '  after 20 warm-up ones; the median and the 90th percentile are kept;',
+    '- `unrelated entity changed`: another entity of the registry changes;',
+    "  `own entity changed`: every element's own entity changes;",
+    '- `tick`: the one-second refresh of a running timer or a relative time;',
+    '- `dashboard`: 50 elements of every type on one view, timed with the frame',
+    '  they paint;',
+    '- `mount`: the same view created, configured, fed and painted (30 times);',
+    '- `memory`: heap per element of that view after garbage collection, and',
+    '  heap left per mount/unmount of it over 20 cycles (after 5 warm-up ones);',
+    '- `render_template subscriptions`: what three elements whose options hold',
+    '  plain text (and one real template) ask Home Assistant for.',
+    '',
+    '## Reading the figures',
+    '',
+    '- Only ratios carry over: the absolute figures depend on the machine, its',
+    '  load, Node.js, happy-dom and Chromium. Every run comes from the machine',
+    '  above; on a new one, every version is measured again.',
+    '- A difference within about ±10 % is noise on a small board; a trend over',
+    '  several versions says more than one gap.',
+    '- happy-dom does no layout nor paint: the Chromium figures include them.',
+    "- Chromium's clock ticks every 0.1 ms: per element (20 timed together),",
+    '  a figure moves by steps of 5 µs, too coarse for the few-µs scenarios.',
+    "- Heap: happy-dom's DOM lives in the JavaScript heap, Chromium's does not;",
+    '  compare the two only between versions, never with each other.',
+    '- A dev build carries debugging hooks a prod build does not: compare a prod',
+    '  with a prod.',
+    `- Runtime figures only compare within one harness version (this one: ${harness}).`,
+    '',
+  );
+  fs.writeFileSync(file, lines.join('\n'));
+  console.log(`report: ${file}`);
+}
+
+// The trend sets this run against the reference's own, older run: only sound
+// on the same machine and tools.
+function warnOnNewMachine(history, entry) {
+  const ref = history
+    .filter((e) => e.version === entry.reference)
+    .sort((a, b) => a.run.localeCompare(b.run))
+    .at(-1);
+  if (!ref) {
+    console.warn(`warning: ${entry.reference} was never measured: run it with --metrics first`);
+    return;
+  }
+  const changed = MACHINE_KEYS.filter((key) => ref.environment[key] !== entry.environment[key]);
+  if (changed.length) {
+    console.warn(
+      `warning: ${changed.map((key) => `${key} ${ref.environment[key]} → ${entry.environment[key]}`).join(', ')}` +
+        ` since ${entry.reference}'s run of ${ref.run}: measure every version again for a sound trend.`,
+    );
+  }
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const options = parseArgs(argv);
+  if (options.bundles.length === 0 && !(options.report && options.metrics)) {
+    console.error('Usage: node scripts/benchmark.js [options] bundle... (see the header of this file)');
+    process.exitCode = 1;
+    return;
+  }
+  if (options.report && !options.metrics) {
+    console.error('--report reads the recorded runs: give --metrics too');
+    process.exitCode = 1;
+    return;
+  }
+  if (options.update) {
+    for (const [key, value] of Object.entries(UPDATE_DEFAULTS)) {
+      if (!argv.includes(`--${key}`)) options[key] = value;
+    }
+    options.note ??= loadHistory(options.metrics)
+      .sort((a, b) => a.run.localeCompare(b.run))
+      .at(-1)?.environment.note;
+  }
+  if (options.bundles.length > 0) {
+    const entries = await run(options, argv);
+    printRun(entries);
+    if (options.update) warnOnNewMachine(loadHistory(options.metrics), entries[0]);
+    if (options.metrics) record(options.metrics, entries);
+  }
+  if (options.report) writeReport(options.report, loadHistory(options.metrics), options.metrics);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

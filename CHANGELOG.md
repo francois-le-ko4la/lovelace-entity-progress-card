@@ -21,7 +21,7 @@ candidate safely before it becomes stable.
 
 - **`EPB.doctor`** and the editor's issue report say whether the card's config
   needs migrating, and mark options the card type does not have (nested ones
-  included) and values it refuses.
+  included), values it refuses and templates in options it never renders.
 
 #### Icon colors match the Tile card
 
@@ -82,6 +82,18 @@ candidate safely before it becomes stable.
 - A malformed entity ID, action or `state_content` item reads
   `<option> · Invalid or malformed`.
 
+#### Performance
+
+- Options that accept Jinja but hold plain text (`name: Salon`,
+  `icon: mdi:sofa`) no longer open a template subscription in Home Assistant:
+  fewer subscriptions on dashboards that use many of them.
+- Less work on each update of a card's own entity (-29 to -44 % per card, badge
+  or template, -24 % for a view of 50 of them, in a benchmark run with happy-dom
+  on a Raspberry Pi, in a Docker container next to a test Home Assistant one).
+  Indicative figures: they depend on the device and browser. The card was never
+  slow and the difference cannot be felt on a desktop; it helps on constrained
+  devices such as wall tablets. Protocol and figures: [performance report].
+
 ### 🐛 Fixes
 
 - A card showing a message for a missing entity comes back by itself once the
@@ -125,11 +137,49 @@ candidate safely before it becomes stable.
   attribute.
 - Troubleshooting: every message type in one table, and a `value_template` for
   an attribute with a decimal comma (`12,5`).
+- Performance report: load and runtime figures of every 1.6 release, with the
+  raw data and the protocol to reproduce them ([performance report]).
 
 ### 🧹 Under the hood
 
 - View, editor, stylesheet and config migration code reorganised and
   de-duplicated; no visible change.
+- One benchmark script, `scripts/benchmark.js`, replaces the two compare
+  scripts; every run is kept in `docs/metrics/`.
+
+## 1.6.5-rc6
+
+### 🔧 Improvements
+
+- **`EPB.doctor.audit()`**, `copy()` and the issue report mark a template in an
+  option the card type never renders (`icon` or `color` on the Card):
+  `jinja not rendered here`; `cards()` shows it as `🧹 no effect`.
+
+#### Performance
+
+- **Jinja-capable options written as plain text** (`name: Salon`,
+  `icon: mdi:sofa`, `icon_animation: washing_machine`) are applied as is instead
+  of opening one `render_template` subscription each: 73 → 24 on a test view of
+  87 cards. `EPB.doctor.jinja()` lists them as `plain text`.
+- Less work on each update of a card's own entity: -34 to -46 % per Card, Badge
+  or Template, -25 % for a view of 50 of them updated together (happy-dom
+  benchmark on a Raspberry Pi, in a Docker container next to a test Home
+  Assistant one). Indicative figures: they depend on the environment. The card
+  was never a performance problem and the difference cannot be felt on a
+  desktop; it helps on constrained devices (wall tablets, old phones). Protocol
+  and figures: [performance report].
+
+### 📚 Documentation
+
+- Performance report: load and runtime figures of every 1.6 release (happy-dom
+  and headless Chromium), with the raw data and the protocol to reproduce them
+  ([performance report]).
+
+### 🧹 Under the hood
+
+- `scripts/benchmark.js` replaces `compare-bundles.js` and
+  `compare-hass-updates.js`: load, runtime and Chromium scenarios, any 1.6.x
+  bundle, runs appended to `docs/metrics/<version>.json`.
 
 ## 1.6.5-rc5
 
@@ -8564,5 +8614,7 @@ experience:
 [README.md]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card#-prerequisites
 [Discord]: https://discord.gg/tyMQ2SfyNG
+[performance report]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/performance.md
 [GitHub issue]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues

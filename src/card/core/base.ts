@@ -32,6 +32,8 @@ const TREND_ICONS: Record<string, string> = {
   error: HA_CONTEXT.icons.progressQuestion,
 };
 
+const ICON_ANIMATION_CLASSES = ICON_ANIMATIONS.map((name) => [name, `icon-anim-${name.replace('_', '-')}`] as const);
+
 // bar_ring.gap is capped so a sliver of arc always remains.
 const RING_MAX_GAP = 330;
 
@@ -84,6 +86,7 @@ class HABase extends HACore {
     toggleClasses: (style) => this._toggleClasses(style),
     statusLabel: this.#statusLabel,
   });
+  #appliedIconAnimation: string | null = null;
 
   // ─── LIFECYCLE METHODS ────────────────────────────────────────────────────
 
@@ -98,6 +101,7 @@ class HABase extends HACore {
       '_addBaseParameter',
       '_applyConditionalClasses',
       '_applyStaticClasses',
+      '_applyStateClasses',
       '_applyIconAnimationClasses',
       '_applyAlertClasses',
       '_handleHiddenComponents',
@@ -333,11 +337,7 @@ class HABase extends HACore {
     vars.forEach(([prop, value, isSet]) => this._dom.setOrRemoveStyle(cardKey, prop, isSet ? value : null));
   }
 
-  // Static-ish: clickable/frameless/marginless/multiline only depend on
-  // config, never on Jinja-pushed or fast-changing entity state - split out
-  // from icon animation/alert below so a caller that only needs to
-  // re-evaluate one of those two doesn't also re-walk this bucket for
-  // nothing (see _applyIconAnimationClasses/_applyAlertClasses).
+  // Config only: applied at render, never re-walked on a hass update.
   get _staticStyle(): Map<string, boolean> {
     return new Map([
       [CARD.style.dynamic.clickable.card, this._cardView.hasClickableCard],
@@ -354,17 +354,35 @@ class HABase extends HACore {
   get _iconAnimationStyle(): Map<string, boolean> {
     const running = this._cardView.iconAnimation.active;
     return new Map<string, boolean>([
-      ...ICON_ANIMATIONS.map((name): [string, boolean] => [`icon-anim-${name.replace('_', '-')}`, running === name]),
-      ['icon-anim-battery-charging-shifted', running === 'battery_charging' && this._cardView.isBatteryIconShifted],
+      ...ICON_ANIMATION_CLASSES.map(([name, className]): [string, boolean] => [className, running === name]),
+      ['icon-anim-battery-charging-shifted', this.#isChargingShifted(running)],
     ]);
+  }
+
+  #isChargingShifted(running: unknown): boolean {
+    return running === 'battery_charging' && this._cardView.isBatteryIconShifted;
   }
 
   _applyStaticClasses() {
     this._toggleClasses(this._staticStyle);
   }
 
+  // Re-applied on every refresh; subclasses add the classes their entity's
+  // state drives.
+  _applyStateClasses() {
+    this._applyIconAnimationClasses();
+    this._applyAlertClasses();
+  }
+
+  // The animation rarely changes between refreshes: its nine classes are only
+  // re-walked when it does, or after a render.
   _applyIconAnimationClasses() {
-    this._toggleClasses(this._iconAnimationStyle);
+    const running = this._cardView.iconAnimation.active;
+    const applied = `${running}:${this.#isChargingShifted(running)}`;
+    if (applied !== this.#appliedIconAnimation) {
+      this.#appliedIconAnimation = applied;
+      this._toggleClasses(this._iconAnimationStyle);
+    }
     this._dom.setStyle(
       CARD.htmlStructure.card.element,
       CARD.style.dynamic.iconAndShape.animationSpeed.var,
@@ -376,14 +394,12 @@ class HABase extends HACore {
     this.#alert.apply();
   }
 
-  // Bridgehead used by a full render/refresh - re-applies all three layers.
-  // A caller that knows only one layer can have changed (e.g. a Jinja push
-  // touching only alert_when) should call that layer's own _apply*Classes
-  // method directly instead (see EntityProgressCardBase._getJinjaHandlers).
+  // Render applies every layer; a refresh only _applyStateClasses, a Jinja push
+  // only its own layer (see EntityProgressCardBase._getJinjaHandlers).
   _applyConditionalClasses() {
+    this.#appliedIconAnimation = null;
     this._applyStaticClasses();
-    this._applyIconAnimationClasses();
-    this._applyAlertClasses();
+    this._applyStateClasses();
   }
 
   get hiddenComponents(): { label: string; class?: string }[] {
@@ -415,10 +431,7 @@ class HABase extends HACore {
     this._sampleTrend();
     this._updateCSS();
     this._repaintStatusLabel();
-    // Re-applied on every refresh (not only at render): some conditions are
-    // state-driven (icon_animation active state, entity error), and toggleClass
-    // is value-cached so unchanged classes cost nothing.
-    this._applyConditionalClasses();
+    this._applyStateClasses();
     this._jinjaSubscriptions.process();
     this._processStandardFields();
   }

@@ -1,5 +1,5 @@
 import { CARD_CONTEXT } from '../../../utils/parameters.js';
-import { is } from '../../../utils/common-checks.js';
+import { getOrCreate, is } from '../../../utils/common-checks.js';
 import { initLogger, type LoggerInstance } from '../../../utils/log.js';
 
 /**
@@ -22,13 +22,31 @@ type UpdateFn = () => void;
 
 type CacheValue = string | number | boolean | null | undefined;
 
+// A refresh makes about thirty cache checks: a key concatenated afresh is
+// re-hashed on each Map lookup, one built once is not. The set is the cards'
+// own keys and props: small and bounded.
+const joinedKeys = new Map<string, Map<string, string>>();
+const joinKey = (head: string, tail: string): string =>
+  getOrCreate(
+    getOrCreate(joinedKeys, head, () => new Map<string, string>()),
+    tail,
+    () => `${head}:${tail}`,
+  );
+
 // The only two DOM writes this helper performs - shared by each method and its
 // synchronous *Now counterpart, which differ solely in queued vs immediate.
-const applyStyle =
-  (prop: string) =>
-  (el: HTMLElement, value: CacheValue): void => {
+// One writer per property, not a closure per call.
+const styleWriters = new Map<string, (el: HTMLElement, value: CacheValue) => void>();
+const applyStyle = (prop: string) =>
+  getOrCreate(styleWriters, prop, () => (el: HTMLElement, value: CacheValue) => {
     el.style.setProperty(prop, String(value));
-  };
+  });
+
+const classTogglers = new Map<string, (el: HTMLElement, value: CacheValue) => void>();
+const toggleClassOf = (className: string) =>
+  getOrCreate(classTogglers, className, () => (el: HTMLElement, value: CacheValue) => {
+    el.classList.toggle(className, Boolean(value));
+  });
 
 const applyText = (el: HTMLElement, value: CacheValue): void => {
   el.textContent = String(value);
@@ -71,7 +89,7 @@ class DOMHelper {
   // Keyed by key+prop: enqueuing the same one twice overwrites, not queues -
   // only the latest function for that pair ever runs, in a single RAF flush.
   enqueue(key: string, prop: string, updateFn: UpdateFn) {
-    this._pendingUpdates.set(`${key}:${prop}`, updateFn);
+    this._pendingUpdates.set(joinKey(key, prop), updateFn);
 
     if (!this._rafScheduled) {
       this._rafScheduled = true;
@@ -93,7 +111,7 @@ class DOMHelper {
   // skipcq: JS-0323 -- el is whatever _domElements stores (see its own comment)
   _cachedUpdate(key: string, cacheSuffix: string, value: CacheValue, apply: (el: any, value: CacheValue) => void) {
     if (is.nullish(value)) return;
-    const cacheKey = `${key}:${cacheSuffix}`;
+    const cacheKey = joinKey(key, cacheSuffix);
     if (this._appliedValues.get(cacheKey) === value) {
       // Back to what is shown: a write still queued since would undo that.
       this._pendingUpdates.delete(cacheKey);
@@ -120,7 +138,7 @@ class DOMHelper {
     skipUnchanged: boolean,
   ) {
     if (is.nullish(value)) return;
-    const cacheKey = `${key}:${cacheSuffix}`;
+    const cacheKey = joinKey(key, cacheSuffix);
     this._pendingUpdates.delete(cacheKey);
     if (skipUnchanged && this._appliedValues.get(cacheKey) === value) return;
     const el = this._domElements.get(key);
@@ -134,7 +152,7 @@ class DOMHelper {
    * Skipped if the value matches the cache — no DOM read required.
    */
   setStyle(key: string, prop: string, value: CacheValue) {
-    this._cachedUpdate(key, `style:${prop}`, value, applyStyle(prop));
+    this._cachedUpdate(key, joinKey('style', prop), value, applyStyle(prop));
   }
 
   /**
@@ -145,13 +163,14 @@ class DOMHelper {
    * otherwise it stays stuck from a stale render.
    */
   removeStyle(key: string, prop: string) {
-    const cacheKey = `${key}:style:${prop}`;
+    const suffix = joinKey('style', prop);
+    const cacheKey = joinKey(key, suffix);
     if (!this._appliedValues.has(cacheKey)) return;
 
     const el = this._domElements.get(key);
     if (!el) return;
 
-    this.enqueue(key, `style:${prop}`, () => {
+    this.enqueue(key, suffix, () => {
       el.style.removeProperty(prop);
       this._appliedValues.delete(cacheKey);
     });
@@ -173,7 +192,7 @@ class DOMHelper {
    * cache.
    */
   setStyleNow(key: string, prop: string, value: CacheValue) {
-    this.#applyNow(key, `style:${prop}`, value, applyStyle(prop), false);
+    this.#applyNow(key, joinKey('style', prop), value, applyStyle(prop), false);
   }
 
   /**
@@ -270,7 +289,7 @@ class DOMHelper {
    */
   toggleClass(key: string, className: string | undefined, force: boolean) {
     if (!className) return;
-    this._cachedUpdate(key, `class:${className}`, force, (el, value) => el.classList.toggle(className, Boolean(value)));
+    this._cachedUpdate(key, joinKey('class', className), force, toggleClassOf(className));
   }
 
   /**
@@ -294,7 +313,7 @@ class DOMHelper {
    * Skipped if the value matches the cache.
    */
   setAttribute(key: string, attr: string, value: CacheValue) {
-    this._cachedUpdate(key, `attr:${attr}`, value, (el, v) => el.setAttribute(attr, String(v)));
+    this._cachedUpdate(key, joinKey('attr', attr), value, (el, v) => el.setAttribute(attr, String(v)));
   }
   // ─── Walkthrough ──────────────────────────────────────────────────────────
 

@@ -44,10 +44,24 @@ const SI_PREFIXABLE_UNITS = new Set(['W', 'Wh', 'VA', 'var', 'J', 'Hz', 'B', 'bi
 // card formats on every refresh; the option sets a card can produce are few.
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
-const formatterFor = (locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat => {
-  const key = `${locale}\u0000${JSON.stringify(options)}`;
-  return getOrCreate(formatterCache, key, () => new Intl.NumberFormat(locale, options));
-};
+type Notation = 'fixed' | 'compact' | 'abbreviate';
+
+// Keyed on the primitives the options derive from: no serialization per call.
+const formatterFor = (locale: string, notation: Notation, digits: number, sign: boolean): Intl.NumberFormat =>
+  getOrCreate(formatterCache, `${locale}\u0000${notation}\u0000${digits}\u0000${sign}`, () => {
+    // notation: 'compact' trims its own trailing zeros - forcing
+    // minimumFractionDigits here would turn "1.2k" back into "1.20k". The SI
+    // path wants the same trimming, so it shares the branch.
+    const digitOptions: Intl.NumberFormatOptions =
+      notation === 'fixed'
+        ? { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale !== 'en' }
+        : {
+            ...(notation === 'abbreviate' ? { notation: 'compact' as const } : {}),
+            minimumFractionDigits: 0,
+            maximumFractionDigits: digits,
+          };
+    return new Intl.NumberFormat(locale, { ...digitOptions, ...(sign ? { signDisplay: 'exceptZero' } : {}) });
+  });
 
 /** Splits 'kWh' into its base and the exponent it already carries. */
 const splitPrefixedUnit = (unit: string): { base: string; exponent: number } | null => {
@@ -134,19 +148,9 @@ const NumberFormatter = {
       : shownValue;
     const significant = rescaled && mantissa !== 0 ? 2 - Math.floor(Math.log10(Math.abs(mantissa))) : 0;
     const shownDecimal = Math.max(decimal, Math.min(SIGNIFICANT_CAP, significant));
-    // notation: 'compact' trims its own trailing zeros - forcing
-    // minimumFractionDigits here would turn "1.2k" back into "1.20k". The SI
-    // path wants the same trimming, so it shares the branch.
-    const formattedValue = formatterFor(locale, {
-      ...(compact
-        ? {
-            ...(abbreviate ? { notation: 'compact' as const } : {}),
-            minimumFractionDigits: 0,
-            maximumFractionDigits: shownDecimal,
-          }
-        : { minimumFractionDigits: decimal, maximumFractionDigits: decimal, useGrouping: locale !== 'en' }),
-      ...(sign ? { signDisplay: 'exceptZero' } : {}),
-    }).format(shownValue);
+    let notation: Notation = compact ? 'compact' : 'fixed';
+    if (abbreviate) notation = 'abbreviate';
+    const formattedValue = formatterFor(locale, notation, compact ? shownDecimal : decimal, sign).format(shownValue);
 
     if (!shownUnit) return formattedValue;
 

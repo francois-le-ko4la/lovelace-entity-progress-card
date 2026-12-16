@@ -86,7 +86,7 @@ const cleanupOfCard = (card: HTMLElement): Cleanup => {
 const configStateOf = (view: InspectedView, cleanup: Cleanup): string => {
   if (view.hasValidatedConfig === false || cleanup?.invalid.some(({ isError }) => isError)) return '❌ invalid';
   if (cleanup?.deprecated.length) return '⚠️ deprecated';
-  const leftovers = cleanup ? [cleanup.inert, cleanup.unknown, ...cleanup.rows] : [];
+  const leftovers = cleanup ? [cleanup.inert, cleanup.unknown, cleanup.jinja, ...cleanup.rows] : [];
   if (leftovers.some((keys) => keys.length > 0)) return '🧹 no effect';
   if (cleanup?.newLook) return '🎨 new look';
   return '✅ ok';

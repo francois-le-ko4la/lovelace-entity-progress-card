@@ -55,6 +55,9 @@ type Schema =
 type ActionBag = { tap: string | null; doubleTap: string | null; hold: string | null };
 
 type HAError = { path: string; errorCode: string | null; severity: string } | null;
+// One { entity, attribute } pair the config points at; entityPath null: the
+// entity's existence is not checked here.
+type EnvProbe = { entity: unknown; attribute: unknown; entityPath: string | null; attributePath: string };
 
 // The shape schema.ts's struct(...).parse() actually returns (see schema.ts)
 // - written out explicitly rather than via ReturnType<Schema['parse']>: an
@@ -114,6 +117,7 @@ class BaseConfigHelper {
   // What the user actually wrote, once the legacy shapes are migrated and the
   // known-bad ones dropped - see wasSetByUser.
   #userKeys: ReadonlySet<string> = new Set();
+  #envProbes: EnvProbe[] = [];
 
   constructor() {
     this.#log = initLogger(this, 'BaseConfigHelper', false);
@@ -148,6 +152,7 @@ class BaseConfigHelper {
     this._configParsed = yamlSchema.parse(helperClass._applyDefaults(customized));
     this._configResolved = BaseConfigHelper.#resolveConfig(this._configParsed?.config);
     this.#resolveDisplayDefaults();
+    this.#envProbes = BaseConfigHelper.#envProbesOf(this._configResolved);
 
     this.#lastMsgConsole = null;
   }
@@ -290,60 +295,68 @@ class BaseConfigHelper {
     logMethod?.('config: ', this.config);
   }
 
-  _checkHAEnvironment() {
-    const ENTITY_NOT_FOUND = CARD.config.entityNotFoundCode;
-    const NOT_NUMERIC = ERROR_CODES.invalidTypeNumber.code;
-    const resolve = (key: unknown) => (is.nonEmptyString(key) ? this._hassProvider.getEntityStateObj(key) : null);
-    // Only real text is an error (attributeStateOf): a missing attribute is a
-    // state.
-    const notNumeric = (value: unknown) => attributeStateOf(value) === 'invalid';
-    const attributeValue = (entityId: unknown, attribute: unknown) =>
-      is.nonEmptyString(attribute) ? resolve(entityId)?.attributes?.[attribute] : null;
-
-    // Same checks on every { entity, attribute } value.
-    const checkValueConfig = (valueCfg: unknown, entityPath: string, attributePath: string) => {
-      const entityId = entityOf(valueCfg as ValueConfig) ?? null;
-      const attribute = attributeOf(valueCfg as ValueConfig) ?? null;
-      return [
-        { condition: is.nonEmptyString(entityId) && !resolve(entityId), path: entityPath, errorCode: ENTITY_NOT_FOUND },
-        { condition: notNumeric(attributeValue(entityId, attribute)), path: attributePath, errorCode: NOT_NUMERIC },
-      ];
-    };
-
-    // A timer ignores attribute.
-    const { entity } = this.config;
-    const isTimer = isTimerEntity(entity);
-    const checks = [
+  // In error priority order; a pair with nothing to check is dropped, so most
+  // configs check one attribute at most on each refresh.
+  static #envProbesOf(config: Config): EnvProbe[] {
+    const probe = (valueCfg: unknown, entityPath: string, attributePath: string): EnvProbe => ({
+      entity: entityOf(valueCfg as ValueConfig) ?? null,
+      attribute: attributeOf(valueCfg as ValueConfig) ?? null,
+      entityPath,
+      attributePath,
+    });
+    const probes: EnvProbe[] = [
+      // A timer ignores attribute.
       {
-        condition: !isTimer && notNumeric(attributeValue(this.config.entity, this.config.attribute)),
-        path: 'attribute',
-        errorCode: NOT_NUMERIC,
+        entity: config.entity,
+        attribute: isTimerEntity(config.entity) ? null : config.attribute,
+        entityPath: null,
+        attributePath: 'attribute',
       },
-      ...checkValueConfig(this.config.max_value, MAX_VALUE_ENTITY_PATH, 'max_value.attribute'),
-      ...checkValueConfig(this.config.min_value, MIN_VALUE_ENTITY_PATH, 'min_value.attribute'),
+      probe(config.max_value, MAX_VALUE_ENTITY_PATH, 'max_value.attribute'),
+      probe(config.min_value, MIN_VALUE_ENTITY_PATH, 'min_value.attribute'),
       // watermark.low/.high are unwrapped first (types.watermarkMark: false |
       // value | { value, as, opacity, color }): the path follows the form used.
-      ...WATERMARK_SIDES.flatMap((side) => {
-        const mark = this.config.watermark?.[side];
+      ...WATERMARK_SIDES.map((side) => {
+        const mark = config.watermark?.[side];
         const nested = isMarkOverride(mark);
-        return checkValueConfig(
+        return probe(
           markValue(mark, SCHEMA_DEFAULTS.watermark[side]),
           nested ? WATERMARK_ENTITY_PATHS[side] : `watermark.${side}.entity`,
           nested ? `watermark.${side}.value.attribute` : `watermark.${side}.attribute`,
         );
       }),
-      ...checkValueConfig(this.config.alert_when?.above, ALERT_ABOVE_ENTITY_PATH, 'alert_when.above.attribute'),
-      ...checkValueConfig(this.config.alert_when?.below, ALERT_BELOW_ENTITY_PATH, 'alert_when.below.attribute'),
+      probe(config.alert_when?.above, ALERT_ABOVE_ENTITY_PATH, 'alert_when.above.attribute'),
+      probe(config.alert_when?.below, ALERT_BELOW_ENTITY_PATH, 'alert_when.below.attribute'),
       // An unknown bar_stack entity used to be silently dropped from the total.
-      ...(is.array(this.config.bar_stack?.entities) ? this.config.bar_stack.entities : []).flatMap((item, index) =>
-        checkValueConfig(item, `bar_stack.entities.${index}.entity`, `bar_stack.entities.${index}.attribute`),
+      ...(is.array(config.bar_stack?.entities) ? config.bar_stack.entities : []).map((item, index) =>
+        probe(item, `bar_stack.entities.${index}.entity`, `bar_stack.entities.${index}.attribute`),
       ),
     ];
+    return probes.filter(
+      ({ entity, attribute, entityPath }) =>
+        is.nonEmptyString(attribute) || (entityPath !== null && is.nonEmptyString(entity)),
+    );
+  }
 
-    const failed = checks.find((c) => c.condition);
+  _checkHAEnvironment() {
+    const resolve = (id: unknown) => (is.nonEmptyString(id) ? this._hassProvider.getEntityStateObj(id) : null);
+    let failed: { path: string; errorCode: string } | null = null;
+    for (const { entity, attribute, entityPath, attributePath } of this.#envProbes) {
+      if (entityPath !== null && is.nonEmptyString(entity) && !resolve(entity)) {
+        failed = { path: entityPath, errorCode: CARD.config.entityNotFoundCode };
+        // Only real text is an error (attributeStateOf): a missing attribute is
+        // a state.
+      } else if (
+        is.nonEmptyString(attribute) &&
+        attributeStateOf(resolve(entity)?.attributes?.[attribute]) === 'invalid'
+      ) {
+        failed = { path: attributePath, errorCode: ERROR_CODES.invalidTypeNumber.code };
+      }
+      if (failed) break;
+    }
     // A missing entity is a warning, as Tile shows it.
-    const severity = failed?.errorCode === ENTITY_NOT_FOUND ? SEV.warning : SEV.error;
-    this.#HAError = failed ? { path: failed.path, errorCode: failed.errorCode, severity } : null;
+    const severity = failed?.errorCode === CARD.config.entityNotFoundCode ? SEV.warning : SEV.error;
+    this.#HAError = failed ? { ...failed, severity } : null;
   }
 
   get _hassProvider(): HassProviderSingleton {

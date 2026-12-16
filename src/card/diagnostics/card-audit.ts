@@ -14,7 +14,8 @@ type Finding = { where: string; notes: string[] };
 type Dashboard = { title: string; urlPath: string | null };
 // rows: each Multi row's options without effect, by row index.
 // unknown: dotted paths of keys the card's schema does not have. invalid: what
-// the schema refuses, at the deepest key the YAML holds.
+// the schema refuses, at the deepest key the YAML holds. jinja: templates in
+// options the card type never renders.
 type Invalid = { path: string; note: string; isError: boolean };
 type Cleanup = {
   deprecated: string[];
@@ -22,6 +23,7 @@ type Cleanup = {
   rows: string[][];
   unknown: string[];
   invalid: Invalid[];
+  jinja: string[];
   newLook: boolean;
 };
 type ParseError = { path: unknown; errorCode: string | null; severity: string | null };
@@ -58,11 +60,53 @@ const inertOptionsOf = (config: Node): string[] =>
 const rowsOf = (multi: Node): Node[] =>
   (is.array(multi.entities) ? multi.entities : []).map((row) => (is.plainObject(row) ? row : { entity: row }));
 
+type ElementClass = { configHelper?: HelperClass; new (): { _getJinjaHandlers?: () => Record<string, unknown> } };
+
+const elementOfType = (type: unknown): ElementClass | undefined =>
+  is.string(type)
+    ? (globalThis.customElements?.get(type.replace(/^custom:/, '')) as ElementClass | undefined)
+    : undefined;
+
 // A type registered by another bundle (an older release) has no helper: every
 // deprecation applies and no key is called unknown.
-const helperOfType = (type: unknown): HelperClass | undefined => {
-  const element = is.string(type) ? globalThis.customElements?.get(type.replace(/^custom:/, '')) : undefined;
-  return (element as { configHelper?: HelperClass } | undefined)?.configHelper;
+const helperOfType = (type: unknown): HelperClass | undefined => elementOfType(type)?.configHelper;
+
+// The options a card type renders as Jinja are its own handlers' keys, the list
+// its subscriptions read; one throwaway element per type.
+const jinjaKeysByType = new Map<string, string[] | null>();
+const jinjaKeysOf = (type: unknown): string[] | null => {
+  if (!is.string(type) || !elementOfType(type)?.configHelper) return null;
+  if (!jinjaKeysByType.has(type)) {
+    let keys: string[] | null;
+    try {
+      const Element = elementOfType(type) as ElementClass;
+      const handlers = new Element()._getJinjaHandlers?.();
+      keys = handlers ? Object.keys(handlers) : null;
+    } catch {
+      keys = null;
+    }
+    jinjaKeysByType.set(type, keys);
+  }
+  return jinjaKeysByType.get(type) ?? null;
+};
+
+const stringLeavesOf = (node: unknown, path: string[]): [string[], string][] => {
+  if (is.string(node)) return [[path, node]];
+  if (!is.plainObject(node) && !is.array(node)) return [];
+  return Object.entries(node).flatMap(([key, value]) => stringLeavesOf(value, [...path, key]));
+};
+
+// A key covers its own { jinja } map below it, and status_label.jinja the bare
+// status_label string above it.
+const jinjaOf = (card: Node, deprecated: string[]): string[] => {
+  const keys = jinjaKeysOf(card.type);
+  if (!keys) return [];
+  const isRendered = (path: string) =>
+    keys.some((key) => path === key || path.startsWith(`${key}.`) || key.startsWith(`${path}.`));
+  return stringLeavesOf(card, [])
+    .filter(([[head], value]) => !HOST_KEYS.has(head) && !deprecated.includes(head) && is.jinja(value))
+    .map(([path]) => path.join('.'))
+    .filter((path) => !isRendered(path));
 };
 
 // The longest leading part of a path the YAML holds: a migrated shape (a
@@ -142,14 +186,18 @@ const cleanupOf = (card: Node): Cleanup => {
     rows: rows.map((row) => inertOptionsOf({ ...card, ...row })),
     unknown: helper && schema && migrated ? unknownOf(card, migrated, helper, schema, deprecated) : [],
     invalid: helper && schema && migrated ? invalidOf(card, migrated, helper, schema) : [],
+    jinja: jinjaOf(card, deprecated),
     newLook: isMulti && [card, ...rows].every((level) => level.hide === undefined && level.show_value === undefined),
   };
 };
 
-const notesOf = ({ deprecated, inert, rows, unknown, invalid, newLook }: Cleanup): string[] => [
+const JINJA_NOTE = 'jinja not rendered here';
+
+const notesOf = ({ deprecated, inert, rows, unknown, invalid, jinja, newLook }: Cleanup): string[] => [
   ...invalid.map(({ path, note }) => (path ? `${path}: ${note}` : note)),
   ...(deprecated.length > 0 ? [`deprecated: ${deprecated.join(', ')}`] : []),
   ...(unknown.length > 0 ? [`unknown option: ${unknown.join(', ')}`] : []),
+  ...(jinja.length > 0 ? [`${JINJA_NOTE}: ${jinja.join(', ')}`] : []),
   ...(inert.length > 0 ? [`no effect: ${inert.join(', ')}`] : []),
   ...rows.flatMap((keys, index) => (keys.length > 0 ? [`row ${index + 1}, no effect: ${keys.join(', ')}`] : [])),
   ...(newLook ? [NEW_LOOK_NOTE] : []),
@@ -160,7 +208,7 @@ const isSetOn = (level: unknown, key: string): boolean => is.plainObject(level) 
 // Each note at the key it is about, as a dotted path into the card's YAML: a
 // row's own key when the row sets it, the shared one otherwise; '' is the card.
 const notesByPath = (card: Node): Map<string, string[]> => {
-  const { deprecated, inert, rows, unknown, invalid, newLook } = cleanupOf(card);
+  const { deprecated, inert, rows, unknown, invalid, jinja, newLook } = cleanupOf(card);
   const notes = new Map<string, string[]>();
   const add = (path: string, note: string) => notes.set(path, [...(notes.get(path) ?? []), note]);
   const entities = is.array(card.entities) ? card.entities : [];
@@ -172,6 +220,7 @@ const notesByPath = (card: Node): Map<string, string[]> => {
   }
   for (const { path, note } of invalid) add(path, note);
   for (const path of unknown) add(path, 'unknown option');
+  for (const path of jinja) add(path, JINJA_NOTE);
   for (const key of inert) add(key, 'no effect');
   const inherited = new Map<string, number[]>();
   rows.forEach((keys, index) => {

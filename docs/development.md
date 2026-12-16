@@ -1692,12 +1692,20 @@ Checklist for a new YAML option, in the order that avoids back-tracking:
 - **DeepSource** also runs as a CI status check (third-party static analysis,
   separate from ESLint) — treat its findings the same as an ESLint error: fix
   the root cause, don't suppress unless the finding is a false positive.
-- **Measuring a perf or size change**:
-  `node scripts/compare-bundles.js a.js b.js` (size, parse and compile time; not
-  evaluation) and `node scripts/compare-hass-updates.js a.js b.js` (the
-  `set hass` hot path; only the ratio between the two bundles carries over).
-  Compare against a release asset
-  (`gh release download <tag> -p entity-progress-card.js`).
+- **Measuring a perf or size change**: `node scripts/benchmark.js 1.6.4 a.js` (a
+  release tag is downloaded with `gh`). Load: sizes as shipped (editor and
+  translation files `in bundle` before they were split), parse and compile time.
+  Runtime, in happy-dom and in headless Chromium (Playwright, installed apart):
+  the `set hass` hot path for Card, Template and Badge, ticks, a 50-element view
+  updated and mounted, heap per element and per mount/unmount, the
+  `render_template` subscriptions. Only the ratio between bundles carries over.
+  At each release, `--update <version>` appends its run to `docs/metrics/` and
+  regenerates [performance.md](performance.md), whose trend sets it against
+  1.6.4's recorded run: sound on the same machine only (the script warns
+  otherwise; a new machine means measuring every version again). A new scenario
+  goes into `scripts/lib/bench-scenarios.mjs`; `--only <group>` measures it for
+  the versions already recorded, the report takes each scenario from its latest
+  run. Bump `HARNESS_VERSION` when a scenario changes.
 - `make help` lists every available target (build, lint, type-check, format,
   i18n, release-dry-run...) with a one-line description.
 - **Identifier naming** (a followed convention, not lint-enforced): classes

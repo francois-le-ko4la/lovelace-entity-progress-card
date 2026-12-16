@@ -6,6 +6,7 @@
     "test/**/*.test.ts"
   ],
   "ignoreBinaries": ["ffmpeg", "apngopt"],
+  "ignoreDependencies": ["playwright"],
   "ignore": [
     "src/utils/translations.js",
     "docs/assets/**"

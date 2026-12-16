@@ -71,6 +71,7 @@ not_in_nav: |
   code_of_conduct.md
   development.md
   option-map.md
+  performance.md
 
 markdown_extensions:
   - github-callouts

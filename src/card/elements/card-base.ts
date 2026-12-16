@@ -52,12 +52,13 @@ class EntityProgressCardBase extends HABase {
   }
 
   // ─── CSS - CUSTOMIZATION ──────────────────────────────────────────────────
-  // The entity's own fault, not Jinja-driven: HABase's static layer.
-  get _staticStyle(): Map<string, boolean> {
-    return new Map([
-      ...super._staticStyle,
-      [CARD.style.dynamic.secondaryInfoError, this._cardView.status.fault !== null],
-    ]);
+  get _stateStyle(): Map<string, boolean> {
+    return new Map([[CARD.style.dynamic.secondaryInfoError, this._cardView.status.fault !== null]]);
+  }
+
+  _applyStateClasses() {
+    super._applyStateClasses();
+    this._toggleClasses(this._stateStyle);
   }
 
   // ─── STD FIELDS PROCESSING - CUSTOMIZATION ────────────────────────────────
@@ -163,11 +164,11 @@ class EntityProgressBadge extends EntityProgressCardBase {
   static _structureType = 'badge';
   static _hasInnerBadge = false;
 
-  // Re-applied on every refresh, unlike hidden components (render only): the
-  // view hides the bar while the entity is missing.
-  get _staticStyle(): Map<string, boolean> {
+  // Unlike hidden components (render only): the view hides the bar while the
+  // entity is missing.
+  get _stateStyle(): Map<string, boolean> {
     const { progress_bar: bar } = CARD.style.dynamic.hiddenComponent;
-    return new Map([...super._staticStyle, [bar.class, this._cardView.hasComponentHiddenFlag(bar.label)]]);
+    return new Map([...super._stateStyle, [bar.class, this._cardView.hasComponentHiddenFlag(bar.label)]]);
   }
 }
 

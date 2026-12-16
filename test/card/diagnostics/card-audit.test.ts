@@ -206,3 +206,45 @@ describe('notesByPath - keys outside the card type schema', () => {
     assert.match(multi.get('entities.0.decimal')?.[0] ?? '', /^invalid: /);
   });
 });
+
+// The rendered list is the element's own handler keys: the stub returns the
+// Card's, as _getJinjaHandlers does.
+describe('notesByPath - a template in an option the card type never renders', () => {
+  const NOT_RENDERED = 'jinja not rendered here';
+  const CARD_KEYS = ['hide', 'badge_icon', 'badge_color', 'min_value', 'status_label.jinja', 'watermark.low'];
+  class StubCard {
+    static configHelper = CardConfigHelper;
+    #handlers = Object.fromEntries(CARD_KEYS.map((key) => [key, () => key]));
+
+    _getJinjaHandlers() {
+      return this.#handlers;
+    }
+  }
+  const host = globalThis as { customElements?: unknown };
+  // Its own tag: keys are cached per type, and earlier suites stub the Card's.
+  const STUB_TAG = 'jinja-stub-card';
+
+  before(() => {
+    host.customElements = { get: (tag: string) => (tag === STUB_TAG ? StubCard : undefined) };
+  });
+  after(() => {
+    delete host.customElements;
+  });
+
+  test('icon and color are noted; rendered keys, their { jinja } maps and host keys are not', () => {
+    const notes = notesByPath({
+      type: `custom:${STUB_TAG}`,
+      entity: 'sensor.t',
+      icon: '{% if 1 %}mdi:arrow-up{% endif %}',
+      color: '{{ "red" }}',
+      badge_icon: '{{ "mdi:fire" }}',
+      min_value: { jinja: '{{ 10 }}' },
+      status_label: '{{ "on" }}',
+      watermark: { low: { value: { jinja: '{{ 20 }}' } } },
+      card_mod: { style: '{{ "ha-card { color: red }" }}' },
+      name: 'plain text',
+    });
+    const flagged = [...notes].filter(([, list]) => list.includes(NOT_RENDERED)).map(([path]) => path);
+    assert.deepEqual(flagged, ['icon', 'color']);
+  });
+});

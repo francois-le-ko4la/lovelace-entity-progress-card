@@ -7,7 +7,7 @@ const esbuild = require('esbuild');
 const { spawnSync } = require('child_process');
 const { TARGET, NATIVE_CLASS_FEATURES, devBuildDefine } = require('./lib/esbuild-settings.js');
 
-// Inside the project, like compare-hass-updates.js: Node resolves the
+// Inside the project, like benchmark.js: Node resolves the
 // external packages (js-yaml) from the bundle's own location.
 const OUTFILE = path.join('test-dist', 'option-map.mjs');
 

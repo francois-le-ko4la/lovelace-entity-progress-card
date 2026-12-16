@@ -13,6 +13,9 @@ type JinjaMessage = { result?: unknown; error?: unknown };
 // entity (a pump that is off) to say why the reading is missing (#154).
 const FAULT_PROOF_FIELDS = new Set(['alert_when.jinja', 'custom_info', 'name_info', 'status_label.jinja', 'hide']);
 
+// A field holding no template at all: applied as is, never sent to HA.
+const PLAIN_TEXT = 'plain text';
+
 // What the subscriptions need from the card that owns them.
 interface JinjaSubscriptionsHost {
   hass: () => HomeAssistant | undefined | null;
@@ -37,6 +40,7 @@ class JinjaSubscriptions {
   #failedSignatures = new Map<string, string>();
   // What HA last answered per field, for EPB.doctor.jinja().
   #lastAnswers = new Map<string, { result?: unknown; error?: string; at: number }>();
+  #fields: { config: unknown; templates: Record<string, string> } | null = null;
 
   constructor(host: JinjaSubscriptionsHost) {
     this.#host = host;
@@ -47,12 +51,18 @@ class JinjaSubscriptions {
     return entity ? { entity } : {};
   }
 
+  // Read on every refresh: built once per config.
+  get validFields(): Record<string, string> {
+    const config = this.#host.view().config;
+    if (this.#fields?.config !== config) this.#fields = { config, templates: this.#templatesOf(config) };
+    return this.#fields.templates;
+  }
+
   // Most Jinja options are flat strings; min_value and watermark.low/.high use
   // a { jinja } map (markInner); status_label's bare string IS the target.
-  get validFields(): Record<string, string> {
+  #templatesOf(config: Record<string, unknown>): Record<string, string> {
     const host = this.#host;
     const rawValueFor = (key: string) => {
-      const config = host.view().config;
       const raw = key.includes('.')
         ? key
             .split('.')
@@ -67,7 +77,7 @@ class JinjaSubscriptions {
         .map((key) => [key, rawValueFor(key)])
         .filter(([, value]) => is.nonEmptyString(value)),
     );
-    host.log()?.debug('validJinjaFields: ', { handler: handlers, config: host.view().config, result });
+    host.log()?.debug('validJinjaFields: ', { handler: handlers, config, result });
     return result;
   }
 
@@ -78,6 +88,9 @@ class JinjaSubscriptions {
       log?.debug('❌ Jinja processing skipped - validation failed');
       return;
     }
+
+    // Nothing to subscribe nor to drop: no timer to arm on every refresh.
+    if (this.#templateSignatures.size === 0 && Object.keys(this.validFields).length === 0) return;
 
     log?.debug('✅ Processing Jinja fields');
 
@@ -136,7 +149,7 @@ class JinjaSubscriptions {
       return {
         field: key,
         template,
-        subscribed: Boolean(resourceManager?.has(`template-${key}`)),
+        subscribed: jinjaKind(template) === 'none' ? PLAIN_TEXT : Boolean(resourceManager?.has(`template-${key}`)),
         result: answer && 'result' in answer ? answer.result : '',
         error: answer?.error ?? '',
         at: answer ? new Date(answer.at).toLocaleTimeString() : '',
@@ -247,6 +260,10 @@ class JinjaSubscriptions {
   async #subscribe(key: string, template: string, force: boolean) {
     this.#host.log()?.debug('📎 JinjaSubscriptions.subscribe:', { key, template });
     const subscriptionKey = `template-${key}`;
+    if (jinjaKind(template) === 'none') {
+      this.#applyPlainText(key, subscriptionKey, template);
+      return;
+    }
     const hass = this.#ready(key);
     if (!hass) return;
 
@@ -267,6 +284,15 @@ class JinjaSubscriptions {
     } catch (error) {
       this.#rejected(key, subscriptionKey, signature, error);
     }
+  }
+
+  // HA would render it as itself: one subscription per field and card saved.
+  // The signature keeps it applied once, and lets clear()/invalidate() re-apply.
+  #applyPlainText(key: string, subscriptionKey: string, text: string) {
+    if (this.#templateSignatures.get(subscriptionKey) === text) return;
+    this.#templateSignatures.set(subscriptionKey, text);
+    this.#lastAnswers.set(key, { result: text, at: Date.now() });
+    this.#apply(key, text);
   }
 
   // A live WebSocket and a ResourceManager to track the subscription in.

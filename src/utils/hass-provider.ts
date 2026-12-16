@@ -299,6 +299,8 @@ class HassProviderSingleton {
     return (userDef && numberFormatMap[userDef]) || localeFromLang(this.language);
   }
 
+  #shapeStrategy: { version: string; isNew: boolean } | null = null;
+
   get #version(): string | null {
     return this.#hass?.config?.version ?? null;
   }
@@ -309,9 +311,14 @@ class HassProviderSingleton {
     return is.plainObject(unitSystem) && is.nonEmptyString(unitSystem.temperature) ? unitSystem.temperature : null;
   }
 
+  // Read on every refresh; the version string only changes with a HA upgrade.
   get hasNewShapeStrategy(): boolean {
-    const [year, month] = (this.#version ?? '0.0').split('.').map(Number);
-    return year > 2025 || (year === 2025 && month >= 3);
+    const version = this.#version ?? '0.0';
+    if (this.#shapeStrategy?.version !== version) {
+      const [year, month] = version.split('.').map(Number);
+      this.#shapeStrategy = { version, isNew: year > 2025 || (year === 2025 && month >= 3) };
+    }
+    return this.#shapeStrategy.isNew;
   }
 
   // The editor's labels are not in the bundle: one JSON per language sits
