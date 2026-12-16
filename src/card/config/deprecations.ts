@@ -24,9 +24,10 @@ type Deprecation = {
 
 // Every deprecation says the same two things around its own advice: one
 // place, so a reword can't drift.
+const WILL_GO = 'deprecated and will be removed in a future release.';
+const MIGRATED = ' Your configuration was automatically migrated for this session.';
 const deprecated = (what: string, advice: string, { migrated = true, plural = false } = {}): string =>
-  `${what} ${plural ? 'are' : 'is'} deprecated and will be removed in a future release. ${advice}` +
-  (migrated ? ' Your configuration was automatically migrated for this session.' : '');
+  `${what} ${plural ? 'are' : 'is'} ${WILL_GO} ${advice}${migrated ? MIGRATED : ''}`;
 
 // navigate_to/show_more_info: gone for good, nothing to migrate to.
 const removed = (what: string): string => `${what} is deprecated and has been removed.`;
