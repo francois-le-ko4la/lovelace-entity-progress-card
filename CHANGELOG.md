@@ -93,6 +93,12 @@ candidate safely before it becomes stable.
   Indicative figures: they depend on the device and browser. The card was never
   slow and the difference cannot be felt on a desktop; it helps on constrained
   devices such as wall tablets. Protocol and figures: [performance report].
+- **[`icon_animation`][icon_animation]** `ping`, `reveal`, `washing_machine` and
+  `battery_charging`, and **[`bar_effect`][bar_effect]** `wave` and `boil`, no
+  longer keep the browser busy while the card is idle. `ping` is now a disc
+  bursting out of the icon.
+- Cards build faster and take less memory (-10 % and -30 % for a view of 50 of
+  them in Chromium).
 
 ### 🐛 Fixes
 
@@ -119,6 +125,9 @@ candidate safely before it becomes stable.
   the editor no longer offers it.
 - **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
   `threshold` applies at once, instead of waiting for an entity change.
+- **[`icon_animation`][icon_animation] `battery_charging`**: the area emptied at
+  the start of the sweep fits the battery's inside, without biting into its
+  walls or leaving a strip of fill.
 
 ### 📚 Documentation
 
@@ -168,6 +177,25 @@ candidate safely before it becomes stable.
   was never a performance problem and the difference cannot be felt on a
   desktop; it helps on constrained devices (wall tablets, old phones). Protocol
   and figures: [performance report].
+- **Animations run on the compositor**: 200 to 600 ms/s of main thread for 20 of
+  them at rest → under 5 ms/s (Chromium, Raspberry Pi):
+  - [`icon_animation`][icon_animation] `ping`: a disc bursting out of the icon
+    (`transform`, `opacity`) instead of a `box-shadow` halo; `--epb-ping-spread`
+    still sets its reach.
+  - `reveal`, `washing_machine`, `battery_charging`: one `clip-path` shape in
+    every frame (`circle()` or `polygon()`), same rendering.
+  - [`bar_effect`][bar_effect] `wave` and `boil`: crests sliding with
+    `transform`, bubbles as small rising elements, created only when the effect
+    applies.
+- The config schema is built once per card type instead of once per card: first
+  render of a 50-card view -10 %, memory per card -30 % (Chromium).
+
+### 🐛 Fixes
+
+- **[`icon_animation`][icon_animation] `battery_charging`**: the wiped area
+  matches the inside of `mdi:battery-charging` and of the `-charging-N` /
+  `-bluetooth` glyphs, in Chromium and Firefox; its height is a new theme
+  variable, `--epb-charge-drop`.
 
 ### 📚 Documentation
 

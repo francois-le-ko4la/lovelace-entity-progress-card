@@ -1130,9 +1130,10 @@ card_mod: # or: uix:
 | `--epb-icon-shape-color`       | Shape background color only, overrides `--epb-icon-and-shape-color` for just the shape              | `#ff6600` |
 | `--epb-icon-shape-hover-color` | Shape background color on hover, for a clickable icon — settable from a theme, no `card_mod` needed | `#ff6600` |
 | `--epb-icon-shape-opacity`     | Circular shape opacity behind the icon (`0` removes it entirely, new in 1.6.2)                      | `0`       |
-| `--epb-charge-x1`              | `icon_animation: battery_charging` bolt left edge                                                   | `34%`     |
-| `--epb-charge-x2`              | `icon_animation: battery_charging` bolt right edge                                                  | `67%`     |
-| `--epb-charge-y1`              | `icon_animation: battery_charging` bolt top edge                                                    | `29%`     |
+| `--epb-charge-x1`              | `icon_animation: battery_charging` bolt left edge                                                   | `33.333%` |
+| `--epb-charge-x2`              | `icon_animation: battery_charging` bolt right edge                                                  | `66.667%` |
+| `--epb-charge-y1`              | `icon_animation: battery_charging` bolt top edge                                                    | `29.167%` |
+| `--epb-charge-drop`            | `icon_animation: battery_charging` bolt height hidden at the start of the sweep                     | `58.333%` |
 | `--epb-icon-animation-speed`   | Pace of every `icon_animation` (`2` twice as fast); wins over a Jinja `{ speed }`                   | `1`       |
 
 #### Progress Bar

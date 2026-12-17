@@ -15,6 +15,24 @@ const resolveEffectConflicts = (labels: string[]): string[] => {
   return kept;
 };
 
+const { wave: WAVE, boil: BOIL } = CARD.style.dynamic.progressBar.effect;
+// boil's count (bar-variants.ts BOIL_BUBBLES); wave shows the first four.
+const BUBBLE_COUNT = 9;
+
+// Created once, the first time wave or boil applies: no node on other bars.
+const addBubbles = (card: HTMLElement | undefined) => {
+  const inner = card?.querySelector(`.${CARD.htmlStructure.elements.progressBar.inner.class}.positive`);
+  if (!inner || inner.querySelector('.wave-bubbles')) return;
+  const bubbles = document.createElement('span');
+  bubbles.className = 'wave-bubbles';
+  for (let i = 0; i < BUBBLE_COUNT; i++) {
+    const bubble = document.createElement('span');
+    bubble.className = 'wave-bubble';
+    bubbles.append(bubble);
+  }
+  inner.append(bubbles);
+};
+
 const applyBarEffects = ({ view, dom }: { view: ViewCore; dom: DOMHelper }, jinjaEffect: string[] | null) => {
   if (!view.barEffectsEnabled) return;
   const isJinja = is.jinja(view.config.bar_effect);
@@ -26,6 +44,8 @@ const applyBarEffects = ({ view, dom }: { view: ViewCore; dom: DOMHelper }, jinj
       ? (view.config.bar_effect as string[])
       : [];
   const resolved = resolveEffectConflicts(requested);
+  if (resolved.includes(WAVE.label) || resolved.includes(BOIL.label))
+    addBubbles(dom.get(CARD.htmlStructure.card.element));
 
   Object.values(CARD.style.dynamic.progressBar.effect).forEach((effect) => {
     dom.toggleClass(CARD.htmlStructure.card.element, effect.class, resolved.includes(effect.label));

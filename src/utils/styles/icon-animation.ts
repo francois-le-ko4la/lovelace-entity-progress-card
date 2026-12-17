@@ -1,16 +1,11 @@
 import { css } from './css-tag.js';
 import { CARD } from '../parameters.js';
 
-// 10%..70%: the fill's top rises from y1 + 60% to y1. Vertices come from the
-// --charge-* vars set on the animated icon below.
-const CHARGE_FRAMES = [60, 50, 40, 30, 20, 10, 0]
-  .map(
-    (drop, i) => `  ${(i + 1) * 10}% {
-    clip-path: polygon(var(--charge-head), var(--charge-x2) calc(var(--charge-y1) + ${drop}%),
-      var(--charge-x1) calc(var(--charge-y1) + ${drop}%), var(--charge-tail));
-  }`,
-  )
-  .join('\n');
+// The bolt hidden down to y1 + drop. Vertices come from the --charge-* vars
+// set on the animated icon below; drop 0 is the whole icon.
+const chargeClip = (drop: string) =>
+  `polygon(var(--charge-head), var(--charge-x2) calc(var(--charge-y1) + ${drop}),
+      var(--charge-x1) calc(var(--charge-y1) + ${drop}), var(--charge-tail))`;
 
 const ICON_ANIMATION_CSS = css`
 /**
@@ -46,8 +41,8 @@ const ICON_ANIMATION_CSS = css`
   80% { transform: translate(-0.4px, -0.4px) rotate(4deg); }
 }
 
-/* Shared sonar ring (icon + alert ping). Color via a custom property: a
-   color-mix() inside the frame kills the animation on Chrome 92 (issue #128). */
+/* Alert sonar ring. Color via a custom property: a color-mix() inside the
+   frame kills the animation on Chrome 92 (issue #128). */
 @keyframes epb-ping {
   60% {
     box-shadow: 0 0 0 0 var(--epb-ping-color);
@@ -55,28 +50,40 @@ const ICON_ANIMATION_CSS = css`
   100% { box-shadow: 0 0 5px var(--epb-ping-spread, 15px) transparent; }
 }
 
+@keyframes epb-icon-ping {
+  75%, 100% { transform: scale(1); opacity: 0; }
+}
+
+/* circle() in every frame, 100% included: a frame of another shape (or none)
+   keeps a clip-path animation off the compositor - same for drum and charge. */
 @keyframes epb-icon-reveal {
   0% { clip-path: circle(0% at 50% 85%); }
   20% { clip-path: circle(30% at 50% 85%); }
   40% { clip-path: circle(55% at 50% 85%); }
-  60% { clip-path: circle(80% at 50% 85%); }
+  60%, 100% { clip-path: circle(80% at 50% 85%); }
 }
 
-/* porthole wipe, mid-cycle only - the implicit 0%/100% (no clip-path, icon
-   fully visible) is the resting frame; paired with epb-icon-shake (already
-   defined above) on .icon-anim-washing-machine for the drum-spin look */
+/* porthole wipe, mid-cycle only, paired with epb-icon-shake on
+   .icon-anim-washing-machine for the drum-spin look. The resting frame is the
+   same polygon with the porthole collapsed; it switches where ease did. */
 @keyframes epb-icon-drum {
-  50% {
+  0%, 14.665%, 64.666%, 100% {
+    clip-path: polygon(0 0, 0 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 100% 100%, 100% 0);
+  }
+  14.666%, 64.665% {
     clip-path: polygon(0 0, 0 100%, 35% 100%, 34% 68%, 60% 41%, 71% 56%, 65% 74%, 47% 79%, 32% 69%, 35% 100%, 100% 100%, 100% 0);
   }
 }
 
-/* battery-bolt fill wipe, 80%-100% holds between sweeps. The bolt's edges are
-   vars (--epb-charge-x1/x2/y1) so .icon-anim-battery-charging-shifted can
-   compensate off-center glyph variants - see ViewCore.isBatteryIconShifted. */
+/* battery-bolt fill wipe: hidden at 5%, refilled 10%-70%, then held. The
+   bolt's edges are vars (--epb-charge-x1/x2/y1) so .icon-anim-battery-charging-
+   shifted can compensate off-center glyph variants - see ViewCore
+   .isBatteryIconShifted. Polygons only: Chromium composites a clip-path
+   animation whose frames are all the same shape, never inset() to polygon(). */
 @keyframes epb-icon-charge {
-  0%, 80% { clip-path: inset(0 0 0 0); }
-${CHARGE_FRAMES}
+  0%, 5% { clip-path: ${chargeClip('0%')}; }
+  5.001%, 10% { clip-path: ${chargeClip('var(--charge-drop)')}; }
+  70%, 100% { clip-path: ${chargeClip('0%')}; }
 }
 
 /* Every duration divides by the card_mod --epb-icon-animation-speed; spin and pulse
@@ -102,10 +109,23 @@ ${CHARGE_FRAMES}
 .icon-anim-ping .${CARD.htmlStructure.elements.shape.class} {
   --epb-ping-color: var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default}));
 
-  animation: epb-ping calc(2s / var(--epb-icon-animation-speed, 1)) infinite;
-  /* box-shadow isn't compositor-only: the browser repaints every frame of the
-     infinite animation - will-change isolates that cost to this element. */
-  will-change: box-shadow;
+  isolation: isolate;
+}
+
+/* transform + opacity stay on the compositor: the box-shadow ring repainted
+   every frame, about 20 ms/s of main thread per icon on a Raspberry Pi. */
+.icon-anim-ping .${CARD.htmlStructure.elements.shape.class}::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--epb-ping-spread, 15px));
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--epb-ping-color);
+  /* Drawn at its final reach: Chrome 92 cannot divide lengths for the start
+     scale, so 0.55 matches the 36px shape and 15px spread defaults. */
+  transform: scale(0.55);
+  pointer-events: none;
+  animation: epb-icon-ping calc(2s / var(--epb-icon-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} {
@@ -120,19 +140,21 @@ ${CHARGE_FRAMES}
 }
 
 .icon-anim-battery-charging .${CARD.htmlStructure.elements.icon.class} {
-  --charge-x1: var(--epb-charge-x1, 34%);
-  --charge-x2: var(--epb-charge-x2, 67%);
-  --charge-y1: var(--epb-charge-y1, 29%);
+  /* mdi:battery-charging's inside: x 8-16 and y 7-21 on mdi's 24-unit grid. */
+  --charge-x1: var(--epb-charge-x1, 33.333%);
+  --charge-x2: var(--epb-charge-x2, 66.667%);
+  --charge-y1: var(--epb-charge-y1, 29.167%);
+  --charge-drop: var(--epb-charge-drop, 58.333%);
   --charge-head: 0% 0%, 0% 100%, var(--charge-x1) 100%, var(--charge-x1) var(--charge-y1), var(--charge-x2) var(--charge-y1);
   --charge-tail: var(--charge-x1) 100%, 100% 100%, 100% 0%;
   animation: epb-icon-charge calc(3s / var(--epb-icon-animation-speed, 1)) linear infinite;
 }
 
-/* Placeholder offset for battery-charging/battery-bluetooth icon variants -
-   needs live tuning against the actual glyph, see ViewCore.isBatteryIconShifted */
+/* battery-charging-N / -bluetooth glyphs (ViewCore.isBatteryIconShifted): the
+   body's inside, x 4-12 and y 6-20 on mdi's 24-unit grid. */
 .icon-anim-battery-charging-shifted .${CARD.htmlStructure.elements.icon.class} {
-  --epb-charge-x1: 17.5%;
-  --epb-charge-x2: 50.5%;
+  --epb-charge-x1: 16.667%;
+  --epb-charge-x2: 50%;
   --epb-charge-y1: 25%;
 }
 `;

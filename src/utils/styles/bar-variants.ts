@@ -18,9 +18,39 @@ const INNER = `.${CARD.htmlStructure.elements.progressBar.inner.class}.positive`
 const WAVE_INNER = `${RISING_BAR}:is(.${WAVE.class}, .${BOIL.class}) ${INNER}`;
 const BOIL_INNER = `${RISING_BAR}.${BOIL.class} ${INNER}`;
 const BOIL_BAR = `${RISING_BAR}.${BOIL.class} .${CARD.htmlStructure.elements.progressBar.bar.class}`;
-const bubble = (radius: number) =>
-  `radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 ${radius}px, transparent ${radius + 0.5}px) no-repeat`;
-const BUBBLE = bubble(1.5);
+// Left offset (%), size (px), rise time and delay (s) of each .wave-bubble;
+// bar-effect.ts creates as many as boil uses, wave shows the first ones.
+const WAVE_BUBBLES = [
+  [12, 4, 4.2, 0],
+  [38, 3, 3.4, -1.5],
+  [63, 5, 4.8, -3],
+  [86, 3, 3.8, -2.2],
+];
+const BOIL_BUBBLES = [
+  [8, 4, 1.8, 0],
+  [20, 3, 2.2, -0.7],
+  [33, 5, 1.6, -1.3],
+  [45, 2, 2.4, -0.4],
+  [57, 4, 1.9, -1.6],
+  [68, 3, 2.1, -1],
+  [79, 5, 1.7, -0.2],
+  [88, 2, 2.3, -1.9],
+  [95, 4, 2, -0.9],
+];
+// Short selectors: .wave-bubbles only shows inside WAVE_INNER anyway.
+const bubbleRules = (scope: string, bubbles: number[][]) =>
+  bubbles
+    .map(
+      ([left, size, duration, delay], i) => `  ${scope}.wave-bubble:nth-child(${i + 1}) {
+    display: block;
+    left: ${left}%;
+    width: ${size}px;
+    height: ${size}px;
+    --bubble-duration: ${duration}s;
+    --bubble-delay: ${delay}s;
+  }`,
+    )
+    .join('\n');
 // Same fill height as .inner.positive's --inner-size, read from .bar.
 const FILL_TOP = `calc(var(${CARD.style.dynamic.progressBar.stackSizePos.var}, max(var(${CARD.style.dynamic.progressBar.value.var}, 0), 0)) * 100%)`;
 const STEAM_PUFF = (alpha: number) =>
@@ -227,22 +257,32 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
 
 /* ----- wave ----- */
 /* Two crests drifting apart (the back one paler) over the fill's top edge,
-   and bubbles rising through it. */
+   and bubbles rising through it. Each crest is one period wider than the fill
+   and slides by it: a moving mask or background repaints every frame. */
+.wave-bubbles,
+.wave-bubble {
+  display: none;
+}
+
 @supports ((mask-image: none) or (-webkit-mask-image: none)) {
   ${WAVE_INNER} {
     background: none;
+    overflow: hidden;
   }
 
   ${WAVE_INNER}::before,
   ${WAVE_INNER}::after {
     content: '';
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    will-change: transform;
     ${mask('repeat', 'repeat-x, no-repeat')}
   }
 
   ${WAVE_INNER}::before {
+    left: -90px;
     background: var(--inner-background);
     opacity: 0.5;
     ${mask('image', `${waveCrest(90)}, linear-gradient(#000 0 0)`)}
@@ -252,43 +292,60 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
   }
 
   ${WAVE_INNER}::after {
+    left: -120px;
     background:
-      ${BUBBLE}, ${BUBBLE}, ${BUBBLE}, ${BUBBLE},
       linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0.28)),
       var(--inner-background);
-    background-size: 6px 6px, 5px 5px, 6px 6px, 4px 4px, auto, auto;
     ${mask('image', `${waveCrest(120)}, linear-gradient(#000 0 0)`)}
     ${mask('size', '120px 14px, 100% 100%')}
     ${mask('position', '0 7px, 0 20px')}
-    animation: wave-front 3s linear infinite, wave-bubbles 9s linear infinite;
+    animation: wave-front 3s linear infinite;
   }
+
+  /* Starts below the front crest's troughs: bubbles burst under the surface. */
+  ${WAVE_INNER} .wave-bubbles {
+    display: block;
+    position: absolute;
+    inset: 16px 0 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  ${WAVE_INNER} .wave-bubble {
+    position: absolute;
+    bottom: -8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    animation: wave-bubble var(--bubble-duration) ease-in var(--bubble-delay) infinite;
+  }
+
+${bubbleRules('', WAVE_BUBBLES)}
 }
 
 @keyframes wave-back {
-  to { ${mask('position', '-90px 0, 0 13px')} }
+  from { transform: translateX(90px); }
+  to { transform: none; }
 }
 
 @keyframes wave-front {
-  to { ${mask('position', '120px 7px, 0 20px')} }
+  to { transform: translateX(120px); }
 }
 
-@keyframes wave-bubbles {
-  from { background-position: 12% 120%, 38% 160%, 63% 110%, 86% 140%, 0 0, 0 0; }
-  to { background-position: 12% -20%, 38% -40%, 63% -60%, 86% -30%, 0 0, 0 0; }
+@keyframes wave-bubble {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.7; }
+  100% { transform: translateY(-110px) scale(1.1); opacity: 0; }
 }
 
 /* ----- boil ----- */
 /* wave, with a rolling boil under the surface and steam rising off it. */
 @supports ((mask-image: none) or (-webkit-mask-image: none)) {
   ${BOIL_INNER}::after {
-    background:
-      ${bubble(2)}, ${bubble(1.5)}, ${bubble(2.5)}, ${bubble(1)}, ${bubble(2)},
-      ${bubble(1.5)}, ${bubble(2.5)}, ${bubble(1)}, ${bubble(2)},
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0.28)),
-      var(--inner-background);
-    background-size: 6px 6px, 4px 4px, 6px 6px, 3px 3px, 5px 5px, 4px 4px, 6px 6px, 3px 3px, 5px 5px, auto, auto;
-    animation: wave-front 2s linear infinite, boil-bubbles 3.5s linear infinite;
+    animation-duration: 2s;
   }
+
+${bubbleRules(`.${BOIL.class} `, BOIL_BUBBLES)}
 
   ${BOIL_BAR}::before,
   ${BOIL_BAR}::after {
@@ -317,11 +374,6 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
   .dark-mode${BOIL_BAR}::after {
     --steam-rgb: 170, 170, 170;
   }
-}
-
-@keyframes boil-bubbles {
-  from { background-position: 8% 110%, 20% 150%, 33% 120%, 45% 170%, 57% 105%, 68% 140%, 79% 125%, 88% 160%, 95% 115%, 0 0, 0 0; }
-  to { background-position: 10% -20%, 18% -50%, 35% -30%, 43% -60%, 59% -10%, 66% -40%, 81% -25%, 86% -55%, 97% -15%, 0 0, 0 0; }
 }
 
 @keyframes boil-steam {

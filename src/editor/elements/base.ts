@@ -119,6 +119,7 @@ class EditorBase extends HTMLElement {
   // HA hands a feature's editor its host card's context
   // (hui-element-editor.ts): the entity rendered when the feature sets none.
   // prettier-ignore
+  // eslint-disable-next-line accessor-pairs -- Home Assistant only writes it
   set context(context: { entity_id?: string } | undefined) { // skipcq: JS-0041 -- Home Assistant only writes it
     const inherited = context?.entity_id;
     if (inherited === this.#config[CONTEXT_ENTITY_KEY]) return;
