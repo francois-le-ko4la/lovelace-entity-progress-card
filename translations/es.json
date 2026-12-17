@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Sentido horario",
+        "counterclockwise": "Sentido antihorario"
       },
       "bar_position": {
         "background": "Fondo de la tarjeta",
