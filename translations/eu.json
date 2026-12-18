@@ -1,0 +1,340 @@
+{
+  "card": {
+    "msg": {
+      "appliedDefaultValue": "Balio lehenetsia aplikatu da",
+      "entityNotFound": "Entitatea ez da aurkitu",
+      "invalidEnumValue": "Balio hori ez dago onartuta",
+      "invalidFormat": "Baliogabea edo gaizki osatua",
+      "invalidTheme": "Gai ezezaguna",
+      "invalidType": "Espero zen mota: {type}",
+      "missingRequiredProperty": "Derrigorrezko propietate bat falta da",
+      "words": {
+        "types": {
+          "array": "array-a",
+          "boolean": "boolearra",
+          "number": "zenbakia",
+          "positiveinteger": "Zenbaki oso positiboa",
+          "object": "objektua",
+          "string": "katea"
+        }
+      }
+    }
+  },
+  "editor": {
+    "field": {
+      "add_zone": "Gehitu zona",
+      "alert_when": {
+        "animation": "Animazioa",
+        "highlight": "Nabarmentzea",
+        "label": "Etiketa",
+        "above_mode": "Goiko atalase-alertaren iturria",
+        "below_mode": "Beheko atalase-alertaren iturria",
+        "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
+        "below": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.below|Below"
+      },
+      "badge": {
+        "toggle": "Bereizgarria",
+        "color_toggle": "Kolore independentea"
+      },
+      "bar_color_mode": "Kolore modua",
+      "bar_effect_mode": "Barraren efektua",
+      "bar_max_width_toggle": "Barraren gehienezko zabalera",
+      "bar_orientation": "Orientazioa",
+      "bar_ring_start": "Eraztunaren hasiera",
+      "bar_ring_gap": "Eraztunaren irekidura",
+      "bar_ring_softness": "Eraztunaren ertzaren leuntasuna",
+      "bar_scale": "Eskala",
+      "bar_segments": "Segmentuak",
+      "bar_single_line": "Lerro bakarra",
+      "bar_size": "Tamaina",
+      "bar_stack": "Entitate gehigarriak",
+      "bar_stack_mode": "Pilaketa modua",
+      "card_size_toggle": "Txartelaren tamaina",
+      "center_zero": "Zeroa erdian",
+      "center_zero_growth_percent": "Hazkunde-ehunekoa",
+      "center_zero_value": "Erdiko balioa",
+      "content_order": "Edukiaren ordena",
+      "content_order_line_1": "1. lerroa",
+      "content_order_line_2": "2. lerroa",
+      "content_order_line_3": "3. lerroa",
+      "content_order_line_4": "4. lerroa",
+      "content_order_line_5": "5. lerroa",
+      "content_order_line_6": "6. lerroa",
+      "custom_info": "Bigarren mailako informazio pertsonalizatua",
+      "custom_theme": "Gai pertsonalizatuaren zonak",
+      "density": "Dentsitatea",
+      "bar_aligned": "Barra lerrokatuak",
+      "fast_refresh": "Freskatze azkarra",
+      "force_circular_background_mode": "Atzeko plano zirkularra",
+      "frameless": "Markorik gabe",
+      "height": "Altuera",
+      "height_custom_toggle": "Altuera automatikoa",
+      "icon_animation": "Ikonoaren animazioa",
+      "interpolate": "Interpolatu koloreak",
+      "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
+      "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "marginless": "Marjinarik gabe",
+      "migrate_config": "Migratu konfigurazioa",
+      "min_width": "Gutxieneko zabalera",
+      "multiline": "Lerro anitz",
+      "name_info": "Izen pertsonalizatuaren informazioa",
+      "opacity": "Opakutasuna",
+      "peak_marker": {
+        "average_toggle": "Batez bestekoa",
+        "range_toggle": "Tartea"
+      },
+      "peak_marker_unsupported": "Ez dago erabilgarri: atributurik gabeko sensor edo number entitate bat behar du.",
+      "percent": "Ehunekoa",
+      "reverse": "Alderantzizko tenporizadorea",
+      "reverse_secondary_info_row": "Trukatu barra eta testua",
+      "secondary": "Bigarren mailako informazioa",
+      "status_label": {
+        "color_source": "Kolorearen iturria",
+        "toggle": "Egoera-etiketa"
+      },
+      "text_effect": "Testu-efektua",
+      "trend_indicator": {
+        "window_toggle": "Erabili denbora-leiho bat",
+        "basis": "Konparazio-oinarria",
+        "threshold": "Zona hila (puntuak)",
+        "colored": "Tindatu ikonoaren kolorearekin",
+        "up_color": "Igoeraren kolorea",
+        "down_color": "Jaitsieraren kolorea",
+        "flat_color": "Egonkortasunaren kolorea",
+        "toggle": "Joera-adierazlea",
+        "mode": "Modua"
+      },
+      "trigger": "Abiarazlea",
+      "type": "Mota",
+      "unit_spacing": "Tartea",
+      "value_compact": "Balio trinkoa (1.2k)",
+      "value_sign": "Erakutsi zeinua (+/-)",
+      "watermark": {
+        "high_toggle": "Goiko atalasea",
+        "low_toggle": "Beheko atalasea"
+      },
+      "window": "Denbora-leihoa",
+      "rows": "Errenkadak",
+      "line_size": "Lodiera",
+      "icon": "@ui.panel.lovelace.editor.card.generic.icon|Icon",
+      "name": "@ui.panel.lovelace.editor.card.generic.name|Name",
+      "theme": "@ui.panel.lovelace.editor.card.generic.theme|Theme",
+      "unit": "@ui.panel.lovelace.editor.card.generic.unit|Unit",
+      "entities": "@ui.panel.lovelace.editor.card.generic.entities|Entities",
+      "hide_mode": "@ui.common.hide|Hide",
+      "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Content layout",
+      "decimal": "@ui.dialogs.entity_registry.editor.precision|Display precision",
+      "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|State content",
+      "add_entity": "@ui.panel.lovelace.editor.entities.add|Add entity",
+      "action_picker": "@ui.components.form-optional-actions.add|Add interaction",
+      "action": {
+        "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Tap behavior",
+        "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Hold behavior",
+        "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Double tap behavior",
+        "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Icon tap behavior",
+        "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Icon hold behavior",
+        "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Icon double tap behavior"
+      }
+    },
+    "field_helper": {
+      "alert_when_jinja": "Boolearra (true) edo objektua ({color, animation, highlight, label}) itzultzen du",
+      "badge_icon": "Katea (mdi:fan) edo objektua ({icon, color}) itzultzen du",
+      "bar_effect": "Katea (shimmer) edo zerrenda ([shimmer, gradient]) itzultzen du",
+      "color": "Katea (#ff0000) itzultzen du",
+      "custom_info": "Katea (Charging) itzultzen du",
+      "hide": "Katea (icon, name) edo zerrenda ([icon, name]) itzultzen du",
+      "icon": "Katea (mdi:fan) itzultzen du",
+      "icon_animation_jinja": "Boolearra (true) edo {'effect': …, 'speed': 'slow'|'normal'|'fast'} itzultzen du",
+      "name_info": "Katea (Living Room) itzultzen du",
+      "returns_number": "Zenbakia (42) itzultzen du",
+      "status_label_jinja": "Katea (hot) edo objektua ({label, color}) itzultzen du",
+      "feature_entity": "Hutsik uzten bada, lauza honen entitatea erabiltzen da lehenespenez"
+    },
+    "option": {
+      "alert_animation": {
+        "blink": "Keinuka",
+        "ping": "Eraztuna",
+        "static": "Estatikoa"
+      },
+      "alert_highlight": {
+        "background": "Atzeko planoa",
+        "border": "Ertza",
+        "label": "Etiketa"
+      },
+      "bar_color_mode": {
+        "auto": "Automatikoa",
+        "rainbow": "Ostadarra",
+        "rainbow_full": "Ostadarra (osoa)",
+        "segment_full": "Segmentua (osoa)",
+        "segment": "Segmentua"
+      },
+      "bar_effect": {
+        "glass": "Beira",
+        "gradient": "Gradientea",
+        "gradient_reverse": "Alderantzizko gradientea",
+        "radius": "Ertz biribilduak",
+        "shimmer": "Distira",
+        "shimmer_reverse": "Alderantzizko distira",
+        "wave": "Olatua"
+      },
+      "bar_orientation": {
+        "ltr": "Ezkerretik eskuinera",
+        "rtl": "Eskuinetik ezkerrera",
+        "up": "Gora",
+        "down": "Behera",
+        "clockwise": "Erlojuaren noranzkoan",
+        "counterclockwise": "Erlojuaren aurkako noranzkoan"
+      },
+      "bar_position": {
+        "background": "Txartelaren atzeko plano osoa",
+        "icon": "Ikonoaren inguruan",
+        "below": "Edukiaren azpian",
+        "bottom": "Behean",
+        "compact_below": "Trinkoa behean",
+        "overlay": "Edukiaren gainean gainjarrita",
+        "top": "Goian",
+        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+      },
+      "bar_scale": {
+        "linear": "Lineala",
+        "log": "Logaritmikoa"
+      },
+      "bar_size": {
+        "large": "Handia",
+        "medium": "Ertaina",
+        "small": "Txikia",
+        "xlarge": "Oso handia",
+        "xsmall": "Oso txikia"
+      },
+      "text_effect": {
+        "none": "Bat ere ez",
+        "shadow": "Itzala",
+        "halo": "Haloa",
+        "outline": "Ingerada",
+        "plate": "Plaka",
+        "contrast": "Kontraste automatikoa"
+      },
+      "bar_stack_mode": {
+        "net": "Garbia",
+        "proportional": "Proportzionala",
+        "stacked": "Pilatuta"
+      },
+      "content_order": {
+        "info": "Informazioa",
+        "value": "Balioa"
+      },
+      "density": {
+        "compact": "Trinkoa",
+        "single_line": "Lerro bakarra",
+        "single_column": "Zutabe bakarra",
+        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+      },
+      "enabled_disabled_mode": {
+        "disabled": "Desgaituta",
+        "enabled": "Gaituta"
+      },
+      "force_circular_background_mode": {
+        "auto": "Automatikoa",
+        "forced": "Behartuta"
+      },
+      "hide": {
+        "secondary_info": "Bigarren mailako informazioa",
+        "info": "Informazioa",
+        "value": "Balioa"
+      },
+      "icon_animation": {
+        "battery_charging": "Bateria kargatzen",
+        "bounce": "Errebotea",
+        "ping": "Eraztuna",
+        "pulse": "Taupada",
+        "reveal": "Agerraraztea",
+        "shake": "Astindua",
+        "spin": "Biraketa",
+        "washing_machine": "Garbigailua"
+      },
+      "icon_animation_mode": {
+        "auto": "Automatikoa",
+        "template": "Jinja"
+      },
+      "label_position": {
+        "left": "Ezkerrean",
+        "right": "Eskuinean"
+      },
+      "simple_advanced_mode": {
+        "advanced": "Aurreratua",
+        "simple": "Sinplea"
+      },
+      "theme": {
+        "battery_adaptive": "Bateria (karga-egoerara egokitzen da)",
+        "critical_when_extreme": "Kritikoa mutur-balioetan",
+        "critical_when_extreme_center": "Kritikoa mutur-balioetan, erdiratuta (center_zero)",
+        "critical_when_high": "Kritikoa balio altuetan",
+        "critical_when_low": "Kritikoa balio baxuetan",
+        "humidity": "Hezetasuna",
+        "light": "Argia",
+        "optimal_when_high": "Optimoa balio altuetan",
+        "optimal_when_low": "Optimoa balio baxuetan",
+        "pm25": "PM2.5",
+        "temperature": "Tenperatura",
+        "voc": "VOC"
+      },
+      "theme_mode": {
+        "custom": "Pertsonalizatua",
+        "preset": "Aurrezarria"
+      },
+      "trend_indicator_basis": {
+        "average": "Batez bestekoa",
+        "edge": "Muturra",
+        "slope": "Malda"
+      },
+      "unit_position": {
+        "after": "Balioaren ondoren",
+        "before": "Balioaren aurretik"
+      },
+      "unit_spacing": {
+        "auto": "Automatikoa",
+        "no-space": "Tarterik gabe",
+        "space": "Tartea"
+      },
+      "value_source_mode": {
+        "jinja": "Jinja",
+        "standard": "Balio finkoa"
+      },
+      "watermark_as": {
+        "auto": "Automatikoa",
+        "percent": "Ehunekoa"
+      },
+      "watermark_type": {
+        "area": "Eremua",
+        "blended": "Nahastua",
+        "line": "Lerroa",
+        "round": "Biribila",
+        "striped": "Marraduna",
+        "triangle": "Triangelua"
+      },
+      "layout": {
+        "horizontal": "@ui.panel.lovelace.editor.card.tile.content_layout_options.horizontal|Horizontal",
+        "vertical": "@ui.panel.lovelace.editor.card.tile.content_layout_options.vertical|Vertical"
+      }
+    },
+    "title": {
+      "layout": "Antolamendua eta tamaina",
+      "theme": "Itxura eta portaera",
+      "watermark": "Maila-markak",
+      "peak_marker": "Gailur-markatzaileak",
+      "indicators": "Adierazleak eta etiketak",
+      "alerts": "Alertak",
+      "content": "@ui.panel.lovelace.editor.card.generic.content|Content",
+      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interactions"
+    },
+    "shared": {
+      "bar": "Barra",
+      "ent": "@ui.panel.lovelace.editor.card.generic.entity|Entity",
+      "attr": "@ui.panel.lovelace.editor.card.generic.attribute|Attribute",
+      "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
+      "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
+      "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+    }
+  }
+}
