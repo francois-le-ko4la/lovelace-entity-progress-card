@@ -8,12 +8,12 @@ import { getOrCreate, has, is } from '../../utils/common-checks.js';
 
 // A superset of Home Assistant's blank_before_percent.ts, whose own comment
 // cites Wikipedia rather than locale data: its six are all confirmed by CLDR,
-// but CLDR spaces ten more of the languages this card ships. Added only where
+// but CLDR spaces eleven more of the languages this card ships. Added only where
 // unitDisplay short, narrow and style: 'percent' agree, so the card is never
 // in contradiction with a native tile - only ahead of it.
 const PERCENT_SPACED_LANGUAGES = new Set(
-  // Home Assistant's own six first, then the ten CLDR adds.
-  'cs de fi fr sk sv ca da es hr lt mk nb ro ru sl'.split(' '),
+  // Home Assistant's own six first, then the eleven CLDR adds.
+  'cs de fi fr sk sv ca da es eu hr lt mk nb ro ru sl'.split(' '),
 );
 // Latin American Spanish glues the percent sign where es-ES spaces it, so the
 // full tag is read before the base language it would otherwise fall back to.

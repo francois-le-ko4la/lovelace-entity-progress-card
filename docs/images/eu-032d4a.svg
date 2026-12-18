@@ -1,0 +1,7 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+    <clipPath id="eu"><path d="m5 17h62v38h-62z"/></clipPath><g clip-path="url(#eu)">
+    <path d="m5 17h62v38h-62z" fill="#d22f27"/>
+    <path d="m5 17 62 38m0-38-62 38" stroke="#5c9e31" stroke-width="5"/>
+    <path d="m36 17v38m-31-19h62" stroke="#fff" stroke-width="5"/>
+    </g><path d="m5 17h62v38h-62z" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+</svg>

@@ -72,7 +72,7 @@ tank level, shown as a bar with its color and icon.
   to set from your Home Assistant theme or `card_mod` ([Theme Guide]).
 - **Accessible**: screen readers announce the value, and motion stops when your
   device asks for reduced motion ([details](#accessibility)).
-- **41 languages**: the editor and the card's messages follow your Home
+- **42 languages**: the editor and the card's messages follow your Home
   Assistant language ([list](#-language--numbers)).
 
 <a id="installation"></a>
@@ -290,7 +290,7 @@ The card is designed to work well for everyone, out of the box.
 ## 🌍 Language & numbers
 
 The card uses the language of your Home Assistant profile and formats numbers
-for that region. It is translated into **41 languages**.
+for that region. It is translated into **42 languages**.
 
 <details>
 <summary><strong>Full language list & number formatting (click to expand)</strong></summary>
@@ -312,6 +312,7 @@ for that region. It is translated into **41 languages**.
 | 🇪🇸                                                                                                                                                            | es      | Spanish / Español                                 |
 | 🌎                                                                                                                                                            | es-419  | Spanish (Latin America) / Español (Latinoamérica) |
 | 🇪🇪                                                                                                                                                            | et      | Estonian / Eesti                                  |
+| <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/refs/heads/main/docs/images/eu-032d4a.svg" alt="" width="14px" /> | eu      | Basque / Euskara                                  |
 | 🇫🇮                                                                                                                                                            | fi      | Finnish / Suomi                                   |
 | 🇫🇷                                                                                                                                                            | fr      | French / Français                                 |
 | 🇮🇳                                                                                                                                                            | hi      | Hindi / हिन्दी                                    |

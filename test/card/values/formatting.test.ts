@@ -238,8 +238,8 @@ describe('unit spacing - every shipped language, against CLDR', () => {
     return votes.some(Boolean) ? null : false;
   };
 
-  test('all 41 languages are covered', () => {
-    assert.equal(LANGUAGES.length, 41);
+  test('all 42 languages are covered', () => {
+    assert.equal(LANGUAGES.length, 42);
   });
 
   test('% splits the set, and agrees with CLDR in every single language', () => {

@@ -3243,10 +3243,10 @@ own convention or overriding it.
 - `auto`: follows the interface language, the same rule Home Assistant applies
   to a native tile. Three cases: a duration sticks to its value (`45min`, `2h`),
   the degree sign does too (`45°`), and everything else takes a space (`42 kWh`,
-  `22 °C`). The percent sign is the one that varies — `42 %` in Catalan, Czech,
-  Danish, Finnish, French, German, Croatian, Lithuanian, Macedonian, Norwegian,
-  Romanian, Russian, Slovak, Slovenian, Spanish (except Latin American `es-419`)
-  and Swedish, `42%` elsewhere.
+  `22 °C`). The percent sign is the one that varies — `42 %` in Basque, Catalan,
+  Czech, Danish, Finnish, French, German, Croatian, Lithuanian, Macedonian,
+  Norwegian, Romanian, Russian, Slovak, Slovenian, Spanish (except Latin
+  American `es-419`) and Swedish, `42%` elsewhere.
 - `space`: always a space (`80 %`), whatever the language
 - `no-space`: never a space (`80%`), whatever the language
 

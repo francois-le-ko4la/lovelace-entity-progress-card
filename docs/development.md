@@ -1299,7 +1299,7 @@ and a property test holds the invariant over random configs.
 
 ## Internationalization
 
-All user-visible strings live in two module-level constants — **41 languages**,
+All user-visible strings live in two module-level constants — **42 languages**,
 252 leaf keys:
 
 ```js
@@ -1440,7 +1440,7 @@ translated in the language you expect.
 ### The translation table is cut in two
 
 Roughly 89% of the translated text is editor-only — measured on
-`translations/*.json` when there were 39 languages (41 now), `editor.*` weighed
+`translations/*.json` when there were 39 languages (42 now), `editor.*` weighed
 114 KB against 16 KB for `card.*`. A dashboard that is merely displayed never
 reads a single one of those keys, so they do not ship inside the bundle.
 
@@ -1456,7 +1456,7 @@ What the generated `src/utils/translations.js` exports, and who reads it:
 | ------------------------ | ------------------- | ------------------ |
 | `TRANSLATION_KEYS`       | yes                 | `hass-provider.ts` |
 | `EDITOR_KEY_START`       | yes                 | `hass-provider.ts` |
-| `TRANSLATIONS_CARD`      | yes, 41 languages   | `hass-provider.ts` |
+| `TRANSLATIONS_CARD`      | yes, 42 languages   | `hass-provider.ts` |
 | `TRANSLATIONS_EDITOR_EN` | yes, English only   | `hass-provider.ts` |
 | `TRANSLATIONS_EDITOR`    | **no**              | `scripts/build.js` |
 

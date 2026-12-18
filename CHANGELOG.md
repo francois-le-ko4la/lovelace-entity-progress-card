@@ -17,6 +17,9 @@ candidate safely before it becomes stable.
 - **[`bar_effect`][bar_effect] `boil`**: `wave` with a rolling boil and steam
   rising above the liquid, on an upright bar (`bar_orientation: up`).
 
+- **Basque**: 42 languages.  
+  ➡️ Add Basque translation #160 (@jokinzengotita)
+
 ### 🔧 Improvements
 
 - **`EPB.doctor`** and the editor's issue report say whether the card's config
@@ -103,6 +106,9 @@ candidate safely before it becomes stable.
   shown (a view still loading, a hidden conditional card) is painted once when
   it appears: -16 % for a view of 50 cards updated together (Chromium).
 
+- **Spanish**: the bar direction labels of the editor are translated.  
+  ➡️ Complete Spanish translation #159 (@jokinzengotita)
+
 ### 🐛 Fixes
 
 - A card showing a message for a missing entity comes back by itself once the
@@ -161,6 +167,11 @@ candidate safely before it becomes stable.
 
 ## 1.6.5-rc6
 
+### ✨ New
+
+- **Basque**: 42 languages.  
+  ➡️ Add Basque translation #160 (@jokinzengotita)
+
 ### 🔧 Improvements
 
 - **`EPB.doctor.audit()`**, `copy()` and the issue report mark a template in an
@@ -199,6 +210,9 @@ candidate safely before it becomes stable.
   painted once when it appears instead of on every update.
 - [`watermark`][watermark] and [`peak_marker`][peak_marker] shapes are applied
   once instead of on every update.
+
+- **Spanish**: the bar direction labels of the editor are translated.  
+  ➡️ Complete Spanish translation #159 (@jokinzengotita)
 
 ### 🐛 Fixes
 
