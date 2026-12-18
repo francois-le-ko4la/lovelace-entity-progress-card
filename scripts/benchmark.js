@@ -351,16 +351,20 @@ function environment(note, chromium, gpu) {
   };
 }
 
-// The command as someone else would type it: a path inside the repository
-// relative to it, a note quoted.
+// The command as someone else would type it, and published with the run: no
+// path of this machine (a downloaded release is its tag, any other file its
+// name), forward slashes, values with spaces quoted.
 const commandLine = (argv) =>
   [
     'node scripts/benchmark.js',
-    ...argv.map((arg, i) => {
-      if (argv[i - 1] === '--note') return JSON.stringify(arg);
+    ...argv.map((arg) => {
+      if (/\s/.test(arg)) return JSON.stringify(arg);
       const [label, file] = arg.includes('=') ? arg.split('=') : [null, arg];
-      const relative = path.relative(ROOT, path.resolve(file));
-      const shown = fs.existsSync(file) && !relative.startsWith('..') ? relative : file;
+      if (!fs.existsSync(file)) return arg;
+      const resolved = path.resolve(file);
+      if (label && path.relative(RELEASES, resolved) === path.join(label, 'entity-progress-card.js')) return label;
+      const relative = path.relative(ROOT, resolved);
+      const shown = relative.startsWith('..') ? path.basename(file) : relative.split(path.sep).join('/');
       return label ? `${label}=${shown}` : shown;
     }),
   ].join(' ');
@@ -622,6 +626,12 @@ function writeReport(file, history, metricsDir) {
     };
   });
   const runs = [...new Map(eligible.map((e) => [e.run, e])).values()];
+  // Written by hand, kept from the report being replaced.
+  const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const [open, close] = ['<!-- conclusions -->', '<!-- /conclusions -->'];
+  const start = previous.indexOf(open);
+  const end = previous.indexOf(close, start);
+  const conclusions = start >= 0 && end > start ? [previous.slice(start, end + close.length), ''] : [];
   const metricsLink = path.relative(path.dirname(path.resolve(file)), path.resolve(metricsDir));
 
   const lines = [
@@ -648,6 +658,7 @@ function writeReport(file, history, metricsDir) {
     '> The raw metrics are published for transparency, but they must be read',
     '> with care. The exact commands are below: run them yourself.',
     '',
+    ...conclusions,
     '## Trend',
     '',
     '### Load',
