@@ -6,6 +6,7 @@
       "order": 1,
       "reference": "1.6.4",
       "command": "node scripts/benchmark.js --rounds 3 --note \"Raspberry Pi 4 running Docker; the benchmark container runs next to a test Home Assistant container\" --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc6=dist/entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
       "environment": {
         "device": "Raspberry Pi 4 Model B Rev 1.4",
         "cpu": "Cortex-A72 × 4",
@@ -248,6 +249,7 @@
       "order": 1,
       "reference": "1.6.4",
       "command": "node scripts/benchmark.js --only mount,memory,browser --rounds 3 --note \"Raspberry Pi 4 running Docker; the benchmark container runs next to a test Home Assistant container\" --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5 1.6.5-rc6=dist/entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
       "environment": {
         "device": "Raspberry Pi 4 Model B Rev 1.4",
         "cpu": "Cortex-A72 × 4",
@@ -541,6 +543,7 @@
       "order": 1,
       "reference": "1.6.4",
       "command": "node scripts/benchmark.js --rounds 3 --only mount-ha,idle,browser --metrics docs/metrics 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5",
+      "platform": "Raspberry Pi 4",
       "environment": {
         "device": "Raspberry Pi 4 Model B Rev 1.4",
         "cpu": "Cortex-A72 × 4",

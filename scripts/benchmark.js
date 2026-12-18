@@ -31,6 +31,9 @@
 //                     report takes each scenario from its latest run.
 //   --reference V     the bundle every other is set against (default: first)
 //   --note "text"     what the script cannot see (what else runs on the host)
+//   --platform name   the machine the run is recorded under (default: its
+//                     model, else its CPU); the report compares a version
+//                     only with the reference measured on the same one
 //   --metrics dir     appends the run to dir/<version>.json, one per version
 //   --gpu             Chromium headed, on the hardware GPU: its scenarios are
 //                     recorded apart (chromium-gpu ·); fails on a software one
@@ -97,6 +100,7 @@ function parseArgs(argv) {
     only: null,
     reference: null,
     note: null,
+    platform: null,
     metrics: null,
     report: null,
     update: false,
@@ -111,6 +115,7 @@ function parseArgs(argv) {
     else if (arg === '--gpu') options.gpu = true;
     else if (arg === '--reference') options.reference = argv[++i];
     else if (arg === '--note') options.note = argv[++i];
+    else if (arg === '--platform') options.platform = argv[++i];
     else if (arg === '--metrics') options.metrics = argv[++i];
     else if (arg === '--report') options.report = argv[++i];
     else if (arg === '--update') {
@@ -360,6 +365,12 @@ const commandLine = (argv) =>
     }),
   ].join(' ');
 
+const platformOf = (entry) => entry.platform;
+// The board without its revision (Raspberry Pi 4), else the CPU model.
+function defaultPlatform(env) {
+  return env.device?.replace(/ Model .*$/, '') ?? env.cpu.replace(/ × \d+$/, '');
+}
+
 // Alternated, so a slower minute of the machine lands on every bundle alike.
 async function measureRounds(options, wanted, bundles, browser) {
   if (!wanted.groups.length && !browser) return;
@@ -421,6 +432,7 @@ async function run(options, argv) {
     if (browser) await browser.close().catch(() => {});
   }
   const env = environment(options.note, chromium, gpu);
+  const platform = options.platform ?? defaultPlatform(env);
   const measured = [...(wanted.load ? ['load'] : []), ...wanted.groups, ...(browser ? ['browser'] : [])];
   const command = commandLine(argv);
   return bundles.map((bundle, order) => ({
@@ -428,6 +440,7 @@ async function run(options, argv) {
     order,
     reference,
     command,
+    platform,
     environment: env,
     bundle: { label: bundle.label, build: bundle.build, sha256: bundle.sha256 },
     measured,
@@ -557,7 +570,10 @@ function writeReport(file, history, metricsDir) {
     byVersion({ version: a }, { version: b }),
   );
   const newest = versions.at(-1);
-  const entriesOf = (version) => eligible.filter((e) => e.version === version);
+  const platforms = [...new Set(eligible.map(platformOf))];
+  // platform omitted: every machine.
+  const entriesOf = (version, platform) =>
+    eligible.filter((e) => e.version === version && (!platform || platformOf(e) === platform));
 
   const memo = new Map();
   const figuresOf = (entry) => {
@@ -566,31 +582,45 @@ function writeReport(file, history, metricsDir) {
   };
   // Each scenario from the latest run that measured it: a run limited with
   // --only adds scenarios without measuring the others again.
-  const sourceOf = (version, scenario) =>
-    entriesOf(version)
+  const sourceOf = (version, { platform, scenario }) =>
+    entriesOf(version, platform)
       .filter((e) => e.runtime?.harness === harness && figuresOf(e)[scenario])
       .at(-1) ?? null;
-  const cellOf = (version, scenario) => {
-    const entry = sourceOf(version, scenario);
-    return entry ? { ...figuresOf(entry)[scenario], entry } : null;
+  const cellOf = (version, row) => {
+    const entry = sourceOf(version, row);
+    return entry ? { ...figuresOf(entry)[row.scenario], entry } : null;
   };
-  // The reference measured in the same run, else in its latest run that has
-  // the scenario.
-  const refCellOf = (cell, scenario) => {
+  // The reference measured in the same run, else in its latest run on the
+  // same platform that has the scenario.
+  const refCellOf = (cell, row) => {
     if (!cell) return null;
-    const same = history.find((e) => e.run === cell.entry.run && e.version === reference && figuresOf(e)[scenario]);
-    const entry = same ?? sourceOf(reference, scenario);
-    return entry ? figuresOf(entry)[scenario] : null;
+    const same = history.find((e) => e.run === cell.entry.run && e.version === reference && figuresOf(e)[row.scenario]);
+    const entry = same ?? sourceOf(reference, row);
+    return entry ? figuresOf(entry)[row.scenario] : null;
   };
-  const loadOf = (version) =>
-    entriesOf(version)
+  const loadOf = (version, platform) =>
+    entriesOf(version, platform)
       .filter((e) => e.load)
       .at(-1)?.load ?? null;
-  const scenarios = [...new Set(eligible.filter((e) => e.runtime).flatMap((e) => Object.keys(figuresOf(e))))];
-  const env = entriesOf(newest).at(-1).environment;
-  const chromium = eligible.findLast((e) => e.environment.chromium)?.environment.chromium;
-  const gpuName = eligible.findLast((e) => e.environment.gpu)?.environment.gpu;
-  const note = env.note ?? eligible.findLast((e) => e.environment.note)?.environment.note;
+  const rows = platforms.flatMap((platform) =>
+    [
+      ...new Set(
+        eligible.filter((e) => e.runtime && platformOf(e) === platform).flatMap((e) => Object.keys(figuresOf(e))),
+      ),
+    ].map((scenario) => ({ platform, scenario })),
+  );
+  // Each machine as its latest run saw it.
+  const machines = platforms.map((platform) => {
+    const own = eligible.filter((e) => platformOf(e) === platform);
+    const env = own.at(-1).environment;
+    return {
+      platform,
+      env,
+      chromium: own.findLast((e) => e.environment.chromium)?.environment.chromium,
+      gpu: own.findLast((e) => e.environment.gpu)?.environment.gpu,
+      note: env.note ?? own.findLast((e) => e.environment.note)?.environment.note,
+    };
+  });
   const runs = [...new Map(eligible.map((e) => [e.run, e])).values()];
   const metricsLink = path.relative(path.dirname(path.resolve(file)), path.resolve(metricsDir));
 
@@ -625,18 +655,21 @@ function writeReport(file, history, metricsDir) {
     "Each version's latest run. Sizes do not depend on the machine; compile",
     'times (mean of the fastest quarter of 40 compilations) do.',
     '',
-    '| Version | Main bundle | gzip | Editor file | Translation files | Compile lazy | Compile eager |',
-    '| :-- | --: | --: | --: | --: | --: | --: |',
-    ...versions
-      .filter((version) => loadOf(version))
-      .map((version) => {
-        const l = loadOf(version);
-        return (
-          `| ${version} | ${kb(l.main.raw)} | ${kb(l.main.gzip)} | ${l.editor ? kb(l.editor.raw) : 'in bundle'} |` +
-          ` ${l.translations ? `${kb(l.translations.raw)} (${l.translations.files})` : 'in bundle'} |` +
-          ` ${l.compileLazy.q1Mean.toFixed(1)} ms | ${l.compileEager.q1Mean.toFixed(1)} ms |`
-        );
-      }),
+    '| Platform | Version | Main bundle | gzip | Editor file | Translation files | Compile lazy | Compile eager |',
+    '| :-- | :-- | --: | --: | --: | --: | --: | --: |',
+    ...platforms.flatMap((platform) =>
+      versions
+        .filter((version) => loadOf(version, platform))
+        .map((version) => {
+          const l = loadOf(version, platform);
+          return (
+            `| ${platform} | ${version} | ${kb(l.main.raw)} | ${kb(l.main.gzip)} |` +
+            ` ${l.editor ? kb(l.editor.raw) : 'in bundle'} |` +
+            ` ${l.translations ? `${kb(l.translations.raw)} (${l.translations.files})` : 'in bundle'} |` +
+            ` ${l.compileLazy.q1Mean.toFixed(1)} ms | ${l.compileEager.q1Mean.toFixed(1)} ms |`
+          );
+        }),
+    ),
     '',
     `Editor file: out of the main bundle since ${SPLITS.editor}, loaded the`,
     `first time an editor opens. Translation files: since ${SPLITS.translations};`,
@@ -645,19 +678,20 @@ function writeReport(file, history, metricsDir) {
     '',
     '### Runtime',
     '',
-    `The table below takes the reference release (${reference}) as base 100`,
-    'and shows the ratio of each version to it. Memory retained per cycle is',
-    'absolute: a ratio of figures near zero means nothing.',
+    `The table below takes the reference release (${reference}) measured on the`,
+    'same platform as base 100 and shows the ratio of each version to it.',
+    'Memory retained per cycle is absolute: a ratio of figures near zero means',
+    'nothing.',
     '',
-    `| Scenario | ${versions.join(' | ')} |`,
-    `| :-- | ${versions.map(() => '--:').join(' | ')} |`,
-    ...scenarios.map((scenario) => {
+    `| Platform | Scenario | ${versions.join(' | ')} |`,
+    `| :-- | :-- | ${versions.map(() => '--:').join(' | ')} |`,
+    ...rows.map((row) => {
       const cells = versions.map((version) => {
-        const cell = cellOf(version, scenario);
+        const cell = cellOf(version, row);
         if (cell && ABSOLUTE_UNITS.has(cell.unit)) return format(cell);
-        return pct(cell?.value, refCellOf(cell, scenario)?.value);
+        return pct(cell?.value, refCellOf(cell, row)?.value);
       });
-      return `| ${scenario} | ${cells.join(' | ')} |`;
+      return `| ${row.platform} | ${row.scenario} | ${cells.join(' | ')} |`;
     }),
     '',
     '## Absolute figures',
@@ -672,61 +706,71 @@ function writeReport(file, history, metricsDir) {
     ...versions.flatMap((version) =>
       [...new Set(entriesOf(version).map((e) => e.bundle.sha256))].map((sha) => {
         const runs = entriesOf(version).filter((e) => e.bundle.sha256 === sha);
-        const dates = runs.map((e) => e.run.slice(0, 16).replace('T', ' '));
+        const dates = runs.map((e) => `${e.run.slice(0, 16).replace('T', ' ')} (${platformOf(e)})`);
         return `| ${version} | ${runs[0].bundle.build} | \`${sha}\` | ${dates.join(', ')} |`;
       }),
     ),
     '',
   ];
-  if (scenarios.length) {
+  if (rows.length) {
     lines.push(
-      `| Scenario | ${versions.join(' | ')} | Δ |`,
-      `| :-- | ${versions.map(() => '--:').join(' | ')} | --: |`,
-      ...scenarios.map((scenario) => {
-        const newestCell = cellOf(newest, scenario);
+      `| Platform | Scenario | ${versions.join(' | ')} | Δ |`,
+      `| :-- | :-- | ${versions.map(() => '--:').join(' | ')} | --: |`,
+      ...rows.map((row) => {
+        const newestCell = cellOf(newest, row);
         return (
-          `| ${scenario} | ${versions.map((version) => format(cellOf(version, scenario))).join(' | ')} |` +
-          ` ${delta(newestCell?.value, refCellOf(newestCell, scenario)?.value)} |`
+          `| ${row.platform} | ${row.scenario} | ${versions.map((version) => format(cellOf(version, row))).join(' | ')} |` +
+          ` ${delta(newestCell?.value, refCellOf(newestCell, row)?.value)} |`
         );
       }),
       '',
-      `Δ: ${newest} against ${reference}, measured in the same run where there is`,
-      'one, else in its latest run.',
+      `Δ: ${newest} against ${reference} on the same platform, measured in the`,
+      'same run where there is one, else in its latest run.',
       '',
       'Units: µs per element (synchronous part of one `set hass` or tick), ms',
       'per update or per mount of the whole view (its frame included), KB of',
       'heap, a number of subscriptions, or ms of main thread per second.',
       '',
     );
-    const gaps = versions.flatMap((version) =>
-      [...new Set(entriesOf(version).flatMap((e) => Object.keys(e.runtime?.unsupported ?? {})))]
-        .filter((scenario) => !cellOf(version, scenario))
-        .map((scenario) => {
-          const why = entriesOf(version).findLast((e) => e.runtime?.unsupported?.[scenario]).runtime.unsupported[
-            scenario
-          ];
-          return `| ${version} | ${scenario} | ${why} |`;
-        }),
+    const gaps = platforms.flatMap((platform) =>
+      versions.flatMap((version) => {
+        const own = entriesOf(version, platform);
+        return [...new Set(own.flatMap((e) => Object.keys(e.runtime?.unsupported ?? {})))]
+          .filter((scenario) => !cellOf(version, { platform, scenario }))
+          .map((scenario) => {
+            const why = own.findLast((e) => e.runtime?.unsupported?.[scenario]).runtime.unsupported[scenario];
+            return `| ${platform} | ${version} | ${scenario} | ${why} |`;
+          });
+      }),
     );
     // A table: markdownlint's line length spares tables, not list items.
     if (gaps.length)
-      lines.push('Reported n/a:', '', '| Version | Scenario | Why |', '| :-- | :-- | :-- |', ...gaps, '');
+      lines.push(
+        'Reported n/a:',
+        '',
+        '| Platform | Version | Scenario | Why |',
+        '| :-- | :-- | :-- | :-- |',
+        ...gaps,
+        '',
+      );
   }
   lines.push(
     '## Environment',
     '',
-    '| | |',
-    '| :-- | :-- |',
-    ...(env.device ? [`| Device | ${env.device} |`] : []),
-    `| CPU | ${env.cpu} |`,
-    `| Memory | ${env.memory} |`,
-    `| System | ${env.system} |`,
-    `| In a container | ${env.container ? 'yes' : 'no'} |`,
-    `| Node.js | ${env.node} |`,
-    `| happy-dom | ${env.happyDom ?? 'n/a'} |`,
-    `| Chromium (headless) | ${chromium ?? 'n/a'} |`,
-    ...(gpuName ? [`| GPU (Chromium headed, \`--gpu\`) | ${gpuName} |`] : []),
-    ...(note ? [`| Setup | ${note} |`] : []),
+    `| Platform | ${platforms.join(' | ')} |`,
+    `| :-- | ${platforms.map(() => ':--').join(' | ')} |`,
+    ...[
+      ['Device', (m) => m.env.device ?? 'n/a'],
+      ['CPU', (m) => m.env.cpu],
+      ['Memory', (m) => m.env.memory],
+      ['System', (m) => m.env.system],
+      ['In a container', (m) => (m.env.container ? 'yes' : 'no')],
+      ['Node.js', (m) => m.env.node],
+      ['happy-dom', (m) => m.env.happyDom ?? 'n/a'],
+      ['Chromium', (m) => m.chromium ?? 'n/a'],
+      ['GPU (Chromium headed, `--gpu`)', (m) => m.gpu ?? 'n/a'],
+      ['Setup', (m) => m.note ?? 'n/a'],
+    ].map(([label, pick]) => `| ${label} | ${machines.map(pick).join(' | ')} |`),
     '',
     '## Protocol',
     '',
@@ -802,11 +846,11 @@ function writeReport(file, history, metricsDir) {
 // on the same machine and tools.
 function warnOnNewMachine(history, entry) {
   const ref = history
-    .filter((e) => e.version === entry.reference)
+    .filter((e) => e.version === entry.reference && platformOf(e) === entry.platform)
     .sort((a, b) => a.run.localeCompare(b.run))
     .at(-1);
   if (!ref) {
-    console.warn(`warning: ${entry.reference} was never measured: run it with --metrics first`);
+    console.warn(`warning: ${entry.reference} was never measured on ${entry.platform}: run it with --metrics first`);
     return;
   }
   const changed = MACHINE_KEYS.filter((key) => ref.environment[key] !== entry.environment[key]);
@@ -835,9 +879,10 @@ async function main() {
     for (const [key, value] of Object.entries(UPDATE_DEFAULTS)) {
       if (!argv.includes(`--${key}`)) options[key] = value;
     }
+    const platform = options.platform ?? defaultPlatform(environment());
     options.note ??= loadHistory(options.metrics)
       .sort((a, b) => a.run.localeCompare(b.run))
-      .at(-1)?.environment.note;
+      .findLast((e) => platformOf(e) === platform)?.environment.note;
   }
   if (options.bundles.length > 0) {
     const entries = await run(options, argv);

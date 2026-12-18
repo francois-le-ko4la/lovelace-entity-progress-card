@@ -6,6 +6,7 @@
       "order": 0,
       "reference": "1.6.4",
       "command": "node scripts/benchmark.js --update 1.6.5-rc6=dist/entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
       "environment": {
         "device": "Raspberry Pi 4 Model B Rev 1.4",
         "cpu": "Cortex-A72 × 4",
