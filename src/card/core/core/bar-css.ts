@@ -92,7 +92,12 @@ const applyProgressCSS = (
   );
 
   if (progressValue !== null) {
-    dom.setStyle(cardKey, CARD.style.dynamic.progressBar.value.var, progressValue);
+    // On its readers' root, not ha-card: a custom property set there restyles
+    // every element of the card on each update.
+    const holder = view.isRing
+      ? CARD.htmlStructure.elements.shape.class
+      : CARD.htmlStructure.elements.progressBar.container.class;
+    dom.setStyle(holder, CARD.style.dynamic.progressBar.value.var, progressValue);
     // The bar's, or the ring's stand-in: only one of them is ever built.
     for (const key of [
       CARD.htmlStructure.elements.progressBar.container.class,

@@ -99,6 +99,9 @@ candidate safely before it becomes stable.
   bursting out of the icon.
 - Cards build faster and take less memory (-10 % and -30 % for a view of 50 of
   them in Chromium).
+- Each update restyles the bar instead of the whole card, and a card not yet
+  shown (a view still loading, a hidden conditional card) is painted once when
+  it appears: -16 % for a view of 50 cards updated together (Chromium).
 
 ### 🐛 Fixes
 
@@ -189,6 +192,13 @@ candidate safely before it becomes stable.
     applies.
 - The config schema is built once per card type instead of once per card: first
   render of a 50-card view -10 %, memory per card -30 % (Chromium).
+- **Updates restyle the bar, not the whole card**: `--progress-bar-value` is set
+  on the bar (or the icon's shape for the ring): -30 to -45 % per Card, Badge or
+  Template, -16 % for a view of 50 updated together (Chromium).
+- A card not yet on screen (a view still loading, a hidden conditional card) is
+  painted once when it appears instead of on every update.
+- [`watermark`][watermark] and [`peak_marker`][peak_marker] shapes are applied
+  once instead of on every update.
 
 ### 🐛 Fixes
 
@@ -208,6 +218,8 @@ candidate safely before it becomes stable.
 - `scripts/benchmark.js` replaces `compare-bundles.js` and
   `compare-hass-updates.js`: load, runtime and Chromium scenarios, any 1.6.x
   bundle, runs appended to `docs/metrics/<version>.json`.
+- `scripts/benchmark.js`: first display in Home Assistant's order, animations at
+  rest (main-thread time), and `--gpu` for Chromium on a hardware GPU.
 
 ## 1.6.5-rc5
 

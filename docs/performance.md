@@ -34,7 +34,7 @@ Each version's latest run. Sizes do not depend on the machine; compile times
 | 1.6.3     |    328.4 KB |  86.1 KB |     81.4 KB |     115.4 KB (38) |      24.6 ms |       63.5 ms |
 | 1.6.4     |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |      28.5 ms |       72.5 ms |
 | 1.6.5-rc5 |    359.0 KB |  98.2 KB |     94.4 KB |     135.5 KB (40) |      30.4 ms |       68.9 ms |
-| 1.6.5-rc6 |    361.2 KB |  98.9 KB |     94.4 KB |     135.5 KB (40) |      29.5 ms |       77.5 ms |
+| 1.6.5-rc6 |    362.9 KB |  99.4 KB |     94.4 KB |     135.5 KB (40) |      30.3 ms |       69.6 ms |
 
 Editor file: out of the main bundle since 1.6.3-rc11, loaded the first time an
 editor opens. Translation files: since 1.6.3-rc4; English stays in the main
@@ -46,103 +46,130 @@ The table below takes the reference release (1.6.4) as base 100 and shows the
 ratio of each version to it. Memory retained per cycle is absolute: a ratio of
 figures near zero means nothing.
 
-| Scenario                                                      |  1.6.0 |  1.6.1 |    1.6.2 |  1.6.3 |  1.6.4 | 1.6.5-rc5 | 1.6.5-rc6 |
-| :------------------------------------------------------------ | -----: | -----: | -------: | -----: | -----: | --------: | --------: |
-| card · plain · unrelated entity changed                       |   6043 |   8033 |     8822 |     97 |    100 |        90 |        88 |
-| card · plain · own entity changed                             |    206 |    282 |      304 |     87 |    100 |       104 |        56 |
-| card · washing_machine · unrelated entity changed             |  20004 |  23884 |    24371 |     95 |    100 |        84 |        88 |
-| card · washing_machine · own entity changed                   |    731 |    864 |      907 |     90 |    100 |       107 |        71 |
-| card · battery_adaptive · unrelated entity changed            |  20454 |  25342 |    25784 |     93 |    100 |       102 |        93 |
-| card · battery_adaptive · own entity changed                  |    667 |    801 |      818 |     87 |    100 |       104 |        68 |
-| template · plain text · unrelated entity changed              |   1425 |   1950 |     2155 |     90 |    100 |        91 |        92 |
-| template · plain text · own entity changed                    |     89 |    123 |      138 |     96 |    100 |       101 |        65 |
-| badge · plain · unrelated entity changed                      |   7815 |  11413 |    12698 |     95 |    100 |        91 |        92 |
-| badge · plain · own entity changed                            |    220 |    314 |      347 |     95 |    100 |       112 |        62 |
-| dashboard · 50 elements, own entities changed                 |    225 |    286 |      300 |     93 |    100 |       102 |        76 |
-| render_template subscriptions · 3 elements, 1 real template   |     86 |    100 |      100 |    100 |    100 |       100 |        14 |
-| card · timer · tick                                           |    n/a |    464 |      519 |     96 |    100 |       110 |        94 |
-| card · timer in % · tick                                      |    n/a |    647 |      747 |     98 |    100 |       107 |        97 |
-| card · last_changed · tick                                    |    n/a |    663 |      740 |     97 |    100 |       109 |        96 |
-| mount · 50 elements, first render                             |     88 |    115 |      129 |     93 |    100 |       101 |        96 |
-| memory · heap per element                                     |     84 |     86 |      104 |     98 |    100 |       102 |       100 |
-| memory · retained per mount/unmount of 50 elements            | 6.7 KB | 7.5 KB |   9.7 KB | 7.4 KB | 7.7 KB |    7.1 KB |    7.2 KB |
-| chromium · card · plain · unrelated entity changed            |   4800 |   5300 |     5467 |     67 |    100 |        67 |        67 |
-| chromium · card · plain · own entity changed                  |    214 |    282 |      305 |     93 |    100 |       109 |        57 |
-| chromium · card · washing_machine · unrelated entity changed  |  11767 |  13633 |    13967 |    100 |    100 |       100 |       100 |
-| chromium · card · washing_machine · own entity changed        |    743 |    853 |      882 |     94 |    100 |       155 |       118 |
-| chromium · card · battery_adaptive · unrelated entity changed |  11633 |  13467 |    13867 |    100 |    100 |       100 |       100 |
-| chromium · card · battery_adaptive · own entity changed       |    672 |    779 |      802 |     89 |    100 |       106 |        72 |
-| chromium · template · plain text · unrelated entity changed   |   1300 |   1733 |     2000 |     67 |    100 |        67 |        67 |
-| chromium · template · plain text · own entity changed         |     85 |    113 |      124 |     98 |    100 |       102 |        65 |
-| chromium · badge · plain · unrelated entity changed           |   7050 |   7950 |     8300 |    100 |    100 |       100 |       100 |
-| chromium · badge · plain · own entity changed                 |    202 |    280 |      294 |     98 |    100 |       108 |        59 |
-| chromium · dashboard · 50 elements, own entities changed      |     59 |    116 |      119 |     96 |    100 |       114 |       105 |
-| chromium · mount · 50 elements, first render                  |     90 |    162 |      169 |     90 |    100 |       105 |        93 |
-| chromium · memory · heap per element                          |     85 |     79 |      147 |     86 |    100 |       104 |       104 |
-| chromium · memory · retained per mount/unmount of 50 elements | 2.8 KB | 2.6 KB | -77.6 KB | 1.1 KB | 1.3 KB |    1.7 KB |    1.8 KB |
+| Scenario                                                            |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |     1.6.4 | 1.6.5-rc5 | 1.6.5-rc6 |
+| :------------------------------------------------------------------ | --------: | --------: | --------: | --------: | --------: | --------: | --------: |
+| card · plain · unrelated entity changed                             |      6043 |      8033 |      8822 |        97 |       100 |        90 |       117 |
+| card · plain · own entity changed                                   |       206 |       282 |       304 |        87 |       100 |       104 |        56 |
+| card · washing_machine · unrelated entity changed                   |     20004 |     23884 |     24371 |        95 |       100 |        84 |       108 |
+| card · washing_machine · own entity changed                         |       731 |       864 |       907 |        90 |       100 |       107 |        69 |
+| card · battery_adaptive · unrelated entity changed                  |     20454 |     25342 |     25784 |        93 |       100 |       102 |       113 |
+| card · battery_adaptive · own entity changed                        |       667 |       801 |       818 |        87 |       100 |       104 |        68 |
+| template · plain text · unrelated entity changed                    |      1425 |      1950 |      2155 |        90 |       100 |        91 |       114 |
+| template · plain text · own entity changed                          |        89 |       123 |       138 |        96 |       100 |       101 |        63 |
+| badge · plain · unrelated entity changed                            |      7815 |     11413 |     12698 |        95 |       100 |        91 |       112 |
+| badge · plain · own entity changed                                  |       220 |       314 |       347 |        95 |       100 |       112 |        62 |
+| dashboard · 50 elements, own entities changed                       |       225 |       286 |       300 |        93 |       100 |       102 |        68 |
+| render_template subscriptions · 3 elements, 1 real template         |        86 |       100 |       100 |       100 |       100 |       100 |        14 |
+| card · timer · tick                                                 |       n/a |       464 |       519 |        96 |       100 |       110 |       102 |
+| card · timer in % · tick                                            |       n/a |       647 |       747 |        98 |       100 |       107 |        98 |
+| card · last_changed · tick                                          |       n/a |       663 |       740 |        97 |       100 |       109 |        98 |
+| mount · 50 elements, first render                                   |        88 |       115 |       129 |        93 |       100 |       101 |        83 |
+| memory · heap per element                                           |        84 |        86 |       104 |        98 |       100 |       102 |        94 |
+| memory · retained per mount/unmount of 50 elements                  |    6.7 KB |    7.5 KB |    9.7 KB |    7.4 KB |    7.7 KB |    7.1 KB |    7.1 KB |
+| chromium · card · plain · unrelated entity changed                  |      4800 |      5300 |      5467 |        67 |       100 |        67 |        67 |
+| chromium · card · plain · own entity changed                        |       214 |       282 |       305 |        93 |       100 |       109 |        55 |
+| chromium · card · washing_machine · unrelated entity changed        |     11767 |     13633 |     13967 |       100 |       100 |       100 |        67 |
+| chromium · card · washing_machine · own entity changed              |       743 |       853 |       882 |        94 |       100 |       155 |       196 |
+| chromium · card · battery_adaptive · unrelated entity changed       |     11633 |     13467 |     13867 |       100 |       100 |       100 |       100 |
+| chromium · card · battery_adaptive · own entity changed             |       672 |       779 |       802 |        89 |       100 |       106 |        70 |
+| chromium · template · plain text · unrelated entity changed         |      1300 |      1733 |      2000 |        67 |       100 |        67 |        67 |
+| chromium · template · plain text · own entity changed               |        85 |       113 |       124 |        98 |       100 |       102 |        67 |
+| chromium · badge · plain · unrelated entity changed                 |      7050 |      7950 |      8300 |       100 |       100 |       100 |       100 |
+| chromium · badge · plain · own entity changed                       |       202 |       280 |       294 |        98 |       100 |       108 |        59 |
+| chromium · dashboard · 50 elements, own entities changed            |        59 |       116 |       119 |        96 |       100 |       114 |        84 |
+| chromium · mount · 50 elements, first render                        |        90 |       162 |       169 |        90 |       100 |       105 |       107 |
+| chromium · memory · heap per element                                |        85 |        79 |       147 |        86 |       100 |       104 |        60 |
+| chromium · memory · retained per mount/unmount of 50 elements       |    2.8 KB |    2.6 KB |  -77.6 KB |    1.1 KB |    1.3 KB |    1.7 KB |    1.1 KB |
+| mount · 50 elements, Home Assistant order                           |        88 |       114 |       125 |        95 |       100 |       102 |        82 |
+| chromium · mount · 50 elements, Home Assistant order                |       103 |       178 |       171 |        92 |       100 |       115 |       105 |
+| chromium · idle · 20 × icon_animation ping, main thread             | 330.39 ms | 405.32 ms | 382.08 ms | 395.35 ms | 399.29 ms | 385.33 ms |   0.40 ms |
+| chromium · idle · 20 × icon_animation reveal, main thread           | 178.77 ms | 186.31 ms | 187.24 ms | 183.84 ms | 194.41 ms | 217.85 ms |  34.02 ms |
+| chromium · idle · 20 × icon_animation washing_machine, main thread  | 428.14 ms | 436.78 ms | 437.91 ms | 437.23 ms | 424.96 ms | 422.58 ms |   3.42 ms |
+| chromium · idle · 20 × icon_animation battery_charging, main thread | 510.78 ms | 539.15 ms | 516.11 ms | 514.16 ms | 525.72 ms | 538.79 ms |   4.28 ms |
+| chromium · idle · 20 × bar_effect wave, main thread                 |       n/a |       n/a |       n/a |       n/a | 407.95 ms | 301.56 ms |  12.10 ms |
+| chromium · idle · 20 × bar_effect boil, main thread                 |       n/a |       n/a |       n/a |       n/a |       n/a | 373.93 ms |  75.37 ms |
 
 ## Absolute figures
 
 Median of the rounds of the latest run that measured each scenario; the bundles
 of one run are measured alternately, round after round.
 
-| Version   | Build | SHA-256 (12)   | Runs                               |
-| :-------- | :---- | :------------- | :--------------------------------- |
-| 1.6.0     | prod  | `3d4f04075df4` | 2026-12-16 19:04, 2026-12-16 20:59 |
-| 1.6.1     | prod  | `a6e314452f57` | 2026-12-16 19:04, 2026-12-16 20:59 |
-| 1.6.2     | prod  | `189a9897e4a7` | 2026-12-16 19:04, 2026-12-16 20:59 |
-| 1.6.3     | prod  | `3417d7667277` | 2026-12-16 19:04, 2026-12-16 20:59 |
-| 1.6.4     | prod  | `1bb423ecf3b3` | 2026-12-16 19:04, 2026-12-16 20:59 |
-| 1.6.5-rc5 | prod  | `a7904a157a3f` | 2026-12-16 20:04, 2026-12-16 20:59 |
-| 1.6.5-rc6 | prod  | `6028c4d01841` | 2026-12-16 19:04, 2026-12-16 20:59 |
+| Version   | Build | SHA-256 (12)   | Runs                                                 |
+| :-------- | :---- | :------------- | :--------------------------------------------------- |
+| 1.6.0     | prod  | `3d4f04075df4` | 2026-12-16 19:04, 2026-12-16 20:59, 2026-12-17 16:46 |
+| 1.6.1     | prod  | `a6e314452f57` | 2026-12-16 19:04, 2026-12-16 20:59, 2026-12-17 16:46 |
+| 1.6.2     | prod  | `189a9897e4a7` | 2026-12-16 19:04, 2026-12-16 20:59, 2026-12-17 16:46 |
+| 1.6.3     | prod  | `3417d7667277` | 2026-12-16 19:04, 2026-12-16 20:59, 2026-12-17 16:46 |
+| 1.6.4     | prod  | `1bb423ecf3b3` | 2026-12-16 19:04, 2026-12-16 20:59, 2026-12-17 16:46 |
+| 1.6.5-rc5 | prod  | `a7904a157a3f` | 2026-12-16 20:04, 2026-12-16 20:59, 2026-12-17 16:46 |
+| 1.6.5-rc6 | prod  | `3c23bf64a2ad` | 2026-12-18 09:16                                     |
 
-| Scenario                                                      |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |     1.6.4 | 1.6.5-rc5 | 1.6.5-rc6 |    Δ |
-| :------------------------------------------------------------ | --------: | --------: | --------: | --------: | --------: | --------: | --------: | ---: |
-| card · plain · unrelated entity changed                       |  677.0 µs |  899.9 µs |  988.3 µs |   10.8 µs |   11.2 µs |   10.1 µs |    9.8 µs | -12% |
-| card · plain · own entity changed                             |  671.2 µs |  919.4 µs |  990.9 µs |  282.2 µs |  325.9 µs |  337.8 µs |  182.3 µs | -44% |
-| card · washing_machine · unrelated entity changed             | 2364.5 µs | 2823.2 µs | 2880.7 µs |   11.3 µs |   11.8 µs |   10.0 µs |   10.4 µs | -12% |
-| card · washing_machine · own entity changed                   | 2390.5 µs | 2827.6 µs | 2967.4 µs |  292.8 µs |  327.1 µs |  349.4 µs |  232.4 µs | -29% |
-| card · battery_adaptive · unrelated entity changed            | 2216.8 µs | 2746.5 µs | 2794.5 µs |   10.1 µs |   10.8 µs |   11.0 µs |   10.1 µs |  -7% |
-| card · battery_adaptive · own entity changed                  | 2212.5 µs | 2657.7 µs | 2714.3 µs |  287.4 µs |  331.8 µs |  345.3 µs |  225.0 µs | -32% |
-| template · plain text · unrelated entity changed              |  101.6 µs |  139.1 µs |  153.6 µs |    6.4 µs |    7.1 µs |    6.5 µs |    6.5 µs |  -8% |
-| template · plain text · own entity changed                    |   96.0 µs |  132.9 µs |  149.2 µs |  103.7 µs |  108.2 µs |  109.0 µs |   70.4 µs | -35% |
-| badge · plain · unrelated entity changed                      |  620.4 µs |  906.0 µs | 1008.1 µs |    7.6 µs |    7.9 µs |    7.2 µs |    7.3 µs |  -8% |
-| badge · plain · own entity changed                            |  640.2 µs |  912.6 µs | 1008.4 µs |  276.8 µs |  290.4 µs |  326.2 µs |  179.8 µs | -38% |
-| dashboard · 50 elements, own entities changed                 |  53.49 ms |  67.89 ms |  71.42 ms |  22.08 ms |  23.77 ms |  24.35 ms |  18.11 ms | -24% |
-| render_template subscriptions · 3 elements, 1 real template   |         6 |         7 |         7 |         7 |         7 |         7 |         1 | -86% |
-| card · timer · tick                                           |       n/a |  556.4 µs |  622.6 µs |  114.7 µs |  119.8 µs |  132.4 µs |  113.1 µs |  -6% |
-| card · timer in % · tick                                      |       n/a |  711.1 µs |  820.1 µs |  107.6 µs |  109.8 µs |  117.7 µs |  106.1 µs |  -3% |
-| card · last_changed · tick                                    |       n/a |  794.0 µs |  885.7 µs |  115.7 µs |  119.7 µs |  130.8 µs |  114.9 µs |  -4% |
-| mount · 50 elements, first render                             | 600.44 ms | 778.14 ms | 873.91 ms | 629.09 ms | 679.18 ms | 683.31 ms | 652.22 ms |  -4% |
-| memory · heap per element                                     |  310.9 KB |  317.9 KB |  384.4 KB |  362.1 KB |  369.9 KB |  375.5 KB |  369.3 KB |  -0% |
-| memory · retained per mount/unmount of 50 elements            |    6.7 KB |    7.5 KB |    9.7 KB |    7.4 KB |    7.7 KB |    7.1 KB |    7.2 KB |  -6% |
-| chromium · card · plain · unrelated entity changed            |  720.0 µs |  795.0 µs |  820.0 µs |   10.0 µs |   15.0 µs |   10.0 µs |   10.0 µs | -33% |
-| chromium · card · plain · own entity changed                  |  470.0 µs |  620.0 µs |  670.0 µs |  205.0 µs |  220.0 µs |  240.0 µs |  125.0 µs | -43% |
-| chromium · card · washing_machine · unrelated entity changed  | 1765.0 µs | 2045.0 µs | 2095.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |  -0% |
-| chromium · card · washing_machine · own entity changed        | 1820.0 µs | 2090.0 µs | 2160.0 µs |  230.0 µs |  245.0 µs |  380.0 µs |  290.0 µs |  18% |
-| chromium · card · battery_adaptive · unrelated entity changed | 1745.0 µs | 2020.0 µs | 2080.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   0% |
-| chromium · card · battery_adaptive · own entity changed       | 1780.0 µs | 2065.0 µs | 2125.0 µs |  235.0 µs |  265.0 µs |  280.0 µs |  190.0 µs | -28% |
-| chromium · template · plain text · unrelated entity changed   |  195.0 µs |  260.0 µs |  300.0 µs |   10.0 µs |   15.0 µs |   10.0 µs |   10.0 µs | -33% |
-| chromium · template · plain text · own entity changed         |  195.0 µs |  260.0 µs |  285.0 µs |  225.0 µs |  230.0 µs |  235.0 µs |  150.0 µs | -35% |
-| chromium · badge · plain · unrelated entity changed           |  705.0 µs |  795.0 µs |  830.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |   0% |
-| chromium · badge · plain · own entity changed                 |  495.0 µs |  685.0 µs |  720.0 µs |  240.0 µs |  245.0 µs |  265.0 µs |  145.0 µs | -41% |
-| chromium · dashboard · 50 elements, own entities changed      | 105.90 ms | 208.70 ms | 214.00 ms | 172.20 ms | 179.80 ms | 204.30 ms | 188.00 ms |   5% |
-| chromium · mount · 50 elements, first render                  | 313.60 ms | 565.10 ms | 588.30 ms | 314.10 ms | 348.70 ms | 367.10 ms | 325.50 ms |  -7% |
-| chromium · memory · heap per element                          |   24.0 KB |   22.2 KB |   41.4 KB |   24.3 KB |   28.2 KB |   29.4 KB |   29.3 KB |   4% |
-| chromium · memory · retained per mount/unmount of 50 elements |    2.8 KB |    2.6 KB |  -77.6 KB |    1.1 KB |    1.3 KB |    1.7 KB |    1.8 KB |  36% |
+| Scenario                                                            |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |     1.6.4 | 1.6.5-rc5 | 1.6.5-rc6 |     Δ |
+| :------------------------------------------------------------------ | --------: | --------: | --------: | --------: | --------: | --------: | --------: | ----: |
+| card · plain · unrelated entity changed                             |  677.0 µs |  899.9 µs |  988.3 µs |   10.8 µs |   11.2 µs |   10.1 µs |   13.1 µs |   17% |
+| card · plain · own entity changed                                   |  671.2 µs |  919.4 µs |  990.9 µs |  282.2 µs |  325.9 µs |  337.8 µs |  182.7 µs |  -44% |
+| card · washing_machine · unrelated entity changed                   | 2364.5 µs | 2823.2 µs | 2880.7 µs |   11.3 µs |   11.8 µs |   10.0 µs |   12.8 µs |    8% |
+| card · washing_machine · own entity changed                         | 2390.5 µs | 2827.6 µs | 2967.4 µs |  292.8 µs |  327.1 µs |  349.4 µs |  224.6 µs |  -31% |
+| card · battery_adaptive · unrelated entity changed                  | 2216.8 µs | 2746.5 µs | 2794.5 µs |   10.1 µs |   10.8 µs |   11.0 µs |   12.2 µs |   13% |
+| card · battery_adaptive · own entity changed                        | 2212.5 µs | 2657.7 µs | 2714.3 µs |  287.4 µs |  331.8 µs |  345.3 µs |  225.5 µs |  -32% |
+| template · plain text · unrelated entity changed                    |  101.6 µs |  139.1 µs |  153.6 µs |    6.4 µs |    7.1 µs |    6.5 µs |    8.2 µs |   14% |
+| template · plain text · own entity changed                          |   96.0 µs |  132.9 µs |  149.2 µs |  103.7 µs |  108.2 µs |  109.0 µs |   67.7 µs |  -37% |
+| badge · plain · unrelated entity changed                            |  620.4 µs |  906.0 µs | 1008.1 µs |    7.6 µs |    7.9 µs |    7.2 µs |    8.9 µs |   12% |
+| badge · plain · own entity changed                                  |  640.2 µs |  912.6 µs | 1008.4 µs |  276.8 µs |  290.4 µs |  326.2 µs |  181.4 µs |  -38% |
+| dashboard · 50 elements, own entities changed                       |  53.49 ms |  67.89 ms |  71.42 ms |  22.08 ms |  23.77 ms |  24.35 ms |  16.23 ms |  -32% |
+| render_template subscriptions · 3 elements, 1 real template         |         6 |         7 |         7 |         7 |         7 |         7 |         1 |  -86% |
+| card · timer · tick                                                 |       n/a |  556.4 µs |  622.6 µs |  114.7 µs |  119.8 µs |  132.4 µs |  122.0 µs |    2% |
+| card · timer in % · tick                                            |       n/a |  711.1 µs |  820.1 µs |  107.6 µs |  109.8 µs |  117.7 µs |  108.0 µs |   -2% |
+| card · last_changed · tick                                          |       n/a |  794.0 µs |  885.7 µs |  115.7 µs |  119.7 µs |  130.8 µs |  117.3 µs |   -2% |
+| mount · 50 elements, first render                                   | 600.44 ms | 778.14 ms | 873.91 ms | 629.09 ms | 679.18 ms | 683.31 ms | 562.31 ms |  -17% |
+| memory · heap per element                                           |  310.9 KB |  317.9 KB |  384.4 KB |  362.1 KB |  369.9 KB |  375.5 KB |  346.4 KB |   -6% |
+| memory · retained per mount/unmount of 50 elements                  |    6.7 KB |    7.5 KB |    9.7 KB |    7.4 KB |    7.7 KB |    7.1 KB |    7.1 KB |   -8% |
+| chromium · card · plain · unrelated entity changed                  |  720.0 µs |  795.0 µs |  820.0 µs |   10.0 µs |   15.0 µs |   10.0 µs |   10.0 µs |  -33% |
+| chromium · card · plain · own entity changed                        |  470.0 µs |  620.0 µs |  670.0 µs |  205.0 µs |  220.0 µs |  240.0 µs |  120.0 µs |  -45% |
+| chromium · card · washing_machine · unrelated entity changed        | 1765.0 µs | 2045.0 µs | 2095.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   10.0 µs |  -33% |
+| chromium · card · washing_machine · own entity changed              | 1820.0 µs | 2090.0 µs | 2160.0 µs |  230.0 µs |  245.0 µs |  380.0 µs |  480.0 µs |   96% |
+| chromium · card · battery_adaptive · unrelated entity changed       | 1745.0 µs | 2020.0 µs | 2080.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |    0% |
+| chromium · card · battery_adaptive · own entity changed             | 1780.0 µs | 2065.0 µs | 2125.0 µs |  235.0 µs |  265.0 µs |  280.0 µs |  185.0 µs |  -30% |
+| chromium · template · plain text · unrelated entity changed         |  195.0 µs |  260.0 µs |  300.0 µs |   10.0 µs |   15.0 µs |   10.0 µs |   10.0 µs |  -33% |
+| chromium · template · plain text · own entity changed               |  195.0 µs |  260.0 µs |  285.0 µs |  225.0 µs |  230.0 µs |  235.0 µs |  155.0 µs |  -33% |
+| chromium · badge · plain · unrelated entity changed                 |  705.0 µs |  795.0 µs |  830.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |   -0% |
+| chromium · badge · plain · own entity changed                       |  495.0 µs |  685.0 µs |  720.0 µs |  240.0 µs |  245.0 µs |  265.0 µs |  145.0 µs |  -41% |
+| chromium · dashboard · 50 elements, own entities changed            | 105.90 ms | 208.70 ms | 214.00 ms | 172.20 ms | 179.80 ms | 204.30 ms | 150.80 ms |  -16% |
+| chromium · mount · 50 elements, first render                        | 313.60 ms | 565.10 ms | 588.30 ms | 314.10 ms | 348.70 ms | 367.10 ms | 372.80 ms |    7% |
+| chromium · memory · heap per element                                |   24.0 KB |   22.2 KB |   41.4 KB |   24.3 KB |   28.2 KB |   29.4 KB |   17.0 KB |  -40% |
+| chromium · memory · retained per mount/unmount of 50 elements       |    2.8 KB |    2.6 KB |  -77.6 KB |    1.1 KB |    1.3 KB |    1.7 KB |    1.1 KB |  -17% |
+| mount · 50 elements, Home Assistant order                           | 598.01 ms | 767.11 ms | 843.40 ms | 645.14 ms | 675.78 ms | 691.46 ms | 554.17 ms |  -18% |
+| chromium · mount · 50 elements, Home Assistant order                | 323.60 ms | 561.70 ms | 539.20 ms | 290.10 ms | 315.10 ms | 362.30 ms | 329.80 ms |    5% |
+| chromium · idle · 20 × icon_animation ping, main thread             | 330.39 ms | 405.32 ms | 382.08 ms | 395.35 ms | 399.29 ms | 385.33 ms |   0.40 ms | -100% |
+| chromium · idle · 20 × icon_animation reveal, main thread           | 178.77 ms | 186.31 ms | 187.24 ms | 183.84 ms | 194.41 ms | 217.85 ms |  34.02 ms |  -83% |
+| chromium · idle · 20 × icon_animation washing_machine, main thread  | 428.14 ms | 436.78 ms | 437.91 ms | 437.23 ms | 424.96 ms | 422.58 ms |   3.42 ms |  -99% |
+| chromium · idle · 20 × icon_animation battery_charging, main thread | 510.78 ms | 539.15 ms | 516.11 ms | 514.16 ms | 525.72 ms | 538.79 ms |   4.28 ms |  -99% |
+| chromium · idle · 20 × bar_effect wave, main thread                 |       n/a |       n/a |       n/a |       n/a | 407.95 ms | 301.56 ms |  12.10 ms |  -97% |
+| chromium · idle · 20 × bar_effect boil, main thread                 |       n/a |       n/a |       n/a |       n/a |       n/a | 373.93 ms |  75.37 ms |   n/a |
 
 Δ: 1.6.5-rc6 against 1.6.4, measured in the same run where there is one, else in
 its latest run.
 
 Units: µs per element (synchronous part of one `set hass` or tick), ms per
-update or per mount of the whole view (its frame included), KB of heap, or a
-number of subscriptions.
+update or per mount of the whole view (its frame included), KB of heap, a number
+of subscriptions, or ms of main thread per second.
 
 Reported n/a:
 
-- 1.6.0 · card · timer · tick: no tick hook in this release
-- 1.6.0 · card · timer in % · tick: no tick hook in this release
-- 1.6.0 · card · last_changed · tick: no tick hook in this release
+| Version | Scenario                                            | Why                                  |
+| :------ | :-------------------------------------------------- | :----------------------------------- |
+| 1.6.0   | card · timer · tick                                 | no tick hook in this release         |
+| 1.6.0   | card · timer in % · tick                            | no tick hook in this release         |
+| 1.6.0   | card · last_changed · tick                          | no tick hook in this release         |
+| 1.6.0   | chromium · idle · 20 × bar_effect wave, main thread | no running animation in this release |
+| 1.6.0   | chromium · idle · 20 × bar_effect boil, main thread | no running animation in this release |
+| 1.6.1   | chromium · idle · 20 × bar_effect wave, main thread | no running animation in this release |
+| 1.6.1   | chromium · idle · 20 × bar_effect boil, main thread | no running animation in this release |
+| 1.6.2   | chromium · idle · 20 × bar_effect wave, main thread | no running animation in this release |
+| 1.6.2   | chromium · idle · 20 × bar_effect boil, main thread | no running animation in this release |
+| 1.6.3   | chromium · idle · 20 × bar_effect wave, main thread | no running animation in this release |
+| 1.6.3   | chromium · idle · 20 × bar_effect boil, main thread | no running animation in this release |
+| 1.6.4   | chromium · idle · 20 × bar_effect boil, main thread | no running animation in this release |
 
 ## Environment
 
@@ -180,6 +207,8 @@ Reported n/a:
    node scripts/benchmark.js --rounds 3 --note "Raspberry Pi 4 running Docker; the benchmark container runs next to a test Home Assistant container" --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc6=dist/entity-progress-card.js
    node scripts/benchmark.js --update 1.6.5-rc5
    node scripts/benchmark.js --only mount,memory,browser --rounds 3 --note "Raspberry Pi 4 running Docker; the benchmark container runs next to a test Home Assistant container" --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5 1.6.5-rc6=dist/entity-progress-card.js
+   node scripts/benchmark.js --rounds 3 --only mount-ha,idle,browser --metrics docs/metrics 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5
+   node scripts/benchmark.js --update 1.6.5-rc6=dist/entity-progress-card.js
    ```
 
 Load, per bundle: sizes as the release ships them, then 40 compilations in
@@ -197,10 +226,17 @@ implementation for Node.js) and its own Chromium page (`chromium ·`):
 - `dashboard`: 50 elements of every type on one view, timed with the frame they
   paint;
 - `mount`: the same view created, configured, fed and painted (30 times);
+  `Home Assistant order`: fed before being inserted, as Home Assistant does;
 - `memory`: heap per element of that view after garbage collection, and heap
   left per mount/unmount of it over 20 cycles (after 5 warm-up ones);
 - `render_template subscriptions`: what three elements whose options hold plain
-  text (and one real template) ask Home Assistant for.
+  text (and one real template) ask Home Assistant for;
+- `idle` (Chromium): 20 elements whose animation runs, left alone for 5 s;
+  main-thread time per second (style, layout, paint, script), absolute. n/a: the
+  release has no such animation;
+- `chromium-gpu ·` (`--gpu`): the Chromium scenarios in a headed window on the
+  hardware GPU, whose name the environment gives; keep the window in view, a
+  hidden one slows its animations down.
 
 ## Reading the figures
 

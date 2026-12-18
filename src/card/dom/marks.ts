@@ -38,6 +38,9 @@ type MarkValues = { value: number; opacity: number; color?: string | null; line_
 
 export class Marks {
   readonly #deps: MarkDeps;
+  // Shape applied per mark element: a new element (DOM rebuilt on a config
+  // change) has no entry, so it gets its shape again.
+  readonly #shapes = new WeakMap<HTMLElement, string>();
 
   constructor(deps: MarkDeps) {
     this.#deps = deps;
@@ -114,7 +117,11 @@ export class Marks {
     const dom = this.#deps.dom();
     const shape = shapes.includes(mark.type) ? mark.type : fallback;
     for (const markKey of markKeys) {
+      const el = dom.get(markKey);
+      if (!el) continue;
       dom.toggleClass(markKey, CARD.style.dynamic.markShown, mark.shown);
+      if (this.#shapes.get(el) === shape) continue;
+      this.#shapes.set(el, shape);
       // Every shape is toggled: toggleClass alone would leave the previous one.
       for (const candidate of shapes) dom.toggleClass(markKey, `wm-${candidate}`, candidate === shape);
     }

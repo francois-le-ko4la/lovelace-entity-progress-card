@@ -189,6 +189,9 @@ class HABase extends HACore {
   refresh() {
     this._cardView.refresh(this.hass as HomeAssistant);
     if (this._manageErrorMessage()) return;
+    // Detached (before HA inserts it, or a hidden conditional card): the view
+    // and grid size stay current, the DOM is painted once on connect.
+    if (!this.isConnected) return;
     this._updateDynamicElements();
   }
 

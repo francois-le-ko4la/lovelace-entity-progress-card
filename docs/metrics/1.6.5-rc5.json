@@ -583,6 +583,157 @@
           }
         ]
       }
+    },
+    {
+      "run": "2026-12-17T16:46:45.101Z",
+      "order": 5,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --rounds 3 --only mount-ha,idle,browser --metrics docs/metrics 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          2.28,
+          2.11,
+          1.99
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": "160.0.8195.19",
+        "commit": "b1f803f",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc5",
+        "build": "prod",
+        "sha256": "a7904a157a3f"
+      },
+      "measured": [
+        "mount-ha",
+        "browser"
+      ],
+      "load": null,
+      "runtime": {
+        "harness": 1,
+        "cards": 20,
+        "registry": 3000,
+        "iterations": 200,
+        "unsupported": {},
+        "rounds": [
+          {
+            "mount · 50 elements, Home Assistant order": {
+              "value": 702.1123979999993,
+              "p90": 777.9948289999993,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 362.30000001192093,
+              "p90": 470.80000004172325,
+              "unit": "ms/view"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 372.87120000000004,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 193.64540000000002,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 422.584,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 538.7888,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 301.56080000000003,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 442.7621999999996,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "mount · 50 elements, Home Assistant order": {
+              "value": 691.4609700000001,
+              "p90": 812.6700209999999,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 373.4000000357628,
+              "p90": 476.7999999821186,
+              "unit": "ms/view"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 385.3306,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 217.84519999999992,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 435.5208000000001,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 531.2965999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 280.2617999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 373.92639999999983,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "mount · 50 elements, Home Assistant order": {
+              "value": 679.3081119999988,
+              "p90": 752.8868459999994,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 345.5000000298023,
+              "p90": 445.7999999821186,
+              "unit": "ms/view"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 393.0254,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 218.41160000000005,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 403.9768,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 540.0289999999998,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 372.373,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 302.3188000000001,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
     }
   ]
 }

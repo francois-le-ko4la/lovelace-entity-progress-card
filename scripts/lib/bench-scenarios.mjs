@@ -18,7 +18,7 @@ const MOUNT_ITERATIONS = 30;
 const MOUNT_WARMUP = 5;
 const LEAK_WARMUP = 5;
 const LEAK_CYCLES = 20;
-const GROUPS = ['update', 'tick', 'dashboard', 'mount', 'memory', 'subscriptions'];
+const GROUPS = ['update', 'tick', 'dashboard', 'mount', 'mount-ha', 'memory', 'subscriptions'];
 
 const percentile = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -89,6 +89,14 @@ async function runScenarios(env) {
     card.setConfig({ type: `custom:${tag}`, entity, ...options });
     document.body.appendChild(card);
     card.hass = hass;
+    return card;
+  };
+  // What Home Assistant does: hass is set before the card is inserted.
+  const mountOneLikeHa = (tag, entity, options) => {
+    const card = document.createElement(tag);
+    card.setConfig({ type: `custom:${tag}`, entity, ...options });
+    card.hass = hass;
+    document.body.appendChild(card);
     return card;
   };
   const mount = (tag, ids, options) => ids.map((entity) => mountOne(tag, entity, options));
@@ -163,11 +171,11 @@ async function runScenarios(env) {
     ['template', { name: 'Power', icon: 'mdi:flash', percent: '50' }],
     ['badge', { max_value: 1000 }],
   ];
-  const mountView = () => {
+  const mountView = (mountCard = mountOne) => {
     const cards = [];
     for (let copy = 0; copy < DASHBOARD_COPIES; copy++) {
       DASHBOARD.forEach(([type, options], index) => {
-        if (TAGS[type]) cards.push(mountOne(TAGS[type], own[(copy * DASHBOARD.length + index) % CARDS], options));
+        if (TAGS[type]) cards.push(mountCard(TAGS[type], own[(copy * DASHBOARD.length + index) % CARDS], options));
       });
     }
     return cards;
@@ -257,6 +265,21 @@ async function runScenarios(env) {
       const { median, p90 } = await measure(
         () => {
           mountView();
+        },
+        () => document.body.replaceChildren(),
+        { withFrame: true, runs: MOUNT_ITERATIONS, warmup: MOUNT_WARMUP },
+      );
+      return { value: median, p90, unit: 'ms/view' };
+    });
+    document.body.replaceChildren();
+  }
+
+  // The same view, in the order Home Assistant follows: hass before insertion.
+  if (groups.has('mount-ha')) {
+    await record(`mount · ${viewSize} elements, Home Assistant order`, async () => {
+      const { median, p90 } = await measure(
+        () => {
+          mountView(mountOneLikeHa);
         },
         () => document.body.replaceChildren(),
         { withFrame: true, runs: MOUNT_ITERATIONS, warmup: MOUNT_WARMUP },

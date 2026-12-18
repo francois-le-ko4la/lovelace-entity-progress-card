@@ -172,10 +172,11 @@ class HACore extends HTMLElement {
   connectedCallback() {
     this._ensureResourceManager();
     this.render();
-    this._updateDynamicElements();
     if (this.hass) {
       this._handleHassUpdate();
       this._jinjaSubscriptions.watch();
+    } else {
+      this._updateDynamicElements();
     }
     if (CARD_CONTEXT.debug.interference && !this.#interferenceObserver) {
       this.#interferenceObserver = watchInterference(this);
@@ -406,7 +407,6 @@ class HACore extends HTMLElement {
     const card = document.createElement(cls._cardElement);
     this._dom.destroy();
     this._dom.register(CARD.htmlStructure.card.element, card);
-    this._dom.setStyle(CARD.htmlStructure.card.element, CARD.style.dynamic.progressBar.value.var, 0);
     // Cloned from the per-options <template> cache; _structureOptions is read
     // fresh here so a setConfig that changes the structure picks the right
     // template.
@@ -487,6 +487,7 @@ class HACore extends HTMLElement {
     CARD.htmlStructure.elements.progressBar.averageMarker.class,
     ...Object.values(CARD.htmlStructure.elements.ringMarks).map((mark) => mark.class),
     CARD.htmlStructure.elements.ringProgress.class,
+    CARD.htmlStructure.elements.shape.class,
   ];
 
   _storeDOM() {

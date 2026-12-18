@@ -10,7 +10,8 @@
 //            for options holding plain text. Happy-dom, one Node.js process
 //            per bundle;
 //   browser  the same in headless Chromium (Playwright, installed apart: see
-//            the report's protocol), one page per bundle.
+//            the report's protocol), one page per bundle, plus the main
+//            thread's time while animations run at rest (idle).
 //
 //   node scripts/benchmark.js [options] bundle...
 //
@@ -23,12 +24,16 @@
 //   --iterations N    hass updates per scenario and round (default 200)
 //   --only list       comma-separated: load, runtime (every happy-dom group),
 //                     browser, or groups (update, tick, dashboard, mount,
-//                     memory, subscriptions). Default: everything. A run
+//                     mount-ha, memory, subscriptions, idle); groups listed
+//                     with browser limit the Chromium run too, idle is
+//                     Chromium only. Default: everything. A run
 //                     limited this way adds its scenarios to the history; the
 //                     report takes each scenario from its latest run.
 //   --reference V     the bundle every other is set against (default: first)
 //   --note "text"     what the script cannot see (what else runs on the host)
 //   --metrics dir     appends the run to dir/<version>.json, one per version
+//   --gpu             Chromium headed, on the hardware GPU: its scenarios are
+//                     recorded apart (chromium-gpu ·); fails on a software one
 //   --report file.md  writes the report from every run in --metrics
 //   --update bundle   one new version into the history: 3 rounds, the last
 //                     run's note, docs/metrics, docs/performance.md
@@ -62,10 +67,18 @@ const REFERENCE = '1.6.4';
 const UPDATE_DEFAULTS = { rounds: 3, metrics: 'docs/metrics', report: 'docs/performance.md' };
 // What makes two runs' figures comparable.
 const MACHINE_KEYS = ['device', 'cpu', 'memory', 'node', 'happyDom'];
-const HAPPY_GROUPS = ['update', 'tick', 'dashboard', 'mount', 'memory', 'subscriptions'];
+const HAPPY_GROUPS = ['update', 'tick', 'dashboard', 'mount', 'mount-ha', 'memory', 'subscriptions'];
 // Ticks and subscriptions say nothing more in a browser.
-const BROWSER_GROUPS = ['update', 'dashboard', 'mount', 'memory'];
+const BROWSER_GROUPS = ['update', 'dashboard', 'mount', 'mount-ha', 'memory'];
+// Read from outside the page (the DevTools protocol): Chromium only.
+const IDLE_GROUP = 'idle';
+const IDLE_CARDS = 20;
+const IDLE_SETTLE_MS = 1500;
+const IDLE_WINDOW_MS = 5000;
 const BROWSER_PREFIX = 'chromium · ';
+const GPU_PREFIX = 'chromium-gpu · ';
+// Headed: headless Chromium renders in software (SwiftShader).
+const GPU_ARGS = ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'];
 const PLAYWRIGHT_DIR = process.env.EPB_PLAYWRIGHT_DIR ?? path.join(os.tmpdir(), 'epb-playwright');
 const PLAYWRIGHT_INSTALL =
   `mkdir -p ${PLAYWRIGHT_DIR} && cd ${PLAYWRIGHT_DIR} && npm init -y && npm i playwright` +
@@ -73,7 +86,7 @@ const PLAYWRIGHT_INSTALL =
 // Precise memory and gc for the memory scenarios.
 const CHROMIUM_ARGS = ['--js-flags=--expose-gc', '--enable-precise-memory-info'];
 // Absolute in the trend: a ratio of figures near zero means nothing.
-const ABSOLUTE_UNITS = new Set(['KB/cycle']);
+const ABSOLUTE_UNITS = new Set(['KB/cycle', 'ms/s']);
 
 // ---------- input ----------
 
@@ -87,6 +100,7 @@ function parseArgs(argv) {
     metrics: null,
     report: null,
     update: false,
+    gpu: false,
     bundles: [],
   };
   for (let i = 0; i < argv.length; i++) {
@@ -94,6 +108,7 @@ function parseArgs(argv) {
     if (arg === '--rounds') options.rounds = Math.max(1, Number(argv[++i]));
     else if (arg === '--iterations') options.iterations = Math.max(10, Number(argv[++i]));
     else if (arg === '--only') options.only = argv[++i];
+    else if (arg === '--gpu') options.gpu = true;
     else if (arg === '--reference') options.reference = argv[++i];
     else if (arg === '--note') options.note = argv[++i];
     else if (arg === '--metrics') options.metrics = argv[++i];
@@ -111,14 +126,19 @@ function parseArgs(argv) {
   return options;
 }
 
-// What --only asks for: load, the happy-dom groups, the browser.
+// What --only asks for: load, the happy-dom groups, the Chromium ones.
 function selection(only) {
-  if (!only) return { load: true, groups: HAPPY_GROUPS, browser: true };
+  const allBrowser = [...BROWSER_GROUPS, IDLE_GROUP];
+  if (!only) return { load: true, groups: HAPPY_GROUPS, browser: true, browserGroups: allBrowser };
   const items = only.split(',').map((item) => item.trim());
-  const unknown = items.filter((item) => !['load', 'runtime', 'browser', ...HAPPY_GROUPS].includes(item));
+  const unknown = items.filter((item) => !['load', 'runtime', 'browser', ...HAPPY_GROUPS, IDLE_GROUP].includes(item));
   if (unknown.length) throw new Error(`--only: unknown ${unknown.join(', ')}`);
   const groups = items.includes('runtime') ? HAPPY_GROUPS : HAPPY_GROUPS.filter((g) => items.includes(g));
-  return { load: items.includes('load'), groups, browser: items.includes('browser') };
+  const listed = allBrowser.filter((g) => items.includes(g));
+  // browser alone: every Chromium group; with groups: those (and idle).
+  const browserGroups = items.includes('browser') && listed.length === 0 ? allBrowser : listed;
+  const browser = browserGroups.length > 0 && (items.includes('browser') || items.includes(IDLE_GROUP));
+  return { load: items.includes('load'), groups, browser, browserGroups };
 }
 
 // A bare release tag: its assets, all of them, fetched once.
@@ -214,17 +234,70 @@ function loadPlaywright() {
   }
 }
 
+// Main-thread time while the page is left alone: what an animation costs at
+// rest, style recalculation and paint included.
+async function measureIdle(page) {
+  const results = {};
+  const unsupported = {};
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const busy = async () =>
+    (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value;
+  for (const name of await page.evaluate(() => window.epbIdleScenarios())) {
+    const scenario = `idle · ${IDLE_CARDS} × ${name}, main thread`;
+    const error = await page.evaluate((n) => window.epbIdleMount(n), name);
+    await page.waitForTimeout(IDLE_SETTLE_MS);
+    if (error || (await page.evaluate(() => window.epbIdleAnimations())) === 0) {
+      unsupported[scenario] = error ?? 'no running animation in this release';
+      continue;
+    }
+    const before = await busy();
+    await page.waitForTimeout(IDLE_WINDOW_MS);
+    const seconds = IDLE_WINDOW_MS / 1000;
+    results[scenario] = { value: ((await busy()) - before) * (1000 / seconds), unit: 'ms/s' };
+  }
+  await page.evaluate(() => document.body.replaceChildren());
+  await cdp.detach();
+  return { results, unsupported };
+}
+
+// What WebGL renders with: a software renderer means no GPU was used.
+async function gpuRenderer(browser) {
+  const page = await browser.newPage();
+  try {
+    const name = await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null;
+    });
+    if (!name || /swiftshader|llvmpipe|software/i.test(name)) {
+      throw new Error(`--gpu: no hardware GPU (${name ?? 'no WebGL'})`);
+    }
+    return name;
+  } finally {
+    await page.close();
+  }
+}
+
 // A blank page per bundle: its own custom element registry.
-async function measureBrowser(browser, harness, bundle, iterations) {
+async function measureBrowser(browser, harness, bundle, { iterations, groups, prefix }) {
   const page = await browser.newPage();
   try {
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ path: path.resolve(bundle.file) });
     await page.addScriptTag({ path: harness.browser });
-    const output = await page.evaluate((options) => window.epbBench(options), { iterations, groups: BROWSER_GROUPS });
-    const prefix = (object) =>
-      Object.fromEntries(Object.entries(object).map(([key, value]) => [`${BROWSER_PREFIX}${key}`, value]));
-    return { ...output, results: prefix(output.results), unsupported: prefix(output.unsupported) };
+    const pageGroups = groups.filter((group) => group !== IDLE_GROUP);
+    const output = pageGroups.length
+      ? await page.evaluate((options) => window.epbBench(options), { iterations, groups: pageGroups })
+      : { results: {}, unsupported: {} };
+    const idle = groups.includes(IDLE_GROUP) ? await measureIdle(page) : { results: {}, unsupported: {} };
+    const withPrefix = (object) =>
+      Object.fromEntries(Object.entries(object).map(([key, value]) => [`${prefix}${key}`, value]));
+    return {
+      ...output,
+      results: withPrefix({ ...output.results, ...idle.results }),
+      unsupported: withPrefix({ ...output.unsupported, ...idle.unsupported }),
+    };
   } finally {
     await page.close();
   }
@@ -247,7 +320,7 @@ const git = (...args) => {
 };
 
 // The machine the figures come from: they only hold for a comparable one.
-function environment(note, chromium) {
+function environment(note, chromium, gpu) {
   const cgroup = read('/proc/1/cgroup') ?? '';
   const osRelease = read('/etc/os-release')?.match(/^PRETTY_NAME="?([^"\n]+)"?/m)?.[1];
   const cpus = os.cpus();
@@ -266,6 +339,7 @@ function environment(note, chromium) {
     node: process.version,
     happyDom: JSON.parse(read(path.join(ROOT, 'node_modules/happy-dom/package.json')) ?? '{}').version ?? null,
     chromium,
+    gpu,
     commit: git('rev-parse', '--short', 'HEAD'),
     localChanges: Boolean(git('status', '--porcelain')),
     note,
@@ -296,7 +370,13 @@ async function measureRounds(options, wanted, bundles, browser) {
       console.log(`runtime: round ${round + 1}/${options.rounds} · ${bundle.label}…`);
       const parts = [];
       if (wanted.groups.length) parts.push(measureRuntime(harness, bundle, options.iterations, wanted.groups));
-      if (browser) parts.push(await measureBrowser(browser, harness, bundle, options.iterations));
+      if (browser) {
+        const prefix = options.gpu ? GPU_PREFIX : BROWSER_PREFIX;
+        const { iterations } = options;
+        parts.push(
+          await measureBrowser(browser, harness, bundle, { iterations, groups: wanted.browserGroups, prefix }),
+        );
+      }
       bundle.rounds.push({
         ...parts[0],
         results: Object.assign({}, ...parts.map((part) => part.results)),
@@ -322,10 +402,16 @@ async function run(options, argv) {
     });
   }
   let browser = null;
+  let gpu = null;
   if (wanted.browser) {
     const playwright = loadPlaywright();
-    if (playwright) browser = await playwright.chromium.launch({ args: CHROMIUM_ARGS });
-    else console.warn(`browser: Playwright not found in ${PLAYWRIGHT_DIR}, skipped. Install: ${PLAYWRIGHT_INSTALL}`);
+    if (playwright) {
+      browser = await playwright.chromium.launch({
+        headless: !options.gpu,
+        args: [...CHROMIUM_ARGS, ...(options.gpu ? GPU_ARGS : [])],
+      });
+      if (options.gpu) gpu = await gpuRenderer(browser);
+    } else console.warn(`browser: Playwright not found in ${PLAYWRIGHT_DIR}, skipped. Install: ${PLAYWRIGHT_INSTALL}`);
   }
   const chromium = browser ? browser.version() : null;
   try {
@@ -334,7 +420,7 @@ async function run(options, argv) {
     // A browser left open keeps the process alive.
     if (browser) await browser.close().catch(() => {});
   }
-  const env = environment(options.note, chromium);
+  const env = environment(options.note, chromium, gpu);
   const measured = [...(wanted.load ? ['load'] : []), ...wanted.groups, ...(browser ? ['browser'] : [])];
   const command = commandLine(argv);
   return bundles.map((bundle, order) => ({
@@ -415,7 +501,7 @@ const kb = (bytes) => (bytes === null || bytes === undefined ? 'n/a' : `${(bytes
 const pct = (value, ref) =>
   value === undefined || ref === undefined || ref === 0 ? 'n/a' : `${Math.round((value / ref) * 100)}`;
 const delta = (value, ref) =>
-  value === undefined || ref === undefined || ref === 0 ? '' : `${(((value - ref) / ref) * 100).toFixed(0)}%`;
+  value === undefined || ref === undefined || ref === 0 ? 'n/a' : `${(((value - ref) / ref) * 100).toFixed(0)}%`;
 
 function format(cell) {
   if (cell?.value === undefined) return 'n/a';
@@ -503,6 +589,7 @@ function writeReport(file, history, metricsDir) {
   const scenarios = [...new Set(eligible.filter((e) => e.runtime).flatMap((e) => Object.keys(figuresOf(e))))];
   const env = entriesOf(newest).at(-1).environment;
   const chromium = eligible.findLast((e) => e.environment.chromium)?.environment.chromium;
+  const gpuName = eligible.findLast((e) => e.environment.gpu)?.environment.gpu;
   const note = env.note ?? eligible.findLast((e) => e.environment.note)?.environment.note;
   const runs = [...new Map(eligible.map((e) => [e.run, e])).values()];
   const metricsLink = path.relative(path.dirname(path.resolve(file)), path.resolve(metricsDir));
@@ -580,11 +667,15 @@ function writeReport(file, history, metricsDir) {
     '',
     '| Version | Build | SHA-256 (12) | Runs |',
     '| :-- | :-- | :-- | :-- |',
-    ...versions.map((version) => {
-      const entry = entriesOf(version).at(-1);
-      const dates = entriesOf(version).map((e) => e.run.slice(0, 16).replace('T', ' '));
-      return `| ${version} | ${entry.bundle.build} | \`${entry.bundle.sha256}\` | ${dates.join(', ')} |`;
-    }),
+    // One row per build measured: a version measured again on another build
+    // keeps the older one and its runs.
+    ...versions.flatMap((version) =>
+      [...new Set(entriesOf(version).map((e) => e.bundle.sha256))].map((sha) => {
+        const runs = entriesOf(version).filter((e) => e.bundle.sha256 === sha);
+        const dates = runs.map((e) => e.run.slice(0, 16).replace('T', ' '));
+        return `| ${version} | ${runs[0].bundle.build} | \`${sha}\` | ${dates.join(', ')} |`;
+      }),
+    ),
     '',
   ];
   if (scenarios.length) {
@@ -604,7 +695,7 @@ function writeReport(file, history, metricsDir) {
       '',
       'Units: µs per element (synchronous part of one `set hass` or tick), ms',
       'per update or per mount of the whole view (its frame included), KB of',
-      'heap, or a number of subscriptions.',
+      'heap, a number of subscriptions, or ms of main thread per second.',
       '',
     );
     const gaps = versions.flatMap((version) =>
@@ -614,10 +705,12 @@ function writeReport(file, history, metricsDir) {
           const why = entriesOf(version).findLast((e) => e.runtime?.unsupported?.[scenario]).runtime.unsupported[
             scenario
           ];
-          return `- ${version} · ${scenario}: ${why}`;
+          return `| ${version} | ${scenario} | ${why} |`;
         }),
     );
-    if (gaps.length) lines.push('Reported n/a:', '', ...gaps, '');
+    // A table: markdownlint's line length spares tables, not list items.
+    if (gaps.length)
+      lines.push('Reported n/a:', '', '| Version | Scenario | Why |', '| :-- | :-- | :-- |', ...gaps, '');
   }
   lines.push(
     '## Environment',
@@ -632,6 +725,7 @@ function writeReport(file, history, metricsDir) {
     `| Node.js | ${env.node} |`,
     `| happy-dom | ${env.happyDom ?? 'n/a'} |`,
     `| Chromium (headless) | ${chromium ?? 'n/a'} |`,
+    ...(gpuName ? [`| GPU (Chromium headed, \`--gpu\`) | ${gpuName} |`] : []),
     ...(note ? [`| Setup | ${note} |`] : []),
     '',
     '## Protocol',
@@ -671,10 +765,17 @@ function writeReport(file, history, metricsDir) {
     '- `dashboard`: 50 elements of every type on one view, timed with the frame',
     '  they paint;',
     '- `mount`: the same view created, configured, fed and painted (30 times);',
+    '  `Home Assistant order`: fed before being inserted, as Home Assistant does;',
     '- `memory`: heap per element of that view after garbage collection, and',
     '  heap left per mount/unmount of it over 20 cycles (after 5 warm-up ones);',
     '- `render_template subscriptions`: what three elements whose options hold',
-    '  plain text (and one real template) ask Home Assistant for.',
+    '  plain text (and one real template) ask Home Assistant for;',
+    `- \`idle\` (Chromium): ${IDLE_CARDS} elements whose animation runs, left alone`,
+    `  for ${IDLE_WINDOW_MS / 1000} s; main-thread time per second (style, layout, paint, script),`,
+    '  absolute. n/a: the release has no such animation;',
+    '- `chromium-gpu ·` (`--gpu`): the Chromium scenarios in a headed window on',
+    '  the hardware GPU, whose name the environment gives; keep the window in',
+    '  view, a hidden one slows its animations down.',
     '',
     '## Reading the figures',
     '',
