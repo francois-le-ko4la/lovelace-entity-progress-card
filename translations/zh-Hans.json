@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "已应用默认值",
-      "entityNotFound": "未找到实体",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "值不被允许",
       "invalidFormat": "无效或格式错误",
       "invalidTheme": "主题未知",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "返回布尔值 (true) 或 对象 ({color, animation, highlight, label})",
+      "badge_icon": "返回字符串 (mdi:fan) 或 对象 ({icon, color})",
+      "bar_effect": "返回字符串 (shimmer) 或 列表 ([shimmer, gradient])",
+      "color": "返回字符串 (#ff0000)",
+      "custom_info": "返回字符串 (充电中)",
+      "hide": "返回字符串 (icon, name) 或 列表 ([icon, name])",
+      "icon": "返回字符串 (mdi:fan)",
+      "icon_animation_jinja": "返回布尔值 (true) 或 {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "返回字符串 (客厅)",
+      "returns_number": "返回数字 (42)",
+      "status_label_jinja": "返回字符串 (hot) 或 对象 ({label, color})",
+      "feature_entity": "留空时使用此磁贴自身的实体"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "静态"
       },
       "alert_highlight": {
-        "background": "背景",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "边框",
         "label": "标签"
       },
       "bar_color_mode": {
-        "auto": "自动",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "彩虹",
         "rainbow_full": "彩虹（完整）",
         "segment_full": "分段（完整）",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "顺时针",
+        "counterclockwise": "逆时针"
       },
       "bar_position": {
         "background": "卡片背景",
@@ -234,7 +234,7 @@
         "enabled": "已启用"
       },
       "force_circular_background_mode": {
-        "auto": "自动",
+        "auto": "@ui.common.auto|Auto",
         "forced": "强制"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "洗衣机"
       },
       "icon_animation_mode": {
-        "auto": "自动",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "数值之前"
       },
       "unit_spacing": {
-        "auto": "自动",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "无空格",
         "space": "空格"
       },
@@ -301,7 +301,7 @@
         "standard": "固定值"
       },
       "watermark_as": {
-        "auto": "自动",
+        "auto": "@ui.common.auto|Auto",
         "percent": "百分比"
       },
       "watermark_type": {

@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Valor predeterminado aplicado",
-      "entityNotFound": "Entidad no encontrada",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Valor no permitido",
       "invalidFormat": "No válido o mal formado",
       "invalidTheme": "Tema desconocido",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Devuelve un booleano (true) o un objeto ({color, animation, highlight, label})",
+      "badge_icon": "Devuelve una cadena (mdi:fan) o un objeto ({icon, color})",
+      "bar_effect": "Devuelve una cadena (shimmer) o una lista ([shimmer, gradient])",
+      "color": "Devuelve una cadena (#ff0000)",
+      "custom_info": "Devuelve una cadena (Cargando)",
+      "hide": "Devuelve una cadena (icon, name) o una lista ([icon, name])",
+      "icon": "Devuelve una cadena (mdi:fan)",
+      "icon_animation_jinja": "Devuelve un booleano (true) o {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Devuelve una cadena (Sala)",
+      "returns_number": "Devuelve un número (42)",
+      "status_label_jinja": "Devuelve una cadena (hot) o un objeto ({label, color})",
+      "feature_entity": "Si se deja vacío, usa la entidad de este mosaico"
     },
     "option": {
       "alert_animation": {
@@ -157,7 +157,7 @@
         "static": "Estático"
       },
       "alert_highlight": {
-        "background": "Fondo",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Borde",
         "label": "Etiqueta"
       },
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Sentido horario",
+        "counterclockwise": "Sentido antihorario"
       },
       "bar_position": {
         "background": "Fondo de la tarjeta",

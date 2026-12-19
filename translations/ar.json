@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "تُرجع قيمة منطقية (true) أو كائنًا ({color, animation, highlight, label})",
+      "badge_icon": "تُرجع سلسلة نصية (mdi:fan) أو كائنًا ({icon, color})",
+      "bar_effect": "تُرجع سلسلة نصية (shimmer) أو قائمة ([shimmer, gradient])",
+      "color": "تُرجع سلسلة نصية (#ff0000)",
+      "custom_info": "تُرجع سلسلة نصية (قيد الشحن)",
+      "hide": "تُرجع سلسلة نصية (icon, name) أو قائمة ([icon, name])",
+      "icon": "تُرجع سلسلة نصية (mdi:fan)",
+      "icon_animation_jinja": "تُرجع قيمة منطقية (true) أو {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "تُرجع سلسلة نصية (غرفة المعيشة)",
+      "returns_number": "تُرجع رقمًا (42)",
+      "status_label_jinja": "تُرجع سلسلة نصية (hot) أو كائنًا ({label, color})",
+      "feature_entity": "إذا تُرك فارغًا، يُستخدم كيان هذه البطاقة"
     },
     "option": {
       "alert_animation": {
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "باتجاه عقارب الساعة",
+        "counterclockwise": "عكس اتجاه عقارب الساعة"
       },
       "bar_position": {
         "background": "خلفية البطاقة",

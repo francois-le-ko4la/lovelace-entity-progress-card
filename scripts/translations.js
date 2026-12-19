@@ -582,6 +582,88 @@ const cmdNewLang = (args) => {
   console.log('Translate it, then run: synchronize --to-js');
 };
 
+/**
+ * ha-check: compare the "@ha.key|English" references with the translations a
+ * running Home Assistant serves (static files, no token needed).
+ */
+const HA_MARKER = '@';
+const haKeyOf = (value) => value.slice(1).split('|')[0];
+const isReference = (value) => typeof value === 'string' && value.startsWith(HA_MARKER);
+
+const fetchText = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) die(`${url}: HTTP ${response.status}`);
+  return response.text();
+};
+
+// The frontend lists every language with the hash of its translation files.
+const fetchHaLanguageHashes = async (base) => {
+  const page = await fetchText(`${base}/`);
+  const scripts = [...new Set(page.match(/frontend_latest\/[\w.-]+\.js/g) ?? [])];
+  const hashes = {};
+  for (const script of scripts) {
+    const code = await fetchText(`${base}/${script}`);
+    for (const [, lang, hash] of code.matchAll(/"([\w-]+)":\{"nativeName":"[^"]*","hash":"([0-9a-f]{32})"/g)) {
+      hashes[lang] = hash;
+    }
+  }
+  if (!Object.keys(hashes).length) die(`no language table found in ${base}'s frontend`);
+  return hashes;
+};
+
+// Core and lovelace fragments together: the references point into both.
+const fetchHaTranslations = async (base, lang, hash) => {
+  const [core, lovelace] = await Promise.all(['', 'lovelace/'].map(async (fragment) =>
+    JSON.parse(await fetchText(`${base}/static/translations/${fragment}${lang}-${hash}.json`))));
+  return { ...core, ...lovelace };
+};
+
+const cmdHaCheck = async (args) => {
+  const base = (args.find((a) => !a.startsWith('--')) ?? process.env.HA_URL ?? '').replace(/\/$/, '');
+  if (!base) die('usage: ha-check <home-assistant-url> [--diverge] (or HA_URL)');
+  const hashes = await fetchHaLanguageHashes(base);
+  const en = flatten(readJSON(langPath('en')));
+  const haEn = await fetchHaTranslations(base, 'en', hashes.en);
+  const references = Object.keys(en).filter((k) => isReference(en[k]));
+  // HA ships an untranslated string as the English text itself.
+  const translatedBy = (ha, haKey) => Boolean(ha[haKey]) && ha[haKey] !== haEn[haKey];
+  const englishIndex = new Map();
+  for (const [haKey, text] of Object.entries(haEn)) {
+    if (typeof text !== 'string') continue;
+    const normalized = text.trim().toLowerCase();
+    englishIndex.set(normalized, [...(englishIndex.get(normalized) ?? []), haKey]);
+  }
+  let findings = 0;
+  for (const lang of allLangs().filter((l) => l !== 'en')) {
+    if (!hashes[lang]) {
+      console.log(`— ${lang}: not a Home Assistant language, references fall back to English`);
+      continue;
+    }
+    const ha = await fetchHaTranslations(base, lang, hashes[lang]);
+    const ours = flatten(readJSON(langPath(lang)));
+    const english = references.filter((k) => ours[k] === en[k] && !translatedBy(ha, haKeyOf(en[k])));
+    const stale = references.filter((k) => ours[k] !== en[k] && translatedBy(ha, haKeyOf(en[k])));
+    const lines = [
+      ...english.map((k) => `  shows English (or an identical word): ${k} → ${haKeyOf(en[k])}`),
+      ...stale.map((k) => `  own text, HA translates it now ("${ha[haKeyOf(en[k])]}"): ${k}`),
+    ];
+    if (args.includes('--diverge')) {
+      for (const [k, text] of Object.entries(en)) {
+        if (typeof text !== 'string' || isReference(text) || typeof ours[k] !== 'string') continue;
+        const theirs = (englishIndex.get(text.trim().toLowerCase()) ?? [])
+          .filter((haKey) => translatedBy(ha, haKey)).map((haKey) => ha[haKey]);
+        if (theirs.length && !theirs.some((t) => t.toLowerCase() === ours[k].toLowerCase())) {
+          lines.push(`  differs from HA: ${k} "${ours[k]}" vs "${theirs[0]}"`);
+        }
+      }
+    }
+    findings += lines.length;
+    if (lines.length) console.log(`— ${lang}\n${lines.join('\n')}`);
+  }
+  console.log(findings
+    ? `⚠️  ${findings} finding(s) to review.`
+    : '✅ Every reference is translated by Home Assistant.');
+};
 // ─── entry point ─────────────────────────────────────────────────────────────
 
 const HELP = `translations.js — unified translation toolchain (source of truth: translations/*.json)
@@ -601,6 +683,9 @@ const HELP = `translations.js — unified translation toolchain (source of truth
                                copy missing keys from another language ([TODO]-mark optional)
   sort                         reorder every JSON to match template.json key order
   new-lang <code> [--mark]     bootstrap a new language file from en
+  ha-check <ha-url> [--diverge]
+                               "@ha.key|…" references Home Assistant leaves in English, own texts it now
+                               translates; --diverge: our texts that differ from HA's for the same English
 
 After any change: synchronize --to-js regenerates the JS block. Never edit it by hand.`;
 
@@ -620,6 +705,7 @@ const main = async () => {
       case 'fill': cmdFill(args); break;
       case 'sort': cmdSort(); break;
       case 'new-lang': cmdNewLang(args); break;
+      case 'ha-check': await cmdHaCheck(args); break;
       default: console.log(HELP);
     }
   } catch (error) {

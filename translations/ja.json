@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "デフォルト値を適用しました",
-      "entityNotFound": "エンティティが見つかりません",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "許可されていない値です",
       "invalidFormat": "無効または不正な形式",
       "invalidTheme": "不明なテーマです",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "戻り値: ブール値 (true) または オブジェクト ({color, animation, highlight, label})",
+      "badge_icon": "戻り値: 文字列 (mdi:fan) または オブジェクト ({icon, color})",
+      "bar_effect": "戻り値: 文字列 (shimmer) または リスト ([shimmer, gradient])",
+      "color": "戻り値: 文字列 (#ff0000)",
+      "custom_info": "戻り値: 文字列 (充電中)",
+      "hide": "戻り値: 文字列 (icon, name) または リスト ([icon, name])",
+      "icon": "戻り値: 文字列 (mdi:fan)",
+      "icon_animation_jinja": "戻り値: ブール値 (true) または {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "戻り値: 文字列 (リビング)",
+      "returns_number": "戻り値: 数値 (42)",
+      "status_label_jinja": "戻り値: 文字列 (hot) または オブジェクト ({label, color})",
+      "feature_entity": "空欄の場合、このタイル自身のエンティティを使用します"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "静止"
       },
       "alert_highlight": {
-        "background": "背景",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "枠線",
         "label": "ラベル"
       },
       "bar_color_mode": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "レインボー",
         "rainbow_full": "レインボー（フル）",
         "segment_full": "セグメント（フル）",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "時計回り",
+        "counterclockwise": "反時計回り"
       },
       "bar_position": {
         "background": "カードの背景",
@@ -234,7 +234,7 @@
         "enabled": "有効"
       },
       "force_circular_background_mode": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "forced": "強制"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "洗濯機"
       },
       "icon_animation_mode": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "値の前"
       },
       "unit_spacing": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "スペースなし",
         "space": "スペース"
       },
@@ -301,7 +301,7 @@
         "standard": "固定値"
       },
       "watermark_as": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "percent": "パーセント"
       },
       "watermark_type": {

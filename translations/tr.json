@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Varsayılan değer uygulandı",
-      "entityNotFound": "Varlık bulunamadı",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "İzin verilmeyen değer",
       "invalidFormat": "Geçersiz veya hatalı biçimlendirilmiş",
       "invalidTheme": "Bilinmeyen tema",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Mantıksal değer (true) veya nesne ({color, animation, highlight, label}) döndürür",
+      "badge_icon": "Metin (mdi:fan) veya nesne ({icon, color}) döndürür",
+      "bar_effect": "Metin (shimmer) veya liste ([shimmer, gradient]) döndürür",
+      "color": "Metin (#ff0000) döndürür",
+      "custom_info": "Metin (Şarj oluyor) döndürür",
+      "hide": "Metin (icon, name) veya liste ([icon, name]) döndürür",
+      "icon": "Metin (mdi:fan) döndürür",
+      "icon_animation_jinja": "Mantıksal değer (true) veya {'effect': …, 'speed': 'slow'|'normal'|'fast'} döndürür",
+      "name_info": "Metin (Oturma Odası) döndürür",
+      "returns_number": "Sayı (42) döndürür",
+      "status_label_jinja": "Metin (hot) veya nesne ({label, color}) döndürür",
+      "feature_entity": "Boş bırakılırsa bu kutucuğun kendi varlığı kullanılır"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Statik"
       },
       "alert_highlight": {
-        "background": "Arka plan",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Kenarlık",
         "label": "Etiket"
       },
       "bar_color_mode": {
-        "auto": "Otomatik",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Gökkuşağı",
         "rainbow_full": "Gökkuşağı (tam)",
         "segment_full": "Bölümler (tam)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Saat yönünde",
+        "counterclockwise": "Saat yönünün tersine"
       },
       "bar_position": {
         "background": "Kart arka planı",
@@ -234,7 +234,7 @@
         "enabled": "Etkin"
       },
       "force_circular_background_mode": {
-        "auto": "Otomatik",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Zorunlu"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Çamaşır makinesi"
       },
       "icon_animation_mode": {
-        "auto": "Otomatik",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Değerden önce"
       },
       "unit_spacing": {
-        "auto": "Otomatik",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Boşluksuz",
         "space": "Boşluk"
       },
@@ -301,7 +301,7 @@
         "standard": "Sabit değer"
       },
       "watermark_as": {
-        "auto": "Otomatik",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Yüzde"
       },
       "watermark_type": {

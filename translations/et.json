@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Vaikeväärtus rakendatud",
-      "entityNotFound": "Olemit ei leitud",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Lubamatu väärtus",
       "invalidFormat": "Vigane või valesti vormistatud",
       "invalidTheme": "Tundmatu teema",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Tagastab tõeväärtuse (true) või objekti ({color, animation, highlight, label})",
+      "badge_icon": "Tagastab stringi (mdi:fan) või objekti ({icon, color})",
+      "bar_effect": "Tagastab stringi (shimmer) või loendi ([shimmer, gradient])",
+      "color": "Tagastab stringi (#ff0000)",
+      "custom_info": "Tagastab stringi (Laadimine)",
+      "hide": "Tagastab stringi (icon, name) või loendi ([icon, name])",
+      "icon": "Tagastab stringi (mdi:fan)",
+      "icon_animation_jinja": "Tagastab tõeväärtuse (true) või {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Tagastab stringi (Elutuba)",
+      "returns_number": "Tagastab arvu (42)",
+      "status_label_jinja": "Tagastab stringi (hot) või objekti ({label, color})",
+      "feature_entity": "Tühjaks jätmisel kasutatakse selle paani enda olemit"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Staatiline"
       },
       "alert_highlight": {
-        "background": "Taust",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Äärejoon",
         "label": "Silt"
       },
       "bar_color_mode": {
-        "auto": "Automaatne",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Vikerkaar",
         "rainbow_full": "Vikerkaar (täielik)",
         "segment_full": "Segmendid (täielik)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Päripäeva",
+        "counterclockwise": "Vastupäeva"
       },
       "bar_position": {
         "background": "Kaardi taust",
@@ -234,7 +234,7 @@
         "enabled": "Sees"
       },
       "force_circular_background_mode": {
-        "auto": "Automaatne",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Sundatud"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Pesumasin"
       },
       "icon_animation_mode": {
-        "auto": "Automaatne",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Väärtuse ees"
       },
       "unit_spacing": {
-        "auto": "Automaatne",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Tühikuta",
         "space": "Tühik"
       },
@@ -301,7 +301,7 @@
         "standard": "Fikseeritud väärtus"
       },
       "watermark_as": {
-        "auto": "Automaatne",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Protsent"
       },
       "watermark_type": {

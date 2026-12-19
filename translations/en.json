@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Default value applied",
-      "entityNotFound": "Entity not found",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Not an allowed value",
       "invalidFormat": "Invalid or malformed",
       "invalidTheme": "Unknown theme",
@@ -157,12 +157,12 @@
         "static": "Static"
       },
       "alert_highlight": {
-        "background": "Background",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Border",
         "label": "Label"
       },
       "bar_color_mode": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Rainbow",
         "rainbow_full": "Rainbow (full)",
         "segment_full": "Segment (full)",
@@ -234,7 +234,7 @@
         "enabled": "Enabled"
       },
       "force_circular_background_mode": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Forced"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Washing machine"
       },
       "icon_animation_mode": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Before value"
       },
       "unit_spacing": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "No space",
         "space": "Space"
       },
@@ -301,7 +301,7 @@
         "standard": "Fixed value"
       },
       "watermark_as": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Percent"
       },
       "watermark_type": {

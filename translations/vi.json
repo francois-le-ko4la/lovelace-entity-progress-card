@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Đã áp dụng giá trị mặc định",
-      "entityNotFound": "Không tìm thấy thực thể",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Giá trị không được phép",
       "invalidFormat": "Không hợp lệ hoặc sai định dạng",
       "invalidTheme": "Chủ đề không xác định",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Trả về giá trị Boolean (true) hoặc đối tượng ({color, animation, highlight, label})",
+      "badge_icon": "Trả về chuỗi (mdi:fan) hoặc đối tượng ({icon, color})",
+      "bar_effect": "Trả về chuỗi (shimmer) hoặc danh sách ([shimmer, gradient])",
+      "color": "Trả về chuỗi (#ff0000)",
+      "custom_info": "Trả về chuỗi (Đang sạc)",
+      "hide": "Trả về chuỗi (icon, name) hoặc danh sách ([icon, name])",
+      "icon": "Trả về chuỗi (mdi:fan)",
+      "icon_animation_jinja": "Trả về giá trị Boolean (true) hoặc {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Trả về chuỗi (Phòng khách)",
+      "returns_number": "Trả về số (42)",
+      "status_label_jinja": "Trả về chuỗi (hot) hoặc đối tượng ({label, color})",
+      "feature_entity": "Để trống sẽ dùng thực thể của chính ô này"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Tĩnh"
       },
       "alert_highlight": {
-        "background": "Nền",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Viền",
         "label": "Nhãn"
       },
       "bar_color_mode": {
-        "auto": "Tự động",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Cầu vồng",
         "rainbow_full": "Cầu vồng (đầy đủ)",
         "segment_full": "Phân đoạn (đầy đủ)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Theo chiều kim đồng hồ",
+        "counterclockwise": "Ngược chiều kim đồng hồ"
       },
       "bar_position": {
         "background": "Nền thẻ",
@@ -234,7 +234,7 @@
         "enabled": "Đã bật"
       },
       "force_circular_background_mode": {
-        "auto": "Tự động",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Bắt buộc"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Máy giặt"
       },
       "icon_animation_mode": {
-        "auto": "Tự động",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Trước giá trị"
       },
       "unit_spacing": {
-        "auto": "Tự động",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Không khoảng trắng",
         "space": "Khoảng trắng"
       },
@@ -301,7 +301,7 @@
         "standard": "Giá trị cố định"
       },
       "watermark_as": {
-        "auto": "Tự động",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Phần trăm"
       },
       "watermark_type": {

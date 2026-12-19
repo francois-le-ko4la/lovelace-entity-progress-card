@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Primijenjena zadana vrijednost",
-      "entityNotFound": "Entitet nije pronađen",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Nedopuštena vrijednost",
       "invalidFormat": "Nevažeće ili pogrešno oblikovano",
       "invalidTheme": "Nepoznata tema",
@@ -122,33 +122,33 @@
       "unit": "@ui.panel.lovelace.editor.card.generic.unit|Unit",
       "entities": "@ui.panel.lovelace.editor.card.generic.entities|Entities",
       "hide_mode": "@ui.common.hide|Hide",
-      "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Content layout",
+      "layout": "Raspored sadržaja",
       "decimal": "@ui.dialogs.entity_registry.editor.precision|Display precision",
-      "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|State content",
-      "add_entity": "@ui.panel.lovelace.editor.entities.add|Add entity",
-      "action_picker": "@ui.components.form-optional-actions.add|Add interaction",
+      "state_content": "Sadržaj stanja",
+      "add_entity": "Dodaj entitet",
+      "action_picker": "Dodaj interakciju",
       "action": {
         "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Tap behavior",
         "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Hold behavior",
         "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Double tap behavior",
         "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Icon tap behavior",
-        "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Icon hold behavior",
-        "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Icon double tap behavior"
+        "icon_hold": "Ponašanje pri držanju ikone",
+        "icon_double_tap": "Ponašanje pri dvostrukom dodiru ikone"
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Vraća logičku vrijednost (true) ili objekt ({color, animation, highlight, label})",
+      "badge_icon": "Vraća niz znakova (mdi:fan) ili objekt ({icon, color})",
+      "bar_effect": "Vraća niz znakova (shimmer) ili popis ([shimmer, gradient])",
+      "color": "Vraća niz znakova (#ff0000)",
+      "custom_info": "Vraća niz znakova (Punjenje)",
+      "hide": "Vraća niz znakova (icon, name) ili popis ([icon, name])",
+      "icon": "Vraća niz znakova (mdi:fan)",
+      "icon_animation_jinja": "Vraća logičku vrijednost (true) ili {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Vraća niz znakova (Dnevni boravak)",
+      "returns_number": "Vraća broj (42)",
+      "status_label_jinja": "Vraća niz znakova (hot) ili objekt ({label, color})",
+      "feature_entity": "Ako ostane prazno, koristi se entitet ove pločice"
     },
     "option": {
       "alert_animation": {
@@ -157,7 +157,7 @@
         "static": "Statično"
       },
       "alert_highlight": {
-        "background": "Pozadina",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Rub",
         "label": "Oznaka"
       },
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "U smjeru kazaljke na satu",
+        "counterclockwise": "Suprotno od kazaljke na satu"
       },
       "bar_position": {
         "background": "Pozadina kartice",
@@ -313,8 +313,8 @@
         "triangle": "Trokut"
       },
       "layout": {
-        "horizontal": "@ui.panel.lovelace.editor.card.tile.content_layout_options.horizontal|Horizontal",
-        "vertical": "@ui.panel.lovelace.editor.card.tile.content_layout_options.vertical|Vertical"
+        "horizontal": "Vodoravno",
+        "vertical": "Okomito"
       }
     },
     "title": {
@@ -324,8 +324,8 @@
       "peak_marker": "Oznake vrhova",
       "indicators": "Pokazatelji i oznake",
       "alerts": "Upozorenja",
-      "content": "@ui.panel.lovelace.editor.card.generic.content|Content",
-      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interactions"
+      "content": "Sadržaj",
+      "interaction": "Interakcije"
     },
     "shared": {
       "bar": "Traka",

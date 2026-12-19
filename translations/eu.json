@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Balio lehenetsia aplikatu da",
-      "entityNotFound": "Entitatea ez da aurkitu",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Balio hori ez dago onartuta",
       "invalidFormat": "Baliogabea edo gaizki osatua",
       "invalidTheme": "Gai ezezaguna",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Boolearra (true) edo objektua ({color, animation, highlight, label}) itzultzen du",
+      "badge_icon": "Katea (mdi:fan) edo objektua ({icon, color}) itzultzen du",
+      "bar_effect": "Katea (shimmer) edo zerrenda ([shimmer, gradient]) itzultzen du",
+      "color": "Katea (#ff0000) itzultzen du",
+      "custom_info": "Katea (Charging) itzultzen du",
+      "hide": "Katea (icon, name) edo zerrenda ([icon, name]) itzultzen du",
+      "icon": "Katea (mdi:fan) itzultzen du",
+      "icon_animation_jinja": "Boolearra (true) edo {'effect': …, 'speed': 'slow'|'normal'|'fast'} itzultzen du",
+      "name_info": "Katea (Living Room) itzultzen du",
+      "returns_number": "Zenbakia (42) itzultzen du",
+      "status_label_jinja": "Katea (hot) edo objektua ({label, color}) itzultzen du",
+      "feature_entity": "Hutsik uzten bada, lauza honen entitatea erabiltzen da lehenespenez"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Estatikoa"
       },
       "alert_highlight": {
-        "background": "Atzeko planoa",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Ertza",
         "label": "Etiketa"
       },
       "bar_color_mode": {
-        "auto": "Automatikoa",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Ostadarra",
         "rainbow_full": "Ostadarra (osoa)",
         "segment_full": "Segmentua (osoa)",
@@ -234,7 +234,7 @@
         "enabled": "Gaituta"
       },
       "force_circular_background_mode": {
-        "auto": "Automatikoa",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Behartuta"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Garbigailua"
       },
       "icon_animation_mode": {
-        "auto": "Automatikoa",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Balioaren aurretik"
       },
       "unit_spacing": {
-        "auto": "Automatikoa",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Tarterik gabe",
         "space": "Tartea"
       },
@@ -301,7 +301,7 @@
         "standard": "Balio finkoa"
       },
       "watermark_as": {
-        "auto": "Automatikoa",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Ehunekoa"
       },
       "watermark_type": {

@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Oletusarvo asetettu",
-      "entityNotFound": "Entiteettiä ei löytynyt",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Arvo ei ole sallittu",
       "invalidFormat": "Virheellinen tai väärin muotoiltu",
       "invalidTheme": "Tuntematon teema",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Palauttaa totuusarvon (true) tai olion ({color, animation, highlight, label})",
+      "badge_icon": "Palauttaa merkkijonon (mdi:fan) tai olion ({icon, color})",
+      "bar_effect": "Palauttaa merkkijonon (shimmer) tai listan ([shimmer, gradient])",
+      "color": "Palauttaa merkkijonon (#ff0000)",
+      "custom_info": "Palauttaa merkkijonon (Latautuu)",
+      "hide": "Palauttaa merkkijonon (icon, name) tai listan ([icon, name])",
+      "icon": "Palauttaa merkkijonon (mdi:fan)",
+      "icon_animation_jinja": "Palauttaa totuusarvon (true) tai {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Palauttaa merkkijonon (Olohuone)",
+      "returns_number": "Palauttaa luvun (42)",
+      "status_label_jinja": "Palauttaa merkkijonon (hot) tai olion ({label, color})",
+      "feature_entity": "Tyhjänä käytetään tämän ruudun omaa kohdetta"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Staattinen"
       },
       "alert_highlight": {
-        "background": "Tausta",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Reunus",
         "label": "Merkintä"
       },
       "bar_color_mode": {
-        "auto": "Automaattinen",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Sateenkaari",
         "rainbow_full": "Sateenkaari (täysi)",
         "segment_full": "Segmentit (täysi)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Myötäpäivään",
+        "counterclockwise": "Vastapäivään"
       },
       "bar_position": {
         "background": "Kortin tausta",
@@ -234,7 +234,7 @@
         "enabled": "Käytössä"
       },
       "force_circular_background_mode": {
-        "auto": "Automaattinen",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Pakotettu"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Pesukone"
       },
       "icon_animation_mode": {
-        "auto": "Automaattinen",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Ennen arvoa"
       },
       "unit_spacing": {
-        "auto": "Automaattinen",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Ei väliä",
         "space": "Väli"
       },
@@ -301,7 +301,7 @@
         "standard": "Kiinteä arvo"
       },
       "watermark_as": {
-        "auto": "Automaattinen",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Prosentti"
       },
       "watermark_type": {

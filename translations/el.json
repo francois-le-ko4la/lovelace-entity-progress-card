@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Εφαρμόστηκε προεπιλεγμένη τιμή",
-      "entityNotFound": "Η οντότητα δεν βρέθηκε",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Μη αποδεκτή τιμή",
       "invalidFormat": "Μη έγκυρο ή κακοδιαμορφωμένο",
       "invalidTheme": "Άγνωστο θέμα",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Επιστρέφει λογική τιμή (true) ή αντικείμενο ({color, animation, highlight, label})",
+      "badge_icon": "Επιστρέφει συμβολοσειρά (mdi:fan) ή αντικείμενο ({icon, color})",
+      "bar_effect": "Επιστρέφει συμβολοσειρά (shimmer) ή λίστα ([shimmer, gradient])",
+      "color": "Επιστρέφει συμβολοσειρά (#ff0000)",
+      "custom_info": "Επιστρέφει συμβολοσειρά (Φόρτιση)",
+      "hide": "Επιστρέφει συμβολοσειρά (icon, name) ή λίστα ([icon, name])",
+      "icon": "Επιστρέφει συμβολοσειρά (mdi:fan)",
+      "icon_animation_jinja": "Επιστρέφει λογική τιμή (true) ή {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Επιστρέφει συμβολοσειρά (Σαλόνι)",
+      "returns_number": "Επιστρέφει αριθμό (42)",
+      "status_label_jinja": "Επιστρέφει συμβολοσειρά (hot) ή αντικείμενο ({label, color})",
+      "feature_entity": "Αν μείνει κενό, χρησιμοποιείται η οντότητα αυτού του πλακιδίου"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Στατικό"
       },
       "alert_highlight": {
-        "background": "Φόντο",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Περίγραμμα",
         "label": "Ετικέτα"
       },
       "bar_color_mode": {
-        "auto": "Αυτόματο",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Ουράνιο τόξο",
         "rainbow_full": "Ουράνιο τόξο (πλήρες)",
         "segment_full": "Τμήματα (πλήρες)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Δεξιόστροφα",
+        "counterclockwise": "Αριστερόστροφα"
       },
       "bar_position": {
         "background": "Φόντο κάρτας",
@@ -234,7 +234,7 @@
         "enabled": "Ενεργοποιημένο"
       },
       "force_circular_background_mode": {
-        "auto": "Αυτόματο",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Επιβεβλημένο"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Πλυντήριο ρούχων"
       },
       "icon_animation_mode": {
-        "auto": "Αυτόματο",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Πριν την τιμή"
       },
       "unit_spacing": {
-        "auto": "Αυτόματο",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Χωρίς κενό",
         "space": "Κενό"
       },
@@ -301,7 +301,7 @@
         "standard": "Σταθερή τιμή"
       },
       "watermark_as": {
-        "auto": "Αυτόματο",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Ποσοστό"
       },
       "watermark_type": {

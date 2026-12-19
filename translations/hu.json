@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Alapértelmezett érték alkalmazva",
-      "entityNotFound": "Az entitás nem található",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Nem engedélyezett érték",
       "invalidFormat": "Érvénytelen vagy hibás",
       "invalidTheme": "Ismeretlen téma",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Logikai értéket (true) vagy objektumot ({color, animation, highlight, label}) ad vissza",
+      "badge_icon": "Szöveget (mdi:fan) vagy objektumot ({icon, color}) ad vissza",
+      "bar_effect": "Szöveget (shimmer) vagy listát ([shimmer, gradient]) ad vissza",
+      "color": "Szöveget (#ff0000) ad vissza",
+      "custom_info": "Szöveget (Töltés) ad vissza",
+      "hide": "Szöveget (icon, name) vagy listát ([icon, name]) ad vissza",
+      "icon": "Szöveget (mdi:fan) ad vissza",
+      "icon_animation_jinja": "Logikai értéket (true) vagy {'effect': …, 'speed': 'slow'|'normal'|'fast'} ad vissza",
+      "name_info": "Szöveget (Nappali) ad vissza",
+      "returns_number": "Számot (42) ad vissza",
+      "status_label_jinja": "Szöveget (hot) vagy objektumot ({label, color}) ad vissza",
+      "feature_entity": "Üresen hagyva a csempe saját entitását használja"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Statikus"
       },
       "alert_highlight": {
-        "background": "Háttér",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Keret",
         "label": "Címke"
       },
       "bar_color_mode": {
-        "auto": "Automatikus",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Szivárvány",
         "rainbow_full": "Szivárvány (teljes)",
         "segment_full": "Szegmens (teljes)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Az óramutató járásával megegyezően",
+        "counterclockwise": "Az óramutató járásával ellentétesen"
       },
       "bar_position": {
         "background": "Kártya háttér",
@@ -234,7 +234,7 @@
         "enabled": "Engedélyezve"
       },
       "force_circular_background_mode": {
-        "auto": "Automatikus",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Kényszerített"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Mosógép"
       },
       "icon_animation_mode": {
-        "auto": "Automatikus",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Érték előtt"
       },
       "unit_spacing": {
-        "auto": "Automatikus",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Szóköz nélkül",
         "space": "Szóköz"
       },
@@ -301,7 +301,7 @@
         "standard": "Rögzített érték"
       },
       "watermark_as": {
-        "auto": "Automatikus",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Százalék"
       },
       "watermark_type": {

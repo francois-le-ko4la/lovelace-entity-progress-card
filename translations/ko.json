@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "기본값이 적용되었습니다",
-      "entityNotFound": "엔티티를 찾을 수 없음",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "허용되지 않는 값입니다",
       "invalidFormat": "잘못되었거나 형식이 잘못됨",
       "invalidTheme": "알 수 없는 테마입니다",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "반환: 불리언 (true) 또는 객체 ({color, animation, highlight, label})",
+      "badge_icon": "반환: 문자열 (mdi:fan) 또는 객체 ({icon, color})",
+      "bar_effect": "반환: 문자열 (shimmer) 또는 목록 ([shimmer, gradient])",
+      "color": "반환: 문자열 (#ff0000)",
+      "custom_info": "반환: 문자열 (충전 중)",
+      "hide": "반환: 문자열 (icon, name) 또는 목록 ([icon, name])",
+      "icon": "반환: 문자열 (mdi:fan)",
+      "icon_animation_jinja": "반환: 불리언 (true) 또는 {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "반환: 문자열 (거실)",
+      "returns_number": "반환: 숫자 (42)",
+      "status_label_jinja": "반환: 문자열 (hot) 또는 객체 ({label, color})",
+      "feature_entity": "비워 두면 이 타일의 엔터티를 사용합니다"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "정적"
       },
       "alert_highlight": {
-        "background": "배경",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "테두리",
         "label": "레이블"
       },
       "bar_color_mode": {
-        "auto": "자동",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "무지개",
         "rainbow_full": "무지개 (전체)",
         "segment_full": "세그먼트 (전체)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "시계 방향",
+        "counterclockwise": "시계 반대 방향"
       },
       "bar_position": {
         "background": "카드 배경",
@@ -234,7 +234,7 @@
         "enabled": "활성화"
       },
       "force_circular_background_mode": {
-        "auto": "자동",
+        "auto": "@ui.common.auto|Auto",
         "forced": "강제"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "세탁기"
       },
       "icon_animation_mode": {
-        "auto": "자동",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "값 앞"
       },
       "unit_spacing": {
-        "auto": "자동",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "공백 없음",
         "space": "공백"
       },
@@ -301,7 +301,7 @@
         "standard": "고정값"
       },
       "watermark_as": {
-        "auto": "자동",
+        "auto": "@ui.common.auto|Auto",
         "percent": "퍼센트"
       },
       "watermark_type": {

@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "已套用預設值",
-      "entityNotFound": "找不到實體",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "值不被允許",
       "invalidFormat": "無效或格式錯誤",
       "invalidTheme": "主題未知",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "傳回布林值 (true) 或 物件 ({color, animation, highlight, label})",
+      "badge_icon": "傳回字串 (mdi:fan) 或 物件 ({icon, color})",
+      "bar_effect": "傳回字串 (shimmer) 或 清單 ([shimmer, gradient])",
+      "color": "傳回字串 (#ff0000)",
+      "custom_info": "傳回字串 (充電中)",
+      "hide": "傳回字串 (icon, name) 或 清單 ([icon, name])",
+      "icon": "傳回字串 (mdi:fan)",
+      "icon_animation_jinja": "傳回布林值 (true) 或 {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "傳回字串 (客廳)",
+      "returns_number": "傳回數字 (42)",
+      "status_label_jinja": "傳回字串 (hot) 或 物件 ({label, color})",
+      "feature_entity": "留空時使用此圖塊本身的實體"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "靜態"
       },
       "alert_highlight": {
-        "background": "背景",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "邊框",
         "label": "標籤"
       },
       "bar_color_mode": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "彩虹",
         "rainbow_full": "彩虹（完整）",
         "segment_full": "分段（完整）",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "順時針",
+        "counterclockwise": "逆時針"
       },
       "bar_position": {
         "background": "卡片背景",
@@ -234,7 +234,7 @@
         "enabled": "已啟用"
       },
       "force_circular_background_mode": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "forced": "強制"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "洗衣機"
       },
       "icon_animation_mode": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "數值之前"
       },
       "unit_spacing": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "無空格",
         "space": "空格"
       },
@@ -301,7 +301,7 @@
         "standard": "固定值"
       },
       "watermark_as": {
-        "auto": "自動",
+        "auto": "@ui.common.auto|Auto",
         "percent": "百分比"
       },
       "watermark_type": {

@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Použitá predvolená hodnota",
-      "entityNotFound": "Entita sa nenašla",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Nepovolená hodnota",
       "invalidFormat": "Neplatné alebo poškodené",
       "invalidTheme": "Neznáma téma",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Vracia logickú hodnotu (true) alebo objekt ({color, animation, highlight, label})",
+      "badge_icon": "Vracia reťazec (mdi:fan) alebo objekt ({icon, color})",
+      "bar_effect": "Vracia reťazec (shimmer) alebo zoznam ([shimmer, gradient])",
+      "color": "Vracia reťazec (#ff0000)",
+      "custom_info": "Vracia reťazec (Nabíja sa)",
+      "hide": "Vracia reťazec (icon, name) alebo zoznam ([icon, name])",
+      "icon": "Vracia reťazec (mdi:fan)",
+      "icon_animation_jinja": "Vracia logickú hodnotu (true) alebo {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Vracia reťazec (Obývačka)",
+      "returns_number": "Vracia číslo (42)",
+      "status_label_jinja": "Vracia reťazec (hot) alebo objekt ({label, color})",
+      "feature_entity": "Ak zostane prázdne, použije sa entita tejto dlaždice"
     },
     "option": {
       "alert_animation": {
@@ -157,7 +157,7 @@
         "static": "Statické"
       },
       "alert_highlight": {
-        "background": "Pozadie",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Okraj",
         "label": "Popisok"
       },
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "V smere hodinových ručičiek",
+        "counterclockwise": "Proti smeru hodinových ručičiek"
       },
       "bar_position": {
         "background": "Pozadie karty",

@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Valeur par défaut appliquée",
-      "entityNotFound": "Entité introuvable",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Valeur non autorisée",
       "invalidFormat": "Invalide ou mal formé",
       "invalidTheme": "Thème inconnu",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Renvoie un booléen (true) ou un objet ({color, animation, highlight, label})",
+      "badge_icon": "Renvoie une chaîne (mdi:fan) ou un objet ({icon, color})",
+      "bar_effect": "Renvoie une chaîne (shimmer) ou une liste ([shimmer, gradient])",
+      "color": "Renvoie une chaîne (#ff0000)",
+      "custom_info": "Renvoie une chaîne (En charge)",
+      "hide": "Renvoie une chaîne (icon, name) ou une liste ([icon, name])",
+      "icon": "Renvoie une chaîne (mdi:fan)",
+      "icon_animation_jinja": "Renvoie un booléen (true) ou {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Renvoie une chaîne (Salon)",
+      "returns_number": "Renvoie un nombre (42)",
+      "status_label_jinja": "Renvoie une chaîne (hot) ou un objet ({label, color})",
+      "feature_entity": "Si vide, utilise l’entité de cette tuile"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Statique"
       },
       "alert_highlight": {
-        "background": "Fond",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Bordure",
         "label": "Étiquette"
       },
       "bar_color_mode": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Arc-en-ciel",
         "rainbow_full": "Arc-en-ciel (complet)",
         "segment_full": "Segmenté (complet)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Sens horaire",
+        "counterclockwise": "Sens antihoraire"
       },
       "bar_position": {
         "background": "Arrière-plan de la carte",
@@ -234,7 +234,7 @@
         "enabled": "Activé"
       },
       "force_circular_background_mode": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Forcé"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Machine à laver"
       },
       "icon_animation_mode": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Avant la valeur"
       },
       "unit_spacing": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Sans espace",
         "space": "Espace"
       },
@@ -301,7 +301,7 @@
         "standard": "Valeur fixe"
       },
       "watermark_as": {
-        "auto": "Auto",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Pourcentage"
       },
       "watermark_type": {

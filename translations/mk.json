@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Применета стандардна вредност",
-      "entityNotFound": "Ентитетот не е пронајден",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Недозволена вредност",
       "invalidFormat": "Невалидно или лошо форматирано",
       "invalidTheme": "Непозната тема",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Враќа логичка вредност (true) или објект ({color, animation, highlight, label})",
+      "badge_icon": "Враќа низа (mdi:fan) или објект ({icon, color})",
+      "bar_effect": "Враќа низа (shimmer) или листа ([shimmer, gradient])",
+      "color": "Враќа низа (#ff0000)",
+      "custom_info": "Враќа низа (Се полни)",
+      "hide": "Враќа низа (icon, name) или листа ([icon, name])",
+      "icon": "Враќа низа (mdi:fan)",
+      "icon_animation_jinja": "Враќа логичка вредност (true) или {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Враќа низа (Дневна соба)",
+      "returns_number": "Враќа број (42)",
+      "status_label_jinja": "Враќа низа (hot) или објект ({label, color})",
+      "feature_entity": "Ако остане празно, се користи ентитетот на оваа плочка"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Статично"
       },
       "alert_highlight": {
-        "background": "Позадина",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Рамка",
         "label": "Ознака"
       },
       "bar_color_mode": {
-        "auto": "Автоматски",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Виножито",
         "rainbow_full": "Виножито (целосно)",
         "segment_full": "Сегменти (целосно)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Во насока на стрелките на часовникот",
+        "counterclockwise": "Спротивно од стрелките на часовникот"
       },
       "bar_position": {
         "background": "Позадина на картичката",
@@ -234,7 +234,7 @@
         "enabled": "Овозможено"
       },
       "force_circular_background_mode": {
-        "auto": "Автоматски",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Присилно"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Машина за перење"
       },
       "icon_animation_mode": {
-        "auto": "Автоматски",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Пред вредноста"
       },
       "unit_spacing": {
-        "auto": "Автоматски",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Без празно место",
         "space": "Празно место"
       },
@@ -301,7 +301,7 @@
         "standard": "Фиксна вредност"
       },
       "watermark_as": {
-        "auto": "Автоматски",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Процент"
       },
       "watermark_type": {

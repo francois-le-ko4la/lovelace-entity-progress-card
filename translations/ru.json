@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Применено значение по умолчанию",
-      "entityNotFound": "Сущность не найдена",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Недопустимое значение",
       "invalidFormat": "Недействительно или повреждено",
       "invalidTheme": "Неизвестная тема",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Возвращает логическое значение (true) или объект ({color, animation, highlight, label})",
+      "badge_icon": "Возвращает строку (mdi:fan) или объект ({icon, color})",
+      "bar_effect": "Возвращает строку (shimmer) или список ([shimmer, gradient])",
+      "color": "Возвращает строку (#ff0000)",
+      "custom_info": "Возвращает строку (Зарядка)",
+      "hide": "Возвращает строку (icon, name) или список ([icon, name])",
+      "icon": "Возвращает строку (mdi:fan)",
+      "icon_animation_jinja": "Возвращает логическое значение (true) или {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Возвращает строку (Гостиная)",
+      "returns_number": "Возвращает число (42)",
+      "status_label_jinja": "Возвращает строку (hot) или объект ({label, color})",
+      "feature_entity": "Если пусто, используется объект этой плитки"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Статично"
       },
       "alert_highlight": {
-        "background": "Фон",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Рамка",
         "label": "Метка"
       },
       "bar_color_mode": {
-        "auto": "Авто",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Радуга",
         "rainbow_full": "Радуга (полная)",
         "segment_full": "Сегменты (полная)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "По часовой стрелке",
+        "counterclockwise": "Против часовой стрелки"
       },
       "bar_position": {
         "background": "Фон карточки",
@@ -234,7 +234,7 @@
         "enabled": "Включено"
       },
       "force_circular_background_mode": {
-        "auto": "Автоматически",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Принудительно"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Стиральная машина"
       },
       "icon_animation_mode": {
-        "auto": "Автоматически",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Перед значением"
       },
       "unit_spacing": {
-        "auto": "Автоматически",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Без пробела",
         "space": "Пробел"
       },
@@ -301,7 +301,7 @@
         "standard": "Фиксированное значение"
       },
       "watermark_as": {
-        "auto": "Автоматически",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Процент"
       },
       "watermark_type": {

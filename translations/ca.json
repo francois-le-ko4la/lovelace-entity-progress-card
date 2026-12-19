@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Valor per defecte aplicat",
-      "entityNotFound": "No s'ha trobat l'entitat",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Valor no permès",
       "invalidFormat": "No vàlid o mal format",
       "invalidTheme": "Tema desconegut",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Retorna un booleà (true) o un objecte ({color, animation, highlight, label})",
+      "badge_icon": "Retorna una cadena (mdi:fan) o un objecte ({icon, color})",
+      "bar_effect": "Retorna una cadena (shimmer) o una llista ([shimmer, gradient])",
+      "color": "Retorna una cadena (#ff0000)",
+      "custom_info": "Retorna una cadena (Carregant)",
+      "hide": "Retorna una cadena (icon, name) o una llista ([icon, name])",
+      "icon": "Retorna una cadena (mdi:fan)",
+      "icon_animation_jinja": "Retorna un booleà (true) o {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Retorna una cadena (Sala d’estar)",
+      "returns_number": "Retorna un nombre (42)",
+      "status_label_jinja": "Retorna una cadena (hot) o un objecte ({label, color})",
+      "feature_entity": "Si es deixa buit, s’utilitza l’entitat d’aquesta rajola"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Estàtic"
       },
       "alert_highlight": {
-        "background": "Fons",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Vora",
         "label": "Etiqueta"
       },
       "bar_color_mode": {
-        "auto": "Automàtic",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Arc de Sant Martí",
         "rainbow_full": "Arc de Sant Martí (complet)",
         "segment_full": "Segments (complet)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Sentit horari",
+        "counterclockwise": "Sentit antihorari"
       },
       "bar_position": {
         "background": "Fons de la targeta",
@@ -234,7 +234,7 @@
         "enabled": "Activat"
       },
       "force_circular_background_mode": {
-        "auto": "Automàtic",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Forçat"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Rentadora"
       },
       "icon_animation_mode": {
-        "auto": "Automàtic",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Abans del valor"
       },
       "unit_spacing": {
-        "auto": "Automàtic",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Sense espai",
         "space": "Espai"
       },
@@ -301,7 +301,7 @@
         "standard": "Valor fix"
       },
       "watermark_as": {
-        "auto": "Automàtic",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Percentatge"
       },
       "watermark_type": {

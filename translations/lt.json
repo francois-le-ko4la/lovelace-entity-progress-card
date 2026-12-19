@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Pritaikyta numatytoji reikšmė",
-      "entityNotFound": "Esybė nerasta",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Neleidžiama reikšmė",
       "invalidFormat": "Negalioja arba netinkamai suformuota",
       "invalidTheme": "Nežinoma tema",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Grąžina loginę reikšmę (true) arba objektą ({color, animation, highlight, label})",
+      "badge_icon": "Grąžina eilutę (mdi:fan) arba objektą ({icon, color})",
+      "bar_effect": "Grąžina eilutę (shimmer) arba sąrašą ([shimmer, gradient])",
+      "color": "Grąžina eilutę (#ff0000)",
+      "custom_info": "Grąžina eilutę (Kraunama)",
+      "hide": "Grąžina eilutę (icon, name) arba sąrašą ([icon, name])",
+      "icon": "Grąžina eilutę (mdi:fan)",
+      "icon_animation_jinja": "Grąžina loginę reikšmę (true) arba {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Grąžina eilutę (Svetainė)",
+      "returns_number": "Grąžina skaičių (42)",
+      "status_label_jinja": "Grąžina eilutę (hot) arba objektą ({label, color})",
+      "feature_entity": "Palikus tuščią, naudojamas šios plytelės objektas"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Statiškas"
       },
       "alert_highlight": {
-        "background": "Fonas",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Rėmelis",
         "label": "Etiketė"
       },
       "bar_color_mode": {
-        "auto": "Automatinis",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Vaivorykštė",
         "rainbow_full": "Vaivorykštė (pilna)",
         "segment_full": "Segmentai (pilna)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Pagal laikrodžio rodyklę",
+        "counterclockwise": "Prieš laikrodžio rodyklę"
       },
       "bar_position": {
         "background": "Kortelės fonas",
@@ -234,7 +234,7 @@
         "enabled": "Įjungta"
       },
       "force_circular_background_mode": {
-        "auto": "Automatinis",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Priverstinis"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Skalbimo mašina"
       },
       "icon_animation_mode": {
-        "auto": "Automatinis",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Prieš reikšmę"
       },
       "unit_spacing": {
-        "auto": "Automatinis",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Be tarpo",
         "space": "Tarpas"
       },
@@ -301,7 +301,7 @@
         "standard": "Fiksuota reikšmė"
       },
       "watermark_as": {
-        "auto": "Automatinis",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Procentas"
       },
       "watermark_type": {

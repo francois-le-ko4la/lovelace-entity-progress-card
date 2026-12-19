@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Застосовано значення за замовчуванням",
-      "entityNotFound": "Сутність не знайдено",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Неприпустиме значення",
       "invalidFormat": "Недійсне або пошкоджене",
       "invalidTheme": "Невідома тема",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Повертає логічне значення (true) або об’єкт ({color, animation, highlight, label})",
+      "badge_icon": "Повертає рядок (mdi:fan) або об’єкт ({icon, color})",
+      "bar_effect": "Повертає рядок (shimmer) або список ([shimmer, gradient])",
+      "color": "Повертає рядок (#ff0000)",
+      "custom_info": "Повертає рядок (Заряджання)",
+      "hide": "Повертає рядок (icon, name) або список ([icon, name])",
+      "icon": "Повертає рядок (mdi:fan)",
+      "icon_animation_jinja": "Повертає логічне значення (true) або {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Повертає рядок (Вітальня)",
+      "returns_number": "Повертає число (42)",
+      "status_label_jinja": "Повертає рядок (hot) або об’єкт ({label, color})",
+      "feature_entity": "Якщо порожньо, використовується сутність цієї плитки"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Статично"
       },
       "alert_highlight": {
-        "background": "Тло",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Рамка",
         "label": "Мітка"
       },
       "bar_color_mode": {
-        "auto": "Авто",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Веселка",
         "rainbow_full": "Веселка (повна)",
         "segment_full": "Сегменти (повна)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "За годинниковою стрілкою",
+        "counterclockwise": "Проти годинникової стрілки"
       },
       "bar_position": {
         "background": "Фон картки",
@@ -234,7 +234,7 @@
         "enabled": "Увімкнено"
       },
       "force_circular_background_mode": {
-        "auto": "Автоматично",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Примусово"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Пральна машина"
       },
       "icon_animation_mode": {
-        "auto": "Автоматично",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Перед значенням"
       },
       "unit_spacing": {
-        "auto": "Автоматично",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Без пробілу",
         "space": "Пробіл"
       },
@@ -301,7 +301,7 @@
         "standard": "Фіксоване значення"
       },
       "watermark_as": {
-        "auto": "Автоматично",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Відсоток"
       },
       "watermark_type": {

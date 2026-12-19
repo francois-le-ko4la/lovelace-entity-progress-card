@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "ডিফল্ট মান প্রয়োগ করা হয়েছে",
-      "entityNotFound": "সত্তা পাওয়া যায়নি",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "অনুমোদিত মান নয়",
       "invalidFormat": "অবৈধ বা ত্রুটিপূর্ণ",
       "invalidTheme": "থিম অজানা",
@@ -29,8 +29,8 @@
         "label": "লেবেল",
         "above_mode": "ঊর্ধ্ব অ্যালার্টের উৎস",
         "below_mode": "নিম্ন অ্যালার্টের উৎস",
-        "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
-        "below": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.below|Below"
+        "above": "উপরে",
+        "below": "নিচে"
       },
       "badge": {
         "toggle": "ব্যাজ",
@@ -71,7 +71,7 @@
       "height_custom_toggle": "স্বয়ংক্রিয় উচ্চতা",
       "icon_animation": "আইকন অ্যানিমেশন",
       "interpolate": "রঙ ইন্টারপোলেশন",
-      "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
+      "issue_report": "ক্লিপবোর্ডে কপি করুন",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "মার্জিনহীন",
       "migrate_config": "কনফিগারেশন মাইগ্রেট করুন",
@@ -117,38 +117,38 @@
       "rows": "সারি",
       "line_size": "পুরুত্ব",
       "icon": "@ui.panel.lovelace.editor.card.generic.icon|Icon",
-      "name": "@ui.panel.lovelace.editor.card.generic.name|Name",
+      "name": "নাম",
       "theme": "@ui.panel.lovelace.editor.card.generic.theme|Theme",
       "unit": "@ui.panel.lovelace.editor.card.generic.unit|Unit",
       "entities": "@ui.panel.lovelace.editor.card.generic.entities|Entities",
-      "hide_mode": "@ui.common.hide|Hide",
-      "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Content layout",
-      "decimal": "@ui.dialogs.entity_registry.editor.precision|Display precision",
-      "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|State content",
-      "add_entity": "@ui.panel.lovelace.editor.entities.add|Add entity",
-      "action_picker": "@ui.components.form-optional-actions.add|Add interaction",
+      "hide_mode": "লুকান",
+      "layout": "বিষয়বস্তুর বিন্যাস",
+      "decimal": "প্রদর্শনের নির্ভুলতা",
+      "state_content": "অবস্থার বিষয়বস্তু",
+      "add_entity": "এন্টিটি যোগ করুন",
+      "action_picker": "ইন্টারঅ্যাকশন যোগ করুন",
       "action": {
-        "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Tap behavior",
-        "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Hold behavior",
-        "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Double tap behavior",
-        "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Icon tap behavior",
-        "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Icon hold behavior",
-        "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Icon double tap behavior"
+        "tap": "ট্যাপ করলে আচরণ",
+        "hold": "ধরে রাখলে আচরণ",
+        "double_tap": "ডাবল ট্যাপ করলে আচরণ",
+        "icon_tap": "আইকনে ট্যাপ করলে আচরণ",
+        "icon_hold": "আইকন ধরে রাখলে আচরণ",
+        "icon_double_tap": "আইকনে ডাবল ট্যাপ করলে আচরণ"
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "বুলিয়ান (true) বা অবজেক্ট ({color, animation, highlight, label}) ফেরত দেয়",
+      "badge_icon": "স্ট্রিং (mdi:fan) বা অবজেক্ট ({icon, color}) ফেরত দেয়",
+      "bar_effect": "স্ট্রিং (shimmer) বা তালিকা ([shimmer, gradient]) ফেরত দেয়",
+      "color": "স্ট্রিং (#ff0000) ফেরত দেয়",
+      "custom_info": "স্ট্রিং (চার্জ হচ্ছে) ফেরত দেয়",
+      "hide": "স্ট্রিং (icon, name) বা তালিকা ([icon, name]) ফেরত দেয়",
+      "icon": "স্ট্রিং (mdi:fan) ফেরত দেয়",
+      "icon_animation_jinja": "বুলিয়ান (true) বা {'effect': …, 'speed': 'slow'|'normal'|'fast'} ফেরত দেয়",
+      "name_info": "স্ট্রিং (বসার ঘর) ফেরত দেয়",
+      "returns_number": "সংখ্যা (42) ফেরত দেয়",
+      "status_label_jinja": "স্ট্রিং (hot) বা অবজেক্ট ({label, color}) ফেরত দেয়",
+      "feature_entity": "খালি রাখলে এই টাইলের নিজস্ব এন্টিটি ব্যবহৃত হয়"
     },
     "option": {
       "alert_animation": {
@@ -157,7 +157,7 @@
         "static": "স্ট্যাটিক"
       },
       "alert_highlight": {
-        "background": "পটভূমি",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "বর্ডার",
         "label": "লেবেল"
       },
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "ঘড়ির কাঁটার দিকে",
+        "counterclockwise": "ঘড়ির কাঁটার বিপরীতে"
       },
       "bar_position": {
         "background": "কার্ড পটভূমি",
@@ -193,7 +193,7 @@
         "compact_below": "কমপ্যাক্ট নিচে",
         "overlay": "বিষয়বস্তুর ওপর",
         "top": "উপরের দিকে",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "ডিফল্ট"
       },
       "bar_scale": {
         "linear": "রৈখিক",
@@ -227,7 +227,7 @@
         "compact": "কমপ্যাক্ট",
         "single_line": "এক লাইনে",
         "single_column": "এক কলামে",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "ডিফল্ট"
       },
       "enabled_disabled_mode": {
         "disabled": "নিষ্ক্রিয়",
@@ -313,8 +313,8 @@
         "triangle": "ত্রিভুজ"
       },
       "layout": {
-        "horizontal": "@ui.panel.lovelace.editor.card.tile.content_layout_options.horizontal|Horizontal",
-        "vertical": "@ui.panel.lovelace.editor.card.tile.content_layout_options.vertical|Vertical"
+        "horizontal": "অনুভূমিক",
+        "vertical": "উল্লম্ব"
       }
     },
     "title": {
@@ -324,8 +324,8 @@
       "peak_marker": "পিক মার্কার",
       "indicators": "সূচক ও লেবেল",
       "alerts": "সতর্কতা",
-      "content": "@ui.panel.lovelace.editor.card.generic.content|Content",
-      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interactions"
+      "content": "বিষয়বস্তু",
+      "interaction": "ইন্টারঅ্যাকশন"
     },
     "shared": {
       "bar": "বার",
@@ -333,7 +333,7 @@
       "attr": "@ui.panel.lovelace.editor.card.generic.attribute|Attribute",
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
-      "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
+      "col": "রং",
       "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
     }
   }

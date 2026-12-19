@@ -106,8 +106,18 @@ candidate safely before it becomes stable.
   shown (a view still loading, a hidden conditional card) is painted once when
   it appears: -16 % for a view of 50 cards updated together (Chromium).
 
+#### Translations
+
 - **Spanish**: the bar direction labels of the editor are translated.  
   ➡️ Complete Spanish translation #159 (@jokinzengotita)
+- **Editor hints** under the Jinja fields (what a template returns) are
+  translated in every language instead of shown in English.
+- **[`bar_orientation`][bar_orientation]** `clockwise` / `counterclockwise` are
+  translated in every language.
+- **Bengali, Croatian, Hindi, Latvian, Slovenian, Thai**: the editor labels
+  borrowed from Home Assistant that it leaves in English there are translated.
+- `Auto`, the `Background` highlight and `Entity not found` use Home Assistant's
+  own wording.
 
 ### 🐛 Fixes
 
@@ -164,6 +174,8 @@ candidate safely before it becomes stable.
   de-duplicated; no visible change.
 - One benchmark script, `scripts/benchmark.js`, replaces the two compare
   scripts; every run is kept in `docs/metrics/`.
+- `node scripts/translations.js ha-check <url>` lists, per language, the labels
+  borrowed from Home Assistant that it leaves in English.
 
 ## 1.6.5-rc6
 
@@ -211,8 +223,18 @@ candidate safely before it becomes stable.
 - [`watermark`][watermark] and [`peak_marker`][peak_marker] shapes are applied
   once instead of on every update.
 
+#### Translations
+
 - **Spanish**: the bar direction labels of the editor are translated.  
   ➡️ Complete Spanish translation #159 (@jokinzengotita)
+- **Editor hints** under the Jinja fields (what a template returns) are
+  translated in every language instead of shown in English.
+- **[`bar_orientation`][bar_orientation]** `clockwise` / `counterclockwise` are
+  translated in every language.
+- **Bengali, Croatian, Hindi, Latvian, Slovenian, Thai**: the editor labels
+  borrowed from Home Assistant that it leaves in English there are translated.
+- `Auto`, the `Background` highlight and `Entity not found` use Home Assistant's
+  own wording.
 
 ### 🐛 Fixes
 
@@ -234,6 +256,8 @@ candidate safely before it becomes stable.
   bundle, runs appended to `docs/metrics/<version>.json`.
 - `scripts/benchmark.js`: first display in Home Assistant's order, animations at
   rest (main-thread time), and `--gpu` for Chromium on a hardware GPU.
+- `node scripts/translations.js ha-check <url>` lists, per language, the labels
+  borrowed from Home Assistant that it leaves in English.
 
 ## 1.6.5-rc5
 

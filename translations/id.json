@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Nilai default diterapkan",
-      "entityNotFound": "Entitas tidak ditemukan",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Nilai tidak diizinkan",
       "invalidFormat": "Tidak valid atau salah format",
       "invalidTheme": "Tema tidak dikenal",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Mengembalikan boolean (true) atau objek ({color, animation, highlight, label})",
+      "badge_icon": "Mengembalikan string (mdi:fan) atau objek ({icon, color})",
+      "bar_effect": "Mengembalikan string (shimmer) atau daftar ([shimmer, gradient])",
+      "color": "Mengembalikan string (#ff0000)",
+      "custom_info": "Mengembalikan string (Mengisi daya)",
+      "hide": "Mengembalikan string (icon, name) atau daftar ([icon, name])",
+      "icon": "Mengembalikan string (mdi:fan)",
+      "icon_animation_jinja": "Mengembalikan boolean (true) atau {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Mengembalikan string (Ruang Tamu)",
+      "returns_number": "Mengembalikan angka (42)",
+      "status_label_jinja": "Mengembalikan string (hot) atau objek ({label, color})",
+      "feature_entity": "Jika dikosongkan, memakai entitas milik ubin ini"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Statis"
       },
       "alert_highlight": {
-        "background": "Latar belakang",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Batas",
         "label": "Label"
       },
       "bar_color_mode": {
-        "auto": "Otomatis",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Pelangi",
         "rainbow_full": "Pelangi (penuh)",
         "segment_full": "Segmen (penuh)",
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Searah jarum jam",
+        "counterclockwise": "Berlawanan arah jarum jam"
       },
       "bar_position": {
         "background": "Latar belakang kartu",
@@ -234,7 +234,7 @@
         "enabled": "Aktif"
       },
       "force_circular_background_mode": {
-        "auto": "Otomatis",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Dipaksa"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Mesin cuci"
       },
       "icon_animation_mode": {
-        "auto": "Otomatis",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Sebelum nilai"
       },
       "unit_spacing": {
-        "auto": "Otomatis",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Tanpa spasi",
         "space": "Spasi"
       },
@@ -301,7 +301,7 @@
         "standard": "Nilai tetap"
       },
       "watermark_as": {
-        "auto": "Otomatis",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Persen"
       },
       "watermark_type": {

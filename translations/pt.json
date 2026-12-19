@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Valor padrão aplicado",
-      "entityNotFound": "Entidade não encontrada",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Valor não permitido",
       "invalidFormat": "Inválido ou mal formatado",
       "invalidTheme": "Tema desconhecido",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Devolve um booleano (true) ou um objeto ({color, animation, highlight, label})",
+      "badge_icon": "Devolve uma cadeia de texto (mdi:fan) ou um objeto ({icon, color})",
+      "bar_effect": "Devolve uma cadeia de texto (shimmer) ou uma lista ([shimmer, gradient])",
+      "color": "Devolve uma cadeia de texto (#ff0000)",
+      "custom_info": "Devolve uma cadeia de texto (A carregar)",
+      "hide": "Devolve uma cadeia de texto (icon, name) ou uma lista ([icon, name])",
+      "icon": "Devolve uma cadeia de texto (mdi:fan)",
+      "icon_animation_jinja": "Devolve um booleano (true) ou {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Devolve uma cadeia de texto (Sala de estar)",
+      "returns_number": "Devolve um número (42)",
+      "status_label_jinja": "Devolve uma cadeia de texto (hot) ou um objeto ({label, color})",
+      "feature_entity": "Se ficar vazio, usa a entidade deste mosaico"
     },
     "option": {
       "alert_animation": {
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Sentido dos ponteiros do relógio",
+        "counterclockwise": "Sentido contrário aos ponteiros do relógio"
       },
       "bar_position": {
         "background": "Fundo do cartão",

@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Primenjena je podrazumevana vrednost",
-      "entityNotFound": "Entitet nije pronađen",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Vrednost nije dozvoljena",
       "invalidFormat": "Nevažeće ili neispravno",
       "invalidTheme": "Nepoznata tema",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Vraća logičku vrednost (true) ili objekat ({color, animation, highlight, label})",
+      "badge_icon": "Vraća string (mdi:fan) ili objekat ({icon, color})",
+      "bar_effect": "Vraća string (shimmer) ili listu ([shimmer, gradient])",
+      "color": "Vraća string (#ff0000)",
+      "custom_info": "Vraća string (Punjenje)",
+      "hide": "Vraća string (icon, name) ili listu ([icon, name])",
+      "icon": "Vraća string (mdi:fan)",
+      "icon_animation_jinja": "Vraća logičku vrednost (true) ili {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Vraća string (Dnevna soba)",
+      "returns_number": "Vraća broj (42)",
+      "status_label_jinja": "Vraća string (hot) ili objekat ({label, color})",
+      "feature_entity": "Ako ostane prazno, koristi se entitet ove pločice"
     },
     "option": {
       "alert_animation": {
@@ -157,12 +157,12 @@
         "static": "Statično"
       },
       "alert_highlight": {
-        "background": "Pozadina",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Okvir",
         "label": "Oznaka"
       },
       "bar_color_mode": {
-        "auto": "Automatski",
+        "auto": "@ui.common.auto|Auto",
         "rainbow": "Duga",
         "rainbow_full": "Duga (puna)",
         "segment_full": "Segmenti (puna)",
@@ -181,9 +181,9 @@
         "ltr": "Sleva nadesno",
         "rtl": "Sdesna nalevo",
         "up": "Nagore",
-        "down": "DOWN",
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "Nadole",
+        "clockwise": "U smeru kazaljke na satu",
+        "counterclockwise": "Suprotno od kazaljke na satu"
       },
       "bar_position": {
         "background": "Pozadina kartice",
@@ -234,7 +234,7 @@
         "enabled": "Omogućeno"
       },
       "force_circular_background_mode": {
-        "auto": "Automatski",
+        "auto": "@ui.common.auto|Auto",
         "forced": "Prisilno"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Veš mašina"
       },
       "icon_animation_mode": {
-        "auto": "Automatski",
+        "auto": "@ui.common.auto|Auto",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Pre vrednosti"
       },
       "unit_spacing": {
-        "auto": "Automatski",
+        "auto": "@ui.common.auto|Auto",
         "no-space": "Bez razmaka",
         "space": "Sa razmakom"
       },
@@ -301,7 +301,7 @@
         "standard": "Fiksna vrednost"
       },
       "watermark_as": {
-        "auto": "Automatski",
+        "auto": "@ui.common.auto|Auto",
         "percent": "Procenat"
       },
       "watermark_type": {

@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Piemērota noklusējuma vērtība",
-      "entityNotFound": "Entītija nav atrasta",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Neatļauta vērtība",
       "invalidFormat": "Nederīgs vai nepareizi strukturēts",
       "invalidTheme": "Nezināma tēma",
@@ -29,8 +29,8 @@
         "label": "Etiķete",
         "above_mode": "Augšējā brīdinājuma avots",
         "below_mode": "Apakšējā brīdinājuma avots",
-        "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
-        "below": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.below|Below"
+        "above": "Virs",
+        "below": "Zem"
       },
       "badge": {
         "toggle": "Nozīmīte",
@@ -124,31 +124,31 @@
       "hide_mode": "@ui.common.hide|Hide",
       "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Content layout",
       "decimal": "@ui.dialogs.entity_registry.editor.precision|Display precision",
-      "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|State content",
-      "add_entity": "@ui.panel.lovelace.editor.entities.add|Add entity",
-      "action_picker": "@ui.components.form-optional-actions.add|Add interaction",
+      "state_content": "Stāvokļa saturs",
+      "add_entity": "Pievienot vienību",
+      "action_picker": "Pievienot mijiedarbību",
       "action": {
-        "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Tap behavior",
-        "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Hold behavior",
-        "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Double tap behavior",
-        "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Icon tap behavior",
+        "tap": "Darbība pieskaroties",
+        "hold": "Darbība turot",
+        "double_tap": "Darbība veicot dubultskārienu",
+        "icon_tap": "Darbība pieskaroties ikonai",
         "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Icon hold behavior",
         "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Icon double tap behavior"
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Atgriež Būla vērtību (true) vai objektu ({color, animation, highlight, label})",
+      "badge_icon": "Atgriež virkni (mdi:fan) vai objektu ({icon, color})",
+      "bar_effect": "Atgriež virkni (shimmer) vai sarakstu ([shimmer, gradient])",
+      "color": "Atgriež virkni (#ff0000)",
+      "custom_info": "Atgriež virkni (Uzlādē)",
+      "hide": "Atgriež virkni (icon, name) vai sarakstu ([icon, name])",
+      "icon": "Atgriež virkni (mdi:fan)",
+      "icon_animation_jinja": "Atgriež Būla vērtību (true) vai {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "Atgriež virkni (Dzīvojamā istaba)",
+      "returns_number": "Atgriež skaitli (42)",
+      "status_label_jinja": "Atgriež virkni (hot) vai objektu ({label, color})",
+      "feature_entity": "Ja atstāts tukšs, tiek izmantota šīs flīzes vienība"
     },
     "option": {
       "alert_animation": {
@@ -157,7 +157,7 @@
         "static": "Statisks"
       },
       "alert_highlight": {
-        "background": "Fons",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Apmale",
         "label": "Etiķete"
       },
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Pulksteņrādītāja virzienā",
+        "counterclockwise": "Pretēji pulksteņrādītāja virzienam"
       },
       "bar_position": {
         "background": "Kartes fons",
@@ -193,7 +193,7 @@
         "compact_below": "Kompakta apakšā",
         "overlay": "Virs satura",
         "top": "Augšā",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "Noklusējums"
       },
       "bar_scale": {
         "linear": "Lineāra",
@@ -227,7 +227,7 @@
         "compact": "Kompakts",
         "single_line": "Viena rinda",
         "single_column": "Viena kolonna",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "Noklusējums"
       },
       "enabled_disabled_mode": {
         "disabled": "Izslēgts",
@@ -325,7 +325,7 @@
       "indicators": "Indikatori un etiķetes",
       "alerts": "Brīdinājumi",
       "content": "@ui.panel.lovelace.editor.card.generic.content|Content",
-      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interactions"
+      "interaction": "Mijiedarbības"
     },
     "shared": {
       "bar": "Josla",

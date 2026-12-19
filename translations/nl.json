@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Standaardwaarde toegepast",
-      "entityNotFound": "Entiteit niet gevonden",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
       "invalidEnumValue": "Waarde niet toegestaan",
       "invalidFormat": "Ongeldig of foutief geformatteerd",
       "invalidTheme": "Onbekend thema",
@@ -137,18 +137,18 @@
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "Geeft een booleaanse waarde (true) of een object ({color, animation, highlight, label}) terug",
+      "badge_icon": "Geeft een tekenreeks (mdi:fan) of een object ({icon, color}) terug",
+      "bar_effect": "Geeft een tekenreeks (shimmer) of een lijst ([shimmer, gradient]) terug",
+      "color": "Geeft een tekenreeks (#ff0000) terug",
+      "custom_info": "Geeft een tekenreeks (Opladen) terug",
+      "hide": "Geeft een tekenreeks (icon, name) of een lijst ([icon, name]) terug",
+      "icon": "Geeft een tekenreeks (mdi:fan) terug",
+      "icon_animation_jinja": "Geeft een booleaanse waarde (true) of {'effect': …, 'speed': 'slow'|'normal'|'fast'} terug",
+      "name_info": "Geeft een tekenreeks (Woonkamer) terug",
+      "returns_number": "Geeft een getal (42) terug",
+      "status_label_jinja": "Geeft een tekenreeks (hot) of een object ({label, color}) terug",
+      "feature_entity": "Leeg gelaten wordt de entiteit van deze tegel gebruikt"
     },
     "option": {
       "alert_animation": {
@@ -157,7 +157,7 @@
         "static": "Statisch"
       },
       "alert_highlight": {
-        "background": "Achtergrond",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
         "border": "Rand",
         "label": "Label"
       },
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "Met de klok mee",
+        "counterclockwise": "Tegen de klok in"
       },
       "bar_position": {
         "background": "Kaartachtergrond",

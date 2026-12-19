@@ -1357,11 +1357,17 @@ workflow — run it without argument for the full help:
 | `fill <lang> [--mark]`                         | Copy missing keys from another language (optionally `[TODO]`-marked).                                                                                                                           |
 | `sort`                                         | Normalize key order of every JSON to the template.                                                                                                                                              |
 | `new-lang <code>`                              | Bootstrap a new language file from `en`.                                                                                                                                                        |
+| `ha-check <ha-url> [--diverge]`                | References a running HA leaves in English, own texts it now translates; `--diverge` adds our texts that differ from HA's for the same English.                                                  |
 
 - **Every new key must exist at least in `en.json`** (the fallback), and ideally
   in every language file — the trees are strictly parallel.
 - Contributor-friendly rule: an imperfect machine translation beats a missing
   key — native speakers regularly submit fixes.
+- `editor.field_helper.*` (the Jinja return-shape hints under a field) is
+  translated like every other editor key. It used to stay English to keep the
+  bundle small; the editor half now ships per language (see below), so a helper
+  costs its own language file alone. A helper reworded in English is reworded in
+  every language in the same change.
 
 ### Cross-checking wording against Home Assistant's own translations
 
@@ -1420,6 +1426,11 @@ own place in `translations/*.json`:
 
 The same marker goes in every language file — it is not a translation, so it
 folds to the `0` sentinel everywhere but English and costs nothing per language.
+Except where HA itself leaves the label in English for a language (`bn`, `hi`,
+`th`… have gaps): that file carries its own text instead, or its users read
+English. `node scripts/translations.js ha-check <ha-url>` lists both drifts —
+references HA leaves untranslated, and own texts HA has since translated (back
+to the marker). An identical word (`Minimum`, `Name` in German) shows up too.
 `HassProviderSingleton`'s `resolveLabel` expands it when the translation tree is
 built, never at read time: every reader — `localize`, `localizeGroup`,
 `EditorBase#labelFor` — receives a finished string, and no call site can reach a
@@ -1430,7 +1441,9 @@ Timing is what makes `ui.panel.lovelace.editor.*` keys work at all: they live in
 HA's lovelace translation fragment, which is absent on a plain dashboard. The
 editor half of the tree is only ever built from `ensureEditorTranslations()`,
 called from `getConfigElement` — with an editor opening, so with the fragment
-loaded.
+loaded. A `card.*` key is resolved with the first `hass`, when only the core
+fragment is sure to be there: point it at a core key (`state_badge.*`,
+`ui.common.*`).
 
 When HA doesn't know a key — an older version, a fragment that never loads — its
 `localize()` returns `''` and the English text after the `|` is used, for that

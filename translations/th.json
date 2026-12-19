@@ -71,8 +71,8 @@
       "height_custom_toggle": "ความสูงอัตโนมัติ",
       "icon_animation": "แอนิเมชันไอคอน",
       "interpolate": "การสอดแทรกสี",
-      "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
-      "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report": "คัดลอกไปยังคลิปบอร์ด",
+      "issue_report_copied": "คัดลอกไปยังคลิปบอร์ดแล้ว",
       "marginless": "ไม่มีระยะขอบ",
       "migrate_config": "ย้ายการตั้งค่า",
       "min_width": "ความกว้างต่ำสุด",
@@ -117,38 +117,38 @@
       "rows": "จำนวนแถว",
       "line_size": "ความหนา",
       "icon": "@ui.panel.lovelace.editor.card.generic.icon|Icon",
-      "name": "@ui.panel.lovelace.editor.card.generic.name|Name",
+      "name": "ชื่อ",
       "theme": "@ui.panel.lovelace.editor.card.generic.theme|Theme",
       "unit": "@ui.panel.lovelace.editor.card.generic.unit|Unit",
       "entities": "@ui.panel.lovelace.editor.card.generic.entities|Entities",
-      "hide_mode": "@ui.common.hide|Hide",
-      "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Content layout",
-      "decimal": "@ui.dialogs.entity_registry.editor.precision|Display precision",
+      "hide_mode": "ซ่อน",
+      "layout": "เค้าโครงเนื้อหา",
+      "decimal": "ความละเอียดการแสดงผล",
       "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|State content",
-      "add_entity": "@ui.panel.lovelace.editor.entities.add|Add entity",
-      "action_picker": "@ui.components.form-optional-actions.add|Add interaction",
+      "add_entity": "เพิ่มเอนทิตี",
+      "action_picker": "เพิ่มการโต้ตอบ",
       "action": {
-        "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Tap behavior",
-        "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Hold behavior",
-        "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Double tap behavior",
-        "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Icon tap behavior",
-        "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Icon hold behavior",
-        "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Icon double tap behavior"
+        "tap": "การทำงานเมื่อแตะ",
+        "hold": "การทำงานเมื่อกดค้าง",
+        "double_tap": "การทำงานเมื่อแตะสองครั้ง",
+        "icon_tap": "การทำงานเมื่อแตะไอคอน",
+        "icon_hold": "การทำงานเมื่อกดไอคอนค้าง",
+        "icon_double_tap": "การทำงานเมื่อแตะไอคอนสองครั้ง"
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "ส่งคืนบูลีน (true) หรือ อ็อบเจกต์ ({color, animation, highlight, label})",
+      "badge_icon": "ส่งคืนสตริง (mdi:fan) หรือ อ็อบเจกต์ ({icon, color})",
+      "bar_effect": "ส่งคืนสตริง (shimmer) หรือ รายการ ([shimmer, gradient])",
+      "color": "ส่งคืนสตริง (#ff0000)",
+      "custom_info": "ส่งคืนสตริง (กำลังชาร์จ)",
+      "hide": "ส่งคืนสตริง (icon, name) หรือ รายการ ([icon, name])",
+      "icon": "ส่งคืนสตริง (mdi:fan)",
+      "icon_animation_jinja": "ส่งคืนบูลีน (true) หรือ {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
+      "name_info": "ส่งคืนสตริง (ห้องนั่งเล่น)",
+      "returns_number": "ส่งคืนตัวเลข (42)",
+      "status_label_jinja": "ส่งคืนสตริง (hot) หรือ อ็อบเจกต์ ({label, color})",
+      "feature_entity": "หากเว้นว่าง จะใช้เอนทิตีของไทล์นี้"
     },
     "option": {
       "alert_animation": {
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "ตามเข็มนาฬิกา",
+        "counterclockwise": "ทวนเข็มนาฬิกา"
       },
       "bar_position": {
         "background": "พื้นหลังการ์ด",
@@ -193,7 +193,7 @@
         "compact_below": "กะทัดรัดด้านล่าง",
         "overlay": "ซ้อนทับเนื้อหา",
         "top": "ด้านบน",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "ค่าเริ่มต้น"
       },
       "bar_scale": {
         "linear": "เชิงเส้น",
@@ -227,7 +227,7 @@
         "compact": "กะทัดรัด",
         "single_line": "บรรทัดเดียว",
         "single_column": "คอลัมน์เดียว",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "ค่าเริ่มต้น"
       },
       "enabled_disabled_mode": {
         "disabled": "ปิดใช้งาน",
@@ -313,8 +313,8 @@
         "triangle": "สามเหลี่ยม"
       },
       "layout": {
-        "horizontal": "@ui.panel.lovelace.editor.card.tile.content_layout_options.horizontal|Horizontal",
-        "vertical": "@ui.panel.lovelace.editor.card.tile.content_layout_options.vertical|Vertical"
+        "horizontal": "แนวนอน",
+        "vertical": "แนวตั้ง"
       }
     },
     "title": {
@@ -324,17 +324,17 @@
       "peak_marker": "เครื่องหมายค่าสูงสุด",
       "indicators": "ตัวบ่งชี้และป้ายกำกับ",
       "alerts": "การแจ้งเตือน",
-      "content": "@ui.panel.lovelace.editor.card.generic.content|Content",
-      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interactions"
+      "content": "เนื้อหา",
+      "interaction": "การโต้ตอบ"
     },
     "shared": {
       "bar": "แถบ",
       "ent": "@ui.panel.lovelace.editor.card.generic.entity|Entity",
-      "attr": "@ui.panel.lovelace.editor.card.generic.attribute|Attribute",
+      "attr": "แอตทริบิวต์",
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
-      "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "col": "สี",
+      "pos": "ตำแหน่ง"
     }
   }
 }

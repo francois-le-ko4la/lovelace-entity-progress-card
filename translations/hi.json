@@ -29,8 +29,8 @@
         "label": "लेबल",
         "above_mode": "ऊपरी अलर्ट स्रोत",
         "below_mode": "निचला अलर्ट स्रोत",
-        "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
-        "below": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.below|Below"
+        "above": "ऊपर",
+        "below": "नीचे"
       },
       "badge": {
         "toggle": "बैज",
@@ -71,8 +71,8 @@
       "height_custom_toggle": "स्वतः ऊँचाई",
       "icon_animation": "आइकन एनिमेशन",
       "interpolate": "रंग इंटरपोलेशन",
-      "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
-      "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report": "क्लिपबोर्ड पर कॉपी करें",
+      "issue_report_copied": "क्लिपबोर्ड पर कॉपी किया गया",
       "marginless": "मार्जिनरहित",
       "migrate_config": "कॉन्फ़िगरेशन माइग्रेट करें",
       "min_width": "न्यूनतम चौड़ाई",
@@ -116,39 +116,39 @@
       "window": "समय विंडो",
       "rows": "पंक्तियाँ",
       "line_size": "मोटाई",
-      "icon": "@ui.panel.lovelace.editor.card.generic.icon|Icon",
-      "name": "@ui.panel.lovelace.editor.card.generic.name|Name",
-      "theme": "@ui.panel.lovelace.editor.card.generic.theme|Theme",
-      "unit": "@ui.panel.lovelace.editor.card.generic.unit|Unit",
-      "entities": "@ui.panel.lovelace.editor.card.generic.entities|Entities",
-      "hide_mode": "@ui.common.hide|Hide",
-      "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Content layout",
-      "decimal": "@ui.dialogs.entity_registry.editor.precision|Display precision",
-      "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|State content",
-      "add_entity": "@ui.panel.lovelace.editor.entities.add|Add entity",
-      "action_picker": "@ui.components.form-optional-actions.add|Add interaction",
+      "icon": "आइकन",
+      "name": "नाम",
+      "theme": "थीम",
+      "unit": "इकाई",
+      "entities": "एंटिटी",
+      "hide_mode": "छिपाएँ",
+      "layout": "सामग्री लेआउट",
+      "decimal": "प्रदर्शन परिशुद्धता",
+      "state_content": "स्थिति सामग्री",
+      "add_entity": "एंटिटी जोड़ें",
+      "action_picker": "इंटरैक्शन जोड़ें",
       "action": {
-        "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Tap behavior",
-        "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Hold behavior",
-        "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Double tap behavior",
-        "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Icon tap behavior",
-        "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Icon hold behavior",
-        "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Icon double tap behavior"
+        "tap": "टैप व्यवहार",
+        "hold": "होल्ड व्यवहार",
+        "double_tap": "डबल टैप व्यवहार",
+        "icon_tap": "आइकन टैप व्यवहार",
+        "icon_hold": "आइकन होल्ड व्यवहार",
+        "icon_double_tap": "आइकन डबल टैप व्यवहार"
       }
     },
     "field_helper": {
-      "alert_when_jinja": "Returns Boolean (true) or Object ({color, animation, highlight, label})",
-      "badge_icon": "Returns String (mdi:fan) or Object ({icon, color})",
-      "bar_effect": "Returns String (shimmer) or List ([shimmer, gradient])",
-      "color": "Returns String (#ff0000)",
-      "custom_info": "Returns String (Charging)",
-      "hide": "Returns String (icon, name) or List ([icon, name])",
-      "icon": "Returns String (mdi:fan)",
-      "icon_animation_jinja": "Returns Boolean (true), or {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Returns String (Living Room)",
-      "returns_number": "Returns Number (42)",
-      "status_label_jinja": "Returns String (hot) or Object ({label, color})",
-      "feature_entity": "Defaults to this tile's own entity when left empty"
+      "alert_when_jinja": "बूलियन (true) या ऑब्जेक्ट ({color, animation, highlight, label}) लौटाता है",
+      "badge_icon": "स्ट्रिंग (mdi:fan) या ऑब्जेक्ट ({icon, color}) लौटाता है",
+      "bar_effect": "स्ट्रिंग (shimmer) या सूची ([shimmer, gradient]) लौटाता है",
+      "color": "स्ट्रिंग (#ff0000) लौटाता है",
+      "custom_info": "स्ट्रिंग (चार्ज हो रहा है) लौटाता है",
+      "hide": "स्ट्रिंग (icon, name) या सूची ([icon, name]) लौटाता है",
+      "icon": "स्ट्रिंग (mdi:fan) लौटाता है",
+      "icon_animation_jinja": "बूलियन (true) या {'effect': …, 'speed': 'slow'|'normal'|'fast'} लौटाता है",
+      "name_info": "स्ट्रिंग (बैठक) लौटाता है",
+      "returns_number": "संख्या (42) लौटाता है",
+      "status_label_jinja": "स्ट्रिंग (hot) या ऑब्जेक्ट ({label, color}) लौटाता है",
+      "feature_entity": "खाली छोड़ने पर इस टाइल की अपनी एंटिटी उपयोग होती है"
     },
     "option": {
       "alert_animation": {
@@ -181,9 +181,9 @@
         "ltr": "LTR",
         "rtl": "RTL",
         "up": "UP",
-        "down": null,
-        "clockwise": null,
-        "counterclockwise": null
+        "down": "DOWN",
+        "clockwise": "दक्षिणावर्त",
+        "counterclockwise": "वामावर्त"
       },
       "bar_position": {
         "background": "कार्ड पृष्ठभूमि",
@@ -193,7 +193,7 @@
         "compact_below": "कॉम्पैक्ट नीचे",
         "overlay": "सामग्री पर ओवरले",
         "top": "ऊपर",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "डिफ़ॉल्ट"
       },
       "bar_scale": {
         "linear": "रैखिक",
@@ -227,7 +227,7 @@
         "compact": "कॉम्पैक्ट",
         "single_line": "एक पंक्ति",
         "single_column": "एक स्तंभ",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "डिफ़ॉल्ट"
       },
       "enabled_disabled_mode": {
         "disabled": "अक्षम",
@@ -313,8 +313,8 @@
         "triangle": "त्रिकोण"
       },
       "layout": {
-        "horizontal": "@ui.panel.lovelace.editor.card.tile.content_layout_options.horizontal|Horizontal",
-        "vertical": "@ui.panel.lovelace.editor.card.tile.content_layout_options.vertical|Vertical"
+        "horizontal": "क्षैतिज",
+        "vertical": "लंबवत"
       }
     },
     "title": {
@@ -324,17 +324,17 @@
       "peak_marker": "पीक चिह्न",
       "indicators": "संकेतक और लेबल",
       "alerts": "अलर्ट",
-      "content": "@ui.panel.lovelace.editor.card.generic.content|Content",
-      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interactions"
+      "content": "सामग्री",
+      "interaction": "इंटरैक्शन"
     },
     "shared": {
       "bar": "बार",
-      "ent": "@ui.panel.lovelace.editor.card.generic.entity|Entity",
-      "attr": "@ui.panel.lovelace.editor.card.generic.attribute|Attribute",
-      "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
-      "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
-      "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "ent": "एंटिटी",
+      "attr": "विशेषता",
+      "min": "न्यूनतम",
+      "max": "अधिकतम",
+      "col": "रंग",
+      "pos": "स्थिति"
     }
   }
 }
