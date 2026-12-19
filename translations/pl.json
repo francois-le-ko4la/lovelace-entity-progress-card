@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animacja",
         "highlight": "Wyróżnienie",
-        "label": "Etykieta",
         "above_mode": "Źródło alertu górnego",
         "below_mode": "Źródło alertu dolnego",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Miękkość krawędzi pierścienia",
       "bar_scale": "Skala",
       "bar_segments": "Segmenty",
-      "bar_single_line": "Jedna linia",
-      "bar_size": "Rozmiar",
       "bar_stack": "Dodatkowe encje",
       "bar_stack_mode": "Tryb układania",
       "card_size_toggle": "Rozmiar karty",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Miganie",
-        "ping": "Pierścień",
         "static": "Statyczne"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Obramowanie",
-        "label": "Etykieta"
+        "border": "Obramowanie"
       },
       "bar_color_mode": {
         "auto": "Automatycznie",
@@ -192,8 +187,7 @@
         "bottom": "Na dole",
         "compact_below": "Kompaktowy poniżej",
         "overlay": "Nałożony na zawartość",
-        "top": "Na górze",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Na górze"
       },
       "bar_scale": {
         "linear": "Liniowa",
@@ -219,46 +213,35 @@
         "proportional": "Proporcjonalny",
         "stacked": "Ułożony"
       },
-      "content_order": {
-        "info": "Informacje",
-        "value": "Wartość"
-      },
       "density": {
         "compact": "Kompaktowy",
-        "single_line": "Jedna linia",
-        "single_column": "Jedna kolumna",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Jedna kolumna"
       },
       "enabled_disabled_mode": {
         "disabled": "Wyłączone",
         "enabled": "Włączone"
       },
       "force_circular_background_mode": {
-        "auto": "Automatyczny",
         "forced": "Wymuszony"
       },
       "hide": {
-        "secondary_info": "Info dodatkowe",
-        "info": "Informacje",
-        "value": "Wartość"
+        "secondary_info": "Info dodatkowe"
       },
       "icon_animation": {
         "battery_charging": "Ładowanie baterii",
         "bounce": "Odbijanie",
-        "ping": "Pierścień",
         "pulse": "Puls",
         "reveal": "Odsłonięcie",
         "shake": "Trzęsienie",
         "spin": "Obrót",
         "washing_machine": "Pralka"
       },
-      "icon_animation_mode": {
-        "auto": "Automatyczny",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Lewo",
         "right": "Prawo"
+      },
+      "status_label_size": {
+        "small": "Mała"
       },
       "simple_advanced_mode": {
         "advanced": "Zaawansowany",
@@ -292,16 +275,13 @@
         "before": "Przed wartością"
       },
       "unit_spacing": {
-        "auto": "Automatyczny",
         "no-space": "Bez odstępu",
         "space": "Odstęp"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Wartość stała"
       },
       "watermark_as": {
-        "auto": "Automatyczny",
         "percent": "Procent"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automatyczny",
+      "jinja": "Jinja",
+      "size": "Rozmiar",
+      "label": "Etykieta",
+      "single_line": "Jedna linia",
+      "info": "Informacje",
+      "value": "Wartość",
+      "ping": "Pierścień"
     }
   }
 }

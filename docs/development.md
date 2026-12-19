@@ -1454,6 +1454,15 @@ When HA doesn't know a key — an older version, a fragment that never loads —
 key alone. See the section above for how to find a key and check it is really
 translated in the language you expect.
 
+### Words shared between labels
+
+A word several fields or dropdowns show, identical in every language, is stored
+once under `editor.shared` (`Auto`, `Default`, `Size`, `Jinja`…). A field points
+at it with `labelKey: 'shared.<key>'`; a dropdown value through
+`REUSED_OPTION_LABELS` (`editor/form/select-types.ts`). Only invariable words go
+there: an adjective agrees with its noun (`Small` is `Petite` for the bar,
+`Malý` for the Czech pill), so it stays with its own field.
+
 ### The translation table is cut in two
 
 Roughly 89% of the translated text is editor-only — measured on

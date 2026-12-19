@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animazione",
         "highlight": "Evidenziazione",
-        "label": "Etichetta",
         "above_mode": "Origine dell'avviso superiore",
         "below_mode": "Origine dell'avviso inferiore",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Morbidezza del bordo dell'anello",
       "bar_scale": "Scala",
       "bar_segments": "Segmenti",
-      "bar_single_line": "Una riga",
-      "bar_size": "Dimensione",
       "bar_stack": "Entità aggiuntive",
       "bar_stack_mode": "Modalità di impilamento",
       "card_size_toggle": "Dimensione della scheda",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Lampeggio",
-        "ping": "Anello",
         "static": "Statico"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Bordo",
-        "label": "Etichetta"
+        "border": "Bordo"
       },
       "bar_color_mode": {
         "auto": "Automatico",
@@ -192,8 +187,7 @@
         "bottom": "In basso",
         "compact_below": "Compatta sotto",
         "overlay": "Sovrapposta al contenuto",
-        "top": "In alto",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "In alto"
       },
       "bar_scale": {
         "linear": "Lineare",
@@ -219,46 +213,35 @@
         "proportional": "Proporzionale",
         "stacked": "Impilato"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Valore"
-      },
       "density": {
         "compact": "Compatto",
-        "single_line": "Una riga",
-        "single_column": "Una colonna",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Una colonna"
       },
       "enabled_disabled_mode": {
         "disabled": "Disattivato",
         "enabled": "Attivato"
       },
       "force_circular_background_mode": {
-        "auto": "Automatico",
         "forced": "Forzato"
       },
       "hide": {
-        "secondary_info": "Info secondaria",
-        "info": "Info",
-        "value": "Valore"
+        "secondary_info": "Info secondaria"
       },
       "icon_animation": {
         "battery_charging": "Batteria in carica",
         "bounce": "Rimbalzo",
-        "ping": "Anello",
         "pulse": "Pulsazione",
         "reveal": "Comparsa",
         "shake": "Vibrazione",
         "spin": "Rotazione",
         "washing_machine": "Lavatrice"
       },
-      "icon_animation_mode": {
-        "auto": "Automatico",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Sinistra",
         "right": "Destra"
+      },
+      "status_label_size": {
+        "small": "Piccola"
       },
       "simple_advanced_mode": {
         "advanced": "Avanzato",
@@ -292,16 +275,13 @@
         "before": "Prima del valore"
       },
       "unit_spacing": {
-        "auto": "Automatico",
         "no-space": "Senza spazio",
         "space": "Spazio"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Valore fisso"
       },
       "watermark_as": {
-        "auto": "Automatico",
         "percent": "Percentuale"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automatico",
+      "jinja": "Jinja",
+      "size": "Dimensione",
+      "label": "Etichetta",
+      "single_line": "Una riga",
+      "info": "Info",
+      "value": "Valore",
+      "ping": "Anello"
     }
   }
 }

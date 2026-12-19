@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Hoạt ảnh",
         "highlight": "Làm nổi bật",
-        "label": "Nhãn",
         "above_mode": "Nguồn cảnh báo giới hạn trên",
         "below_mode": "Nguồn cảnh báo giới hạn dưới",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Độ mềm mép vòng",
       "bar_scale": "Tỷ lệ",
       "bar_segments": "Phân đoạn",
-      "bar_single_line": "Một dòng",
-      "bar_size": "Kích thước",
       "bar_stack": "Thực thể bổ sung",
       "bar_stack_mode": "Chế độ xếp chồng",
       "card_size_toggle": "Kích thước thẻ",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Nhấp nháy",
-        "ping": "Vòng",
         "static": "Tĩnh"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Viền",
-        "label": "Nhãn"
+        "border": "Viền"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Ở dưới cùng",
         "compact_below": "Gọn bên dưới",
         "overlay": "Phủ lên nội dung",
-        "top": "Ở trên cùng",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Ở trên cùng"
       },
       "bar_scale": {
         "linear": "Tuyến tính",
@@ -219,46 +213,35 @@
         "proportional": "Theo tỷ lệ",
         "stacked": "Xếp chồng"
       },
-      "content_order": {
-        "info": "Thông tin",
-        "value": "Giá trị"
-      },
       "density": {
         "compact": "Gọn",
-        "single_line": "Một dòng",
-        "single_column": "Một cột",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Một cột"
       },
       "enabled_disabled_mode": {
         "disabled": "Đã tắt",
         "enabled": "Đã bật"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Bắt buộc"
       },
       "hide": {
-        "secondary_info": "Thông tin phụ",
-        "info": "Thông tin",
-        "value": "Giá trị"
+        "secondary_info": "Thông tin phụ"
       },
       "icon_animation": {
         "battery_charging": "Pin đang sạc",
         "bounce": "Nảy",
-        "ping": "Vòng",
         "pulse": "Nhấp nháy nhịp",
         "reveal": "Hiện ra",
         "shake": "Rung lắc",
         "spin": "Xoay",
         "washing_machine": "Máy giặt"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Trái",
         "right": "Phải"
+      },
+      "status_label_size": {
+        "small": "Nhỏ"
       },
       "simple_advanced_mode": {
         "advanced": "Nâng cao",
@@ -292,16 +275,13 @@
         "before": "Trước giá trị"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Không khoảng trắng",
         "space": "Khoảng trắng"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Giá trị cố định"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Phần trăm"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Kích thước",
+      "label": "Nhãn",
+      "single_line": "Một dòng",
+      "info": "Thông tin",
+      "value": "Giá trị",
+      "ping": "Vòng"
     }
   }
 }

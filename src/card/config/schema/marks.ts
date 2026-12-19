@@ -122,7 +122,7 @@ const peakMarkShown = (mark: PeakMark): boolean => isMarkOverride(mark) || (mark
 // status_label: string (shorthand for { jinja }) | { jinja, position,
 // color_source } - same idea as badge_icon/badge_color, already bare Jinja
 // strings, applied here since real usage is 100% jinja-only in practice.
-type StatusLabelObj = { jinja?: string; position?: string; color_source?: string };
+type StatusLabelObj = { jinja?: string; position?: string; color_source?: string; size?: string };
 
 const statusLabelObj = (sl: unknown): StatusLabelObj => (is.plainObject(sl) ? sl : is.string(sl) ? { jinja: sl } : {});
 

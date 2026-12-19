@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "動畫",
         "highlight": "醒目提示",
-        "label": "標籤",
         "above_mode": "上限警示來源",
         "below_mode": "下限警示來源",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "圓環邊緣柔和度",
       "bar_scale": "比例",
       "bar_segments": "分段",
-      "bar_single_line": "單行",
-      "bar_size": "大小",
       "bar_stack": "附加實體",
       "bar_stack_mode": "堆疊模式",
       "card_size_toggle": "卡片尺寸",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "閃爍",
-        "ping": "圓環",
         "static": "靜態"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "邊框",
-        "label": "標籤"
+        "border": "邊框"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "下方",
         "compact_below": "下方精簡",
         "overlay": "疊加在內容上",
-        "top": "上方",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "上方"
       },
       "bar_scale": {
         "linear": "線性",
@@ -219,46 +213,35 @@
         "proportional": "按比例",
         "stacked": "堆疊"
       },
-      "content_order": {
-        "info": "資訊",
-        "value": "數值"
-      },
       "density": {
         "compact": "精簡",
-        "single_line": "單行",
-        "single_column": "單欄",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "單欄"
       },
       "enabled_disabled_mode": {
         "disabled": "已停用",
         "enabled": "已啟用"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "強制"
       },
       "hide": {
-        "secondary_info": "次要資訊",
-        "info": "資訊",
-        "value": "數值"
+        "secondary_info": "次要資訊"
       },
       "icon_animation": {
         "battery_charging": "電池正在充電",
         "bounce": "彈跳",
-        "ping": "圓環",
         "pulse": "脈衝",
         "reveal": "顯現",
         "shake": "搖動",
         "spin": "旋轉",
         "washing_machine": "洗衣機"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "左",
         "right": "右"
+      },
+      "status_label_size": {
+        "small": "小"
       },
       "simple_advanced_mode": {
         "advanced": "進階",
@@ -292,16 +275,13 @@
         "before": "數值之前"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "無空格",
         "space": "空格"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "固定值"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "百分比"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "大小",
+      "label": "標籤",
+      "single_line": "單行",
+      "info": "資訊",
+      "value": "數值",
+      "ping": "圓環"
     }
   }
 }

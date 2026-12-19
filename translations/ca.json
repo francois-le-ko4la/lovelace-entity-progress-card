@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animació",
         "highlight": "Ressaltat",
-        "label": "Etiqueta",
         "above_mode": "Font de l'alerta superior",
         "below_mode": "Font de l'alerta inferior",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Suavitat de la vora de l'anell",
       "bar_scale": "Escala",
       "bar_segments": "Segments",
-      "bar_single_line": "Una línia",
-      "bar_size": "Mida",
       "bar_stack": "Entitats addicionals",
       "bar_stack_mode": "Mode d'apilament",
       "card_size_toggle": "Mida de la targeta",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Parpelleig",
-        "ping": "Anell",
         "static": "Estàtic"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Vora",
-        "label": "Etiqueta"
+        "border": "Vora"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "A sota",
         "compact_below": "Compacta a sota",
         "overlay": "Superposada al contingut",
-        "top": "A sobre",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "A sobre"
       },
       "bar_scale": {
         "linear": "Lineal",
@@ -219,46 +213,35 @@
         "proportional": "Proporcional",
         "stacked": "Apilat"
       },
-      "content_order": {
-        "info": "Informació",
-        "value": "Valor"
-      },
       "density": {
         "compact": "Compacte",
-        "single_line": "Una línia",
-        "single_column": "Una columna",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Una columna"
       },
       "enabled_disabled_mode": {
         "disabled": "Desactivat",
         "enabled": "Activat"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Forçat"
       },
       "hide": {
-        "secondary_info": "Info secundària",
-        "info": "Informació",
-        "value": "Valor"
+        "secondary_info": "Info secundària"
       },
       "icon_animation": {
         "battery_charging": "Bateria carregant",
         "bounce": "Rebot",
-        "ping": "Anell",
         "pulse": "Pols",
         "reveal": "Revela",
         "shake": "Sacseja",
         "spin": "Gira",
         "washing_machine": "Rentadora"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Esquerra",
         "right": "Dreta"
+      },
+      "status_label_size": {
+        "small": "Petita"
       },
       "simple_advanced_mode": {
         "advanced": "Avançat",
@@ -292,16 +275,13 @@
         "before": "Abans del valor"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Sense espai",
         "space": "Espai"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Valor fix"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Percentatge"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Mida",
+      "label": "Etiqueta",
+      "single_line": "Una línia",
+      "info": "Informació",
+      "value": "Valor",
+      "ping": "Anell"
     }
   }
 }

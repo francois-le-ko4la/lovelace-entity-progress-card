@@ -30,6 +30,10 @@ candidate safely before it becomes stable.
 - **`EPB.doctor`** and the editor's issue report say whether the card's config
   needs migrating, and mark options the card type does not have (nested ones
   included), values it refuses and templates in options it never renders.
+- **[`status_label`][status_label]** gains `size: small`: smaller text for a
+  tight card; the [`alert_when`][alert_when] pill follows it too. The editor
+  offers it next to Color source, and in the alert panel with its position when
+  the alert highlights the label.
 
 #### Icon animation follows the device
 
@@ -130,6 +134,10 @@ devices such as wall tablets. Protocol and figures: [performance report].
 - **[`icon_animation`][icon_animation] `battery_charging`**: the area emptied at
   the start of the sweep fits the battery's inside, without biting into its
   walls or leaving a strip of fill.
+- **[`status_label`][status_label]** and [`trend_indicator`][trend_indicator]
+  with [`density: compact`][density] (or `bar_position: top`): they take the
+  bottom corner instead of covering the bar.  
+  ➡️ [Enhancement]: Status label overlaps with the progress bar #161 (@FoxP)
 
 ### 📚 Documentation
 
@@ -154,16 +162,35 @@ devices such as wall tablets. Protocol and figures: [performance report].
   scripts; every run is kept in `docs/metrics/`.
 - `node scripts/translations.js ha-check <url>` lists, per language, the labels
   borrowed from Home Assistant that it leaves in English.
+- Editor words identical in every language (Auto, Default, Size…) stored once
+  and shared by fields and dropdowns (10 keys fewer per language).
 
 ## 1.6.5-rc7
 
 ### 🔧 Improvements
+
+- **[`status_label`][status_label]** gains `size: small`: smaller text for a
+  tight card; the [`alert_when`][alert_when] pill follows it too. The editor
+  offers it next to Color source, and in the alert panel with its position when
+  the alert highlights the label.
 
 #### Translations
 
 - **Serbian**, Cyrillic and Latin: wording reviewed across the card and the
   editor; the labels borrowed from Home Assistant keep a Serbian fallback.  
   ➡️ Update Serbian translations (Latin & Cyrillic) #162 (@cpmarexel2f)
+
+### 🐛 Fixes
+
+- **[`status_label`][status_label]** and [`trend_indicator`][trend_indicator]
+  with [`density: compact`][density] (or `bar_position: top`): they take the
+  bottom corner instead of covering the bar.  
+  ➡️ [Enhancement]: Status label overlaps with the progress bar #161 (@FoxP)
+
+### 🧹 Under the hood
+
+- Editor words identical in every language (Auto, Default, Size…) stored once
+  and shared by fields and dropdowns (10 keys fewer per language).
 
 ## 1.6.5-rc6
 

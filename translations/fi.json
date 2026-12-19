@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animaatio",
         "highlight": "Korostus",
-        "label": "Merkintä",
         "above_mode": "Ylähälytyksen lähde",
         "below_mode": "Alahälytyksen lähde",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Renkaan reunan pehmeys",
       "bar_scale": "Asteikko",
       "bar_segments": "Segmentit",
-      "bar_single_line": "Yksi rivi",
-      "bar_size": "Koko",
       "bar_stack": "Lisäentiteetit",
       "bar_stack_mode": "Pinoamistila",
       "card_size_toggle": "Kortin koko",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Vilkkuva",
-        "ping": "Rengas",
         "static": "Staattinen"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Reunus",
-        "label": "Merkintä"
+        "border": "Reunus"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Alhaalla",
         "compact_below": "Kompakti alla",
         "overlay": "Sisällön päällä",
-        "top": "Ylhäällä",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Ylhäällä"
       },
       "bar_scale": {
         "linear": "Lineaarinen",
@@ -219,46 +213,35 @@
         "proportional": "Suhteellinen",
         "stacked": "Pinottu"
       },
-      "content_order": {
-        "info": "Tiedot",
-        "value": "Arvo"
-      },
       "density": {
         "compact": "Kompakti",
-        "single_line": "Yksi rivi",
-        "single_column": "Yksi sarake",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Yksi sarake"
       },
       "enabled_disabled_mode": {
         "disabled": "Poistettu käytöstä",
         "enabled": "Käytössä"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Pakotettu"
       },
       "hide": {
-        "secondary_info": "Lisätiedot",
-        "info": "Tiedot",
-        "value": "Arvo"
+        "secondary_info": "Lisätiedot"
       },
       "icon_animation": {
         "battery_charging": "Akku latautuu",
         "bounce": "Pomppiminen",
-        "ping": "Rengas",
         "pulse": "Sykkiminen",
         "reveal": "Paljastus",
         "shake": "Tärinä",
         "spin": "Pyöriminen",
         "washing_machine": "Pesukone"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Vasen",
         "right": "Oikea"
+      },
+      "status_label_size": {
+        "small": "Pieni"
       },
       "simple_advanced_mode": {
         "advanced": "Lisäasetukset",
@@ -292,16 +275,13 @@
         "before": "Ennen arvoa"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Ei väliä",
         "space": "Väli"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Kiinteä arvo"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Prosentti"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Koko",
+      "label": "Merkintä",
+      "single_line": "Yksi rivi",
+      "info": "Tiedot",
+      "value": "Arvo",
+      "ping": "Rengas"
     }
   }
 }

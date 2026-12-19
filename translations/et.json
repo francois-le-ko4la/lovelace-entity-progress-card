@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animatsioon",
         "highlight": "Esiletõst",
-        "label": "Silt",
         "above_mode": "Ülemise hoiatuse allikas",
         "below_mode": "Alumise hoiatuse allikas",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Rõnga serva pehmus",
       "bar_scale": "Skaala",
       "bar_segments": "Segmendid",
-      "bar_single_line": "Üherealine",
-      "bar_size": "Suurus",
       "bar_stack": "Täiendavad üksused",
       "bar_stack_mode": "Virnastamisrežiim",
       "card_size_toggle": "Kaardi suurus",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Vilkumine",
-        "ping": "Rõngas",
         "static": "Staatiline"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Äärejoon",
-        "label": "Silt"
+        "border": "Äärejoon"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "All",
         "compact_below": "Kompaktne all",
         "overlay": "Sisu kohal",
-        "top": "Üleval",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Üleval"
       },
       "bar_scale": {
         "linear": "Lineaarne",
@@ -219,46 +213,35 @@
         "proportional": "Proportsionaalne",
         "stacked": "Virnastatud"
       },
-      "content_order": {
-        "info": "Teave",
-        "value": "Väärtus"
-      },
       "density": {
         "compact": "Kompaktne",
-        "single_line": "Üherealine",
-        "single_column": "Üheveeruline",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Üheveeruline"
       },
       "enabled_disabled_mode": {
         "disabled": "Väljas",
         "enabled": "Sees"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Sundatud"
       },
       "hide": {
-        "secondary_info": "Lisainfo",
-        "info": "Teave",
-        "value": "Väärtus"
+        "secondary_info": "Lisainfo"
       },
       "icon_animation": {
         "battery_charging": "Aku laeb",
         "bounce": "Põrkumine",
-        "ping": "Rõngas",
         "pulse": "Pulseerimine",
         "reveal": "Paljastamine",
         "shake": "Värisemine",
         "spin": "Pöörlemine",
         "washing_machine": "Pesumasin"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Vasak",
         "right": "Parem"
+      },
+      "status_label_size": {
+        "small": "Väike"
       },
       "simple_advanced_mode": {
         "advanced": "Täpsem",
@@ -292,16 +275,13 @@
         "before": "Väärtuse ees"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Tühikuta",
         "space": "Tühik"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fikseeritud väärtus"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Protsent"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Suurus",
+      "label": "Silt",
+      "single_line": "Üherealine",
+      "info": "Teave",
+      "value": "Väärtus",
+      "ping": "Rõngas"
     }
   }
 }

@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "",
         "highlight": "",
-        "label": "",
         "above_mode": "",
         "below_mode": "",
         "above": "",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "",
       "bar_scale": "",
       "bar_segments": "",
-      "bar_single_line": "",
-      "bar_size": "",
       "bar_stack": "",
       "bar_stack_mode": "",
       "card_size_toggle": "",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "",
-        "ping": "",
         "static": ""
       },
       "alert_highlight": {
         "background": "",
-        "border": "",
-        "label": ""
+        "border": ""
       },
       "bar_color_mode": {
         "auto": "",
@@ -192,8 +187,7 @@
         "bottom": "",
         "compact_below": "",
         "overlay": "",
-        "top": "",
-        "default": ""
+        "top": ""
       },
       "bar_scale": {
         "linear": "",
@@ -219,46 +213,35 @@
         "proportional": "",
         "stacked": ""
       },
-      "content_order": {
-        "info": "",
-        "value": ""
-      },
       "density": {
         "compact": "",
-        "single_line": "",
-        "single_column": "",
-        "default": ""
+        "single_column": ""
       },
       "enabled_disabled_mode": {
         "disabled": "",
         "enabled": ""
       },
       "force_circular_background_mode": {
-        "auto": "",
         "forced": ""
       },
       "hide": {
-        "secondary_info": "",
-        "info": "",
-        "value": ""
+        "secondary_info": ""
       },
       "icon_animation": {
         "battery_charging": "",
         "bounce": "",
-        "ping": "",
         "pulse": "",
         "reveal": "",
         "shake": "",
         "spin": "",
         "washing_machine": ""
       },
-      "icon_animation_mode": {
-        "auto": "",
-        "template": ""
-      },
       "label_position": {
         "left": "",
         "right": ""
+      },
+      "status_label_size": {
+        "small": ""
       },
       "simple_advanced_mode": {
         "advanced": "",
@@ -292,16 +275,13 @@
         "before": ""
       },
       "unit_spacing": {
-        "auto": "",
         "no-space": "",
         "space": ""
       },
       "value_source_mode": {
-        "jinja": "",
         "standard": ""
       },
       "watermark_as": {
-        "auto": "",
         "percent": ""
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "",
       "max": "",
       "col": "",
-      "pos": ""
+      "pos": "",
+      "default": "",
+      "auto": "",
+      "jinja": "",
+      "size": "",
+      "label": "",
+      "single_line": "",
+      "info": "",
+      "value": "",
+      "ping": ""
     }
   }
 }

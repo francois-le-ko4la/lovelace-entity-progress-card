@@ -16,6 +16,13 @@ const from = (variant: SchemaVariant, field: string): SchemaLookup => ({ variant
 // language agrees exactly (a near-match would retranslate). Here so the
 // dropdown test reads the same table.
 const SHARED_BAR = 'shared.bar';
+// editor.shared words: invariable only (an adjective agrees with its noun).
+const SHARED_AUTO = 'shared.auto';
+const SHARED_DEFAULT = 'shared.default';
+const SHARED_JINJA = 'shared.jinja';
+const SHARED_INFO = 'shared.info';
+const SHARED_VALUE = 'shared.value';
+const SHARED_PING = 'shared.ping';
 const REUSED_OPTION_LABELS: Record<string, Record<string, string>> = {
   hide: {
     progress_bar: SHARED_BAR,
@@ -25,10 +32,30 @@ const REUSED_OPTION_LABELS: Record<string, Record<string, string>> = {
     unit: 'unit',
     name_info: 'name_info',
     state_content: 'state_content',
+    info: SHARED_INFO,
+    value: SHARED_VALUE,
   },
   status_label_color_source: { bar: SHARED_BAR, icon: 'icon' },
-  content_order: { name: 'name', name_info: 'name_info', state_content: 'state_content', bar: SHARED_BAR },
-  value_source_mode: { entity: 'shared.ent' },
+  // small stays its own: bar_size's agrees with the bar, not the pill.
+  status_label_size: { default: SHARED_DEFAULT },
+  alert_highlight: { label: 'shared.label' },
+  bar_position: { default: SHARED_DEFAULT },
+  density: { single_line: 'shared.single_line', default: SHARED_DEFAULT },
+  alert_animation: { ping: SHARED_PING },
+  icon_animation: { ping: SHARED_PING },
+  icon_animation_mode: { auto: SHARED_AUTO, template: SHARED_JINJA },
+  force_circular_background_mode: { auto: SHARED_AUTO },
+  unit_spacing: { auto: SHARED_AUTO },
+  watermark_as: { auto: SHARED_AUTO },
+  content_order: {
+    name: 'name',
+    name_info: 'name_info',
+    state_content: 'state_content',
+    bar: SHARED_BAR,
+    info: SHARED_INFO,
+    value: SHARED_VALUE,
+  },
+  value_source_mode: { entity: 'shared.ent', jinja: SHARED_JINJA },
 };
 
 // Not translated: the browser knows each locale's duration abbreviation (CLDR).
@@ -85,6 +112,7 @@ const SELECT_TYPES: Record<string, string | [group: string, keys: readonly strin
   alert_animation: ['alert_animation', from('card', 'alert_when.animation')],
   label_position: ['label_position', from('card', 'status_label.position')],
   status_label_color_source: ['status_label_color_source', from('card', 'status_label.color_source')],
+  status_label_size: ['status_label_size', from('card', 'status_label.size')],
   theme: ['theme', from('card', 'theme')],
   // Template has no min_value/max_value to project a real-value theme onto.
   theme_percent_only: ['theme', from('template', 'theme')],

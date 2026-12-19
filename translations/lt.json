@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animacija",
         "highlight": "Paryškinimas",
-        "label": "Etiketė",
         "above_mode": "Viršutinio įspėjimo šaltinis",
         "below_mode": "Apatinio įspėjimo šaltinis",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Žiedo krašto švelnumas",
       "bar_scale": "Skalė",
       "bar_segments": "Segmentai",
-      "bar_single_line": "Viena eilutė",
-      "bar_size": "Dydis",
       "bar_stack": "Papildomos esybės",
       "bar_stack_mode": "Rietuvės režimas",
       "card_size_toggle": "Kortelės dydis",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Mirksėjimas",
-        "ping": "Žiedas",
         "static": "Statiškas"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Rėmelis",
-        "label": "Etiketė"
+        "border": "Rėmelis"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Apačioje",
         "compact_below": "Kompaktiška apačioje",
         "overlay": "Ant turinio",
-        "top": "Viršuje",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Viršuje"
       },
       "bar_scale": {
         "linear": "Tiesinė",
@@ -219,46 +213,35 @@
         "proportional": "Proporcingas",
         "stacked": "Sukrautas"
       },
-      "content_order": {
-        "info": "Informacija",
-        "value": "Reikšmė"
-      },
       "density": {
         "compact": "Kompaktiškas",
-        "single_line": "Viena eilutė",
-        "single_column": "Vienas stulpelis",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Vienas stulpelis"
       },
       "enabled_disabled_mode": {
         "disabled": "Išjungta",
         "enabled": "Įjungta"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Priverstinis"
       },
       "hide": {
-        "secondary_info": "Papildoma info",
-        "info": "Informacija",
-        "value": "Reikšmė"
+        "secondary_info": "Papildoma info"
       },
       "icon_animation": {
         "battery_charging": "Baterija kraunasi",
         "bounce": "Šokinėjimas",
-        "ping": "Žiedas",
         "pulse": "Pulsavimas",
         "reveal": "Atskleidimas",
         "shake": "Drebėjimas",
         "spin": "Sukimasis",
         "washing_machine": "Skalbimo mašina"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Kairė",
         "right": "Dešinė"
+      },
+      "status_label_size": {
+        "small": "Maža"
       },
       "simple_advanced_mode": {
         "advanced": "Išplėstinis",
@@ -292,16 +275,13 @@
         "before": "Prieš reikšmę"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Be tarpo",
         "space": "Tarpas"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fiksuota reikšmė"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Procentas"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Dydis",
+      "label": "Etiketė",
+      "single_line": "Viena eilutė",
+      "info": "Informacija",
+      "value": "Reikšmė",
+      "ping": "Žiedas"
     }
   }
 }

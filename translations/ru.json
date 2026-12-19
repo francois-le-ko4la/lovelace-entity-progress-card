@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Анимация",
         "highlight": "Выделение",
-        "label": "Метка",
         "above_mode": "Источник верхнего оповещения",
         "below_mode": "Источник нижнего оповещения",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Мягкость края кольца",
       "bar_scale": "Масштаб",
       "bar_segments": "Сегменты",
-      "bar_single_line": "Одна строка",
-      "bar_size": "Размер",
       "bar_stack": "Дополнительные объекты",
       "bar_stack_mode": "Режим стека",
       "card_size_toggle": "Размер карточки",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Мигание",
-        "ping": "Пинг",
         "static": "Статично"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Рамка",
-        "label": "Метка"
+        "border": "Рамка"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Внизу",
         "compact_below": "Компактная снизу",
         "overlay": "Поверх содержимого",
-        "top": "Вверху",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Вверху"
       },
       "bar_scale": {
         "linear": "Линейная",
@@ -219,46 +213,35 @@
         "proportional": "Пропорционально",
         "stacked": "Стек"
       },
-      "content_order": {
-        "info": "Информация",
-        "value": "Значение"
-      },
       "density": {
         "compact": "Компактно",
-        "single_line": "Одна строка",
-        "single_column": "Один столбец",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Один столбец"
       },
       "enabled_disabled_mode": {
         "disabled": "Отключено",
         "enabled": "Включено"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Принудительно"
       },
       "hide": {
-        "secondary_info": "Доп. информация",
-        "info": "Информация",
-        "value": "Значение"
+        "secondary_info": "Доп. информация"
       },
       "icon_animation": {
         "battery_charging": "Батарея заряжается",
         "bounce": "Подпрыгивание",
-        "ping": "Пинг",
         "pulse": "Пульсация",
         "reveal": "Проявление",
         "shake": "Встряхивание",
         "spin": "Вращение",
         "washing_machine": "Стиральная машина"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Слева",
         "right": "Справа"
+      },
+      "status_label_size": {
+        "small": "Маленькая"
       },
       "simple_advanced_mode": {
         "advanced": "Расширенный",
@@ -292,16 +275,13 @@
         "before": "Перед значением"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Без пробела",
         "space": "Пробел"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Фиксированное значение"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Процент"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Размер",
+      "label": "Метка",
+      "single_line": "Одна строка",
+      "info": "Информация",
+      "value": "Значение",
+      "ping": "Пинг"
     }
   }
 }

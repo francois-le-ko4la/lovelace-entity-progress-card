@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animáció",
         "highlight": "Kiemelés",
-        "label": "Címke",
         "above_mode": "Felső riasztás forrása",
         "below_mode": "Alsó riasztás forrása",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Gyűrű szélének lágysága",
       "bar_scale": "Skála",
       "bar_segments": "Szegmensek",
-      "bar_single_line": "Egy sor",
-      "bar_size": "Méret",
       "bar_stack": "További entitások",
       "bar_stack_mode": "Halmozási mód",
       "card_size_toggle": "Kártya mérete",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Villogás",
-        "ping": "Gyűrű",
         "static": "Statikus"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Keret",
-        "label": "Címke"
+        "border": "Keret"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Lent",
         "compact_below": "Kompakt alul",
         "overlay": "A tartalmon",
-        "top": "Fent",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Fent"
       },
       "bar_scale": {
         "linear": "Lineáris",
@@ -219,46 +213,35 @@
         "proportional": "Arányos",
         "stacked": "Halmozott"
       },
-      "content_order": {
-        "info": "Információ",
-        "value": "Érték"
-      },
       "density": {
         "compact": "Kompakt",
-        "single_line": "Egy sor",
-        "single_column": "Egy oszlop",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Egy oszlop"
       },
       "enabled_disabled_mode": {
         "disabled": "Letiltva",
         "enabled": "Engedélyezve"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Kényszerített"
       },
       "hide": {
-        "secondary_info": "Másodlagos info",
-        "info": "Információ",
-        "value": "Érték"
+        "secondary_info": "Másodlagos info"
       },
       "icon_animation": {
         "battery_charging": "Akkumulátor töltése",
         "bounce": "Pattogás",
-        "ping": "Gyűrű",
         "pulse": "Lüktetés",
         "reveal": "Felfedés",
         "shake": "Rázkódás",
         "spin": "Forgás",
         "washing_machine": "Mosógép"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Bal",
         "right": "Jobb"
+      },
+      "status_label_size": {
+        "small": "Kicsi"
       },
       "simple_advanced_mode": {
         "advanced": "Speciális",
@@ -292,16 +275,13 @@
         "before": "Érték előtt"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Szóköz nélkül",
         "space": "Szóköz"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Rögzített érték"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Százalék"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Méret",
+      "label": "Címke",
+      "single_line": "Egy sor",
+      "info": "Információ",
+      "value": "Érték",
+      "ping": "Gyűrű"
     }
   }
 }

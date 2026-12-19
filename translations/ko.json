@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "애니메이션",
         "highlight": "강조 표시",
-        "label": "레이블",
         "above_mode": "상한 알림 소스",
         "below_mode": "하한 알림 소스",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "링 가장자리 부드러움",
       "bar_scale": "배율",
       "bar_segments": "세그먼트",
-      "bar_single_line": "한 줄 표시",
-      "bar_size": "크기",
       "bar_stack": "추가 엔티티",
       "bar_stack_mode": "스택 모드",
       "card_size_toggle": "카드 크기",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "깜박임",
-        "ping": "링",
         "static": "정적"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "테두리",
-        "label": "레이블"
+        "border": "테두리"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "하단",
         "compact_below": "아래에 컴팩트",
         "overlay": "콘텐츠 위에",
-        "top": "상단",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "상단"
       },
       "bar_scale": {
         "linear": "선형",
@@ -219,46 +213,35 @@
         "proportional": "비례",
         "stacked": "누적"
       },
-      "content_order": {
-        "info": "정보",
-        "value": "값"
-      },
       "density": {
         "compact": "컴팩트",
-        "single_line": "한 줄 표시",
-        "single_column": "한 열 표시",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "한 열 표시"
       },
       "enabled_disabled_mode": {
         "disabled": "비활성화",
         "enabled": "활성화"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "강제"
       },
       "hide": {
-        "secondary_info": "보조 정보",
-        "info": "정보",
-        "value": "값"
+        "secondary_info": "보조 정보"
       },
       "icon_animation": {
         "battery_charging": "배터리 충전 중",
         "bounce": "바운스",
-        "ping": "링",
         "pulse": "펄스",
         "reveal": "나타내기",
         "shake": "흔들기",
         "spin": "회전",
         "washing_machine": "세탁기"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "왼쪽",
         "right": "오른쪽"
+      },
+      "status_label_size": {
+        "small": "작은"
       },
       "simple_advanced_mode": {
         "advanced": "고급",
@@ -292,16 +275,13 @@
         "before": "값 앞"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "공백 없음",
         "space": "공백"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "고정값"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "퍼센트"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "크기",
+      "label": "레이블",
+      "single_line": "한 줄 표시",
+      "info": "정보",
+      "value": "값",
+      "ping": "링"
     }
   }
 }

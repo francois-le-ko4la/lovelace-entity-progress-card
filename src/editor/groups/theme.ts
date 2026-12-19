@@ -8,7 +8,15 @@ import {
   iconAnimationOf,
   isVerticalLayout,
 } from '../../card/config/schema.js';
-import { EditorFieldsType, LABEL_POSITION, LABEL_COLOR, TITLE, cardVariant } from '../fields/base.js';
+import {
+  EditorFieldsType,
+  LABEL_POSITION,
+  LABEL_COLOR,
+  LABEL_SIZE,
+  LABEL_SINGLE_LINE,
+  TITLE,
+  cardVariant,
+} from '../fields/base.js';
 import {
   circularBackgroundField,
   barSegmentsField,
@@ -158,7 +166,10 @@ const themeSingleLineShadowFields = (badge: boolean) =>
     : {
         // Full width: text_effect shows alone under 'background', and a lone
         // half-width field would leave a hole.
-        bar_single_line: EditorFieldsType.toggle('bar_single_line', { showIf: HAS_EFFECT.barSingleLine }),
+        bar_single_line: EditorFieldsType.toggle('bar_single_line', {
+          labelKey: LABEL_SINGLE_LINE,
+          showIf: HAS_EFFECT.barSingleLine,
+        }),
         text_effect: EditorFieldsType.select('text_effect', { showIf: HAS_EFFECT.textEffect }),
       };
 
@@ -189,6 +200,7 @@ const themeBarSizingFields = (template: boolean, badge: boolean) => {
       width: 'half',
     }),
     bar_size: EditorFieldsType.select('bar_size', {
+      labelKey: LABEL_SIZE,
       type: (c: LovelaceConfig) => (badge || densityCapsXlarge(c) ? 'bar_size_no_xlarge' : 'bar_size'),
       width: 'half',
       // Shown, it pairs with bar_segments: bar_single_line/text_effect need the

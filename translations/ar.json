@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "حركة",
         "highlight": "التمييز",
-        "label": "تسمية",
         "above_mode": "مصدر تنبيه الحد الأعلى",
         "below_mode": "مصدر تنبيه الحد الأدنى",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "نعومة حافة الحلقة",
       "bar_scale": "المقياس",
       "bar_segments": "الأجزاء",
-      "bar_single_line": "سطر واحد",
-      "bar_size": "الحجم",
       "bar_stack": "كيانات إضافية",
       "bar_stack_mode": "وضع التكديس",
       "card_size_toggle": "حجم البطاقة",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "وميض",
-        "ping": "نبض",
         "static": "ثابت"
       },
       "alert_highlight": {
         "background": "الخلفية",
-        "border": "الحدود",
-        "label": "تسمية"
+        "border": "الحدود"
       },
       "bar_color_mode": {
         "auto": "تلقائي",
@@ -192,8 +187,7 @@
         "bottom": "في الأسفل",
         "compact_below": "مضغوط في الأسفل",
         "overlay": "فوق المحتوى",
-        "top": "في الأعلى",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "في الأعلى"
       },
       "bar_scale": {
         "linear": "خطي",
@@ -219,46 +213,35 @@
         "proportional": "تناسبي",
         "stacked": "مكدس"
       },
-      "content_order": {
-        "info": "معلومات",
-        "value": "القيمة"
-      },
       "density": {
         "compact": "مضغوط",
-        "single_line": "سطر واحد",
-        "single_column": "عمود واحد",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "عمود واحد"
       },
       "enabled_disabled_mode": {
         "disabled": "معطل",
         "enabled": "مفعّل"
       },
       "force_circular_background_mode": {
-        "auto": "تلقائي",
         "forced": "مفروض"
       },
       "hide": {
-        "secondary_info": "معلومات ثانوية",
-        "info": "معلومات",
-        "value": "القيمة"
+        "secondary_info": "معلومات ثانوية"
       },
       "icon_animation": {
         "battery_charging": "البطارية تشحن",
         "bounce": "ارتداد",
-        "ping": "نبض",
         "pulse": "نبض",
         "reveal": "كشف",
         "shake": "اهتزاز",
         "spin": "دوران",
         "washing_machine": "غسالة"
       },
-      "icon_animation_mode": {
-        "auto": "تلقائي",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "يسار",
         "right": "يمين"
+      },
+      "status_label_size": {
+        "small": "صغيرة"
       },
       "simple_advanced_mode": {
         "advanced": "متقدم",
@@ -292,16 +275,13 @@
         "before": "قبل القيمة"
       },
       "unit_spacing": {
-        "auto": "تلقائي",
         "no-space": "بدون مسافة",
         "space": "مسافة"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "قيمة ثابتة"
       },
       "watermark_as": {
-        "auto": "تلقائي",
         "percent": "نسبة مئوية"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "تلقائي",
+      "jinja": "Jinja",
+      "size": "الحجم",
+      "label": "تسمية",
+      "single_line": "سطر واحد",
+      "info": "معلومات",
+      "value": "القيمة",
+      "ping": "نبض"
     }
   }
 }

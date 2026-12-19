@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animation",
         "highlight": "Highlight",
-        "label": "Label",
         "above_mode": "Above alert source",
         "below_mode": "Below alert source",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Ring edge softness",
       "bar_scale": "Scale",
       "bar_segments": "Segments",
-      "bar_single_line": "Single line",
-      "bar_size": "Size",
       "bar_stack": "Additional entities",
       "bar_stack_mode": "Stack mode",
       "card_size_toggle": "Card size",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Blink",
-        "ping": "Ping",
         "static": "Static"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Border",
-        "label": "Label"
+        "border": "Border"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "On bottom",
         "compact_below": "Compact below",
         "overlay": "Overlay on content",
-        "top": "On top",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "On top"
       },
       "bar_scale": {
         "linear": "Linear",
@@ -219,46 +213,35 @@
         "proportional": "Proportional",
         "stacked": "Stacked"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Value"
-      },
       "density": {
         "compact": "Compact",
-        "single_line": "Single line",
-        "single_column": "Single column",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Single column"
       },
       "enabled_disabled_mode": {
         "disabled": "Disabled",
         "enabled": "Enabled"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Forced"
       },
       "hide": {
-        "secondary_info": "Secondary info",
-        "info": "Info",
-        "value": "Value"
+        "secondary_info": "Secondary info"
       },
       "icon_animation": {
         "battery_charging": "Battery charging",
         "bounce": "Bounce",
-        "ping": "Ping",
         "pulse": "Pulse",
         "reveal": "Reveal",
         "shake": "Shake",
         "spin": "Spin",
         "washing_machine": "Washing machine"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Left",
         "right": "Right"
+      },
+      "status_label_size": {
+        "small": "Small"
       },
       "simple_advanced_mode": {
         "advanced": "Advanced",
@@ -292,16 +275,13 @@
         "before": "Before value"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "No space",
         "space": "Space"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fixed value"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Percent"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Size",
+      "label": "Label",
+      "single_line": "Single line",
+      "info": "Info",
+      "value": "Value",
+      "ping": "Ping"
     }
   }
 }

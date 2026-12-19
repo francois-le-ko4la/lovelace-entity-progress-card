@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animacija",
         "highlight": "Poudarek",
-        "label": "Oznaka",
         "above_mode": "Vir zgornjega opozorila",
         "below_mode": "Vir spodnjega opozorila",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Mehkoba roba obroča",
       "bar_scale": "Merilo",
       "bar_segments": "Segmenti",
-      "bar_single_line": "Ena vrstica",
-      "bar_size": "Velikost",
       "bar_stack": "Dodatni entiteti",
       "bar_stack_mode": "Način zlaganja",
       "card_size_toggle": "Velikost kartice",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Utripanje",
-        "ping": "Obroč",
         "static": "Statično"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Rob",
-        "label": "Oznaka"
+        "border": "Rob"
       },
       "bar_color_mode": {
         "auto": "Samodejno",
@@ -192,8 +187,7 @@
         "bottom": "Spodaj",
         "compact_below": "Kompaktna spodaj",
         "overlay": "Čez vsebino",
-        "top": "Zgoraj",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Zgoraj"
       },
       "bar_scale": {
         "linear": "Linearna",
@@ -219,46 +213,35 @@
         "proportional": "Sorazmerno",
         "stacked": "Zloženo"
       },
-      "content_order": {
-        "info": "Informacije",
-        "value": "Vrednost"
-      },
       "density": {
         "compact": "Kompaktno",
-        "single_line": "Ena vrstica",
-        "single_column": "En stolpec",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "En stolpec"
       },
       "enabled_disabled_mode": {
         "disabled": "Onemogočeno",
         "enabled": "Omogočeno"
       },
       "force_circular_background_mode": {
-        "auto": "Samodejno",
         "forced": "Prisiljeno"
       },
       "hide": {
-        "secondary_info": "Sekundarni info",
-        "info": "Informacije",
-        "value": "Vrednost"
+        "secondary_info": "Sekundarni info"
       },
       "icon_animation": {
         "battery_charging": "Baterija se polni",
         "bounce": "Odbijanje",
-        "ping": "Obroč",
         "pulse": "Utrip",
         "reveal": "Razkrij",
         "shake": "Tresenje",
         "spin": "Vrtenje",
         "washing_machine": "Pralni stroj"
       },
-      "icon_animation_mode": {
-        "auto": "Samodejno",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Levo",
         "right": "Desno"
+      },
+      "status_label_size": {
+        "small": "Majhna"
       },
       "simple_advanced_mode": {
         "advanced": "Napredno",
@@ -292,16 +275,13 @@
         "before": "Pred vrednostjo"
       },
       "unit_spacing": {
-        "auto": "Samodejno",
         "no-space": "Brez presledka",
         "space": "Presledek"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fiksna vrednost"
       },
       "watermark_as": {
-        "auto": "Samodejno",
         "percent": "Odstotek"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Samodejno",
+      "jinja": "Jinja",
+      "size": "Velikost",
+      "label": "Oznaka",
+      "single_line": "Ena vrstica",
+      "info": "Informacije",
+      "value": "Vrednost",
+      "ping": "Obroč"
     }
   }
 }

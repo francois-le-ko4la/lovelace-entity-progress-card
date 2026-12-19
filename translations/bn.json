@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "অ্যানিমেশন",
         "highlight": "হাইলাইট",
-        "label": "লেবেল",
         "above_mode": "ঊর্ধ্ব অ্যালার্টের উৎস",
         "below_mode": "নিম্ন অ্যালার্টের উৎস",
         "above": "উপরে",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "রিংয়ের প্রান্তের কোমলতা",
       "bar_scale": "স্কেল",
       "bar_segments": "অংশ",
-      "bar_single_line": "এক লাইনে",
-      "bar_size": "আকার",
       "bar_stack": "অতিরিক্ত সত্তা",
       "bar_stack_mode": "স্ট্যাক মোড",
       "card_size_toggle": "কার্ডের আকার",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "ব্লিংক",
-        "ping": "পিং",
         "static": "স্ট্যাটিক"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "বর্ডার",
-        "label": "লেবেল"
+        "border": "বর্ডার"
       },
       "bar_color_mode": {
         "auto": "স্বয়ংক্রিয়",
@@ -192,8 +187,7 @@
         "bottom": "নিচের দিকে",
         "compact_below": "কমপ্যাক্ট নিচে",
         "overlay": "বিষয়বস্তুর ওপর",
-        "top": "উপরের দিকে",
-        "default": "ডিফল্ট"
+        "top": "উপরের দিকে"
       },
       "bar_scale": {
         "linear": "রৈখিক",
@@ -219,46 +213,35 @@
         "proportional": "আনুপাতিক",
         "stacked": "স্ট্যাকড"
       },
-      "content_order": {
-        "info": "তথ্য",
-        "value": "মান"
-      },
       "density": {
         "compact": "কমপ্যাক্ট",
-        "single_line": "এক লাইনে",
-        "single_column": "এক কলামে",
-        "default": "ডিফল্ট"
+        "single_column": "এক কলামে"
       },
       "enabled_disabled_mode": {
         "disabled": "নিষ্ক্রিয়",
         "enabled": "সক্রিয়"
       },
       "force_circular_background_mode": {
-        "auto": "স্বয়ংক্রিয়",
         "forced": "বাধ্যতামূলক"
       },
       "hide": {
-        "secondary_info": "দ্বিতীয় তথ্য",
-        "info": "তথ্য",
-        "value": "মান"
+        "secondary_info": "দ্বিতীয় তথ্য"
       },
       "icon_animation": {
         "battery_charging": "ব্যাটারি চার্জ হচ্ছে",
         "bounce": "বাউন্স",
-        "ping": "পিং",
         "pulse": "পালস",
         "reveal": "প্রকাশ",
         "shake": "শেক",
         "spin": "স্পিন",
         "washing_machine": "ওয়াশিং মেশিন"
       },
-      "icon_animation_mode": {
-        "auto": "স্বয়ংক্রিয়",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "বামে",
         "right": "ডানে"
+      },
+      "status_label_size": {
+        "small": "ছোট"
       },
       "simple_advanced_mode": {
         "advanced": "উন্নত",
@@ -292,16 +275,13 @@
         "before": "মানের আগে"
       },
       "unit_spacing": {
-        "auto": "স্বয়ংক্রিয়",
         "no-space": "স্পেস ছাড়া",
         "space": "স্পেস"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "নির্দিষ্ট মান"
       },
       "watermark_as": {
-        "auto": "স্বয়ংক্রিয়",
         "percent": "শতাংশ"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "রং",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "ডিফল্ট",
+      "auto": "স্বয়ংক্রিয়",
+      "jinja": "Jinja",
+      "size": "আকার",
+      "label": "লেবেল",
+      "single_line": "এক লাইনে",
+      "info": "তথ্য",
+      "value": "মান",
+      "ping": "পিং"
     }
   }
 }

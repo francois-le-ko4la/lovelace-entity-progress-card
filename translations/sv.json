@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animering",
         "highlight": "Markering",
-        "label": "Etikett",
         "above_mode": "Källa för övre larm",
         "below_mode": "Källa för nedre larm",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Mjukhet i ringens kant",
       "bar_scale": "Skala",
       "bar_segments": "Segment",
-      "bar_single_line": "En rad",
-      "bar_size": "Storlek",
       "bar_stack": "Ytterligare entiteter",
       "bar_stack_mode": "Staplingsläge",
       "card_size_toggle": "Kortstorlek",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Blinkning",
-        "ping": "Ring",
         "static": "Statisk"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Kant",
-        "label": "Etikett"
+        "border": "Kant"
       },
       "bar_color_mode": {
         "auto": "Automatisk",
@@ -192,8 +187,7 @@
         "bottom": "Längst ned",
         "compact_below": "Kompakt under",
         "overlay": "Överlagrad på innehållet",
-        "top": "Längst upp",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Längst upp"
       },
       "bar_scale": {
         "linear": "Linjär",
@@ -219,46 +213,35 @@
         "proportional": "Proportionell",
         "stacked": "Staplad"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Värde"
-      },
       "density": {
         "compact": "Kompakt",
-        "single_line": "En rad",
-        "single_column": "En kolumn",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "En kolumn"
       },
       "enabled_disabled_mode": {
         "disabled": "Inaktiverad",
         "enabled": "Aktiverad"
       },
       "force_circular_background_mode": {
-        "auto": "Automatisk",
         "forced": "Tvingad"
       },
       "hide": {
-        "secondary_info": "Sekundär info",
-        "info": "Info",
-        "value": "Värde"
+        "secondary_info": "Sekundär info"
       },
       "icon_animation": {
         "battery_charging": "Batteri laddar",
         "bounce": "Studsa",
-        "ping": "Ring",
         "pulse": "Puls",
         "reveal": "Avslöja",
         "shake": "Skaka",
         "spin": "Snurra",
         "washing_machine": "Tvättmaskin"
       },
-      "icon_animation_mode": {
-        "auto": "Automatisk",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Vänster",
         "right": "Höger"
+      },
+      "status_label_size": {
+        "small": "Liten"
       },
       "simple_advanced_mode": {
         "advanced": "Avancerat",
@@ -292,16 +275,13 @@
         "before": "Före värdet"
       },
       "unit_spacing": {
-        "auto": "Automatisk",
         "no-space": "Inget mellanrum",
         "space": "Mellanrum"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fast värde"
       },
       "watermark_as": {
-        "auto": "Automatisk",
         "percent": "Procent"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automatisk",
+      "jinja": "Jinja",
+      "size": "Storlek",
+      "label": "Etikett",
+      "single_line": "En rad",
+      "info": "Info",
+      "value": "Värde",
+      "ping": "Ring"
     }
   }
 }

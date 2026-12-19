@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Κίνηση",
         "highlight": "Επισήμανση",
-        "label": "Ετικέτα",
         "above_mode": "Πηγή ειδοποίησης άνω ορίου",
         "below_mode": "Πηγή ειδοποίησης κάτω ορίου",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Απαλότητα άκρης δακτυλίου",
       "bar_scale": "Κλίμακα",
       "bar_segments": "Τμήματα",
-      "bar_single_line": "Μία γραμμή",
-      "bar_size": "Μέγεθος",
       "bar_stack": "Πρόσθετες οντότητες",
       "bar_stack_mode": "Λειτουργία στοίβαξης",
       "card_size_toggle": "Μέγεθος κάρτας",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Αναβοσβήνει",
-        "ping": "Δαχτυλίδι",
         "static": "Στατικό"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Περίγραμμα",
-        "label": "Ετικέτα"
+        "border": "Περίγραμμα"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Κάτω",
         "compact_below": "Συμπαγής από κάτω",
         "overlay": "Πάνω από το περιεχόμενο",
-        "top": "Πάνω",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Πάνω"
       },
       "bar_scale": {
         "linear": "Γραμμική",
@@ -219,46 +213,35 @@
         "proportional": "Αναλογικό",
         "stacked": "Στοιβαγμένο"
       },
-      "content_order": {
-        "info": "Πληροφορίες",
-        "value": "Τιμή"
-      },
       "density": {
         "compact": "Συμπαγές",
-        "single_line": "Μία γραμμή",
-        "single_column": "Μία στήλη",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Μία στήλη"
       },
       "enabled_disabled_mode": {
         "disabled": "Απενεργοποιημένο",
         "enabled": "Ενεργοποιημένο"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Επιβεβλημένο"
       },
       "hide": {
-        "secondary_info": "Δευτ. πληροφορίες",
-        "info": "Πληροφορίες",
-        "value": "Τιμή"
+        "secondary_info": "Δευτ. πληροφορίες"
       },
       "icon_animation": {
         "battery_charging": "Η μπαταρία φορτίζει",
         "bounce": "Αναπήδηση",
-        "ping": "Δαχτυλίδι",
         "pulse": "Παλμός",
         "reveal": "Αποκάλυψη",
         "shake": "Δόνηση",
         "spin": "Περιστροφή",
         "washing_machine": "Πλυντήριο ρούχων"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Αριστερά",
         "right": "Δεξιά"
+      },
+      "status_label_size": {
+        "small": "Μικρή"
       },
       "simple_advanced_mode": {
         "advanced": "Προχωρημένο",
@@ -292,16 +275,13 @@
         "before": "Πριν την τιμή"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Χωρίς κενό",
         "space": "Κενό"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Σταθερή τιμή"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Ποσοστό"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Μέγεθος",
+      "label": "Ετικέτα",
+      "single_line": "Μία γραμμή",
+      "info": "Πληροφορίες",
+      "value": "Τιμή",
+      "ping": "Δαχτυλίδι"
     }
   }
 }

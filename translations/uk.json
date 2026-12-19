@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Анімація",
         "highlight": "Виділення",
-        "label": "Мітка",
         "above_mode": "Джерело верхнього сповіщення",
         "below_mode": "Джерело нижнього сповіщення",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "М'якість краю кільця",
       "bar_scale": "Масштаб",
       "bar_segments": "Сегменти",
-      "bar_single_line": "Один рядок",
-      "bar_size": "Розмір",
       "bar_stack": "Додаткові об'єкти",
       "bar_stack_mode": "Режим стеку",
       "card_size_toggle": "Розмір картки",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Блимання",
-        "ping": "Пінг",
         "static": "Статично"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Рамка",
-        "label": "Мітка"
+        "border": "Рамка"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Знизу",
         "compact_below": "Компактна знизу",
         "overlay": "Поверх вмісту",
-        "top": "Зверху",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Зверху"
       },
       "bar_scale": {
         "linear": "Лінійна",
@@ -219,46 +213,35 @@
         "proportional": "Пропорційно",
         "stacked": "Стек"
       },
-      "content_order": {
-        "info": "Інформація",
-        "value": "Значення"
-      },
       "density": {
         "compact": "Компактно",
-        "single_line": "Один рядок",
-        "single_column": "Один стовпець",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Один стовпець"
       },
       "enabled_disabled_mode": {
         "disabled": "Вимкнено",
         "enabled": "Увімкнено"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Примусово"
       },
       "hide": {
-        "secondary_info": "Дод. інформація",
-        "info": "Інформація",
-        "value": "Значення"
+        "secondary_info": "Дод. інформація"
       },
       "icon_animation": {
         "battery_charging": "Батарея заряджається",
         "bounce": "Підстрибування",
-        "ping": "Пінг",
         "pulse": "Пульсація",
         "reveal": "Проявлення",
         "shake": "Струшування",
         "spin": "Обертання",
         "washing_machine": "Пральна машина"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Ліворуч",
         "right": "Праворуч"
+      },
+      "status_label_size": {
+        "small": "Мала"
       },
       "simple_advanced_mode": {
         "advanced": "Розширений",
@@ -292,16 +275,13 @@
         "before": "Перед значенням"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Без пробілу",
         "space": "Пробіл"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Фіксоване значення"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Відсоток"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Розмір",
+      "label": "Мітка",
+      "single_line": "Один рядок",
+      "info": "Інформація",
+      "value": "Значення",
+      "ping": "Пінг"
     }
   }
 }

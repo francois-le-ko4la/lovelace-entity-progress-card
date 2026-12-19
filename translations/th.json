@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "แอนิเมชัน",
         "highlight": "ไฮไลต์",
-        "label": "ป้ายกำกับ",
         "above_mode": "แหล่งการแจ้งเตือนขอบบน",
         "below_mode": "แหล่งการแจ้งเตือนขอบล่าง",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "ความนุ่มนวลของขอบวงแหวน",
       "bar_scale": "มาตราส่วน",
       "bar_segments": "ส่วน",
-      "bar_single_line": "บรรทัดเดียว",
-      "bar_size": "ขนาด",
       "bar_stack": "เอนทิตีเพิ่มเติม",
       "bar_stack_mode": "โหมดการซ้อน",
       "card_size_toggle": "ขนาดการ์ด",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "กะพริบ",
-        "ping": "วงแหวน",
         "static": "คงที่"
       },
       "alert_highlight": {
         "background": "พื้นหลัง",
-        "border": "ขอบ",
-        "label": "ป้ายกำกับ"
+        "border": "ขอบ"
       },
       "bar_color_mode": {
         "auto": "อัตโนมัติ",
@@ -192,8 +187,7 @@
         "bottom": "ด้านล่าง",
         "compact_below": "กะทัดรัดด้านล่าง",
         "overlay": "ซ้อนทับเนื้อหา",
-        "top": "ด้านบน",
-        "default": "ค่าเริ่มต้น"
+        "top": "ด้านบน"
       },
       "bar_scale": {
         "linear": "เชิงเส้น",
@@ -219,46 +213,35 @@
         "proportional": "ตามสัดส่วน",
         "stacked": "ซ้อนกัน"
       },
-      "content_order": {
-        "info": "ข้อมูล",
-        "value": "ค่า"
-      },
       "density": {
         "compact": "กะทัดรัด",
-        "single_line": "บรรทัดเดียว",
-        "single_column": "คอลัมน์เดียว",
-        "default": "ค่าเริ่มต้น"
+        "single_column": "คอลัมน์เดียว"
       },
       "enabled_disabled_mode": {
         "disabled": "ปิดใช้งาน",
         "enabled": "เปิดใช้งาน"
       },
       "force_circular_background_mode": {
-        "auto": "อัตโนมัติ",
         "forced": "บังคับ"
       },
       "hide": {
-        "secondary_info": "ข้อมูลรอง",
-        "info": "ข้อมูล",
-        "value": "ค่า"
+        "secondary_info": "ข้อมูลรอง"
       },
       "icon_animation": {
         "battery_charging": "แบตเตอรี่กำลังชาร์จ",
         "bounce": "เด้ง",
-        "ping": "วงแหวน",
         "pulse": "เต้นเป็นจังหวะ",
         "reveal": "เผยให้เห็น",
         "shake": "สั่น",
         "spin": "หมุน",
         "washing_machine": "เครื่องซักผ้า"
       },
-      "icon_animation_mode": {
-        "auto": "อัตโนมัติ",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "ซ้าย",
         "right": "ขวา"
+      },
+      "status_label_size": {
+        "small": "เล็ก"
       },
       "simple_advanced_mode": {
         "advanced": "ขั้นสูง",
@@ -292,16 +275,13 @@
         "before": "ก่อนค่า"
       },
       "unit_spacing": {
-        "auto": "อัตโนมัติ",
         "no-space": "ไม่เว้นวรรค",
         "space": "เว้นวรรค"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "ค่าคงที่"
       },
       "watermark_as": {
-        "auto": "อัตโนมัติ",
         "percent": "เปอร์เซ็นต์"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "สี",
-      "pos": "ตำแหน่ง"
+      "pos": "ตำแหน่ง",
+      "default": "ค่าเริ่มต้น",
+      "auto": "อัตโนมัติ",
+      "jinja": "Jinja",
+      "size": "ขนาด",
+      "label": "ป้ายกำกับ",
+      "single_line": "บรรทัดเดียว",
+      "info": "ข้อมูล",
+      "value": "ค่า",
+      "ping": "วงแหวน"
     }
   }
 }

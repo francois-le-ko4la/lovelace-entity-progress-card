@@ -98,6 +98,20 @@ ha-card.label-left .status-label {
   left: 4px;
 }
 
+/* alert_when's pill is the same element: it follows the size too. */
+ha-card.label-small .status-label {
+  padding: 0 3px;
+  font-size: 8px;
+  line-height: 11px;
+}
+
+/* bar_position: top (density: compact forces it) runs along the top edge:
+   the pill and trend icon take the bottom corner instead (#161). */
+ha-card.top :is(.status-label, .trend-indicator) {
+  top: auto;
+  bottom: 4px;
+}
+
 /* alert_when's pill takes the trend's corner while the alert is active: the
    trend comes back once it ends, or stays when the pill sits on the left. */
 ha-card.alert-label:not(.label-left) .trend-indicator {

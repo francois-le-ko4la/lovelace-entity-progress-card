@@ -7,6 +7,7 @@ import {
   TITLE,
   LABEL_COLOR,
   LABEL_POSITION,
+  LABEL_SIZE,
   dropFields,
   MARKER_SECTIONS,
   FEATURE_ROW_DROPPED_SECTIONS,
@@ -64,7 +65,11 @@ const buildFeature = () => {
           type: 'bar_orientation_no_up',
           width: 'half',
         }),
-        bar_size: EditorFieldsType.select('bar_size', { width: 'half', showIf: HAS_EFFECT.barSize }),
+        bar_size: EditorFieldsType.select('bar_size', {
+          labelKey: LABEL_SIZE,
+          width: 'half',
+          showIf: HAS_EFFECT.barSize,
+        }),
         bar_position: EditorFieldsType.select('bar_position', {
           type: 'bar_position_feature',
           labelKey: LABEL_POSITION,

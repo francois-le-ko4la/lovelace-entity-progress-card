@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animazioa",
         "highlight": "Nabarmentzea",
-        "label": "Etiketa",
         "above_mode": "Goiko atalase-alertaren iturria",
         "below_mode": "Beheko atalase-alertaren iturria",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Eraztunaren ertzaren leuntasuna",
       "bar_scale": "Eskala",
       "bar_segments": "Segmentuak",
-      "bar_single_line": "Lerro bakarra",
-      "bar_size": "Tamaina",
       "bar_stack": "Entitate gehigarriak",
       "bar_stack_mode": "Pilaketa modua",
       "card_size_toggle": "Txartelaren tamaina",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Keinuka",
-        "ping": "Eraztuna",
         "static": "Estatikoa"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Atzeko planoa",
-        "border": "Ertza",
-        "label": "Etiketa"
+        "border": "Ertza"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Automatikoa",
@@ -192,8 +187,7 @@
         "bottom": "Behean",
         "compact_below": "Trinkoa behean",
         "overlay": "Edukiaren gainean gainjarrita",
-        "top": "Goian",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Goian"
       },
       "bar_scale": {
         "linear": "Lineala",
@@ -219,46 +213,35 @@
         "proportional": "Proportzionala",
         "stacked": "Pilatuta"
       },
-      "content_order": {
-        "info": "Informazioa",
-        "value": "Balioa"
-      },
       "density": {
         "compact": "Trinkoa",
-        "single_line": "Lerro bakarra",
-        "single_column": "Zutabe bakarra",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Zutabe bakarra"
       },
       "enabled_disabled_mode": {
         "disabled": "Desgaituta",
         "enabled": "Gaituta"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Automatikoa",
         "forced": "Behartuta"
       },
       "hide": {
-        "secondary_info": "Bigarren mailako informazioa",
-        "info": "Informazioa",
-        "value": "Balioa"
+        "secondary_info": "Bigarren mailako informazioa"
       },
       "icon_animation": {
         "battery_charging": "Bateria kargatzen",
         "bounce": "Errebotea",
-        "ping": "Eraztuna",
         "pulse": "Taupada",
         "reveal": "Agerraraztea",
         "shake": "Astindua",
         "spin": "Biraketa",
         "washing_machine": "Garbigailua"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Automatikoa",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Ezkerrean",
         "right": "Eskuinean"
+      },
+      "status_label_size": {
+        "small": "Txikia"
       },
       "simple_advanced_mode": {
         "advanced": "Aurreratua",
@@ -292,16 +275,13 @@
         "before": "Balioaren aurretik"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Automatikoa",
         "no-space": "Tarterik gabe",
         "space": "Tartea"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Balio finkoa"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Automatikoa",
         "percent": "Ehunekoa"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Automatikoa",
+      "jinja": "Jinja",
+      "size": "Tamaina",
+      "label": "Etiketa",
+      "single_line": "Lerro bakarra",
+      "info": "Informazioa",
+      "value": "Balioa",
+      "ping": "Eraztuna"
     }
   }
 }

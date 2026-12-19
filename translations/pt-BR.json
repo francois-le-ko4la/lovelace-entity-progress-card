@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animação",
         "highlight": "Destaque",
-        "label": "Rótulo",
         "above_mode": "Origem do alerta superior",
         "below_mode": "Origem do alerta inferior",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Suavidade da borda do anel",
       "bar_scale": "Escala",
       "bar_segments": "Segmentos",
-      "bar_single_line": "Uma linha",
-      "bar_size": "Tamanho",
       "bar_stack": "Entidades adicionais",
       "bar_stack_mode": "Modo de empilhamento",
       "card_size_toggle": "Tamanho do cartão",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Piscar",
-        "ping": "Toque",
         "static": "Estático"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Borda",
-        "label": "Rótulo"
+        "border": "Borda"
       },
       "bar_color_mode": {
         "auto": "Automático",
@@ -192,8 +187,7 @@
         "bottom": "Abaixo",
         "compact_below": "Compacta abaixo",
         "overlay": "Sobre o conteúdo",
-        "top": "Acima",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Acima"
       },
       "bar_scale": {
         "linear": "Linear",
@@ -219,46 +213,35 @@
         "proportional": "Proporcional",
         "stacked": "Empilhado"
       },
-      "content_order": {
-        "info": "Informação",
-        "value": "Valor"
-      },
       "density": {
         "compact": "Compacto",
-        "single_line": "Uma linha",
-        "single_column": "Uma coluna",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Uma coluna"
       },
       "enabled_disabled_mode": {
         "disabled": "Desativado",
         "enabled": "Ativado"
       },
       "force_circular_background_mode": {
-        "auto": "Automático",
         "forced": "Forçado"
       },
       "hide": {
-        "secondary_info": "Info secundária",
-        "info": "Informação",
-        "value": "Valor"
+        "secondary_info": "Info secundária"
       },
       "icon_animation": {
         "battery_charging": "Bateria carregando",
         "bounce": "Quicar",
-        "ping": "Toque",
         "pulse": "Pulso",
         "reveal": "Revelar",
         "shake": "Balançar",
         "spin": "Girar",
         "washing_machine": "Máquina de lavar"
       },
-      "icon_animation_mode": {
-        "auto": "Automático",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Esquerda",
         "right": "Direita"
+      },
+      "status_label_size": {
+        "small": "Pequeno"
       },
       "simple_advanced_mode": {
         "advanced": "Avançado",
@@ -292,16 +275,13 @@
         "before": "Antes do valor"
       },
       "unit_spacing": {
-        "auto": "Automático",
         "no-space": "Sem espaço",
         "space": "Espaço"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Valor fixo"
       },
       "watermark_as": {
-        "auto": "Automático",
         "percent": "Porcentagem"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automático",
+      "jinja": "Jinja",
+      "size": "Tamanho",
+      "label": "Rótulo",
+      "single_line": "Uma linha",
+      "info": "Informação",
+      "value": "Valor",
+      "ping": "Toque"
     }
   }
 }

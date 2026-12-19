@@ -199,6 +199,9 @@ const LABEL_COLOR = 'shared.col';
 const LABEL_POSITION = 'shared.pos';
 
 const LABEL_ATTRIBUTE = 'shared.attr';
+const LABEL_SIZE = 'shared.size';
+const LABEL_SINGLE_LINE = 'shared.single_line';
+const LABEL_LABEL = 'shared.label';
 
 const SHARED_VALUE_LABEL = { min_value: 'shared.min', max_value: 'shared.max' } as const;
 
@@ -266,6 +269,9 @@ export {
   LABEL_COLOR,
   LABEL_POSITION,
   LABEL_ATTRIBUTE,
+  LABEL_SIZE,
+  LABEL_SINGLE_LINE,
+  LABEL_LABEL,
   SHARED_VALUE_LABEL,
   draftToggle,
   CONTEXT_ENTITY_KEY,

@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animation",
         "highlight": "Mise en évidence",
-        "label": "Étiquette",
         "above_mode": "Source de l'alerte haute",
         "below_mode": "Source de l'alerte basse",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Douceur du bord de l'anneau",
       "bar_scale": "Échelle",
       "bar_segments": "Segments",
-      "bar_single_line": "Une ligne",
-      "bar_size": "Taille",
       "bar_stack": "Entités supplémentaires",
       "bar_stack_mode": "Mode d'empilement",
       "card_size_toggle": "Taille de la carte",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Clignotement",
-        "ping": "Anneau",
         "static": "Statique"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Bordure",
-        "label": "Étiquette"
+        "border": "Bordure"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "En bas",
         "compact_below": "Compacte en dessous",
         "overlay": "Superposée au contenu",
-        "top": "En haut",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "En haut"
       },
       "bar_scale": {
         "linear": "Linéaire",
@@ -219,46 +213,35 @@
         "proportional": "Proportionnel",
         "stacked": "Empilé"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Valeur"
-      },
       "density": {
         "compact": "Compact",
-        "single_line": "Une ligne",
-        "single_column": "Une colonne",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Une colonne"
       },
       "enabled_disabled_mode": {
         "disabled": "Désactivé",
         "enabled": "Activé"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Forcé"
       },
       "hide": {
-        "secondary_info": "Info secondaire",
-        "info": "Info",
-        "value": "Valeur"
+        "secondary_info": "Info secondaire"
       },
       "icon_animation": {
         "battery_charging": "Batterie en charge",
         "bounce": "Rebond",
-        "ping": "Anneau",
         "pulse": "Pulsation",
         "reveal": "Apparition",
         "shake": "Secousse",
         "spin": "Rotation",
         "washing_machine": "Machine à laver"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Gauche",
         "right": "Droite"
+      },
+      "status_label_size": {
+        "small": "Petite"
       },
       "simple_advanced_mode": {
         "advanced": "Avancé",
@@ -292,16 +275,13 @@
         "before": "Avant la valeur"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Sans espace",
         "space": "Espace"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Valeur fixe"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Pourcentage"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Taille",
+      "label": "Étiquette",
+      "single_line": "Une ligne",
+      "info": "Info",
+      "value": "Valeur",
+      "ping": "Anneau"
     }
   }
 }

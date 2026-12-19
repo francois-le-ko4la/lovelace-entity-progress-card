@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Анимација",
         "highlight": "Истицање",
-        "label": "Ознака",
         "above_mode": "Изнад извора упозорења",
         "below_mode": "Испод извора упозорења",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Изнад",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Мекоћа ивице прстена",
       "bar_scale": "Скала",
       "bar_segments": "Сегменти",
-      "bar_single_line": "Један ред",
-      "bar_size": "Величина",
       "bar_stack": "Додатни ентитети",
       "bar_stack_mode": "Режим слагања",
       "card_size_toggle": "Величина картице",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Трептање",
-        "ping": "Пинг",
         "static": "Статично"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Позадина",
-        "border": "Ивица",
-        "label": "Ознака"
+        "border": "Ивица"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Аутоматски",
@@ -192,8 +187,7 @@
         "bottom": "На дну",
         "compact_below": "Компактно испод",
         "overlay": "Преко садржаја",
-        "top": "На врху",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Подразумевано"
+        "top": "На врху"
       },
       "bar_scale": {
         "linear": "Линеарна",
@@ -219,46 +213,35 @@
         "proportional": "Пропорционално",
         "stacked": "Наслагано"
       },
-      "content_order": {
-        "info": "Информације",
-        "value": "Вредност"
-      },
       "density": {
         "compact": "Компактно",
-        "single_line": "Један ред",
-        "single_column": "Једна колона",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Подразумевано"
+        "single_column": "Једна колона"
       },
       "enabled_disabled_mode": {
         "disabled": "Онемогућено",
         "enabled": "Омогућено"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Аутоматски",
         "forced": "Принудно"
       },
       "hide": {
-        "secondary_info": "Додатне информације",
-        "info": "Информације",
-        "value": "Вредност"
+        "secondary_info": "Додатне информације"
       },
       "icon_animation": {
         "battery_charging": "Пуњење батерије",
         "bounce": "Одскакивање",
-        "ping": "Пинг",
         "pulse": "Пулсирање",
         "reveal": "Откривање",
         "shake": "Тресење",
         "spin": "Окретање",
         "washing_machine": "Веш-машина"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Аутоматски",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Лево",
         "right": "Десно"
+      },
+      "status_label_size": {
+        "small": "Мала"
       },
       "simple_advanced_mode": {
         "advanced": "Напредно",
@@ -292,16 +275,13 @@
         "before": "Испред вредности"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Аутоматски",
         "no-space": "Без размака",
         "space": "Са размаком"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Фиксна вредност"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Аутоматски",
         "percent": "Проценат"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Минимум",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Максимум",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Боја",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Положај"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Положај",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Подразумевано",
+      "auto": "@ui.common.auto|Аутоматски",
+      "jinja": "Jinja",
+      "size": "Величина",
+      "label": "Ознака",
+      "single_line": "Један ред",
+      "info": "Информације",
+      "value": "Вредност",
+      "ping": "Пинг"
     }
   }
 }

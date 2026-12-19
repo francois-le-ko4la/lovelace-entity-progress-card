@@ -2441,7 +2441,7 @@ force_circular_background: true
 > **`trend_indicator`** [Boolean | Object] _(optional, default: false)_
 
 Displays a trend icon indicating the direction of the entity's value, positioned
-at the top right of the card.
+at the top right of the card (bottom right with `bar_position: top`).
 
 [Preview in the Cookbook](cookbook.md#effect-trend-indicator).
 
@@ -2673,22 +2673,25 @@ against the card.
 [Preview in the Cookbook](cookbook.md#effect-status-label).
 
 A plain string is shorthand for `{ jinja: '...' }`, covering most cases. Use the
-full Map form below whenever you also need `position`/`color_source` (see
+full Map form below whenever you also need `position`/`color_source`/`size` (see
 [Value shapes & shortcuts](#value-shapes--shortcuts)):
 
 ```yaml
 status_label: "{{ 'hot' if states('sensor.temperature') | float > 30 else 'ok' }}"
 ```
 
-_Map definition_ — use this form to also set `position`/`color_source`:
+_Map definition_ — use this form to also set `position`/`color_source`/`size`:
 
 - `jinja` (JINJA): The pill's text. No separate toggle to show/hide the pill —
   an empty resolved value simply shows nothing. See [JINJA].
 - `position` (string, optional): Which top corner the pill sits in — `left` or
-  `right` (default).
+  `right` (default). With `bar_position: top` (and `density: compact`, which
+  sets it), the bar runs along the top edge: the pill takes the bottom corner.
 - `color_source` (string, optional): Which color the pill follows when `jinja`
   doesn't return an explicit `{label, color}` — `bar` (default, the progress
   bar's own color) or `icon` (the icon's own color instead).
+- `size` (string, optional): The pill's size — `default` or `small` (smaller
+  text, for a tight card). The [`alert_when`](#alert_when) pill follows it too.
 
 > [!TIP]
 >
@@ -2724,6 +2727,7 @@ status_label:
     {% set t = states('sensor.temperature') | float %}
     {% if t > 30 %}hot{% elif t < 10 %}cold{% else %}ok{% endif %}
   position: right
+  size: small
 ```
 
 > [!NOTE]
@@ -2734,8 +2738,8 @@ status_label:
 >
 > With `bar_position: compact_below` or `background`, the pill can end up
 > sharing space with `secondary_info` or sitting over the bar itself — adjust
-> `height`/`min_width` or override `--epb-label-background-color` if it needs
-> more room to stand out.
+> `height`/`min_width`, set `size: small`, or override
+> `--epb-label-background-color` if it needs more room to stand out.
 
 > [!TIP]
 >
@@ -2743,9 +2747,9 @@ status_label:
 > (`highlight: label`) — only shown while the alert is active, using
 > `alert_when`'s own `color`/`label` instead of a Jinja condition you'd
 > otherwise have to write yourself. `alert_when` doesn't have its own `position`
-> — it follows whatever `status_label.position` (or the default `right`) is
-> already set to. While the alert is active, its pill hides `trend_indicator` in
-> the same corner.
+> or `size` — it follows `status_label.position` and `status_label.size`
+> (defaults `right`, `default`). While the alert is active, its pill hides
+> `trend_indicator` in the same corner.
 
 [🔼 Back to top]
 
@@ -2843,8 +2847,9 @@ The smallest useful footprint for whichever [`layout`](#layout) is already set:
 - Clears [`multiline`](#multiline) - the field is hidden from the editor while
   `compact` is active.
 
-[`status_label`](#status_label) and [`trend_indicator`](#trend_indicator) still
-work as usual under `compact` - both fit fine in the corner of a narrow card.
+[`status_label`](#status_label) and [`trend_indicator`](#trend_indicator) move
+to the bottom corner under `compact`, clear of the bar;
+`status_label.size: small` shrinks the pill on a narrow card.
 
 [`bar_max_width`](#bar_max_width) and
 [`reverse_secondary_info_row`](#reverse_secondary_info_row) don't need clearing

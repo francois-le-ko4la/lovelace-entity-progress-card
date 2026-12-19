@@ -12,6 +12,8 @@ import {
   badgeShown,
   LABEL_COLOR,
   LABEL_POSITION,
+  LABEL_SIZE,
+  LABEL_LABEL,
   TITLE,
   nonEmptySections,
 } from '../fields/base.js';
@@ -153,6 +155,8 @@ const themeBadgeIconColorFields = (badge: boolean) =>
         }),
       };
 
+const isLabelHighlight = (c: LovelaceConfig) => (c.alert_when as { highlight?: string })?.highlight === 'label';
+
 // Template/BadgeTemplate: Jinja-only, nothing static to pair a mode chip with.
 const themeAlertFields = (template: boolean) => {
   const on = (c: LovelaceConfig) => Boolean(c.alert_when);
@@ -186,9 +190,23 @@ const themeAlertFields = (template: boolean) => {
           // Only for highlight: label, a fixed word for the status pill; free
           // text, so it takes its own row.
           'alert_when.label': EditorFieldsType.text('alert_when.label', {
-            showIf: (c: LovelaceConfig) => (c.alert_when as { highlight?: string })?.highlight === 'label',
+            labelKey: LABEL_LABEL,
+            showIf: isLabelHighlight,
             width: 'full',
           }),
+          // The alert pill is status_label's: these write status_label itself.
+          ...statusLabelField(
+            'position',
+            'right',
+            { type: 'label_position', labelKey: LABEL_POSITION, width: 'half', showIf: isLabelHighlight },
+            'alert_when.label_position',
+          ),
+          ...statusLabelField(
+            'size',
+            'default',
+            { type: 'status_label_size', labelKey: LABEL_SIZE, width: 'half', showIf: isLabelHighlight },
+            'alert_when.label_size',
+          ),
         }),
   };
 };
@@ -208,6 +226,7 @@ const statusLabelFields = () => ({
   // The pill's color when its jinja returns no {label, color}
   // (HACore._repaintStatusLabel).
   ...statusLabelField('color_source', 'bar', { type: 'status_label_color_source', width: 'half' }),
+  ...statusLabelField('size', 'default', { type: 'status_label_size', labelKey: LABEL_SIZE, width: 'half' }),
 });
 
 // One panel per marker family; a collapsed one is skipped by

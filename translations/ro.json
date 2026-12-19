@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animație",
         "highlight": "Evidențiere",
-        "label": "Etichetă",
         "above_mode": "Sursa alertei superioare",
         "below_mode": "Sursa alertei inferioare",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Finețea marginii inelului",
       "bar_scale": "Scară",
       "bar_segments": "Segmente",
-      "bar_single_line": "Un rând",
-      "bar_size": "Dimensiune",
       "bar_stack": "Entități suplimentare",
       "bar_stack_mode": "Mod de stivuire",
       "card_size_toggle": "Dimensiunea cardului",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Clipire",
-        "ping": "Inel",
         "static": "Static"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Chenar",
-        "label": "Etichetă"
+        "border": "Chenar"
       },
       "bar_color_mode": {
         "auto": "Automat",
@@ -192,8 +187,7 @@
         "bottom": "Jos",
         "compact_below": "Compactă dedesubt",
         "overlay": "Suprapusă peste conținut",
-        "top": "Sus",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Sus"
       },
       "bar_scale": {
         "linear": "Liniar",
@@ -219,46 +213,35 @@
         "proportional": "Proporțional",
         "stacked": "Stivuit"
       },
-      "content_order": {
-        "info": "Informații",
-        "value": "Valoare"
-      },
       "density": {
         "compact": "Compact",
-        "single_line": "Un rând",
-        "single_column": "O coloană",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "O coloană"
       },
       "enabled_disabled_mode": {
         "disabled": "Dezactivat",
         "enabled": "Activat"
       },
       "force_circular_background_mode": {
-        "auto": "Automat",
         "forced": "Forțat"
       },
       "hide": {
-        "secondary_info": "Info secundară",
-        "info": "Informații",
-        "value": "Valoare"
+        "secondary_info": "Info secundară"
       },
       "icon_animation": {
         "battery_charging": "Baterie în încărcare",
         "bounce": "Săltare",
-        "ping": "Inel",
         "pulse": "Puls",
         "reveal": "Dezvăluire",
         "shake": "Scuturare",
         "spin": "Rotire",
         "washing_machine": "Mașină de spălat"
       },
-      "icon_animation_mode": {
-        "auto": "Automat",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Stânga",
         "right": "Dreapta"
+      },
+      "status_label_size": {
+        "small": "Mică"
       },
       "simple_advanced_mode": {
         "advanced": "Avansat",
@@ -292,16 +275,13 @@
         "before": "Înainte de valoare"
       },
       "unit_spacing": {
-        "auto": "Automat",
         "no-space": "Fără spațiu",
         "space": "Spațiu"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Valoare fixă"
       },
       "watermark_as": {
-        "auto": "Automat",
         "percent": "Procent"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automat",
+      "jinja": "Jinja",
+      "size": "Dimensiune",
+      "label": "Etichetă",
+      "single_line": "Un rând",
+      "info": "Informații",
+      "value": "Valoare",
+      "ping": "Inel"
     }
   }
 }

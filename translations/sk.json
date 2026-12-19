@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animácia",
         "highlight": "Zvýraznenie",
-        "label": "Popisok",
         "above_mode": "Zdroj horného upozornenia",
         "below_mode": "Zdroj dolného upozornenia",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Mäkkosť okraja prstenca",
       "bar_scale": "Mierka",
       "bar_segments": "Segmenty",
-      "bar_single_line": "Jeden riadok",
-      "bar_size": "Veľkosť",
       "bar_stack": "Ďalšie entity",
       "bar_stack_mode": "Režim skladania",
       "card_size_toggle": "Veľkosť karty",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Blikanie",
-        "ping": "Prstenec",
         "static": "Statické"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Okraj",
-        "label": "Popisok"
+        "border": "Okraj"
       },
       "bar_color_mode": {
         "auto": "Automaticky",
@@ -192,8 +187,7 @@
         "bottom": "Dole",
         "compact_below": "Kompaktný dole",
         "overlay": "Cez obsah",
-        "top": "Hore",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Hore"
       },
       "bar_scale": {
         "linear": "Lineárna",
@@ -219,46 +213,35 @@
         "proportional": "Proporcionálny",
         "stacked": "Skladaný"
       },
-      "content_order": {
-        "info": "Informácie",
-        "value": "Hodnota"
-      },
       "density": {
         "compact": "Kompaktné",
-        "single_line": "Jeden riadok",
-        "single_column": "Jeden stĺpec",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Jeden stĺpec"
       },
       "enabled_disabled_mode": {
         "disabled": "Vypnuté",
         "enabled": "Zapnuté"
       },
       "force_circular_background_mode": {
-        "auto": "Automaticky",
         "forced": "Vynútený"
       },
       "hide": {
-        "secondary_info": "Sekundárne info",
-        "info": "Informácie",
-        "value": "Hodnota"
+        "secondary_info": "Sekundárne info"
       },
       "icon_animation": {
         "battery_charging": "Batéria sa nabíja",
         "bounce": "Poskakovanie",
-        "ping": "Prstenec",
         "pulse": "Pulzovanie",
         "reveal": "Odhalenie",
         "shake": "Trasenie",
         "spin": "Otáčanie",
         "washing_machine": "Práčka"
       },
-      "icon_animation_mode": {
-        "auto": "Automaticky",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Vľavo",
         "right": "Vpravo"
+      },
+      "status_label_size": {
+        "small": "Malý"
       },
       "simple_advanced_mode": {
         "advanced": "Pokročilé",
@@ -292,16 +275,13 @@
         "before": "Pred hodnotou"
       },
       "unit_spacing": {
-        "auto": "Automaticky",
         "no-space": "Bez medzery",
         "space": "Medzera"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Pevná hodnota"
       },
       "watermark_as": {
-        "auto": "Automaticky",
         "percent": "Percento"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automaticky",
+      "jinja": "Jinja",
+      "size": "Veľkosť",
+      "label": "Popisok",
+      "single_line": "Jeden riadok",
+      "info": "Informácie",
+      "value": "Hodnota",
+      "ping": "Prstenec"
     }
   }
 }

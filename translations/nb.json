@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animasjon",
         "highlight": "Fremheving",
-        "label": "Merkelapp",
         "above_mode": "Kilde til øvre varsel",
         "below_mode": "Kilde til nedre varsel",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Mykhet i ringens kant",
       "bar_scale": "Skala",
       "bar_segments": "Segmenter",
-      "bar_single_line": "Én linje",
-      "bar_size": "Størrelse",
       "bar_stack": "Ekstra enheter",
       "bar_stack_mode": "Stableringsmodus",
       "card_size_toggle": "Kortstørrelse",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Blink",
-        "ping": "Ring",
         "static": "Statisk"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Kant",
-        "label": "Merkelapp"
+        "border": "Kant"
       },
       "bar_color_mode": {
         "auto": "Automatisk",
@@ -192,8 +187,7 @@
         "bottom": "Nederst",
         "compact_below": "Kompakt under",
         "overlay": "Over innholdet",
-        "top": "Øverst",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Øverst"
       },
       "bar_scale": {
         "linear": "Lineær",
@@ -219,46 +213,35 @@
         "proportional": "Proporsjonal",
         "stacked": "Stablet"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Verdi"
-      },
       "density": {
         "compact": "Kompakt",
-        "single_line": "Én linje",
-        "single_column": "Én kolonne",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Én kolonne"
       },
       "enabled_disabled_mode": {
         "disabled": "Deaktivert",
         "enabled": "Aktivert"
       },
       "force_circular_background_mode": {
-        "auto": "Automatisk",
         "forced": "Tvunget"
       },
       "hide": {
-        "secondary_info": "Sekundær info",
-        "info": "Info",
-        "value": "Verdi"
+        "secondary_info": "Sekundær info"
       },
       "icon_animation": {
         "battery_charging": "Batteri lader",
         "bounce": "Sprett",
-        "ping": "Ring",
         "pulse": "Puls",
         "reveal": "Avslør",
         "shake": "Rist",
         "spin": "Roter",
         "washing_machine": "Vaskemaskin"
       },
-      "icon_animation_mode": {
-        "auto": "Automatisk",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Venstre",
         "right": "Høyre"
+      },
+      "status_label_size": {
+        "small": "Liten"
       },
       "simple_advanced_mode": {
         "advanced": "Avansert",
@@ -292,16 +275,13 @@
         "before": "Før verdien"
       },
       "unit_spacing": {
-        "auto": "Automatisk",
         "no-space": "Uten mellomrom",
         "space": "Mellomrom"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fast verdi"
       },
       "watermark_as": {
-        "auto": "Automatisk",
         "percent": "Prosent"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automatisk",
+      "jinja": "Jinja",
+      "size": "Størrelse",
+      "label": "Merkelapp",
+      "single_line": "Én linje",
+      "info": "Info",
+      "value": "Verdi",
+      "ping": "Ring"
     }
   }
 }

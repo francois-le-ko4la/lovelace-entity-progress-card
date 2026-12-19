@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animacija",
         "highlight": "Isticanje",
-        "label": "Oznaka",
         "above_mode": "Izvor gornjeg upozorenja",
         "below_mode": "Izvor donjeg upozorenja",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Mekoća ruba prstena",
       "bar_scale": "Ljestvica",
       "bar_segments": "Segmenti",
-      "bar_single_line": "Jedan redak",
-      "bar_size": "Veličina",
       "bar_stack": "Dodatni entiteti",
       "bar_stack_mode": "Način slaganja",
       "card_size_toggle": "Veličina kartice",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Treperi",
-        "ping": "Prsten",
         "static": "Statično"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Rub",
-        "label": "Oznaka"
+        "border": "Rub"
       },
       "bar_color_mode": {
         "auto": "Automatski",
@@ -192,8 +187,7 @@
         "bottom": "Na dnu",
         "compact_below": "Kompaktna ispod",
         "overlay": "Preklopljena na sadržaj",
-        "top": "Na vrhu",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Na vrhu"
       },
       "bar_scale": {
         "linear": "Linearna",
@@ -219,46 +213,35 @@
         "proportional": "Proporcionalno",
         "stacked": "Naslagano"
       },
-      "content_order": {
-        "info": "Informacije",
-        "value": "Vrijednost"
-      },
       "density": {
         "compact": "Kompaktno",
-        "single_line": "Jedan redak",
-        "single_column": "Jedan stupac",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Jedan stupac"
       },
       "enabled_disabled_mode": {
         "disabled": "Onemogućeno",
         "enabled": "Omogućeno"
       },
       "force_circular_background_mode": {
-        "auto": "Automatski",
         "forced": "Prisilno"
       },
       "hide": {
-        "secondary_info": "Sekundarni info",
-        "info": "Informacije",
-        "value": "Vrijednost"
+        "secondary_info": "Sekundarni info"
       },
       "icon_animation": {
         "battery_charging": "Baterija se puni",
         "bounce": "Odskakivanje",
-        "ping": "Prsten",
         "pulse": "Pulsiranje",
         "reveal": "Otkrivanje",
         "shake": "Tresenje",
         "spin": "Vrtnja",
         "washing_machine": "Perilica rublja"
       },
-      "icon_animation_mode": {
-        "auto": "Automatski",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Lijevo",
         "right": "Desno"
+      },
+      "status_label_size": {
+        "small": "Mala"
       },
       "simple_advanced_mode": {
         "advanced": "Napredno",
@@ -292,16 +275,13 @@
         "before": "Prije vrijednosti"
       },
       "unit_spacing": {
-        "auto": "Automatski",
         "no-space": "Bez razmaka",
         "space": "Razmak"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fiksna vrijednost"
       },
       "watermark_as": {
-        "auto": "Automatski",
         "percent": "Postotak"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automatski",
+      "jinja": "Jinja",
+      "size": "Veličina",
+      "label": "Oznaka",
+      "single_line": "Jedan redak",
+      "info": "Informacije",
+      "value": "Vrijednost",
+      "ping": "Prsten"
     }
   }
 }

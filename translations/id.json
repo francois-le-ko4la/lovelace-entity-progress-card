@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animasi",
         "highlight": "Sorotan",
-        "label": "Label",
         "above_mode": "Sumber peringatan atas",
         "below_mode": "Sumber peringatan bawah",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Kelembutan tepi cincin",
       "bar_scale": "Skala",
       "bar_segments": "Segmen",
-      "bar_single_line": "Satu baris",
-      "bar_size": "Ukuran",
       "bar_stack": "Entitas tambahan",
       "bar_stack_mode": "Mode tumpukan",
       "card_size_toggle": "Ukuran kartu",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Berkedip",
-        "ping": "Cincin",
         "static": "Statis"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Batas",
-        "label": "Label"
+        "border": "Batas"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Di bawah",
         "compact_below": "Ringkas di bawah",
         "overlay": "Ditumpangkan pada konten",
-        "top": "Di atas",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Di atas"
       },
       "bar_scale": {
         "linear": "Linear",
@@ -219,46 +213,35 @@
         "proportional": "Proporsional",
         "stacked": "Ditumpuk"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Nilai"
-      },
       "density": {
         "compact": "Ringkas",
-        "single_line": "Satu baris",
-        "single_column": "Satu kolom",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Satu kolom"
       },
       "enabled_disabled_mode": {
         "disabled": "Nonaktif",
         "enabled": "Aktif"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Dipaksa"
       },
       "hide": {
-        "secondary_info": "Info sekunder",
-        "info": "Info",
-        "value": "Nilai"
+        "secondary_info": "Info sekunder"
       },
       "icon_animation": {
         "battery_charging": "Baterai mengisi daya",
         "bounce": "Memantul",
-        "ping": "Cincin",
         "pulse": "Berdenyut",
         "reveal": "Menampilkan",
         "shake": "Bergetar",
         "spin": "Berputar",
         "washing_machine": "Mesin cuci"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Kiri",
         "right": "Kanan"
+      },
+      "status_label_size": {
+        "small": "Kecil"
       },
       "simple_advanced_mode": {
         "advanced": "Lanjutan",
@@ -292,16 +275,13 @@
         "before": "Sebelum nilai"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Tanpa spasi",
         "space": "Spasi"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Nilai tetap"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Persen"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Ukuran",
+      "label": "Label",
+      "single_line": "Satu baris",
+      "info": "Info",
+      "value": "Nilai",
+      "ping": "Cincin"
     }
   }
 }

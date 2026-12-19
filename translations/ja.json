@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "アニメーション",
         "highlight": "強調表示",
-        "label": "ラベル",
         "above_mode": "上限アラートのソース",
         "below_mode": "下限アラートのソース",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "リング端のぼかし",
       "bar_scale": "スケール",
       "bar_segments": "セグメント",
-      "bar_single_line": "1行表示",
-      "bar_size": "サイズ",
       "bar_stack": "追加エンティティ",
       "bar_stack_mode": "積み上げモード",
       "card_size_toggle": "カードサイズ",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "点滅",
-        "ping": "リング",
         "static": "静止"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "枠線",
-        "label": "ラベル"
+        "border": "枠線"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "下部",
         "compact_below": "下にコンパクト",
         "overlay": "コンテンツに重ねる",
-        "top": "上部",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "上部"
       },
       "bar_scale": {
         "linear": "線形",
@@ -219,46 +213,35 @@
         "proportional": "比例",
         "stacked": "積み上げ"
       },
-      "content_order": {
-        "info": "情報",
-        "value": "値"
-      },
       "density": {
         "compact": "コンパクト",
-        "single_line": "1行表示",
-        "single_column": "1列表示",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "1列表示"
       },
       "enabled_disabled_mode": {
         "disabled": "無効",
         "enabled": "有効"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "強制"
       },
       "hide": {
-        "secondary_info": "補足情報",
-        "info": "情報",
-        "value": "値"
+        "secondary_info": "補足情報"
       },
       "icon_animation": {
         "battery_charging": "バッテリー充電中",
         "bounce": "バウンス",
-        "ping": "リング",
         "pulse": "パルス",
         "reveal": "リビール",
         "shake": "シェイク",
         "spin": "スピン",
         "washing_machine": "洗濯機"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "左",
         "right": "右"
+      },
+      "status_label_size": {
+        "small": "小"
       },
       "simple_advanced_mode": {
         "advanced": "詳細設定",
@@ -292,16 +275,13 @@
         "before": "値の前"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "スペースなし",
         "space": "スペース"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "固定値"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "パーセント"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "サイズ",
+      "label": "ラベル",
+      "single_line": "1行表示",
+      "info": "情報",
+      "value": "値",
+      "ping": "リング"
     }
   }
 }

@@ -427,6 +427,7 @@ const types = {
       // Which color the pill follows when its own `jinja` returns no explicit
       // one (see HACore._repaintStatusLabel) - the bar carries the theme zones.
       color_source: types.enumsWithDefault(['bar', 'icon'], 'bar'),
+      size: types.enumsWithDefault(['default', 'small'], 'default'),
     });
     // _schema exposed like peakZone's: it is what lets the editor read these
     // two enums off the live validator instead of restating them.

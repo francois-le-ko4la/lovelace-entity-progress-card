@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animation",
         "highlight": "Hervorhebung",
-        "label": "Beschriftung",
         "above_mode": "Quelle des oberen Alarms",
         "below_mode": "Quelle des unteren Alarms",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Weichheit des Ringrands",
       "bar_scale": "Skala",
       "bar_segments": "Segmente",
-      "bar_single_line": "Einzeilig",
-      "bar_size": "Größe",
       "bar_stack": "Weitere Entitäten",
       "bar_stack_mode": "Stapelmodus",
       "card_size_toggle": "Kartengröße",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Blinken",
-        "ping": "Ring",
         "static": "Statisch"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Rahmen",
-        "label": "Beschriftung"
+        "border": "Rahmen"
       },
       "bar_color_mode": {
         "auto": "Automatisch",
@@ -192,8 +187,7 @@
         "bottom": "Unten",
         "compact_below": "Kompakt unten",
         "overlay": "Über dem Inhalt",
-        "top": "Oben",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Oben"
       },
       "bar_scale": {
         "linear": "Linear",
@@ -219,46 +213,35 @@
         "proportional": "Proportional",
         "stacked": "Gestapelt"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Wert"
-      },
       "density": {
         "compact": "Kompakt",
-        "single_line": "Einzeilig",
-        "single_column": "Einspaltig",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Einspaltig"
       },
       "enabled_disabled_mode": {
         "disabled": "Deaktiviert",
         "enabled": "Aktiviert"
       },
       "force_circular_background_mode": {
-        "auto": "Automatisch",
         "forced": "Erzwungen"
       },
       "hide": {
-        "secondary_info": "Sekundärinfo",
-        "info": "Info",
-        "value": "Wert"
+        "secondary_info": "Sekundärinfo"
       },
       "icon_animation": {
         "battery_charging": "Akku lädt",
         "bounce": "Hüpfen",
-        "ping": "Ring",
         "pulse": "Pulsieren",
         "reveal": "Einblenden",
         "shake": "Wackeln",
         "spin": "Drehen",
         "washing_machine": "Waschmaschine"
       },
-      "icon_animation_mode": {
-        "auto": "Automatisch",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Links",
         "right": "Rechts"
+      },
+      "status_label_size": {
+        "small": "Klein"
       },
       "simple_advanced_mode": {
         "advanced": "Erweitert",
@@ -292,16 +275,13 @@
         "before": "Vor dem Wert"
       },
       "unit_spacing": {
-        "auto": "Automatisch",
         "no-space": "Kein Abstand",
         "space": "Abstand"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fester Wert"
       },
       "watermark_as": {
-        "auto": "Automatisch",
         "percent": "Prozent"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automatisch",
+      "jinja": "Jinja",
+      "size": "Größe",
+      "label": "Beschriftung",
+      "single_line": "Einzeilig",
+      "info": "Info",
+      "value": "Wert",
+      "ping": "Ring"
     }
   }
 }

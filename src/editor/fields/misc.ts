@@ -140,11 +140,11 @@ const barRingFields = () => {
 
 // Virtual: status_label's bare-string shorthand is past the dot-path machinery.
 const statusLabelField = (
-  key: 'jinja' | 'position' | 'color_source',
+  key: 'jinja' | 'position' | 'color_source' | 'size',
   fallback: string,
   opts: Record<string, unknown>,
+  name = `status_label.${key}`,
 ) => {
-  const name = `status_label.${key}`;
   return {
     [name]: {
       name,

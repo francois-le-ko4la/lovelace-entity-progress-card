@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animatie",
         "highlight": "Markering",
-        "label": "Label",
         "above_mode": "Bron van bovengrens-alarm",
         "below_mode": "Bron van ondergrens-alarm",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Zachtheid van de ringrand",
       "bar_scale": "Schaal",
       "bar_segments": "Segmenten",
-      "bar_single_line": "Eén regel",
-      "bar_size": "Grootte",
       "bar_stack": "Extra entiteiten",
       "bar_stack_mode": "Stapelmodus",
       "card_size_toggle": "Kaartgrootte",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Knipperen",
-        "ping": "Ring",
         "static": "Statisch"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Rand",
-        "label": "Label"
+        "border": "Rand"
       },
       "bar_color_mode": {
         "auto": "Automatisch",
@@ -192,8 +187,7 @@
         "bottom": "Onderaan",
         "compact_below": "Compact onderaan",
         "overlay": "Over de inhoud",
-        "top": "Bovenaan",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Bovenaan"
       },
       "bar_scale": {
         "linear": "Lineair",
@@ -219,46 +213,35 @@
         "proportional": "Proportioneel",
         "stacked": "Gestapeld"
       },
-      "content_order": {
-        "info": "Info",
-        "value": "Waarde"
-      },
       "density": {
         "compact": "Compact",
-        "single_line": "Eén regel",
-        "single_column": "Eén kolom",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Eén kolom"
       },
       "enabled_disabled_mode": {
         "disabled": "Uitgeschakeld",
         "enabled": "Ingeschakeld"
       },
       "force_circular_background_mode": {
-        "auto": "Automatisch",
         "forced": "Geforceerd"
       },
       "hide": {
-        "secondary_info": "Secundaire info",
-        "info": "Info",
-        "value": "Waarde"
+        "secondary_info": "Secundaire info"
       },
       "icon_animation": {
         "battery_charging": "Batterij wordt opgeladen",
         "bounce": "Stuiteren",
-        "ping": "Ring",
         "pulse": "Pulseren",
         "reveal": "Onthullen",
         "shake": "Trillen",
         "spin": "Draaien",
         "washing_machine": "Wasmachine"
       },
-      "icon_animation_mode": {
-        "auto": "Automatisch",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Links",
         "right": "Rechts"
+      },
+      "status_label_size": {
+        "small": "Klein"
       },
       "simple_advanced_mode": {
         "advanced": "Geavanceerd",
@@ -292,16 +275,13 @@
         "before": "Voor de waarde"
       },
       "unit_spacing": {
-        "auto": "Automatisch",
         "no-space": "Geen spatie",
         "space": "Spatie"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Vaste waarde"
       },
       "watermark_as": {
-        "auto": "Automatisch",
         "percent": "Percentage"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "Automatisch",
+      "jinja": "Jinja",
+      "size": "Grootte",
+      "label": "Label",
+      "single_line": "Eén regel",
+      "info": "Info",
+      "value": "Waarde",
+      "ping": "Ring"
     }
   }
 }

@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animasyon",
         "highlight": "Vurgu",
-        "label": "Etiket",
         "above_mode": "Üst uyarı kaynağı",
         "below_mode": "Alt uyarı kaynağı",
         "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Halka kenarı yumuşaklığı",
       "bar_scale": "Ölçek",
       "bar_segments": "Segmentler",
-      "bar_single_line": "Tek satır",
-      "bar_size": "Boyut",
       "bar_stack": "Ek varlıklar",
       "bar_stack_mode": "Yığın modu",
       "card_size_toggle": "Kart boyutu",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Yanıp sönme",
-        "ping": "Halka",
         "static": "Statik"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Kenarlık",
-        "label": "Etiket"
+        "border": "Kenarlık"
       },
       "bar_color_mode": {
         "auto": "@ui.common.auto|Auto",
@@ -192,8 +187,7 @@
         "bottom": "Altta",
         "compact_below": "Altta kompakt",
         "overlay": "İçeriğin üzerine bindirme",
-        "top": "Üstte",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "top": "Üstte"
       },
       "bar_scale": {
         "linear": "Doğrusal",
@@ -219,46 +213,35 @@
         "proportional": "Orantılı",
         "stacked": "Yığılmış"
       },
-      "content_order": {
-        "info": "Bilgi",
-        "value": "Değer"
-      },
       "density": {
         "compact": "Kompakt",
-        "single_line": "Tek satır",
-        "single_column": "Tek sütun",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_column": "Tek sütun"
       },
       "enabled_disabled_mode": {
         "disabled": "Devre dışı",
         "enabled": "Etkin"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
         "forced": "Zorunlu"
       },
       "hide": {
-        "secondary_info": "İkincil bilgi",
-        "info": "Bilgi",
-        "value": "Değer"
+        "secondary_info": "İkincil bilgi"
       },
       "icon_animation": {
         "battery_charging": "Pil şarj oluyor",
         "bounce": "Zıplama",
-        "ping": "Halka",
         "pulse": "Nabız",
         "reveal": "Ortaya çıkarma",
         "shake": "Sallanma",
         "spin": "Dönme",
         "washing_machine": "Çamaşır makinesi"
       },
-      "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Sol",
         "right": "Sağ"
+      },
+      "status_label_size": {
+        "small": "Küçük"
       },
       "simple_advanced_mode": {
         "advanced": "Gelişmiş",
@@ -292,16 +275,13 @@
         "before": "Değerden önce"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
         "no-space": "Boşluksuz",
         "space": "Boşluk"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Sabit değer"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
         "percent": "Yüzde"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default",
+      "auto": "@ui.common.auto|Auto",
+      "jinja": "Jinja",
+      "size": "Boyut",
+      "label": "Etiket",
+      "single_line": "Tek satır",
+      "info": "Bilgi",
+      "value": "Değer",
+      "ping": "Halka"
     }
   }
 }

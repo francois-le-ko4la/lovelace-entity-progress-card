@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "एनिमेशन",
         "highlight": "हाइलाइट",
-        "label": "लेबल",
         "above_mode": "ऊपरी अलर्ट स्रोत",
         "below_mode": "निचला अलर्ट स्रोत",
         "above": "ऊपर",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "रिंग किनारे की कोमलता",
       "bar_scale": "स्केल",
       "bar_segments": "खंड",
-      "bar_single_line": "एक पंक्ति",
-      "bar_size": "आकार",
       "bar_stack": "अतिरिक्त एंटिटी",
       "bar_stack_mode": "स्टैक मोड",
       "card_size_toggle": "कार्ड का आकार",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "ब्लिंक",
-        "ping": "पिंग",
         "static": "स्थिर"
       },
       "alert_highlight": {
         "background": "पृष्ठभूमि",
-        "border": "बॉर्डर",
-        "label": "लेबल"
+        "border": "बॉर्डर"
       },
       "bar_color_mode": {
         "auto": "स्वचालित",
@@ -192,8 +187,7 @@
         "bottom": "नीचे",
         "compact_below": "कॉम्पैक्ट नीचे",
         "overlay": "सामग्री पर ओवरले",
-        "top": "ऊपर",
-        "default": "डिफ़ॉल्ट"
+        "top": "ऊपर"
       },
       "bar_scale": {
         "linear": "रैखिक",
@@ -219,46 +213,35 @@
         "proportional": "आनुपातिक",
         "stacked": "स्टैक्ड"
       },
-      "content_order": {
-        "info": "जानकारी",
-        "value": "मूल्य"
-      },
       "density": {
         "compact": "कॉम्पैक्ट",
-        "single_line": "एक पंक्ति",
-        "single_column": "एक स्तंभ",
-        "default": "डिफ़ॉल्ट"
+        "single_column": "एक स्तंभ"
       },
       "enabled_disabled_mode": {
         "disabled": "अक्षम",
         "enabled": "सक्षम"
       },
       "force_circular_background_mode": {
-        "auto": "स्वचालित",
         "forced": "बलपूर्वक"
       },
       "hide": {
-        "secondary_info": "सहायक जानकारी",
-        "info": "जानकारी",
-        "value": "मूल्य"
+        "secondary_info": "सहायक जानकारी"
       },
       "icon_animation": {
         "battery_charging": "बैटरी चार्ज हो रही है",
         "bounce": "बाउंस",
-        "ping": "पिंग",
         "pulse": "पल्स",
         "reveal": "रिवील",
         "shake": "शेक",
         "spin": "स्पिन",
         "washing_machine": "वॉशिंग मशीन"
       },
-      "icon_animation_mode": {
-        "auto": "स्वचालित",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "बाएं",
         "right": "दाएं"
+      },
+      "status_label_size": {
+        "small": "छोटी"
       },
       "simple_advanced_mode": {
         "advanced": "उन्नत",
@@ -292,16 +275,13 @@
         "before": "मान से पहले"
       },
       "unit_spacing": {
-        "auto": "स्वचालित",
         "no-space": "बिना स्पेस",
         "space": "स्पेस"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "निश्चित मान"
       },
       "watermark_as": {
-        "auto": "स्वचालित",
         "percent": "प्रतिशत"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "न्यूनतम",
       "max": "अधिकतम",
       "col": "रंग",
-      "pos": "स्थिति"
+      "pos": "स्थिति",
+      "default": "डिफ़ॉल्ट",
+      "auto": "स्वचालित",
+      "jinja": "Jinja",
+      "size": "आकार",
+      "label": "लेबल",
+      "single_line": "एक पंक्ति",
+      "info": "जानकारी",
+      "value": "मूल्य",
+      "ping": "पिंग"
     }
   }
 }

@@ -26,7 +26,6 @@
       "alert_when": {
         "animation": "Animācija",
         "highlight": "Izcēlums",
-        "label": "Etiķete",
         "above_mode": "Augšējā brīdinājuma avots",
         "below_mode": "Apakšējā brīdinājuma avots",
         "above": "Virs",
@@ -45,8 +44,6 @@
       "bar_ring_softness": "Gredzena malas maigums",
       "bar_scale": "Skala",
       "bar_segments": "Segmenti",
-      "bar_single_line": "Viena rinda",
-      "bar_size": "Izmērs",
       "bar_stack": "Papildu entītijas",
       "bar_stack_mode": "Krāvuma režīms",
       "card_size_toggle": "Kartītes izmērs",
@@ -153,13 +150,11 @@
     "option": {
       "alert_animation": {
         "blink": "Mirgošana",
-        "ping": "Gredzens",
         "static": "Statisks"
       },
       "alert_highlight": {
         "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Apmale",
-        "label": "Etiķete"
+        "border": "Apmale"
       },
       "bar_color_mode": {
         "auto": "Automātisks",
@@ -192,8 +187,7 @@
         "bottom": "Apakšā",
         "compact_below": "Kompakta apakšā",
         "overlay": "Virs satura",
-        "top": "Augšā",
-        "default": "Noklusējums"
+        "top": "Augšā"
       },
       "bar_scale": {
         "linear": "Lineāra",
@@ -219,46 +213,35 @@
         "proportional": "Proporcionāls",
         "stacked": "Sakrauts"
       },
-      "content_order": {
-        "info": "Informācija",
-        "value": "Vērtība"
-      },
       "density": {
         "compact": "Kompakts",
-        "single_line": "Viena rinda",
-        "single_column": "Viena kolonna",
-        "default": "Noklusējums"
+        "single_column": "Viena kolonna"
       },
       "enabled_disabled_mode": {
         "disabled": "Izslēgts",
         "enabled": "Ieslēgts"
       },
       "force_circular_background_mode": {
-        "auto": "Automātisks",
         "forced": "Piespiedu"
       },
       "hide": {
-        "secondary_info": "Papildu info",
-        "info": "Informācija",
-        "value": "Vērtība"
+        "secondary_info": "Papildu info"
       },
       "icon_animation": {
         "battery_charging": "Baterija uzlādējas",
         "bounce": "Atlēkšana",
-        "ping": "Gredzens",
         "pulse": "Pulsēšana",
         "reveal": "Atklāšana",
         "shake": "Trīcēšana",
         "spin": "Griešanās",
         "washing_machine": "Veļas mašīna"
       },
-      "icon_animation_mode": {
-        "auto": "Automātisks",
-        "template": "Jinja"
-      },
       "label_position": {
         "left": "Kreisā",
         "right": "Labā"
+      },
+      "status_label_size": {
+        "small": "Maza"
       },
       "simple_advanced_mode": {
         "advanced": "Papildu",
@@ -292,16 +275,13 @@
         "before": "Pirms vērtības"
       },
       "unit_spacing": {
-        "auto": "Automātisks",
         "no-space": "Bez atstarpes",
         "space": "Atstarpe"
       },
       "value_source_mode": {
-        "jinja": "Jinja",
         "standard": "Fiksēta vērtība"
       },
       "watermark_as": {
-        "auto": "Automātisks",
         "percent": "Procenti"
       },
       "watermark_type": {
@@ -334,7 +314,16 @@
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
       "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
       "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position",
+      "default": "Noklusējums",
+      "auto": "Automātisks",
+      "jinja": "Jinja",
+      "size": "Izmērs",
+      "label": "Etiķete",
+      "single_line": "Viena rinda",
+      "info": "Informācija",
+      "value": "Vērtība",
+      "ping": "Gredzens"
     }
   }
 }

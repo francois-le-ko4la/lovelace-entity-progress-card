@@ -285,6 +285,7 @@ class HABase extends HACore {
         config.text_effect === effect,
       ]),
       ['label-left', statusLabelObj(config.status_label).position === 'left'],
+      ['label-small', statusLabelObj(config.status_label).size === 'small'],
     ]);
   }
 
