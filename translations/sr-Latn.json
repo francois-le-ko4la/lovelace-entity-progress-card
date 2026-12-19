@@ -2,20 +2,20 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Primenjena je podrazumevana vrednost",
-      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entitet nije pronađen",
       "invalidEnumValue": "Vrednost nije dozvoljena",
-      "invalidFormat": "Nevažeće ili neispravno",
+      "invalidFormat": "Neispravno ili pogrešno formatirano",
       "invalidTheme": "Nepoznata tema",
       "invalidType": "Očekivani tip: {type}",
       "missingRequiredProperty": "Nedostaje obavezno svojstvo",
       "words": {
         "types": {
-          "array": "polje",
+          "array": "niz",
           "boolean": "logička vrednost",
           "number": "broj",
           "positiveinteger": "pozitivan ceo broj",
           "object": "objekat",
-          "string": "tekstualni niz"
+          "string": "tekst"
         }
       }
     }
@@ -27,32 +27,32 @@
         "animation": "Animacija",
         "highlight": "Isticanje",
         "label": "Oznaka",
-        "above_mode": "Iznad gornjeg upozorenja",
-        "below_mode": "Ispod donjeg upozorenja",
-        "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Above",
-        "below": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.below|Below"
+        "above_mode": "Iznad izvora upozorenja",
+        "below_mode": "Ispod izvora upozorenja",
+        "above": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.above|Iznad",
+        "below": "@ui.panel.lovelace.editor.condition-editor.condition.numeric_state.below|Ispod"
       },
       "badge": {
         "toggle": "Bedž",
         "color_toggle": "Nezavisna boja"
       },
-      "bar_color_mode": "Režim boja",
+      "bar_color_mode": "Režim boje",
       "bar_effect_mode": "Efekat trake",
       "bar_max_width_toggle": "Maksimalna širina trake",
       "bar_orientation": "Orijentacija",
       "bar_ring_start": "Početak prstena",
-      "bar_ring_gap": "Otvor prstena",
+      "bar_ring_gap": "Razmak prstena",
       "bar_ring_softness": "Mekoća ivice prstena",
       "bar_scale": "Skala",
       "bar_segments": "Segmenti",
-      "bar_single_line": "U jednom redu",
+      "bar_single_line": "Jedan red",
       "bar_size": "Veličina",
       "bar_stack": "Dodatni entiteti",
-      "bar_stack_mode": "Način slaganja",
+      "bar_stack_mode": "Režim slaganja",
       "card_size_toggle": "Veličina kartice",
-      "center_zero": "Nula u centru",
+      "center_zero": "Nula u sredini",
       "center_zero_growth_percent": "Procenat rasta",
-      "center_zero_value": "Vrednost u centru",
+      "center_zero_value": "Centralna vrednost",
       "content_order": "Redosled sadržaja",
       "content_order_line_1": "Red 1",
       "content_order_line_2": "Red 2",
@@ -69,24 +69,24 @@
       "frameless": "Bez okvira",
       "height": "Visina",
       "height_custom_toggle": "Automatska visina",
-      "icon_animation": "Animacija ikonice",
-      "interpolate": "Interpolacija boja",
-      "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
-      "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "icon_animation": "Animacija ikone",
+      "interpolate": "Interpoliraj boje",
+      "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Kopiraj u klipbord",
+      "issue_report_copied": "@ui.common.copied_clipboard|Kopirano u klipbord",
       "marginless": "Bez margina",
-      "migrate_config": "Migracija konfiguracije",
+      "migrate_config": "Migriraj konfiguraciju",
       "min_width": "Minimalna širina",
       "multiline": "Više redova",
-      "name_info": "Prilagođeni naziv",
-      "opacity": "Prozirnost",
+      "name_info": "Prilagođene informacije o imenu",
+      "opacity": "Neprozirnost",
       "peak_marker": {
         "average_toggle": "Prosek",
         "range_toggle": "Opseg"
       },
-      "peak_marker_unsupported": "Nedostupno: potreban je senzor ili brojčani entitet bez atributa.",
+      "peak_marker_unsupported": "Nedostupno: potreban je senzor ili numerički entitet bez atributa.",
       "percent": "Procenat",
       "reverse": "Obrnuti tajmer",
-      "reverse_secondary_info_row": "Zameni mesta traci i tekstu",
+      "reverse_secondary_info_row": "Zameni traku i tekst",
       "secondary": "Dodatne informacije",
       "status_label": {
         "color_source": "Izvor boje",
@@ -95,19 +95,19 @@
       "text_effect": "Efekat teksta",
       "trend_indicator": {
         "window_toggle": "Koristi vremenski prozor",
-        "basis": "Osnova za poređenje",
+        "basis": "Osnova poređenja",
         "threshold": "Mrtva zona (poeni)",
-        "colored": "Nijansa u boji ikonice",
-        "up_color": "Boja za rast",
-        "down_color": "Boja za pad",
-        "flat_color": "Boja za nepromenjeno",
+        "colored": "Oboji bojom ikone",
+        "up_color": "Boja rasta",
+        "down_color": "Boja pada",
+        "flat_color": "Boja bez promene",
         "toggle": "Indikator trenda",
-        "mode": "Način"
+        "mode": "Režim"
       },
       "trigger": "Okidač",
       "type": "Tip",
       "unit_spacing": "Razmak",
-      "value_compact": "Kompaktna vrednost (1.2k)",
+      "value_compact": "Skraćena vrednost (1.2k)",
       "value_sign": "Prikaži znak (+/-)",
       "watermark": {
         "high_toggle": "Gornji prag",
@@ -116,39 +116,39 @@
       "window": "Vremenski prozor",
       "rows": "Redovi",
       "line_size": "Debljina",
-      "icon": "@ui.panel.lovelace.editor.card.generic.icon|Icon",
-      "name": "@ui.panel.lovelace.editor.card.generic.name|Name",
-      "theme": "@ui.panel.lovelace.editor.card.generic.theme|Theme",
-      "unit": "@ui.panel.lovelace.editor.card.generic.unit|Unit",
-      "entities": "@ui.panel.lovelace.editor.card.generic.entities|Entities",
-      "hide_mode": "@ui.common.hide|Hide",
-      "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Content layout",
-      "decimal": "@ui.dialogs.entity_registry.editor.precision|Display precision",
-      "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|State content",
-      "add_entity": "@ui.panel.lovelace.editor.entities.add|Add entity",
-      "action_picker": "@ui.components.form-optional-actions.add|Add interaction",
+      "icon": "@ui.panel.lovelace.editor.card.generic.icon|Ikona",
+      "name": "@ui.panel.lovelace.editor.card.generic.name|Ime",
+      "theme": "@ui.panel.lovelace.editor.card.generic.theme|Tema",
+      "unit": "@ui.panel.lovelace.editor.card.generic.unit|Jedinica",
+      "entities": "@ui.panel.lovelace.editor.card.generic.entities|Entiteti",
+      "hide_mode": "@ui.common.hide|Sakrij",
+      "layout": "@ui.panel.lovelace.editor.card.tile.content_layout|Raspored sadržaja",
+      "decimal": "@ui.dialogs.entity_registry.editor.precision|Preciznost prikaza",
+      "state_content": "@ui.panel.lovelace.editor.card.heading.entity_config.state_content|Sadržaj stanja",
+      "add_entity": "@ui.panel.lovelace.editor.entities.add|Dodaj entitet",
+      "action_picker": "@ui.components.form-optional-actions.add|Dodaj interakciju",
       "action": {
-        "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Tap behavior",
-        "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Hold behavior",
-        "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Double tap behavior",
-        "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Icon tap behavior",
-        "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Icon hold behavior",
-        "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Icon double tap behavior"
+        "tap": "@ui.panel.lovelace.editor.card.generic.tap_action|Ponašanje pri dodiru",
+        "hold": "@ui.panel.lovelace.editor.card.generic.hold_action|Ponašanje pri držanju",
+        "double_tap": "@ui.panel.lovelace.editor.card.generic.double_tap_action|Ponašanje pri dvostrukom dodiru",
+        "icon_tap": "@ui.panel.lovelace.editor.card.tile.icon_tap_action|Ponašanje pri dodiru ikone",
+        "icon_hold": "@ui.panel.lovelace.editor.card.tile.icon_hold_action|Ponašanje pri držanju ikone",
+        "icon_double_tap": "@ui.panel.lovelace.editor.card.tile.icon_double_tap_action|Ponašanje pri dvostrukom dodiru ikone"
       }
     },
     "field_helper": {
       "alert_when_jinja": "Vraća logičku vrednost (true) ili objekat ({color, animation, highlight, label})",
-      "badge_icon": "Vraća string (mdi:fan) ili objekat ({icon, color})",
-      "bar_effect": "Vraća string (shimmer) ili listu ([shimmer, gradient])",
-      "color": "Vraća string (#ff0000)",
-      "custom_info": "Vraća string (Punjenje)",
-      "hide": "Vraća string (icon, name) ili listu ([icon, name])",
-      "icon": "Vraća string (mdi:fan)",
+      "badge_icon": "Vraća tekst (mdi:fan) ili objekat ({icon, color})",
+      "bar_effect": "Vraća tekst (shimmer) ili listu ([shimmer, gradient])",
+      "color": "Vraća tekst (#ff0000)",
+      "custom_info": "Vraća tekst (Puni se)",
+      "hide": "Vraća tekst (icon, name) ili listu ([icon, name])",
+      "icon": "Vraća tekst (mdi:fan)",
       "icon_animation_jinja": "Vraća logičku vrednost (true) ili {'effect': …, 'speed': 'slow'|'normal'|'fast'}",
-      "name_info": "Vraća string (Dnevna soba)",
+      "name_info": "Vraća tekst (Dnevna soba)",
       "returns_number": "Vraća broj (42)",
-      "status_label_jinja": "Vraća string (hot) ili objekat ({label, color})",
-      "feature_entity": "Ako ostane prazno, koristi se entitet ove pločice"
+      "status_label_jinja": "Vraća tekst (vruće) ili objekat ({label, color})",
+      "feature_entity": "Ako se ostavi prazno, koristi se entitet ove pločice"
     },
     "option": {
       "alert_animation": {
@@ -157,16 +157,16 @@
         "static": "Statično"
       },
       "alert_highlight": {
-        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
-        "border": "Okvir",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Pozadina",
+        "border": "Ivica",
         "label": "Oznaka"
       },
       "bar_color_mode": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatski",
         "rainbow": "Duga",
-        "rainbow_full": "Duga (puna)",
-        "segment_full": "Segmenti (puna)",
-        "segment": "Segmenti"
+        "rainbow_full": "Duga (cela)",
+        "segment_full": "Segment (ceo)",
+        "segment": "Segment"
       },
       "bar_effect": {
         "glass": "Staklo",
@@ -179,35 +179,35 @@
       },
       "bar_orientation": {
         "ltr": "Sleva nadesno",
-        "rtl": "Sdesna nalevo",
+        "rtl": "Zdesna nalevo",
         "up": "Nagore",
         "down": "Nadole",
         "clockwise": "U smeru kazaljke na satu",
-        "counterclockwise": "Suprotno od kazaljke na satu"
+        "counterclockwise": "Suprotno od smera kazaljke na satu"
       },
       "bar_position": {
-        "background": "Pozadina kartice",
+        "background": "Cela pozadina kartice",
         "icon": "Oko ikone",
         "below": "Ispod sadržaja",
         "bottom": "Na dnu",
-        "compact_below": "Kompaktna ispod",
+        "compact_below": "Kompaktno ispod",
         "overlay": "Preko sadržaja",
         "top": "Na vrhu",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Podrazumevano"
       },
       "bar_scale": {
         "linear": "Linearna",
         "log": "Logaritamska"
       },
       "bar_size": {
-        "large": "Veliki",
-        "medium": "Srednji",
-        "small": "Mali",
-        "xlarge": "Veoma veliki",
-        "xsmall": "Veoma mali"
+        "large": "Velika",
+        "medium": "Srednja",
+        "small": "Mala",
+        "xlarge": "Veoma velika",
+        "xsmall": "Veoma mala"
       },
       "text_effect": {
-        "none": "Nema",
+        "none": "Bez efekta",
         "shadow": "Senka",
         "halo": "Oreol",
         "outline": "Obris",
@@ -225,17 +225,17 @@
       },
       "density": {
         "compact": "Kompaktno",
-        "single_line": "U jednom redu",
-        "single_column": "U jednoj koloni",
-        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Default"
+        "single_line": "Jedan red",
+        "single_column": "Jedna kolona",
+        "default": "@ui.panel.lovelace.editor.action-editor.actions.default_action|Podrazumevano"
       },
       "enabled_disabled_mode": {
         "disabled": "Onemogućeno",
         "enabled": "Omogućeno"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
-        "forced": "Prisilno"
+        "auto": "@ui.common.auto|Automatski",
+        "forced": "Prinudno"
       },
       "hide": {
         "secondary_info": "Dodatne informacije",
@@ -244,16 +244,16 @@
       },
       "icon_animation": {
         "battery_charging": "Punjenje baterije",
-        "bounce": "Odskakanje",
+        "bounce": "Odskakivanje",
         "ping": "Ping",
         "pulse": "Pulsiranje",
         "reveal": "Otkrivanje",
-        "shake": "Podrhtavanje",
+        "shake": "Tresenje",
         "spin": "Okretanje",
-        "washing_machine": "Veš mašina"
+        "washing_machine": "Veš-mašina"
       },
       "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatski",
         "template": "Jinja"
       },
       "label_position": {
@@ -266,33 +266,33 @@
       },
       "theme": {
         "battery_adaptive": "Baterija (prilagođava se stanju punjenja)",
-        "critical_when_extreme": "Kritično kod ekstremnih vrednosti",
-        "critical_when_extreme_center": "Kritično kod ekstremnih vrednosti, centrirano",
-        "critical_when_high": "Kritično kod visokih vrednosti",
-        "critical_when_low": "Kritično kod niskih vrednosti",
-        "humidity": "Vlažnost vazduha",
+        "critical_when_extreme": "Kritično pri krajnjim vrednostima",
+        "critical_when_extreme_center": "Kritično pri krajnjim vrednostima, centrirano (center_zero)",
+        "critical_when_high": "Kritično pri visokim vrednostima",
+        "critical_when_low": "Kritično pri niskim vrednostima",
+        "humidity": "Vlažnost",
         "light": "Osvetljenost",
-        "optimal_when_high": "Optimalno kod visokih vrednosti",
-        "optimal_when_low": "Optimalno kod niskih vrednosti",
+        "optimal_when_high": "Optimalno pri visokim vrednostima",
+        "optimal_when_low": "Optimalno pri niskim vrednostima",
         "pm25": "PM2.5",
         "temperature": "Temperatura",
         "voc": "VOC"
       },
       "theme_mode": {
         "custom": "Prilagođeno",
-        "preset": "Predefinisano"
+        "preset": "Unapred zadato"
       },
       "trend_indicator_basis": {
         "average": "Prosek",
-        "edge": "Ivica",
+        "edge": "Krajnje vrednosti",
         "slope": "Nagib"
       },
       "unit_position": {
-        "after": "Nakon vrednosti",
-        "before": "Pre vrednosti"
+        "after": "Iza vrednosti",
+        "before": "Ispred vrednosti"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatski",
         "no-space": "Bez razmaka",
         "space": "Sa razmakom"
       },
@@ -301,40 +301,40 @@
         "standard": "Fiksna vrednost"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatski",
         "percent": "Procenat"
       },
       "watermark_type": {
-        "area": "Površinski",
+        "area": "Površina",
         "blended": "Stopljeno",
-        "line": "Linijski",
-        "round": "Okruglo",
+        "line": "Linija",
+        "round": "Zaobljeno",
         "striped": "Prugasto",
-        "triangle": "Trouglasto"
+        "triangle": "Trougao"
       },
       "layout": {
-        "horizontal": "@ui.panel.lovelace.editor.card.tile.content_layout_options.horizontal|Horizontal",
-        "vertical": "@ui.panel.lovelace.editor.card.tile.content_layout_options.vertical|Vertical"
+        "horizontal": "@ui.panel.lovelace.editor.card.tile.content_layout_options.horizontal|Horizontalno",
+        "vertical": "@ui.panel.lovelace.editor.card.tile.content_layout_options.vertical|Vertikalno"
       }
     },
     "title": {
-      "layout": "Raspored i dimenzije",
+      "layout": "Raspored i veličina",
       "theme": "Izgled i stil",
       "watermark": "Vodeni žigovi",
       "peak_marker": "Oznake vrhova",
       "indicators": "Indikatori i oznake",
       "alerts": "Upozorenja",
-      "content": "@ui.panel.lovelace.editor.card.generic.content|Content",
-      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interactions"
+      "content": "@ui.panel.lovelace.editor.card.generic.content|Sadržaj",
+      "interaction": "@ui.panel.lovelace.editor.card.generic.interactions|Interakcije"
     },
     "shared": {
       "bar": "Traka",
-      "ent": "@ui.panel.lovelace.editor.card.generic.entity|Entity",
-      "attr": "@ui.panel.lovelace.editor.card.generic.attribute|Attribute",
+      "ent": "@ui.panel.lovelace.editor.card.generic.entity|Entitet",
+      "attr": "@ui.panel.lovelace.editor.card.generic.attribute|Atribut",
       "min": "@ui.panel.lovelace.editor.card.generic.minimum|Minimum",
-      "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maximum",
-      "col": "@ui.panel.lovelace.editor.card.tile.color|Color",
-      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Position"
+      "max": "@ui.panel.lovelace.editor.card.generic.maximum|Maksimum",
+      "col": "@ui.panel.lovelace.editor.card.tile.color|Boja",
+      "pos": "@ui.panel.lovelace.editor.card.entities.secondary_info_values.position|Položaj"
     }
   }
 }

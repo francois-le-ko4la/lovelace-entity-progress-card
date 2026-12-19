@@ -16,23 +16,20 @@ candidate safely before it becomes stable.
   (@FoxP)
 - **[`bar_effect`][bar_effect] `boil`**: `wave` with a rolling boil and steam
   rising above the liquid, on an upright bar (`bar_orientation: up`).
-
 - **Basque**: 42 languages.  
   ➡️ Add Basque translation #160 (@jokinzengotita)
 
 ### 🔧 Improvements
 
+- **[`attribute`][attribute]** now works on `counter`, `number` and
+  `input_number`: the card shows that attribute instead of the state, still on
+  the entity's own range.
+- **[`density: compact`][density]** can be widened: it starts at 3 columns and
+  no longer stops there (4 columns fit three cards per row on a phone).  
+  ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
 - **`EPB.doctor`** and the editor's issue report say whether the card's config
   needs migrating, and mark options the card type does not have (nested ones
   included), values it refuses and templates in options it never renders.
-
-#### Icon colors match the Tile card
-
-- **[`color`][color]** applies only while the entity is active: an `off`,
-  `closed`, `unknown` or `unavailable` entity shows the inactive color.
-- An `unknown` entity without `color` turns grey instead of blue.
-- A state color your theme adds (`--state-light-off-color`) now applies.  
-  ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
 
 #### Icon animation follows the device
 
@@ -43,68 +40,51 @@ candidate safely before it becomes stable.
   `card_mod`.  
   ➡️ [Enhancement]: Speed for the "spin" animation #155 (@FoxP)
 
-- **[`attribute`][attribute]** now works on `counter`, `number` and
-  `input_number`: the card shows that attribute instead of the state, still on
-  the entity's own range.
-- **[`density: compact`][density]** can be widened: it starts at 3 columns and
-  no longer stops there (4 columns fit three cards per row on a phone).  
-  ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
-- **[`bar_stack`][bar_stack]**: an entry whose entity or attribute doesn't exist
-  shows a configuration error instead of being left out of the total; an
-  `unavailable` entity is still left out.
+#### Unknown, unavailable or missing: as on the Tile card
 
-#### An unknown or unavailable entity, as on the Tile card
-
-- **[`state_content`][state_content]** shows the state in place of the value:
-  what is left of the list, or the state when nothing is.
-  [`hide: [state_content]`][hide] hides it. A missing entity, a faulty bound or
-  a failed Jinja keep the error line.
-- [`custom_info`][custom_info], [`name_info`][name_info],
-  [`status_label`][status_label] and [`alert_when`][alert_when] `jinja` and
-  [`hide`][hide] keep running: they can say why the reading is missing (a pump
-  that is off).
-- **[`state_content`][state_content]** skips an item with no value.  
+- **Icon color**: [`color`][color] applies only while the entity is active (an
+  `off`, `closed`, `unknown` or `unavailable` entity shows the inactive color),
+  an `unknown` entity without `color` turns grey instead of blue, and a state
+  color your theme adds (`--state-light-off-color`) applies.
+- **[`state_content`][state_content]** shows the state in place of the value
+  (what is left of the list, or the state when nothing is) and skips an item
+  with no value; [`hide: state_content`][hide] hides it.
+  [`custom_info`][custom_info], [`name_info`][name_info],
+  [`status_label`][status_label], [`alert_when`][alert_when] `jinja` and
+  [`hide`][hide] keep running, so they can say why the reading is missing (a
+  pump that is off).  
   ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
-
-#### Errors shown as on the Tile card
-
-- A missing entity replaces the card with Home Assistant's warning, as Tile
-  does; badges show Home Assistant's own missing-entity badge, Multi rows and
-  features keep drawing the entity.
-- Configuration errors show Home Assistant's own title; the detail appears in
-  edit mode.
-- Error messages name the option first and use Home Assistant's wording:
-  `decimal · Expected type: positive integer`, `Entity not found`.
-- A missing [`attribute`][attribute] (a device turned off) no longer breaks the
-  card: it shows the entity's state, as on Tile.
-- An [`attribute`][attribute] holding text (not a number) is a configuration
-  error; `unknown`, `none` or an empty value count as missing.
-- A missing [`watermark`][watermark] or [`alert_when`][alert_when] attribute
-  only drops its mark or threshold.
-- Configuration errors are also logged in the browser console.
-- A malformed entity ID, action or `state_content` item reads
+- **A missing entity** replaces the card with Home Assistant's warning; badges
+  show Home Assistant's own missing-entity badge, Multi rows and features keep
+  drawing the entity.
+- **A missing [`attribute`][attribute]** (a device turned off) shows the
+  entity's state instead of breaking the card; `unknown`, `none` or an empty
+  value count as missing, text is a configuration error. A missing
+  [`watermark`][watermark] or [`alert_when`][alert_when] attribute only drops
+  its mark or threshold; in [`bar_stack`][bar_stack], a missing entity or
+  attribute is a configuration error instead of being left out of the total.
+- **Configuration errors** show Home Assistant's own title, the detail in edit
+  mode and in the browser console. Messages name the option first, in Home
+  Assistant's wording: `decimal · Expected type: positive integer`,
   `<option> · Invalid or malformed`.
 
 #### Performance
 
 - Options that accept Jinja but hold plain text (`name: Salon`,
-  `icon: mdi:sofa`) no longer open a template subscription in Home Assistant:
-  fewer subscriptions on dashboards that use many of them.
-- Less work on each update of a card's own entity (-29 to -44 % per card, badge
-  or template, -24 % for a view of 50 of them, in a benchmark run with happy-dom
-  on a Raspberry Pi, in a Docker container next to a test Home Assistant one).
-  Indicative figures: they depend on the device and browser. The card was never
-  slow and the difference cannot be felt on a desktop; it helps on constrained
-  devices such as wall tablets. Protocol and figures: [performance report].
+  `icon: mdi:sofa`) no longer open a template subscription in Home Assistant.
+- Less work on each update of a card's own entity: -29 to -44 % per card, badge
+  or template, -16 to -24 % for a view of 50 of them updated together (happy-dom
+  and Chromium, on a Raspberry Pi). A card not yet shown (a view still loading,
+  a hidden conditional card) is painted once when it appears. Cards build faster
+  and take less memory (-10 % and -30 % for a view of 50 in Chromium).
 - **[`icon_animation`][icon_animation]** `ping`, `reveal`, `washing_machine` and
   `battery_charging`, and **[`bar_effect`][bar_effect]** `wave` and `boil`, no
   longer keep the browser busy while the card is idle. `ping` is now a disc
   bursting out of the icon.
-- Cards build faster and take less memory (-10 % and -30 % for a view of 50 of
-  them in Chromium).
-- Each update restyles the bar instead of the whole card, and a card not yet
-  shown (a view still loading, a hidden conditional card) is painted once when
-  it appears: -16 % for a view of 50 cards updated together (Chromium).
+
+Indicative figures: they depend on the device and browser. The card was never
+slow and the difference cannot be felt on a desktop; it helps on constrained
+devices such as wall tablets. Protocol and figures: [performance report].
 
 #### Translations
 
@@ -118,6 +98,9 @@ candidate safely before it becomes stable.
   borrowed from Home Assistant that it leaves in English there are translated.
 - `Auto`, the `Background` highlight and `Entity not found` use Home Assistant's
   own wording.
+- **Serbian**, Cyrillic and Latin: wording reviewed across the card and the
+  editor.  
+  ➡️ Update Serbian translations (Latin & Cyrillic) #162 (@cpmarexel2f)
 
 ### 🐛 Fixes
 
@@ -151,20 +134,15 @@ candidate safely before it becomes stable.
 ### 📚 Documentation
 
 - Configuration: what [`attribute`][attribute] does on a `timer`, `counter`,
-  `number` and `input_number`.
+  `number` and `input_number`; what the card shows while the entity is `unknown`
+  or `unavailable`, or an attribute is missing (a device turned off), and how
+  [`bar_stack`][bar_stack] treats it; an [`alert_when`][alert_when] example for
+  a reading missing while a pump is off.
+- Troubleshooting: every message type in one table, the warning card, Home
+  Assistant's `Configuration error` card, and a `value_template` for an
+  attribute with a decimal comma (`12,5`).
 - Development guide checked against the code: card lifecycle, editor,
   validation, CI, and the rules a contributor needs.
-- Configuration: an [`alert_when`][alert_when] example for a reading missing
-  while a pump is off.
-- Configuration: what the card shows and renders while the entity is `unknown`
-  or `unavailable`.
-- Troubleshooting: the new message format and the warning card.
-- Configuration: what the card shows when an [`attribute`][attribute] is missing
-  (a device turned off), and how [`bar_stack`][bar_stack] treats it.
-- Troubleshooting: Home Assistant's `Configuration error` card and a missing
-  attribute.
-- Troubleshooting: every message type in one table, and a `value_template` for
-  an attribute with a decimal comma (`12,5`).
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
 
@@ -176,6 +154,16 @@ candidate safely before it becomes stable.
   scripts; every run is kept in `docs/metrics/`.
 - `node scripts/translations.js ha-check <url>` lists, per language, the labels
   borrowed from Home Assistant that it leaves in English.
+
+## 1.6.5-rc7
+
+### 🔧 Improvements
+
+#### Translations
+
+- **Serbian**, Cyrillic and Latin: wording reviewed across the card and the
+  editor; the labels borrowed from Home Assistant keep a Serbian fallback.  
+  ➡️ Update Serbian translations (Latin & Cyrillic) #162 (@cpmarexel2f)
 
 ## 1.6.5-rc6
 

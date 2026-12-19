@@ -2,7 +2,7 @@
   "card": {
     "msg": {
       "appliedDefaultValue": "Balio lehenetsia aplikatu da",
-      "entityNotFound": "@state_badge.default.entity_not_found|Entity not found",
+      "entityNotFound": "@state_badge.default.entity_not_found|Entitatea ez da aurkitu",
       "invalidEnumValue": "Balio hori ez dago onartuta",
       "invalidFormat": "Baliogabea edo gaizki osatua",
       "invalidTheme": "Gai ezezaguna",
@@ -157,12 +157,12 @@
         "static": "Estatikoa"
       },
       "alert_highlight": {
-        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Background",
+        "background": "@ui.panel.lovelace.editor.edit_view.tab_background|Atzeko planoa",
         "border": "Ertza",
         "label": "Etiketa"
       },
       "bar_color_mode": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatikoa",
         "rainbow": "Ostadarra",
         "rainbow_full": "Ostadarra (osoa)",
         "segment_full": "Segmentua (osoa)",
@@ -234,7 +234,7 @@
         "enabled": "Gaituta"
       },
       "force_circular_background_mode": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatikoa",
         "forced": "Behartuta"
       },
       "hide": {
@@ -253,7 +253,7 @@
         "washing_machine": "Garbigailua"
       },
       "icon_animation_mode": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatikoa",
         "template": "Jinja"
       },
       "label_position": {
@@ -292,7 +292,7 @@
         "before": "Balioaren aurretik"
       },
       "unit_spacing": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatikoa",
         "no-space": "Tarterik gabe",
         "space": "Tartea"
       },
@@ -301,7 +301,7 @@
         "standard": "Balio finkoa"
       },
       "watermark_as": {
-        "auto": "@ui.common.auto|Auto",
+        "auto": "@ui.common.auto|Automatikoa",
         "percent": "Ehunekoa"
       },
       "watermark_type": {

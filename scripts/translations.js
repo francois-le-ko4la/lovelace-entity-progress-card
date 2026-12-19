@@ -641,8 +641,10 @@ const cmdHaCheck = async (args) => {
     }
     const ha = await fetchHaTranslations(base, lang, hashes[lang]);
     const ours = flatten(readJSON(langPath(lang)));
-    const english = references.filter((k) => ours[k] === en[k] && !translatedBy(ha, haKeyOf(en[k])));
-    const stale = references.filter((k) => ours[k] !== en[k] && translatedBy(ha, haKeyOf(en[k])));
+    // A language may keep the reference with its own text after '|': still borrowed.
+    const borrows = (k) => isReference(ours[k]) && haKeyOf(ours[k]) === haKeyOf(en[k]);
+    const english = references.filter((k) => borrows(k) && !translatedBy(ha, haKeyOf(en[k])));
+    const stale = references.filter((k) => !borrows(k) && translatedBy(ha, haKeyOf(en[k])));
     const lines = [
       ...english.map((k) => `  shows English (or an identical word): ${k} → ${haKeyOf(en[k])}`),
       ...stale.map((k) => `  own text, HA translates it now ("${ha[haKeyOf(en[k])]}"): ${k}`),

@@ -1431,11 +1431,15 @@ Except where HA itself leaves the label in English for a language (`bn`, `hi`,
 English. `node scripts/translations.js ha-check <ha-url>` lists both drifts —
 references HA leaves untranslated, and own texts HA has since translated (back
 to the marker). An identical word (`Minimum`, `Name` in German) shows up too.
-`HassProviderSingleton`'s `resolveLabel` expands it when the translation tree is
-built, never at read time: every reader — `localize`, `localizeGroup`,
-`EditorBase#labelFor` — receives a finished string, and no call site can reach a
-label without the resolution. That property is the point; resolving at each read
-is how four label sites once quietly shipped English.
+The text after `|` may be in the file's own language
+(`@ui.common.auto|Automatikoa`): HA's label still wins, and a contributor's
+wording survives a missing key. Keep it when replacing their text with a marker;
+it no longer folds to `0`. `HassProviderSingleton`'s `resolveLabel` expands it
+when the translation tree is built, never at read time: every reader —
+`localize`, `localizeGroup`, `EditorBase#labelFor` — receives a finished string,
+and no call site can reach a label without the resolution. That property is the
+point; resolving at each read is how four label sites once quietly shipped
+English.
 
 Timing is what makes `ui.panel.lovelace.editor.*` keys work at all: they live in
 HA's lovelace translation fragment, which is absent on a plain dashboard. The
