@@ -6,102 +6,127 @@ candidate safely before it becomes stable.
 
 ## 1.6.5 (soon)
 
+Your cards now feel like part of Home Assistant. Errors, missing entities and
+unavailable devices look just like on the Tile card, in every theme, glass
+included. Animations are modernized, bolder (a boiling kettle, a crisper alert
+ping) and lighter: idle cards leave the browser alone, and each update does up
+to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
+
 ### ✨ New
 
-- **[`bar_color_mode`][bar_color_mode] `segment_full`**: every theme zone as a
-  solid block across the whole bar, with a marker at the value (`rainbow_full`
-  without the blending). With [`bar_stack`][bar_stack], it falls back to
-  `segment`.  
+- **A boiling bar**: your kettle, water heater or sauna comes alive.
+  [`bar_effect`][bar_effect] `boil` makes the liquid roll and steam rise, on an
+  upright bar (`bar_orientation: up`).
+- **Solid color zones**: see at a glance where the value sits, green, orange or
+  red. [`bar_color_mode`][bar_color_mode] `segment_full` paints every theme zone
+  across the whole bar, with a marker at the value. With
+  [`bar_stack`][bar_stack], it falls back to `segment`.  
   ➡️ [Enhancement]: Customizable color segments for the template card #152
   (@FoxP)
-- **[`bar_effect`][bar_effect] `boil`**: `wave` with a rolling boil and steam
-  rising above the liquid, on an upright bar (`bar_orientation: up`).
-- **Basque**: 42 languages.  
+- **Alert speed**: calm for a reminder, urgent for a leak.
+  [`--epb-alert-animation-speed`][theme alert] speeds up or slows down every
+  [`alert_when`][alert_when] blink and ping (`2` = twice as fast).
+- **Basque**: one more community at home; the card now speaks 42 languages.  
   ➡️ Add Basque translation #160 (@jokinzengotita)
 
 ### 🔧 Improvements
 
-- **[`attribute`][attribute]** now works on `counter`, `number` and
-  `input_number`: the card shows that attribute instead of the state, still on
-  the entity's own range.
-- **[`density: compact`][density]** can be widened: it starts at 3 columns and
-  no longer stops there (4 columns fit three cards per row on a phone).  
-  ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
-- **`EPB.doctor`** and the editor's issue report say whether the card's config
-  needs migrating, and mark options the card type does not have (nested ones
-  included), values it refuses and templates in options it never renders.
-- **[`status_label`][status_label]** gains `size: small`: smaller text for a
-  tight card; the [`alert_when`][alert_when] pill follows it too. The editor
-  offers it next to Color source, and in the alert panel with its position when
-  the alert highlights the label.
+#### Looks and behaves like the Tile card
+
+- **Errors look native**: a broken card no longer sticks out of your dashboard.
+  Configuration errors and missing entities use Home Assistant's own [error and
+  warning cards][error handling]. They match your card's look, size and shape,
+  blend into every theme (glass included), speak your Home Assistant language
+  and follow its design as it evolves. Technical details stay in edit mode and
+  the browser console. Messages name the option first:
+  `decimal · Expected type: positive integer`.
+- **Missing entity**: a renamed or removed device shows up the way it does
+  everywhere in Home Assistant: its warning on a card, its missing-entity badge
+  on a badge; Multi rows and features keep drawing.
+- **Device off or unavailable**: the card tells you [what is going
+  on][unavailable entity] instead of an empty value.
+  [`state_content`][state_content] shows the state
+  ([`hide: state_content`][hide] hides it). [`custom_info`][custom_info],
+  [`name_info`][name_info], [`status_label`][status_label],
+  [`alert_when`][alert_when] `jinja` and [`hide`][hide] keep working, so the
+  card can say why (a pump that is off).  
+  ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
+- **Missing attribute**: a device turned off no longer breaks your card, it
+  shows the entity's state; text where a number is expected is a configuration
+  error. A missing [`watermark`][watermark] or [`alert_when`][alert_when]
+  attribute just drops its mark; in [`bar_stack`][bar_stack], it is a
+  configuration error.
+- **Icon color**: off looks off, as on Home Assistant's own cards.
+  [`color`][color] applies only while the entity is on. Off, closed, unknown or
+  unavailable shows the inactive color, unknown is grey instead of blue, and
+  your theme's state colors apply.
+
+#### Modern, faster and lighter
+
+- **Modernized animations**: pings and alerts look like today's apps, without
+  weighing on your device. Every `ping` grows and fades like a modern web ping,
+  and [`alert_when`][alert_when] blinks and pings beat at one pace.
+- **Up to 44 % less work** on each update: smoother dashboards, less strain on a
+  wall tablet. -29 to -44 % per card, badge or template, -16 to -24 % for a view
+  of 50. Cards build faster and use less memory (-10 % and -30 % for a view of
+  50).
+- **Idle animations cost nothing**: animate wherever you like.
+  [`icon_animation`][icon_animation] `ping`, `reveal`, `washing_machine`,
+  `battery_charging` and [`bar_effect`][bar_effect] `wave` and `boil` no longer
+  keep the browser busy. `ping` is now a disc bursting out of the icon.
+- **Lighter alert ping**: a dashboard full of alerts stays fluid. About 13 %
+  less CPU on the [`alert_when`][alert_when] card, nearly free on the label
+  pill.
+- **Hidden cards wait**: views open faster. A card not shown yet (a view
+  loading, a hidden conditional card) is drawn once, when it appears.
+- **Plain text stays plain**: less load on your Home Assistant server.
+  `name: Salon` or `icon: mdi:sofa` no longer opens a template subscription.
+
+Measured on a Raspberry Pi; figures depend on the device and browser. You won't
+feel it on a gaming PC, but on any constrained setup your cards weigh less
+overall. Details: [performance report].
 
 #### Icon animation follows the device
 
-- **[`icon_animation`][icon_animation]** `jinja` can return `{ effect, speed }`:
-  switch the animation and its pace (`slow`, `normal`, `fast` for `spin` and
-  `pulse`) from the device's own state, on one card.
-- `--epb-icon-animation-speed` sets the pace of every animation from a theme or
-  `card_mod`.  
+- **Animation from a template**: one card that spins fast when the fan runs high
+  and pulses when it idles. [`icon_animation`][icon_animation] `jinja` can
+  return `{ effect, speed }` to switch the animation and its pace (`slow`,
+  `normal`, `fast` for `spin` and `pulse`) from the device's own state.
+- **One speed for all**: a calm or lively dashboard in one line.
+  [`--epb-icon-animation-speed`][theme icon] sets the pace of every icon
+  animation from a theme or `card_mod`.  
   ➡️ [Enhancement]: Speed for the "spin" animation #155 (@FoxP)
 
-#### Unknown, unavailable or missing: as on the Tile card
+#### And more
 
-- **Icon color**: [`color`][color] applies only while the entity is active (an
-  `off`, `closed`, `unknown` or `unavailable` entity shows the inactive color),
-  an `unknown` entity without `color` turns grey instead of blue, and a state
-  color your theme adds (`--state-light-off-color`) applies.
-- **[`state_content`][state_content]** shows the state in place of the value
-  (what is left of the list, or the state when nothing is) and skips an item
-  with no value; [`hide: state_content`][hide] hides it.
-  [`custom_info`][custom_info], [`name_info`][name_info],
-  [`status_label`][status_label], [`alert_when`][alert_when] `jinja` and
-  [`hide`][hide] keep running, so they can say why the reading is missing (a
-  pump that is off).  
-  ➡️ [Enhancement]: Minor improvements if entity unavailable #154 (@FoxP)
-- **A missing entity** replaces the card with Home Assistant's warning; badges
-  show Home Assistant's own missing-entity badge, Multi rows and features keep
-  drawing the entity.
-- **A missing [`attribute`][attribute]** (a device turned off) shows the
-  entity's state instead of breaking the card; `unknown`, `none` or an empty
-  value count as missing, text is a configuration error. A missing
-  [`watermark`][watermark] or [`alert_when`][alert_when] attribute only drops
-  its mark or threshold; in [`bar_stack`][bar_stack], a missing entity or
-  attribute is a configuration error instead of being left out of the total.
-- **Configuration errors** show Home Assistant's own title, the detail in edit
-  mode and in the browser console. Messages name the option first, in Home
-  Assistant's wording: `decimal · Expected type: positive integer`,
-  `<option> · Invalid or malformed`.
-
-#### Performance
-
-- Options that accept Jinja but hold plain text (`name: Salon`,
-  `icon: mdi:sofa`) no longer open a template subscription in Home Assistant.
-- Less work on each update of a card's own entity: -29 to -44 % per card, badge
-  or template, -16 to -24 % for a view of 50 of them updated together (happy-dom
-  and Chromium, on a Raspberry Pi). A card not yet shown (a view still loading,
-  a hidden conditional card) is painted once when it appears. Cards build faster
-  and take less memory (-10 % and -30 % for a view of 50 in Chromium).
-- **[`icon_animation`][icon_animation]** `ping`, `reveal`, `washing_machine` and
-  `battery_charging`, and **[`bar_effect`][bar_effect]** `wave` and `boil`, no
-  longer keep the browser busy while the card is idle. `ping` is now a disc
-  bursting out of the icon.
-
-Indicative figures: they depend on the device and browser. The card was never
-slow and the difference cannot be felt on a desktop; it helps on constrained
-devices such as wall tablets. Protocol and figures: [performance report].
+- **Alerts in rhythm**: several alerts on screen beat together, easier on the
+  eye. [`alert_when`][alert_when] blink and ping share one 1.5 s pace. The card
+  ping is a crisp ring; the label pill pulses out to 1.6× its size.
+- **Small status label**: fits small cards without hiding the name.
+  [`status_label`][status_label] `size: small`, the alert pill included. The
+  editor offers it next to Color source and in the alert panel.
+- **Wider compact cards**: three cards per row on a phone.
+  [`density: compact`][density] starts at 3 columns and can now grow to 4.  
+  ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
+- **See-through icon disc on a background bar**: the bar stays whole and the
+  icon readable. With [`bar_position: background`][bar_position], the bar shows
+  through the disc behind the icon (recent browsers).
+- **More entities for `attribute`**: show any attribute of your counters and
+  number helpers. [`attribute`][attribute] now works on `counter`, `number` and
+  `input_number`, on the entity's own range.
+- **Smarter diagnostics**: catch a typo or an outdated option before it bites.
+  [`EPB.doctor`][diagnostic] and the editor's issue report say when the config
+  needs migrating, and flag options, values or templates the card ignores.
 
 #### Translations
 
-- **Spanish**: the bar direction labels of the editor are translated.  
+- **Spanish**: the editor's bar direction labels.  
   ➡️ Complete Spanish translation #159 (@jokinzengotita)
-- **Editor hints** under the Jinja fields (what a template returns) are
-  translated in every language instead of shown in English.
-- **[`bar_orientation`][bar_orientation]** `clockwise` / `counterclockwise` are
-  translated in every language.
-- **Bengali, Croatian, Hindi, Latvian, Slovenian, Thai**: the editor labels
-  borrowed from Home Assistant that it leaves in English there are translated.
-- `Auto`, the `Background` highlight and `Entity not found` use Home Assistant's
-  own wording.
+- **Every language**: the hints under Jinja fields and
+  [`bar_orientation`][bar_orientation] `clockwise` / `counterclockwise`.
+- **Bengali, Croatian, Hindi, Latvian, Slovenian, Thai**: the editor labels Home
+  Assistant leaves in English.
+- `Auto`, `Background` and `Entity not found` use Home Assistant's own wording.
 - **Serbian**, Cyrillic and Latin: wording reviewed across the card and the
   editor.  
   ➡️ Update Serbian translations (Latin & Cyrillic) #162 (@cpmarexel2f)
@@ -153,6 +178,8 @@ devices such as wall tablets. Protocol and figures: [performance report].
   validation, CI, and the rules a contributor needs.
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
+- Theme: `--epb-alert-animation-speed` and which `ping` follows
+  `--epb-ping-spread`.
 
 ### 🧹 Under the hood
 
@@ -164,6 +191,38 @@ devices such as wall tablets. Protocol and figures: [performance report].
   borrowed from Home Assistant that it leaves in English.
 - Editor words identical in every language (Auto, Default, Size…) stored once
   and shared by fields and dropdowns (10 keys fewer per language).
+
+## 1.6.5-rc8
+
+### ✨ New
+
+- **`--epb-alert-animation-speed`** ([theme]): pace of every
+  [`alert_when`][alert_when] animation, blink and ping (`2` twice as fast).
+
+### 🔧 Improvements
+
+#### alert_when animations
+
+- **Blink** runs at the ping's pace: 1.5 s instead of 1.2 s.
+- **`ping` on the card** (`highlight: border`): a sharp ring gone by three
+  quarters of the cycle, like the pill's; 12 px reach, still set by
+  `--epb-ping-spread`, and about 13 % less CPU than 1.6.4.
+- **`ping` on the label pill** (`highlight: label`): a copy of the pill rings
+  out to 1.6× its size, drawn without repaint; its reach no longer follows
+  `--epb-ping-spread`.
+- **[`bar_position: background`][bar_position]**: the disc behind the icon lets
+  the bar show through (60 % card color) where `color-mix()` is supported,
+  instead of an opaque disc.
+
+### 📚 Documentation
+
+- Theme: `--epb-alert-animation-speed`, and a Ping reach table: which `ping`
+  follows `--epb-ping-spread`, with each default reach.
+
+### 🧹 Under the hood
+
+- `scripts/benchmark.js`: the `idle` group measures `alert_when` ping (card and
+  label) and blink.
 
 ## 1.6.5-rc7
 
@@ -8631,6 +8690,16 @@ experience:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#color
 [bar_color]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#bar_color
+[theme alert]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/theme.md#alert
+[theme icon]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/theme.md#icon
+[error handling]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/troubleshooting.md#error-handling
+[unavailable entity]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/troubleshooting.md#when-an-entity-or-a-jinja-field-is-unavailable-unknown-or-not-found
+[diagnostic]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/troubleshooting.md#run-the-built-in-diagnostic
 [theme]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#theme
 [badge_icon]:

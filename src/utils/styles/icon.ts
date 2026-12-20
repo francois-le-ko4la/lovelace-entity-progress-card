@@ -350,12 +350,15 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringF
   transform: rotate(calc((1 - var(--ring-flip, 1)) * var(--ring-axis, 0deg))) scaleX(var(--ring-flip, 1));
 }
 
-/* A tinted disc drawn at 20% over a bar that covers the whole card just shows
-   the fill through and vanishes into it. An opaque layer under the tint (the
-   glyph is a descendant, see structure.ts) composites to the same thing a
-   color-mix() would, and needs no @supports of its own (issue #128). */
+/* A 20% tint over a full-card bar vanishes into the fill: a card-colored layer
+   goes under it (the glyph is a descendant, see structure.ts). */
 ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.class} {
   background-color: var(--card-background-color);
+}
+@supports (background-color: color-mix(in srgb, red 50%, transparent)) {
+  ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.class} {
+    background-color: color-mix(in srgb, var(--card-background-color) 60%, transparent);
+  }
 }
 
 /* CSS-only click feedback (ha-tile-icon's technique) instead of a second

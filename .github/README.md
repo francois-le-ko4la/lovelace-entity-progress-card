@@ -432,6 +432,11 @@ Check out the [Contributing Guide] to get started.
   ➡️ override HA's default feature row sizing behavior, preventing card height
   increase when using overlay features.
 
+- **Inspired by [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)**
+  **(MIT License) —** **Copyright © Tailwind Labs, Inc.**  
+  ➡️ The `ping` animations take a similar approach to its `animate-ping`. No
+  code was copied.
+
 - **Special thanks to
   [@harmonie-durrant](https://github.com/harmonie-durrant)**  
   ➡️ PRs, HACS testing, debugging, `Light` theme and illustrations:

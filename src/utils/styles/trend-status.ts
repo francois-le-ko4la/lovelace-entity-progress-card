@@ -53,11 +53,6 @@ const TREND_STATUS_CSS = css`
     calc((var(${CARD.style.dynamic.label.l.var}, ${CARD.style.dynamic.label.l.default}) + var(--label-lighten-by)) * 1%);
   --lbl-rgb: var(${CARD.style.dynamic.label.r.var}, ${CARD.style.dynamic.label.r.default}), var(${CARD.style.dynamic.label.g.var}, ${CARD.style.dynamic.label.g.default}), var(${CARD.style.dynamic.label.b.var}, ${CARD.style.dynamic.label.b.default});
 
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  max-width: calc(100% - 8px);
-  z-index: 1;
   box-sizing: border-box;
   padding: 0 4px;
   border-radius: 999px;
@@ -90,10 +85,18 @@ const TREND_STATUS_CSS = css`
   display: none;
 }
 
-/* label_position: left - swaps which corner the pill sits in (see
-   HACore._addBaseClasses). right stays the plain default above, no class
-   needed for it. */
-ha-card.label-left .status-label {
+.status-label-container {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  max-width: calc(100% - 8px);
+  z-index: 1;
+  border-radius: 999px;
+}
+
+/* label_position: left swaps the corner (HACore._addBaseClasses); right is the
+   default above. */
+ha-card.label-left .status-label-container {
   right: auto;
   left: 4px;
 }
@@ -107,7 +110,7 @@ ha-card.label-small .status-label {
 
 /* bar_position: top (density: compact forces it) runs along the top edge:
    the pill and trend icon take the bottom corner instead (#161). */
-ha-card.top :is(.status-label, .trend-indicator) {
+ha-card.top :is(.status-label-container, .trend-indicator) {
   top: auto;
   bottom: 4px;
 }

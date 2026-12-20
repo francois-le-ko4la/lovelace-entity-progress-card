@@ -147,6 +147,9 @@ const htmlStructure = {
     // Not aria-hidden: unlike trendIndicator's bare arrow icon, this is real
     // status text (e.g. "hot") worth announcing.
     label: { element: 'div', class: 'status-label' },
+    // Places the pill and carries alert ping's ring: the pill clips itself for
+    // its ellipsis (ha-tile-container's .background split).
+    labelContainer: { element: 'div', class: 'status-label-container' },
     secondaryInfo: { element: 'div', class: 'secondary-info' },
     secondaryInfoWrapper: { element: 'div', class: 'secondary-info-wrapper' },
     // div, not span: a span here is forced `display: inline` by the

@@ -75,6 +75,24 @@ const IDLE = {
     { unit_of_measurement: '%' },
     { bar_effect: 'boil', bar_orientation: 'up', bar_position: 'background' },
   ],
+  'alert_when ping card': [
+    'sensor.alert_card',
+    '10',
+    { unit_of_measurement: '%' },
+    { alert_when: { below: 25, animation: 'ping' } },
+  ],
+  'alert_when ping label': [
+    'sensor.alert_label',
+    '10',
+    { unit_of_measurement: '%' },
+    { alert_when: { below: 25, animation: 'ping', highlight: 'label' } },
+  ],
+  'alert_when blink': [
+    'sensor.alert_blink',
+    '10',
+    { unit_of_measurement: '%' },
+    { alert_when: { below: 25, animation: 'blink' } },
+  ],
 };
 const IDLE_CARDS = 20;
 

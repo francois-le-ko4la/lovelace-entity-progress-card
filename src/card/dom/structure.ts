@@ -320,7 +320,10 @@ const StructureElements = {
         )
       : '',
 
-  label: (options: StructureOptions) => (options.hasLabel ? Element(CARD.htmlStructure.elements.label).html() : ''),
+  label: (options: StructureOptions) =>
+    options.hasLabel
+      ? Element(CARD.htmlStructure.elements.labelContainer).html(Element(CARD.htmlStructure.elements.label).html())
+      : '',
 
   wrapWithBarPosition: (content: string, options: StructureOptions) => {
     const { barPosition = '' } = options;
