@@ -74,9 +74,9 @@ to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
   [`icon_animation`][icon_animation] `ping`, `reveal`, `washing_machine`,
   `battery_charging` and [`bar_effect`][bar_effect] `wave` and `boil` no longer
   keep the browser busy. `ping` is now a disc bursting out of the icon.
-- **Lighter alert ping**: a dashboard full of alerts stays fluid. About 13 %
-  less CPU on the [`alert_when`][alert_when] card, nearly free on the label
-  pill.
+- **Lighter alerts**: a dashboard full of alerts stays fluid. The
+  [`alert_when`][alert_when] ping and the border blink now cost next to nothing
+  (-99 % CPU).
 - **Hidden cards wait**: views open faster. A card not shown yet (a view
   loading, a hidden conditional card) is drawn once, when it appears.
 - **Plain text stays plain**: less load on your Home Assistant server.
@@ -99,9 +99,14 @@ overall. Details: [performance report].
 
 #### And more
 
+- **Same alert tint everywhere**: [`alert_when`][alert_when]
+  `highlight: background` looks alike on every browser, and
+  [`--epb-alert-background-opacity`][theme alert] sets its strength on all of
+  them.
 - **Alerts in rhythm**: several alerts on screen beat together, easier on the
   eye. [`alert_when`][alert_when] blink and ping share one 1.5 s pace. The card
-  ping is a crisp ring; the label pill pulses out to 1.6× its size.
+  and pill pings grow evenly on every side; on a see-through card, each wave
+  lights it up from inside.
 - **Small status label**: fits small cards without hiding the name.
   [`status_label`][status_label] `size: small`, the alert pill included. The
   editor offers it next to Color source and in the alert panel.
@@ -133,6 +138,9 @@ overall. Details: [performance report].
 
 ### 🐛 Fixes
 
+- **`--epb-ping-color`** ([theme alert]) colors every `ping`:
+  [`icon_animation`][icon_animation] and [`alert_when`][alert_when], card and
+  label pill; it was ignored.
 - A card showing a message for a missing entity comes back by itself once the
   entity exists, instead of waiting for a config change.
 - Cards have rounded corners again on Home Assistant releases before 2025
@@ -178,8 +186,9 @@ overall. Details: [performance report].
   validation, CI, and the rules a contributor needs.
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
-- Theme: `--epb-alert-animation-speed` and which `ping` follows
-  `--epb-ping-spread`.
+- Theme: `--epb-alert-animation-speed`, and each `ping`'s default reach.
+- Graphic effects compatibility page matches today's animations, with the new
+  effects added.
 
 ### 🧹 Under the hood
 
@@ -204,25 +213,43 @@ overall. Details: [performance report].
 #### alert_when animations
 
 - **Blink** runs at the ping's pace: 1.5 s instead of 1.2 s.
-- **`ping` on the card** (`highlight: border`): a sharp ring gone by three
-  quarters of the cycle, like the pill's; 12 px reach, still set by
-  `--epb-ping-spread`, and about 13 % less CPU than 1.6.4.
-- **`ping` on the label pill** (`highlight: label`): a copy of the pill rings
-  out to 1.6× its size, drawn without repaint; its reach no longer follows
-  `--epb-ping-spread`.
+- **`ping` on the card** (`highlight: border`): a ring layer next to `ha-card`,
+  scaled per axis from the card's size (`ResizeObserver`, only while pinging)
+  for an even 12 px reach (`--epb-ping-spread`); `transform`/`opacity` only, 509
+  → 3.4 ms/s for 20 cards vs 1.6.4 (Pi).
+- **`ping` on the label pill** (`highlight: label`): same per-axis scale, an
+  even 8 px reach set by `--epb-ping-spread`; 542 → 4.1 ms/s for 20 pills vs
+  1.6.4 (Pi).
+- **`blink` on the card** (`highlight: border`): the alert border is drawn on
+  the same layer next to `ha-card` and fades on `opacity` alone, the card's own
+  border kept neutral; 458 → 4.1 ms/s for 20 cards vs 1.6.4 (Pi).
+- **`highlight: background`**: the tint is its own layer under the content, at
+  `--epb-alert-background-opacity` on every browser; `blink` fades it on
+  `opacity` alone, no `color-mix()` or `background-color` animation.
 - **[`bar_position: background`][bar_position]**: the disc behind the icon lets
   the bar show through (60 % card color) where `color-mix()` is supported,
   instead of an opaque disc.
 
+### 🐛 Fixes
+
+- **`--epb-ping-color`** colors every `ping`: icon, card and pill. The icon and
+  card rings fade from `opacity: 0.7` instead of a `color-mix()` alpha, alike on
+  Chrome 92.
+
 ### 📚 Documentation
 
-- Theme: `--epb-alert-animation-speed`, and a Ping reach table: which `ping`
-  follows `--epb-ping-spread`, with each default reach.
+- Theme: `--epb-alert-animation-speed`, and a Ping reach table with each
+  `ping`'s default reach.
+- Performance report: `ping` history of every 1.6 release, and PC Windows (GPU)
+  figures.
+- Graphic effects compatibility page: `ping` layers, 1.5 s blink, the
+  see-through icon disc, `text_effect: plate` and `bar_effect` `wave`/`boil`
+  rows.
 
 ### 🧹 Under the hood
 
 - `scripts/benchmark.js`: the `idle` group measures `alert_when` ping (card and
-  label) and blink.
+  label) and blink (border and background).
 
 ## 1.6.5-rc7
 

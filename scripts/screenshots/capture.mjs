@@ -182,18 +182,36 @@ const recordGif = async (card, haCard, file) => {
   const loopMs = Math.min(AUTO_LOOP_CAP_MS, periods.reduce((acc, p) => (acc * p) / gcd(acc, p), 1));
   const total = Math.round(((gifAuto ? loopMs : gifSeconds * 1000) / 1000) * gifFps);
   if (gifAuto) console.error(`loop ${loopMs} ms, ${total} frames`);
-  // A box-shadow (alert ping) reaches past the card: sample the animation, frame the widest extent.
-  const reach = await page.evaluate((loop) => {
+  // A box-shadow or a scaled ping layer reaches past the card: sample the animation, frame the widest extent.
+  // A group frames a box, not an element: measured against the card itself.
+  const reach = await (haCard.evaluate ? haCard : card).evaluate((host, loop) => {
     const px = (shadow) => shadow.replace(/rgba?\([^)]*\)/g, '').split(',').map((part) => {
       const [x = 0, y = 0, blur = 0, spread = 0] = (part.match(/-?[\d.]+px/g) ?? []).map(parseFloat);
       return Math.max(Math.abs(x), Math.abs(y)) + blur + Math.max(spread, 0);
     });
+    const bounds = host.getBoundingClientRect();
+    // How far a layer reaches past the card on its widest side, around its own centre.
+    const overflow = (target, pseudo) => {
+      const style = getComputedStyle(target, pseudo);
+      const rect = target.getBoundingClientRect();
+      const [scaleX = 1, , , scaleY = 1] = (style.transform.match(/matrix\(([^)]*)\)/)?.[1] ?? '').split(',').map(Number);
+      // An element's rect is already transformed; a pseudo-element has none.
+      const width = pseudo ? (parseFloat(style.width) || rect.width) * Math.abs(scaleX) : rect.width;
+      const height = pseudo ? (parseFloat(style.height) || rect.height) * Math.abs(scaleY) : rect.height;
+      const [cx, cy] = [rect.x + rect.width / 2, rect.y + rect.height / 2];
+      return Math.max(
+        bounds.x - (cx - width / 2), cx + width / 2 - bounds.right,
+        bounds.y - (cy - height / 2), cy + height / 2 - bounds.bottom, 0,
+      );
+    };
     let widest = 0;
     for (let step = 0; step < 24; step += 1) {
       window.__epbAnimations.forEach((a) => {
         a.currentTime = (step * loop) / 24;
         const target = a.effect?.target;
-        if (target) widest = Math.max(widest, ...px(getComputedStyle(target).boxShadow));
+        if (!target) return;
+        const pseudo = a.effect.pseudoElement ?? null;
+        widest = Math.max(widest, ...px(getComputedStyle(target, pseudo).boxShadow), overflow(target, pseudo));
       });
     }
     return widest;

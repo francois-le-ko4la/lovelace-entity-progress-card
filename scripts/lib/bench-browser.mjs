@@ -1,6 +1,6 @@
 // The Chromium run: bundled as a classic script and injected into a blank
 // page after the card bundle; benchmark.js calls window.epbBench().
-import { runScenarios } from './bench-scenarios.mjs';
+import { runScenarios, HARNESS_VERSION } from './bench-scenarios.mjs';
 import { makeHass } from '../../test/ha-stubs.js';
 
 // Two frames: the card's writes land in the first, layout and paint follow.
@@ -85,13 +85,19 @@ const IDLE = {
     'sensor.alert_label',
     '10',
     { unit_of_measurement: '%' },
-    { alert_when: { below: 25, animation: 'ping', highlight: 'label' } },
+    { alert_when: { below: 25, animation: 'ping', highlight: 'label', label: 'Low' } },
   ],
   'alert_when blink': [
     'sensor.alert_blink',
     '10',
     { unit_of_measurement: '%' },
     { alert_when: { below: 25, animation: 'blink' } },
+  ],
+  'alert_when blink background': [
+    'sensor.alert_blink_background',
+    '10',
+    { unit_of_measurement: '%' },
+    { alert_when: { below: 25, animation: 'blink', highlight: 'background' } },
   ],
 };
 const IDLE_CARDS = 20;
@@ -141,3 +147,6 @@ window.epbIdleAnimations = () =>
   [...document.body.children].reduce((count, card) => count + (card.shadowRoot?.getAnimations().length ?? 0), 0);
 
 window.epbIdleScenarios = () => Object.keys(IDLE);
+
+// An idle-only run records it too: the report drops a run without one.
+window.epbHarnessVersion = HARNESS_VERSION;

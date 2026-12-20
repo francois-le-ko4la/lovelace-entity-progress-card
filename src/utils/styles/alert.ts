@@ -4,23 +4,15 @@ import { CARD } from '../parameters.js';
 const ALERT_CSS = css`
 /* === ALERT (alert_when: {above/below, color, highlight, animation}) ===
    highlight: border colors the border, background tints the card instead.
-   ping is border-only (AlertView.animation falls back for background).
+   ping is border or label (AlertView.animation falls back for background).
    Under prefers-reduced-motion the base color stays, so the alert still reads. */
-@keyframes epb-alert-border {
-  0%, 100% { border-color: var(--alert-color-final); }
-  50% { border-color: var(--alert-neutral-border); }
-}
-
-/* Base tier: an opacity-animated ::before overlay (background-color is not
-   compositor-only), ha-card neutral meanwhile; the modern tier keeps color-mix(). */
-@keyframes epb-alert-background {
-  0%, 100% { opacity: 0.15; }
+@keyframes epb-alert-layer-blink {
   50% { opacity: 0; }
 }
 
-@keyframes epb-alert-background-modern {
-  0%, 100% { background-color: color-mix(in srgb, var(--alert-color-final) 15%, var(--alert-card-bg)); }
-  50% { background-color: var(--alert-card-bg); }
+@keyframes epb-alert-background {
+  0%, 100% { opacity: var(--epb-alert-background-opacity, 0.15); }
+  50% { opacity: 0; }
 }
 
 /* highlight: label's own pill-scoped variant - the card-border modes above
@@ -37,50 +29,73 @@ const ALERT_CSS = css`
   border-color: var(--alert-color-final);
 }
 
-/* :not(.alert-label): that mode neutralizes border-color itself (see
-   .alert-active.alert-label below) and animates .status-label instead -
-   without this exclusion, the border would still blink/ping underneath a
-   pill that's supposed to be carrying the alert on its own. */
-.alert-active.alert-anim-blink:not(.alert-label) {
-  animation: epb-alert-border calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
+/* Blink: the border stays neutral, the layer above draws it in the alert color
+   and fades on opacity alone. */
+.alert-active.alert-anim-blink {
+  border-color: var(--alert-neutral-border);
 }
 
-/* Color via a custom property: a color-mix() in a frame kills the animation on
-   Chrome 92 (#128). A composited ring layer was measured: it repainted anyway. */
-.alert-active.alert-anim-ping:not(.alert-label) {
-  --epb-ping-color: var(--alert-color-final);
-
-  animation: epb-ping-burst calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
+/* ha-card's sibling, so its overflow does not clip it: under the card, a copy
+   that grows by the reach on each side (ping); over it, its border (blink). */
+:host {
+  position: relative;
 }
 
-@keyframes epb-ping-burst {
-  0% { box-shadow: 0 0 0 0 var(--epb-ping-color); }
-  75%, 100% { box-shadow: 0 0 0 var(--epb-ping-spread, 12px) transparent; }
+.${CARD.htmlStructure.sections.alertLayer.class} {
+  display: none;
+}
+
+.${CARD.htmlStructure.sections.alertLayer.class}:is(.${CARD.style.dynamic.alertPingRun}, .${CARD.style.dynamic.alertBlinkRun}) {
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun} {
+  background: var(--epb-ping-color, var(--alert-color, var(--error-color, #db4437)));
+  opacity: 0.7;
+  animation: epb-ping-ring calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes epb-ping-ring {
+  75%, 100% { transform: scale(var(--ping-sx, 1), var(--ping-sy, 1)); opacity: 0; }
+}
+
+.${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertBlinkRun} {
+  z-index: 1;
+  border-style: solid;
+  border-color: var(--alert-color, var(--error-color, #db4437));
+  animation: epb-alert-layer-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
 .alert-active:is(.alert-background, .alert-label) {
   border-color: var(--alert-neutral-border);
 }
 
-/* Same overlay-vs-background-color reasoning as epb-alert-background's own
-   comment above - old engines get this fixed-opacity tint instead. */
-.alert-active.alert-background {
-  background-color: var(--alert-card-bg);
+/* The tint is its own layer, not a color-mix() background: its blink runs on
+   opacity alone, the same on every engine. isolation keeps it over the card's
+   background, under the content; not ::before, which glass themes decorate. */
+.${CARD.htmlStructure.sections.alertTint.class} {
+  display: none;
 }
 
-.alert-active.alert-background::before {
-  content: '';
+.alert-active.alert-background {
+  background-color: var(--alert-card-bg);
+  isolation: isolate;
+}
+
+.alert-active.alert-background .${CARD.htmlStructure.sections.alertTint.class} {
+  display: block;
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  z-index: -1;
   background-color: var(--alert-color-final);
   opacity: var(--epb-alert-background-opacity, 0.15);
   pointer-events: none;
 }
 
-/* Blink: the overlay above swaps its fixed opacity for the animated one
-   instead of getting a whole separate layer. */
-.alert-active.alert-background.alert-anim-blink::before {
+.alert-active.alert-background.alert-anim-blink .${CARD.htmlStructure.sections.alertTint.class} {
   animation: epb-alert-background calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
@@ -90,43 +105,19 @@ const ALERT_CSS = css`
   animation: epb-alert-label-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
-/* A scaled copy behind the pill rings outwards on transform and opacity alone,
-   like the icon's; on the container, since the pill clips for its ellipsis. */
-.alert-active.alert-label.alert-anim-ping .status-label-container::after {
+/* A copy behind the pill rings outwards like the card's (see Alert); on the
+   container, since the pill clips for its ellipsis. */
+.alert-active.alert-label.alert-anim-ping .status-label-container.${CARD.style.dynamic.alertPingRun}::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--alert-color-final);
+  background: var(--epb-ping-color, var(--alert-color-final));
   pointer-events: none;
-  --ping-scale-to: 1.6;
-  animation: epb-ping-layer calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: epb-ping-ring calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* Modern tier: background tint as color-mix() on ha-card itself (overlay off),
-   and every epb-ping ring at a 70% alpha (issue #128). */
-@supports (background: color-mix(in srgb, red, blue)) {
-  .alert-active.alert-background::before {
-    content: none;
-  }
-
-  .alert-active.alert-background {
-    background-color: color-mix(in srgb, var(--alert-color-final) 15%, var(--alert-card-bg));
-  }
-
-  .alert-active.alert-background.alert-anim-blink {
-    animation: epb-alert-background-modern calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
-  }
-
-  .icon-anim-ping .${CARD.htmlStructure.elements.shape.class} {
-    --epb-ping-color: color-mix(in srgb, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default})) 70%, transparent);
-  }
-
-  .alert-active.alert-anim-ping:not(.alert-label) {
-    --epb-ping-color: color-mix(in srgb, var(--alert-color-final) 70%, transparent);
-  }
-}
 `;
 
 export { ALERT_CSS };

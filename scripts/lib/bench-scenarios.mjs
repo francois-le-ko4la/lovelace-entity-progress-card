@@ -355,4 +355,4 @@ async function runScenarios(env) {
   };
 }
 
-export { runScenarios, GROUPS };
+export { runScenarios, GROUPS, HARNESS_VERSION };

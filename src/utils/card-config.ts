@@ -88,6 +88,10 @@ const htmlStructure = {
     // whenever hasClickableCard, precisely so the interactive target stays a
     // sibling of .container/.shape instead of an ancestor.
     rippleZone: { element: 'div', class: 'ripple-zone', extraAttr: ARIA_HIDDEN },
+    // highlight: background's tint, under the content; fades on opacity alone.
+    alertTint: { element: 'div', class: 'alert-tint', extraAttr: ARIA_HIDDEN },
+    // ha-card's sibling: the card's ping and blink, outside its clip.
+    alertLayer: { element: 'div', class: 'alert-layer', extraAttr: ARIA_HIDDEN },
     belowContainer: { element: 'div', class: 'below-container' },
     topContainer: { element: 'div', class: 'top-container' },
     bottomContainer: { element: 'div', class: 'bottom-container' },
@@ -446,6 +450,8 @@ const style = {
     alignTextFloor: { var: '--current-align-text-floor' },
     // A Multi's wrapper around each row: what tells a row it is one.
     multiItem: 'multi-item',
+    alertPingRun: 'alert-ping-run',
+    alertBlinkRun: 'alert-blink-run',
     frameless: 'frameless',
     marginless: 'marginless',
   },

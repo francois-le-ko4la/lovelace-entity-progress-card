@@ -3,104 +3,134 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Graphic effects browser compatibility — Entity Progress Card</title>
+<title>Graphic effects browser compatibility</title>
+<meta name="claude:search" content="Reference page comparing the Entity Progress Card's graphic effects in Chrome 92 and in a recent browser. Each row plays the real card CSS side by side: icon animations, alert ping and blink, progress bar effects and color-mix() swatches, with a remark per effect. Deep navy page with sky and pink accents; also known as a browser compatibility matrix or CSS fallback comparison." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #14100f;
-    --surface: #1e1918;
-    --surface-2: #241e1c;
-    --text: #ece7e5;
-    --muted: #9c8b87;
+    color-scheme: dark;
+    --bg: #0a2540;
+    --band: #0d2d4f;
+    --surface: #0f3057;
+    --surface-2: #163a66;
+    --line: #24507f;
+    --text: #f4f8fc;
+    --muted: #a3bbd2;
+    --sky: #8fd3ff;
+    --pink: #ff5c8a;
     --accent: #db4437;      /* real --error-color default used by alert_when */
-    --accent-dim: #4a231f;  /* darker red, for borders/dividers */
     --icon-demo: #6c93b3;   /* illustrative stand-in for --state-icon-color */
-    --ok: #6ba36c;
     --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
-    --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --sans: "Hanken Grotesk", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --gutter: max(5vw, 16px);
   }
 
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
 
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: var(--sans);
-    padding: 40px 24px 64px;
-    line-height: 1.5;
+    font: 16px/1.55 var(--sans);
+    overflow-x: clip;
   }
 
-  .wrap { max-width: 1080px; margin: 0 auto; }
+  .wrap { max-width: calc(1240px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 64px; }
 
-  a { color: var(--icon-demo); }
+  a { color: var(--sky); }
+
+  header {
+    background: var(--band);
+    border-bottom: 1px solid var(--line);
+    padding: clamp(32px, 5vw, 72px) var(--gutter);
+  }
+
+  .hero {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: clamp(24px, 4vw, 56px);
+    align-items: end;
+  }
 
   header h1 {
-    font-family: var(--sans);
-    font-weight: 800;
-    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-    letter-spacing: -0.01em;
-    margin: 0 0 10px;
+    font-weight: 300;
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    line-height: 1.05;
+    margin: 0 0 18px;
     text-wrap: balance;
   }
 
-  header p {
-    color: var(--muted);
-    max-width: 68ch;
-    margin: 0 0 24px;
-  }
+  header p { color: var(--muted); max-width: 62ch; margin: 0; }
 
-  header p code, td code {
+  code {
     font-family: var(--mono);
     font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+
+  header p code, td code, li code {
     background: var(--surface-2);
     padding: 0.1em 0.4em;
     border-radius: 4px;
     color: var(--text);
   }
 
+  .matrix-wrap { overflow-x: auto; }
+
   .matrix {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 1px;
-    background: var(--accent-dim);
-    border: 1px solid var(--accent-dim);
-    border-radius: 8px;
-    overflow: hidden;
-    margin-bottom: 40px;
-    font-family: var(--mono);
-    font-size: 0.8rem;
+    grid-template-columns: minmax(9em, 1.6fr) repeat(4, minmax(3.5em, 1fr));
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
   }
 
   .matrix > div {
-    background: var(--surface);
-    padding: 10px 12px;
-    text-align: center;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
     font-variant-numeric: tabular-nums;
   }
 
-  .matrix .hd {
-    background: var(--surface-2);
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 0.68rem;
+  .matrix .hd { color: var(--muted); font-size: 0.85rem; }
+
+  .matrix .req { color: var(--pink); font-weight: 700; font-size: 1.15rem; }
+
+  .protocol {
+    margin: clamp(28px, 4vw, 48px) 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 4px 32px;
   }
 
-  .matrix .req { color: var(--accent); font-weight: 600; }
+  .protocol h2 { margin: 0; font-size: 1.35rem; font-weight: 600; grid-column: 1 / -1; padding-bottom: 8px; }
+
+  .protocol ol {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-left: 1.3em;
+    color: var(--muted);
+    columns: 2 300px;
+    column-gap: 40px;
+  }
+
+  .protocol li { margin: 0 0 10px; break-inside: avoid; }
 
   h2.section {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-    margin: 40px 0 16px;
-    padding-top: 8px;
-    border-top: 1px solid var(--accent-dim);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    margin: clamp(36px, 5vw, 64px) 0 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
   }
 
-  h2.section:first-of-type { margin-top: 0; }
+  h2.section .status { color: var(--muted); font-weight: 400; font-size: 0.6em; }
 
-  h2.section .status { color: var(--muted); text-transform: none; letter-spacing: normal; font-size: 0.8rem; }
+  .iso { color: var(--sky); }
+  .fixed { color: var(--pink); }
 
   /* ---- comparison table (icon animations) ---- */
   .table-wrap { overflow-x: auto; }
@@ -109,34 +139,27 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 0.85rem;
+    font-size: 0.92rem;
   }
 
   table.compare th, table.compare td {
     padding: 12px 14px;
     text-align: left;
     vertical-align: middle;
-    border-bottom: 1px solid var(--accent-dim);
+    border-bottom: 1px solid var(--line);
   }
 
-  table.compare thead th {
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 0.68rem;
-    font-weight: 600;
-  }
+  table.compare thead th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 
   table.compare tbody tr:hover { background: var(--surface); }
 
   table.compare .effect-name { font-weight: 700; white-space: nowrap; }
-  table.compare .effect-loc { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  table.compare .effect-loc { display: block; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
 
   table.compare td.demo-cell { text-align: center; width: 110px; }
 
-  .remark { color: var(--muted); font-size: 0.8rem; max-width: 34ch; }
-  .remark .iso { color: var(--ok); font-weight: 600; }
-  .remark .fixed { color: var(--accent); font-weight: 600; }
+  .remark { color: var(--muted); font-size: 0.88rem; max-width: 38ch; }
+  .remark .iso, .remark .fixed { font-weight: 700; }
 
   .icon-stage {
     width: 48px;
@@ -183,10 +206,10 @@
   /* ---- 4. shake ---- */
   @keyframes demo-icon-shake {
     0%, 100% { transform: translate(0, 0) rotate(0); }
-    20% { transform: translate(0.6px, -0.6px) rotate(-6deg); }
-    40% { transform: translate(-0.6px, 0.6px) rotate(6deg); }
-    60% { transform: translate(0.6px, 0.6px) rotate(-6deg); }
-    80% { transform: translate(-0.6px, -0.6px) rotate(6deg); }
+    20% { transform: translate(0.4px, -0.4px) rotate(-4deg); }
+    40% { transform: translate(-0.4px, 0.4px) rotate(4deg); }
+    60% { transform: translate(0.4px, 0.4px) rotate(-4deg); }
+    80% { transform: translate(-0.4px, -0.4px) rotate(4deg); }
   }
   .anim-shake { animation: demo-icon-shake 800ms ease-in-out infinite; }
 
@@ -213,22 +236,42 @@
   }
   .anim-battery-charging { animation: demo-icon-charge 3s linear infinite; }
 
-  /* ---- 8. ping (real difference: solid ring vs translucent ring) ----
-     One shared keyframe reading --demo-ping-color, mirroring the shipped
-     epb-ping. Production picks the tier with @supports; this page needs both
-     at once, so each cell sets the property itself. ---- */
-  @keyframes demo-ping {
-    60% { box-shadow: 0 0 0 0 var(--demo-ping-color); }
-    100% { box-shadow: 0 0 8px var(--demo-ping-spread, 20px) transparent; }
+  /* ---- 8. ping: a layer grown on transform + opacity, never repainted ----
+     Same on both tiers: a solid color at opacity 0.7, no color-mix(). ---- */
+  @keyframes demo-ping-layer {
+    75%, 100% { transform: scale(var(--demo-sx, 1), var(--demo-sy, 1)); opacity: 0; }
   }
   .anim-ping-fallback,
-  .anim-ping-modern,
-  .anim-alert-ping-fallback,
-  .anim-alert-ping-modern { animation: demo-ping 2s ease-out infinite; }
-  .anim-alert-ping-fallback,
-  .anim-alert-ping-modern { animation-duration: 1.5s; }
-  .anim-ping-fallback { --demo-ping-color: var(--icon-demo); }
-  .anim-ping-modern { --demo-ping-color: color-mix(in srgb, var(--icon-demo) 70%, transparent); }
+  .anim-ping-modern { isolation: isolate; }
+  /* Drawn at its final reach (15px), started at the stage's size: 48 / 78. */
+  .anim-ping-fallback::after,
+  .anim-ping-modern::after {
+    content: '';
+    position: absolute;
+    inset: -15px;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--demo-ping-color);
+    opacity: 0.7;
+    transform: scale(0.615);
+    animation: demo-ping-layer 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .anim-ping-fallback,
+  .anim-ping-modern { --demo-ping-color: var(--icon-demo); }
+
+  /* Card and pill: a copy behind the element, scaled per axis for an even
+     reach. The card sets --demo-sx/--demo-sy from its measured size (JS). */
+  .ping-host {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+  }
+  .ping-ring {
+    position: absolute;
+    inset: 0;
+    background: var(--demo-ping-color);
+    animation: demo-ping-layer 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
 
   /* ---- 9. shape/icon background - now iso, plain opacity everywhere ---- */
   .shape-tint::before {
@@ -240,15 +283,23 @@
     opacity: 0.2;
   }
 
+  /* bar_position: background - the disc over the bar. */
+  .disc-backdrop {
+    display: inline-block;
+    padding: 6px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, var(--icon-demo) 60%, var(--surface-2) 60%);
+  }
+  .disc-fallback { background: var(--surface); }
+  .disc-modern { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+
   /* ---- table group divider row ---- */
   tr.group-row td {
-    background: var(--surface-2);
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 0.68rem;
+    background: var(--surface);
+    color: var(--sky);
+    font-size: 0.92rem;
     font-weight: 600;
-    border-bottom: 1px solid var(--accent-dim);
+    border-bottom: 1px solid var(--line);
   }
 
   /* ---- 10. alert border blink (border-color toggle, iso) ---- */
@@ -261,22 +312,40 @@
     margin: 0 auto;
     position: relative;
   }
-  @keyframes demo-alert-border-blink {
-    0%, 100% { border-color: var(--accent); }
-    50% { border-color: #4a4441; }
+  /* The card keeps a neutral border; the layer over it draws the alert one. */
+  .card-stage-neutral { border-color: #4a4441; }
+  @keyframes demo-alert-layer-blink {
+    50% { opacity: 0; }
   }
-  .anim-alert-border { animation: demo-alert-border-blink 1.2s ease-in-out infinite; }
+  .blink-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 3px solid var(--accent);
+    border-radius: 8px;
+    animation: demo-alert-layer-blink 1.5s ease-in-out infinite;
+  }
 
-  /* ---- 11. alert ping (border ring, same shared keyframe as icon ping) ---- */
-  .anim-alert-ping-fallback { --demo-ping-color: var(--accent); }
-  .anim-alert-ping-modern { --demo-ping-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+  /* ---- 11. alert ping on the card: 12px reach on a 70 x 50 card ---- */
+  .ring-card {
+    --demo-sx: 1.343;
+    --demo-sy: 1.48;
 
-  /* ---- 12. alert background blink (opacity overlay vs animated color-mix()) ---- */
+    border-radius: 8px;
+  }
+  .ring-card-fallback,
+  .ring-card-modern {
+    --demo-ping-color: var(--accent);
+
+    opacity: 0.7;
+  }
+
+  /* ---- 12. alert background blink: a tint layer fading on opacity alone ---- */
   .bg-stage {
     width: 64px;
     height: 44px;
     border-radius: 8px;
-    background: var(--surface-2);
+    background: #1c1c1c; /* Home Assistant dark card */
     position: relative;
     overflow: hidden;
     margin: 0 auto;
@@ -291,12 +360,8 @@
     0%, 100% { opacity: 0.15; }
     50% { opacity: 0; }
   }
-  @keyframes demo-alert-bg-blink-modern {
-    0%, 100% { background-color: color-mix(in srgb, var(--accent) 15%, var(--surface-2)); }
-    50% { background-color: var(--surface-2); }
-  }
-  .anim-alert-bg-fallback::before { animation: demo-alert-bg-blink-fallback 1.2s ease-in-out infinite; }
-  .anim-alert-bg-modern { animation: demo-alert-bg-blink-modern 1.2s ease-in-out infinite; }
+  .anim-alert-bg-fallback::before,
+  .anim-alert-bg-modern::before { animation: demo-alert-bg-blink-fallback 1.5s ease-in-out infinite; }
 
   /* ---- 13/14. alert label blink / ping (small pill) ---- */
   .pill-stage {
@@ -312,16 +377,16 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0.3; }
   }
-  .anim-label-blink { animation: demo-label-blink 1.2s ease-in-out infinite; }
+  .anim-label-blink { animation: demo-label-blink 1.5s ease-in-out infinite; }
 
-  .anim-label-ping-fallback,
-  .anim-label-ping-modern {
-    --demo-ping-spread: 10px;
+  /* 8px reach on an 80 x 26 pill, solid on both tiers. */
+  .ring-pill {
+    --demo-sx: 1.2;
+    --demo-sy: 1.615;
+    --demo-ping-color: var(--accent);
 
-    animation: demo-ping 1.5s ease-out infinite;
+    border-radius: 999px;
   }
-  .anim-label-ping-fallback { --demo-ping-color: var(--accent); }
-  .anim-label-ping-modern { --demo-ping-color: color-mix(in srgb, var(--accent) 70%, transparent); }
 
   /* ---- progress bar effects ---- */
   .bar-stage {
@@ -378,6 +443,43 @@
     background-size: 19px 100%;
   }
 
+  /* wave / boil (vertical bars) - a masked crest sliding sideways */
+  .bar-vstage {
+    width: 18px;
+    height: 56px;
+    border-radius: 7px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .bar-wave::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    right: 0;
+    bottom: 0;
+    left: -24px;
+    background: var(--icon-demo);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M0 7Q6 1 12 7T24 7V14H0Z'/%3E%3C/svg%3E") 0 0 / 24px 14px repeat-x, linear-gradient(#000 0 0) 0 13px / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M0 7Q6 1 12 7T24 7V14H0Z'/%3E%3C/svg%3E") 0 0 / 24px 14px repeat-x, linear-gradient(#000 0 0) 0 13px / 100% 100% no-repeat;
+    animation: demo-wave 1.5s linear infinite;
+  }
+  @keyframes demo-wave {
+    to { transform: translateX(24px); }
+  }
+
+  /* text_effect: plate */
+  .demo-plate {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.8rem;
+  }
+  .plate-fallback { background: var(--icon-demo); }
+  .plate-colormix { background: color-mix(in srgb, var(--icon-demo) 70%, transparent); }
+
   @media (prefers-reduced-motion: reduce) {
     [class^="anim-"], [class*=" anim-"] { animation: none !important; }
   }
@@ -391,7 +493,7 @@
 
   .card {
     background: var(--surface);
-    border: 1px solid var(--accent-dim);
+    border: 1px solid var(--line);
     border-radius: 10px;
     padding: 18px;
     display: flex;
@@ -401,13 +503,15 @@
 
   .card h3 {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     font-weight: 700;
   }
 
+  .card h3 span { font-weight: 400; font-size: 0.85rem; }
+
   .card .loc {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--muted);
     margin-top: -10px;
   }
@@ -428,12 +532,7 @@
     gap: 8px;
   }
 
-  .swatch .tag {
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
+  .swatch .tag { font-size: 0.82rem; color: var(--muted); }
 
   .stage {
     height: 84px;
@@ -446,17 +545,17 @@
   code.snippet {
     display: block;
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--muted);
-    background: var(--surface-2);
+    background: var(--bg);
     border-radius: 6px;
     padding: 10px 12px;
     white-space: pre-wrap;
     overflow-x: auto;
   }
 
-  code.snippet .prop { color: #e8b4ae; }
-  code.snippet .fn { color: var(--accent); }
+  code.snippet .prop { color: var(--sky); }
+  code.snippet .fn { color: var(--pink); }
 
   /* ---- chip hover ---- */
   .demo-chip {
@@ -490,7 +589,7 @@
     background: var(--accent);
     opacity: 0.15;
   }
-  .alert-colormix { background: color-mix(in srgb, var(--accent) 15%, var(--surface-2)); }
+
 
   /* ---- bar effect: gradient ---- */
   .demo-bar {
@@ -510,69 +609,51 @@
   }
 
   footer {
-    margin-top: 40px;
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.9rem;
   }
 
-  .protocol {
-    background: var(--surface);
-    border: 1px solid var(--accent-dim);
-    border-radius: 10px;
-    padding: 18px 22px;
-    margin-bottom: 40px;
-  }
-
-  .protocol h2 {
-    margin: 0 0 12px;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-  }
-
-  .protocol ol {
-    margin: 0;
-    padding-left: 1.2em;
-    color: var(--text);
-    font-size: 0.85rem;
-  }
-
-  .protocol li { margin: 0 0 8px; }
-  .protocol li:last-child { margin-bottom: 0; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Graphic effects browser compatibility</h1>
-    <p>
-      Reference for the <a href="../README.md#installation">browser support
-      matrix</a> "full visual effects" row. Every swatch below is real, live
-      CSS rendered by your own browser — not a mockup. The table forces both
-      tiers to render side by side (via explicit classes, not
-      <code>@supports</code>) so you can compare them without needing actual
-      old hardware.
-    </p>
-  </header>
-
-  <div class="matrix">
-    <div class="hd"></div>
-    <div class="hd">Chrome / Edge</div>
-    <div class="hd">Firefox</div>
-    <div class="hd">Safari</div>
-    <div class="hd">Opera</div>
-    <div>Card matrix (README)</div>
-    <div class="req">98+</div>
-    <div class="req">94+</div>
-    <div class="req">15.4+</div>
-    <div class="req">84+</div>
-    <div>Full visual effects</div>
-    <div class="req">111+</div>
-    <div class="req">113+</div>
-    <div class="req">16.2+</div>
-    <div class="req">97+</div>
+<header>
+  <div class="hero">
+    <div>
+      <h1>Graphic effects browser compatibility</h1>
+      <p>
+        Reference for the <a href="../README.md#installation">browser support
+        matrix</a> "full visual effects" row. Every swatch below is real, live
+        CSS rendered by your own browser — not a mockup. The table forces both
+        tiers to render side by side (via explicit classes, not
+        <code>@supports</code>) so you can compare them without needing actual
+        old hardware.
+      </p>
+    </div>
+    <div class="matrix-wrap">
+      <div class="matrix">
+        <div class="hd"></div>
+        <div class="hd">Chrome / Edge</div>
+        <div class="hd">Firefox</div>
+        <div class="hd">Safari</div>
+        <div class="hd">Opera</div>
+        <div>Card matrix (README)</div>
+        <div class="req">98+</div>
+        <div class="req">94+</div>
+        <div class="req">15.4+</div>
+        <div class="req">84+</div>
+        <div>Full visual effects</div>
+        <div class="req">111+</div>
+        <div class="req">113+</div>
+        <div class="req">16.2+</div>
+        <div class="req">97+</div>
+      </div>
+    </div>
   </div>
+</header>
+<div class="wrap">
 
   <div class="protocol">
     <h2>Test protocol</h2>
@@ -649,10 +730,10 @@
         </tr>
 
         <tr>
-          <td class="effect-name">ping<span class="effect-loc">epb-ping</span></td>
+          <td class="effect-name">ping<span class="effect-loc">epb-ping-layer</span></td>
           <td class="demo-cell"><div class="icon-stage anim-ping-fallback"><span class="icon-glyph">➤</span></div></td>
           <td class="demo-cell"><div class="icon-stage anim-ping-modern"><span class="icon-glyph">➤</span></div></td>
-          <td class="remark"><span class="fixed">Adapted.</span> A <code>color-mix()</code> inside the <code>60%</code> frame could drop the whole frame on Chrome 92, and with it the animation. The ring color goes through <code>--epb-ping-color</code> instead, so the frame stays valid everywhere and <code>@supports</code> only swaps that property - solid ring on the fallback tier, translucent on the modern one.</td>
+          <td class="remark"><span class="iso">Iso.</span> A disc behind the icon (<code>.shape::after</code>) grows and fades on <code>transform</code> + <code>opacity</code>, never repainted. Its color (<code>--epb-ping-color</code>, else the icon color) is drawn at <code>opacity: 0.7</code>, not through <code>color-mix()</code>: the same ring on every engine.</td>
         </tr>
 
         <tr>
@@ -662,27 +743,34 @@
           <td class="remark"><span class="iso">Iso.</span> The styles were adapted for older browsers to use plain <code>opacity</code> instead of <code>color-mix()</code> - no gap left, renders the same everywhere.</td>
         </tr>
 
+        <tr>
+          <td class="effect-name">icon disc · bar in background<span class="effect-loc">bar_position: background</span></td>
+          <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-fallback"><span class="icon-glyph">➤</span></div></div></td>
+          <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-modern"><span class="icon-glyph">➤</span></div></div></td>
+          <td class="remark"><span class="fixed">Adapted.</span> The disc lets the bar show through (60% card color) where <code>color-mix()</code> is supported; Chrome 92 keeps an opaque disc in the card color.</td>
+        </tr>
+
         <tr class="group-row"><td colspan="4">Alert effects (<code>alert_when</code>)</td></tr>
 
         <tr>
-          <td class="effect-name">blink · border<span class="effect-loc">epb-alert-border</span></td>
-          <td class="demo-cell"><div class="card-stage anim-alert-border"></div></td>
-          <td class="demo-cell"><div class="card-stage anim-alert-border"></div></td>
-          <td class="remark"><span class="iso">Iso.</span> Plain <code>border-color</code> toggle between two vars, no <code>color-mix()</code> involved.</td>
+          <td class="effect-name">blink · border<span class="effect-loc">epb-alert-layer-blink</span></td>
+          <td class="demo-cell"><div class="ping-host"><div class="card-stage card-stage-neutral"></div><div class="blink-layer"></div></div></td>
+          <td class="demo-cell"><div class="ping-host"><div class="card-stage card-stage-neutral"></div><div class="blink-layer"></div></div></td>
+          <td class="remark"><span class="iso">Iso.</span> The card keeps its neutral border; the layer next to <code>ha-card</code> (the ping's) sits over it, draws the border in the alert color and fades on <code>opacity</code> alone, never repainted.</td>
         </tr>
 
         <tr>
-          <td class="effect-name">ping · border<span class="effect-loc">epb-ping</span></td>
-          <td class="demo-cell"><div class="card-stage anim-alert-ping-fallback"></div></td>
-          <td class="demo-cell"><div class="card-stage anim-alert-ping-modern"></div></td>
-          <td class="remark"><span class="fixed">Adapted.</span> Same fix as icon <code>ping</code> above, and literally the same <code>epb-ping</code> keyframe - only <code>--epb-ping-color</code> differs.</td>
+          <td class="effect-name">ping · border<span class="effect-loc">epb-ping-ring</span></td>
+          <td class="demo-cell"><div class="ping-host"><div class="ping-ring ring-card ring-card-fallback"></div><div class="card-stage"></div></div></td>
+          <td class="demo-cell"><div class="ping-host"><div class="ping-ring ring-card ring-card-modern"></div><div class="card-stage"></div></div></td>
+          <td class="remark"><span class="iso">Iso.</span> A copy of the card next to <code>ha-card</code> (outside its <code>overflow: hidden</code>), scaled per axis for an even reach (<code>--epb-ping-spread</code>, 12px), on <code>transform</code> + <code>opacity</code>. The scale comes from the card's size, watched by a <code>ResizeObserver</code> while the ping runs. Chrome 92 keeps a keyframe's <code>var()</code> from the animation start, so the ping restarts when the size changes. Same <code>opacity: 0.7</code> as the icon <code>ping</code>.</td>
         </tr>
 
         <tr>
-          <td class="effect-name">blink · background<span class="effect-loc">epb-alert-background / -modern</span></td>
+          <td class="effect-name">blink · background<span class="effect-loc">epb-alert-background</span></td>
           <td class="demo-cell"><div class="bg-stage bg-stage-overlay anim-alert-bg-fallback"></div></td>
-          <td class="demo-cell"><div class="bg-stage anim-alert-bg-modern"></div></td>
-          <td class="remark"><span class="fixed">Adapted.</span> The styles were adapted for older browsers: an opacity-animated overlay (capped at <code>--epb-alert-background-opacity</code>, 0.15) instead of animating <code>background-color</code> directly - cheaper, and capped to match the modern tier's own 15% intensity instead of the old fully-solid look.</td>
+          <td class="demo-cell"><div class="bg-stage bg-stage-overlay anim-alert-bg-modern"></div></td>
+          <td class="remark"><span class="iso">Iso.</span> The tint is its own layer inside the card (<code>.alert-tint</code>, under the content), in the alert color at <code>--epb-alert-background-opacity</code> (0.15). The blink fades that layer on <code>opacity</code> alone, never repainted; no <code>background-color</code> or <code>color-mix()</code> animation on any engine.</td>
         </tr>
 
         <tr>
@@ -693,10 +781,10 @@
         </tr>
 
         <tr>
-          <td class="effect-name">ping · label<span class="effect-loc">epb-ping</span></td>
-          <td class="demo-cell"><div class="pill-stage anim-label-ping-fallback"></div></td>
-          <td class="demo-cell"><div class="pill-stage anim-label-ping-modern"></div></td>
-          <td class="remark"><span class="fixed">Adapted.</span> Same fix as the two <code>ping</code> rows above, sized down for the pill.</td>
+          <td class="effect-name">ping · label<span class="effect-loc">epb-ping-ring</span></td>
+          <td class="demo-cell"><div class="ping-host"><div class="ping-ring ring-pill"></div><div class="pill-stage"></div></div></td>
+          <td class="demo-cell"><div class="ping-host"><div class="ping-ring ring-pill"></div><div class="pill-stage"></div></div></td>
+          <td class="remark"><span class="iso">Iso.</span> Same per-axis ring as the card, behind the pill (8px reach), in the pill's own solid color on both tiers.</td>
         </tr>
 
       </tbody>
@@ -744,6 +832,13 @@
           <td class="remark"><span class="fixed">Adapted.</span> Unrelated to <code>color-mix()</code> - depends on <code>round()</code>/<code>mod()</code> instead, a notch above the rest of this page's threshold (Chrome/Edge 114+, Firefox 118+, Safari 16.4+). The styles were adapted for older browsers with a <code>clamp()</code>-based approximation instead of the exact pixel gap - the difference is subtle, illustrated here for clarity.</td>
         </tr>
 
+        <tr>
+          <td class="effect-name">wave / boil<span class="effect-loc">bar_effect: wave / boil</span></td>
+          <td class="demo-cell"><div class="bar-vstage bar-wave"></div></td>
+          <td class="demo-cell"><div class="bar-vstage bar-wave"></div></td>
+          <td class="remark"><span class="iso">Iso.</span> Vertical bars only. A crest mask sliding on <code>transform</code>, with <code>-webkit-mask-*</code> for Chrome below 120 and Safari. Simplified here: one crest, no bubbles or steam.</td>
+        </tr>
+
       </tbody>
     </table>
   </div>
@@ -752,7 +847,7 @@
   <div class="grid">
 
     <div class="card">
-      <h3>Chip hover (editor) <span class="iso" style="font-weight:400;font-size:0.7rem;">— iso, no longer uses color-mix()</span></h3>
+      <h3>Chip hover (editor) <span class="iso">— iso, no longer uses color-mix()</span></h3>
       <div class="loc">styles.ts · .chip::before</div>
       <div class="swatches">
         <div class="swatch">
@@ -770,25 +865,42 @@ opacity: 0; /* 0.08 on :hover */</code>
     </div>
 
     <div class="card">
-      <h3>Alert · background mode (static)</h3>
-      <div class="loc">styles.ts · .alert-active.alert-background</div>
+      <h3>Alert · background mode (static) <span class="iso">— iso, no longer uses color-mix()</span></h3>
+      <div class="loc">styles.ts · .alert-active.alert-background .alert-tint</div>
       <div class="swatches">
         <div class="swatch">
-          <span class="tag">Fallback</span>
+          <span class="tag">Every browser</span>
           <div class="stage"><div class="demo-alert alert-fallback"></div></div>
         </div>
         <div class="swatch">
-          <span class="tag">color-mix()</span>
-          <div class="stage"><div class="demo-alert alert-colormix"></div></div>
+          <span class="tag">Every browser</span>
+          <div class="stage"><div class="demo-alert alert-fallback"></div></div>
         </div>
       </div>
-      <code class="snippet"><span class="prop">/* fallback: a solid ::before overlay at a fixed */</span>
-<span class="prop">   opacity, --epb-alert-background-opacity (0.15) */</span>
-<span class="prop">background-color</span>: <span class="fn">color-mix</span>(in srgb, var(--alert-color-final) 15%, var(--ha-card-background));</code>
+      <code class="snippet"><span class="prop">/* own layer under the content, same as the blink */</span>
+<span class="prop">background-color</span>: var(--alert-color-final);
+<span class="prop">opacity</span>: var(--epb-alert-background-opacity, 0.15);</code>
     </div>
 
     <div class="card">
-      <h3>Bar effect: gradient <span class="fixed" style="font-weight:400;font-size:0.7rem;">— now has a fallback too</span></h3>
+      <h3>Text effect: plate</h3>
+      <div class="loc">styles.ts · .text-effect-plate</div>
+      <div class="swatches">
+        <div class="swatch">
+          <span class="tag">Fallback</span>
+          <div class="stage"><span class="demo-plate plate-fallback">21.5 °C</span></div>
+        </div>
+        <div class="swatch">
+          <span class="tag">color-mix()</span>
+          <div class="stage"><span class="demo-plate plate-colormix">21.5 °C</span></div>
+        </div>
+      </div>
+      <code class="snippet"><span class="prop">/* fallback: the solid text effect color */</span>
+<span class="prop">background</span>: <span class="fn">color-mix</span>(in srgb, var(--text-effect-color) 70%, transparent);</code>
+    </div>
+
+    <div class="card">
+      <h3>Bar effect: gradient <span class="fixed">— now has a fallback too</span></h3>
       <div class="loc">styles.ts · .effect.gradient / .gradientReverse</div>
       <div class="swatches">
         <div class="swatch">

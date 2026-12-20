@@ -85,6 +85,7 @@ class HABase extends HACore {
     dom: () => this._dom,
     toggleClasses: (style) => this._toggleClasses(style),
     statusLabel: this.#statusLabel,
+    resources: () => this._resourceManager,
   });
   #appliedIconAnimation: string | null = null;
 

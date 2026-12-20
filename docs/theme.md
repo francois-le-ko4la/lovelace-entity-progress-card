@@ -1222,20 +1222,20 @@ card_mod: # or: uix:
 
 #### Alert
 
-| Variable                         | Description                                                                                                                                           | Example   |
-| :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- | :-------- |
-| `--epb-alert-background-opacity` | `alert_when.highlight: background` tint opacity, browsers below the "Full visual effects" tier only (see [Prerequisites](../README.md#prerequisites)) | `0.3`     |
-| `--epb-alert-animation-speed`    | Pace of every `alert_when` animation, blink and ping (`2` twice as fast)                                                                              | `1`       |
-| `--epb-ping-color`               | `ping` ring burst color, shared by `alert_when` (border and label) and `icon_animation: ping`                                                         | `#ff6600` |
-| `--epb-ping-spread`              | `ping` ring burst reach at the end of the animation (see [Ping reach](#ping-reach))                                                                   | `20px`    |
+| Variable                         | Description                                                                                       | Example   |
+| :------------------------------- | :------------------------------------------------------------------------------------------------ | :-------- |
+| `--epb-alert-background-opacity` | `alert_when.highlight: background` tint opacity (`blink` fades it to 0)                           | `0.3`     |
+| `--epb-alert-animation-speed`    | Pace of every `alert_when` animation, blink and ping (`2` twice as fast)                          | `1`       |
+| `--epb-ping-color`               | `ping` ring burst color, shared by `alert_when` (border and label) and `icon_animation: ping`     | `#ff6600` |
+| `--epb-ping-spread`              | `ping` ring burst reach on every side at the end of the animation (see [Ping reach](#ping-reach)) | `20px`    |
 
 ##### Ping reach
 
-| `ping` on                              | Follows `--epb-ping-spread` | Default reach        |
-| :------------------------------------- | :-------------------------- | :------------------- |
-| `icon_animation: ping`                 | ✅                          | `15px`               |
-| `alert_when` (`highlight: border`)     | ✅                          | `12px`               |
-| `alert_when` (`highlight: label`) pill | ❌                          | 1.6× the pill's size |
+| `ping` on                              | Default reach |
+| :------------------------------------- | :------------ |
+| `icon_animation: ping`                 | `15px`        |
+| `alert_when` (`highlight: border`)     | `12px`        |
+| `alert_when` (`highlight: label`) pill | `8px`         |
 
 #### Status Label
 

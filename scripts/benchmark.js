@@ -29,7 +29,7 @@
 //                     Chromium only. Default: everything. A run
 //                     limited this way adds its scenarios to the history; the
 //                     report takes each scenario from its latest run.
-//   --reference V     the bundle every other is set against (default: first)
+//   --reference V     the bundle every other is set against (default: 1.6.4 when listed, else first)
 //   --note "text"     what the script cannot see (what else runs on the host)
 //   --platform name   the machine the run is recorded under (default: its
 //                     model, else its CPU); the report compares a version
@@ -299,7 +299,7 @@ async function measureBrowser(browser, harness, bundle, { iterations, groups, pr
     const pageGroups = groups.filter((group) => group !== IDLE_GROUP);
     const output = pageGroups.length
       ? await page.evaluate((options) => window.epbBench(options), { iterations, groups: pageGroups })
-      : { results: {}, unsupported: {} };
+      : { harness: await page.evaluate(() => window.epbHarnessVersion), results: {}, unsupported: {} };
     const idle = groups.includes(IDLE_GROUP) ? await measureIdle(page, scenario) : { results: {}, unsupported: {} };
     const withPrefix = (object) =>
       Object.fromEntries(Object.entries(object).map(([key, value]) => [`${prefix}${key}`, value]));
@@ -414,7 +414,9 @@ async function measureRounds(options, wanted, bundles, browser) {
 async function run(options, argv) {
   const wanted = selection(options.only);
   const bundles = options.bundles.map(describe);
-  const reference = options.reference ?? (options.update ? REFERENCE : bundles[0].label);
+  // The report keeps only runs on the newest run's reference: default to it.
+  const hasReference = bundles.some((bundle) => bundle.label === REFERENCE);
+  const reference = options.reference ?? (options.update || hasReference ? REFERENCE : bundles[0].label);
   if (!options.update && !bundles.some((bundle) => bundle.label === reference)) {
     throw new Error(`no bundle labelled ${reference}`);
   }

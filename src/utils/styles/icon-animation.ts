@@ -41,9 +41,9 @@ const ICON_ANIMATION_CSS = css`
   80% { transform: translate(-0.4px, -0.4px) rotate(4deg); }
 }
 
-/* Icon and alert pill: each layer starts at its own transform. */
+/* The disc starts at its own transform. */
 @keyframes epb-ping-layer {
-  75%, 100% { transform: scale(var(--ping-scale-to, 1)); opacity: 0; }
+  75%, 100% { transform: scale(1); opacity: 0; }
 }
 
 /* circle() in every frame, 100% included: a frame of another shape (or none)
@@ -99,8 +99,6 @@ const ICON_ANIMATION_CSS = css`
 }
 
 .icon-anim-ping .${CARD.htmlStructure.elements.shape.class} {
-  --epb-ping-color: var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default}));
-
   isolation: isolate;
 }
 
@@ -112,7 +110,9 @@ const ICON_ANIMATION_CSS = css`
   inset: calc(-1 * var(--epb-ping-spread, 15px));
   z-index: -1;
   border-radius: 50%;
-  background: var(--epb-ping-color);
+  background: var(--epb-ping-color, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default})));
+  /* A plain opacity, not a color-mix() alpha: the same ring on every engine. */
+  opacity: 0.7;
   /* Drawn at its final reach: Chrome 92 cannot divide lengths for the start
      scale, so 0.55 matches the 36px shape and 15px spread defaults. */
   transform: scale(0.55);

@@ -368,8 +368,14 @@ class HACore extends HTMLElement {
     if (this.#isRendered) return;
     this.#isRendered = true;
     const element = this._createCardElements();
-    // element.style is null when the shared constructed sheet is adopted
-    this._shadow.replaceChildren(...(element.style ? [element.style, element.card] : [element.card]));
+    const { alertLayer } = CARD.htmlStructure.sections;
+    const layer = document.createElement(alertLayer.element);
+    layer.className = alertLayer.class;
+    layer.setAttribute('aria-hidden', 'true');
+    this._dom.register(alertLayer.class, layer);
+    // Before ha-card: painted under it. element.style is null when the shared
+    // constructed sheet is adopted.
+    this._shadow.replaceChildren(...(element.style ? [element.style] : []), layer, element.card);
     this._storeDOM();
     // After _storeDOM(): Marks sets the shape class on the mark elements, which
     // must be registered by then.

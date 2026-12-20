@@ -1829,7 +1829,7 @@
     {
       "run": "2026-12-20T13:11:04.711Z",
       "order": 2,
-      "reference": "1.6.0",
+      "reference": "1.6.4",
       "command": "node scripts/benchmark.js --rounds 3 --only idle --scenario ping --metrics docs/metrics --report docs/performance.md 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6",
       "platform": "Raspberry Pi 4",
       "environment": {
@@ -1861,9 +1861,8 @@
       ],
       "load": null,
       "runtime": {
-        "unsupported": {
-          "chromium · idle · 20 × alert_when ping label, main thread": "no running animation in this release"
-        },
+        "harness": 1,
+        "unsupported": {},
         "rounds": [
           {
             "chromium · idle · 20 × icon_animation ping, main thread": {
@@ -1892,6 +1891,207 @@
             },
             "chromium · idle · 20 × alert_when ping card, main thread": {
               "value": 512.6704,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-20T14:33:57.069Z",
+      "order": 2,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --gpu --rounds 3 --only idle --scenario ping --metrics docs/metrics --report docs/performance.md 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6",
+      "platform": "PC Windows",
+      "environment": {
+        "device": null,
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450H × 12",
+        "memory": "15.7 GB",
+        "system": "Windows_NT · kernel 10.0.26300 · x64",
+        "container": false,
+        "loadAverage": [
+          0,
+          0,
+          0
+        ],
+        "node": "v26.15.1",
+        "happyDom": "20.14.0",
+        "chromium": "161.0.8219.4",
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "commit": "febfc78",
+        "localChanges": false,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.2",
+        "build": "prod",
+        "sha256": "189a9897e4a7"
+      },
+      "measured": [
+        "browser"
+      ],
+      "load": null,
+      "runtime": {
+        "harness": 1,
+        "unsupported": {},
+        "rounds": [
+          {
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 52.9376,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 78.1298,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 60.7406,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 86.75880000000002,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 57.6376,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 74.1634,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-20T19:51:25.013Z",
+      "order": 2,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --rounds 3 --only idle --scenario blink --metrics docs/metrics --report docs/performance.md 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          2.9,
+          1.96,
+          1.27
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": "160.0.8195.19",
+        "gpu": null,
+        "commit": "febfc78",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.2",
+        "build": "prod",
+        "sha256": "189a9897e4a7"
+      },
+      "measured": [
+        "browser"
+      ],
+      "load": null,
+      "runtime": {
+        "harness": 1,
+        "unsupported": {},
+        "rounds": [
+          {
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 460.48999999999995,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 2.918599999999927,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 420.53220000000005,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 3.1048000000000187,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 442.50679999999994,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 2.939800000000048,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-20T21:09:40.604Z",
+      "order": 2,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --rounds 3 --only idle --scenario \"ping label\" --metrics docs/metrics --report docs/performance.md 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          3.49,
+          2.73,
+          2.49
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": "160.0.8195.19",
+        "gpu": null,
+        "commit": "febfc78",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.2",
+        "build": "prod",
+        "sha256": "189a9897e4a7"
+      },
+      "measured": [
+        "browser"
+      ],
+      "load": null,
+      "runtime": {
+        "harness": 1,
+        "unsupported": {},
+        "rounds": [
+          {
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 519.255,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 521.9276000000001,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 520.5536000000001,
               "unit": "ms/s"
             }
           }

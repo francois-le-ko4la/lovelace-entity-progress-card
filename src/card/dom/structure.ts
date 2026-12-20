@@ -82,6 +82,7 @@ const StructureElements = {
   // CARD.htmlStructure.sections.rippleZone) rather than as a bare direct
   // child of .container - see that token's own comment for why.
   container: (options: StructureOptions) =>
+    Element(CARD.htmlStructure.sections.alertTint).html() +
     Element(CARD.htmlStructure.sections.rippleZone).html(StructureElements.ripple()) +
     Element(CARD.htmlStructure.sections.container, options.layout).html(CONTENT_SLOT),
   belowContainer: () => Element(CARD.htmlStructure.sections.belowContainer).html(CONTENT_SLOT),
