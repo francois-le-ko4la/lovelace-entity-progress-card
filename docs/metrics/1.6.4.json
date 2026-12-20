@@ -1872,6 +1872,78 @@
           }
         ]
       }
+    },
+    {
+      "run": "2026-12-20T13:11:04.711Z",
+      "order": 4,
+      "reference": "1.6.0",
+      "command": "node scripts/benchmark.js --rounds 3 --only idle --scenario ping --metrics docs/metrics --report docs/performance.md 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          2.03,
+          1.69,
+          1.33
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": "160.0.8195.19",
+        "gpu": null,
+        "commit": "df264f5",
+        "localChanges": false,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.4",
+        "build": "prod",
+        "sha256": "1bb423ecf3b3"
+      },
+      "measured": [
+        "browser"
+      ],
+      "load": null,
+      "runtime": {
+        "unsupported": {
+          "chromium · idle · 20 × alert_when ping label, main thread": "no running animation in this release"
+        },
+        "rounds": [
+          {
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 404.2356,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 509.31720000000007,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 395.5326,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 508.19019999999995,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 409.8942,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 517.0898,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
     }
   ]
 }
