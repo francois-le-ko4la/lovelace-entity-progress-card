@@ -35,6 +35,8 @@
 //                     model, else its CPU); the report compares a version
 //                     only with the reference measured on the same one
 //   --metrics dir     appends the run to dir/<version>.json, one per version
+//   --scenario text   idle only: the scenarios whose name holds text
+//                     (alert_when), to measure one effect across versions
 //   --gpu             Chromium headed, on the hardware GPU: its scenarios are
 //                     recorded apart (chromium-gpu ·); fails on a software one
 //   --report file.md  writes the report from every run in --metrics
@@ -98,6 +100,7 @@ function parseArgs(argv) {
     rounds: 1,
     iterations: 200,
     only: null,
+    scenario: null,
     reference: null,
     note: null,
     platform: null,
@@ -113,6 +116,7 @@ function parseArgs(argv) {
     else if (arg === '--iterations') options.iterations = Math.max(10, Number(argv[++i]));
     else if (arg === '--only') options.only = argv[++i];
     else if (arg === '--gpu') options.gpu = true;
+    else if (arg === '--scenario') options.scenario = argv[++i];
     else if (arg === '--reference') options.reference = argv[++i];
     else if (arg === '--note') options.note = argv[++i];
     else if (arg === '--platform') options.platform = argv[++i];
@@ -241,14 +245,15 @@ function loadPlaywright() {
 
 // Main-thread time while the page is left alone: what an animation costs at
 // rest, style recalculation and paint included.
-async function measureIdle(page) {
+async function measureIdle(page, scenarioFilter) {
   const results = {};
   const unsupported = {};
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
   const busy = async () =>
     (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value;
-  for (const name of await page.evaluate(() => window.epbIdleScenarios())) {
+  const names = await page.evaluate(() => window.epbIdleScenarios());
+  for (const name of names.filter((n) => n.includes(scenarioFilter ?? ''))) {
     const scenario = `idle · ${IDLE_CARDS} × ${name}, main thread`;
     const error = await page.evaluate((n) => window.epbIdleMount(n), name);
     await page.waitForTimeout(IDLE_SETTLE_MS);
@@ -285,7 +290,7 @@ async function gpuRenderer(browser) {
 }
 
 // A blank page per bundle: its own custom element registry.
-async function measureBrowser(browser, harness, bundle, { iterations, groups, prefix }) {
+async function measureBrowser(browser, harness, bundle, { iterations, groups, prefix, scenario }) {
   const page = await browser.newPage();
   try {
     await page.setContent('<!doctype html><html><body></body></html>');
@@ -295,7 +300,7 @@ async function measureBrowser(browser, harness, bundle, { iterations, groups, pr
     const output = pageGroups.length
       ? await page.evaluate((options) => window.epbBench(options), { iterations, groups: pageGroups })
       : { results: {}, unsupported: {} };
-    const idle = groups.includes(IDLE_GROUP) ? await measureIdle(page) : { results: {}, unsupported: {} };
+    const idle = groups.includes(IDLE_GROUP) ? await measureIdle(page, scenario) : { results: {}, unsupported: {} };
     const withPrefix = (object) =>
       Object.fromEntries(Object.entries(object).map(([key, value]) => [`${prefix}${key}`, value]));
     return {
@@ -387,9 +392,14 @@ async function measureRounds(options, wanted, bundles, browser) {
       if (wanted.groups.length) parts.push(measureRuntime(harness, bundle, options.iterations, wanted.groups));
       if (browser) {
         const prefix = options.gpu ? GPU_PREFIX : BROWSER_PREFIX;
-        const { iterations } = options;
+        const { iterations, scenario } = options;
         parts.push(
-          await measureBrowser(browser, harness, bundle, { iterations, groups: wanted.browserGroups, prefix }),
+          await measureBrowser(browser, harness, bundle, {
+            iterations,
+            groups: wanted.browserGroups,
+            prefix,
+            scenario,
+          }),
         );
       }
       bundle.rounds.push({
