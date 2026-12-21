@@ -6,12 +6,8 @@ const ALERT_CSS = css`
    highlight: border colors the border, background tints the card instead.
    ping is border or label (AlertView.animation falls back for background).
    Under prefers-reduced-motion the base color stays, so the alert still reads. */
-@keyframes epb-alert-layer-blink {
-  50% { opacity: 0; }
-}
-
-@keyframes epb-alert-background {
-  0%, 100% { opacity: var(--epb-alert-background-opacity, 0.15); }
+/* 0% and 100% left out: the element's own opacity (1, or the tint's). */
+@keyframes epb-alert-blink {
   50% { opacity: 0; }
 }
 
@@ -55,9 +51,14 @@ const ALERT_CSS = css`
 .${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun} {
   background: var(--epb-ping-color, var(--alert-color, var(--error-color, #db4437)));
   opacity: 0.7;
+}
+
+.${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun},
+.alert-active.alert-label.alert-anim-ping .status-label-container.${CARD.style.dynamic.alertPingRun}::after {
   animation: epb-ping-ring calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* Also the icon ping's (icon-animation.ts), at scale 1. */
 @keyframes epb-ping-ring {
   75%, 100% { transform: scale(var(--ping-sx, 1), var(--ping-sy, 1)); opacity: 0; }
 }
@@ -66,7 +67,7 @@ const ALERT_CSS = css`
   z-index: 1;
   border-style: solid;
   border-color: var(--alert-color, var(--error-color, #db4437));
-  animation: epb-alert-layer-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
+  animation: epb-alert-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
 .alert-active:is(.alert-background, .alert-label) {
@@ -89,6 +90,11 @@ const ALERT_CSS = css`
   display: block;
   position: absolute;
   inset: 0;
+  /* ha-card's inner curve; inherit would follow the slot (flat tree): 0. */
+  border-radius: calc(
+    var(--epb-card-border-radius, var(--current-card-border-radius)) -
+      var(--epb-card-border-width, var(--ha-card-border-width, 1px))
+  );
   z-index: -1;
   background-color: var(--alert-color-final);
   opacity: var(--epb-alert-background-opacity, 0.15);
@@ -96,7 +102,7 @@ const ALERT_CSS = css`
 }
 
 .alert-active.alert-background.alert-anim-blink .${CARD.htmlStructure.sections.alertTint.class} {
-  animation: epb-alert-background calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
+  animation: epb-alert-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
 /* highlight: label - the status pill carries the alert (border kept neutral
@@ -115,7 +121,6 @@ const ALERT_CSS = css`
   border-radius: inherit;
   background: var(--epb-ping-color, var(--alert-color-final));
   pointer-events: none;
-  animation: epb-ping-ring calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 `;

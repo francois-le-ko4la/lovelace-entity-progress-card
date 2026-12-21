@@ -115,7 +115,7 @@ overall. Details: [performance report].
   ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
 - **See-through icon disc on a background bar**: the bar stays whole and the
   icon readable. With [`bar_position: background`][bar_position], the bar shows
-  through the disc behind the icon (recent browsers).
+  through the disc behind the icon.
 - **More entities for `attribute`**: show any attribute of your counters and
   number helpers. [`attribute`][attribute] now works on `counter`, `number` and
   `input_number`, on the entity's own range.
@@ -138,6 +138,8 @@ overall. Details: [performance report].
 
 ### 🐛 Fixes
 
+- **[`bar_position: background`][bar_position]** with an icon action: the icon
+  gets its hover and its own tap again, over the card's click area.
 - **`--epb-ping-color`** ([theme alert]) colors every `ping`:
   [`icon_animation`][icon_animation] and [`alert_when`][alert_when], card and
   label pill; it was ignored.
@@ -227,14 +229,26 @@ overall. Details: [performance report].
   `--epb-alert-background-opacity` on every browser; `blink` fades it on
   `opacity` alone, no `color-mix()` or `background-color` animation.
 - **[`bar_position: background`][bar_position]**: the disc behind the icon lets
-  the bar show through (60 % card color) where `color-mix()` is supported,
-  instead of an opaque disc.
+  the bar show through (60 % card color) on every browser, instead of an opaque
+  disc; with an icon action, where `color-mix()` is supported.
+
+#### bar_effect wave and boil
+
+- **[`bar_effect`][bar_effect] `boil`**: steam drawn with soft gradient stops
+  instead of `filter: blur()`; -56 to -65 % main thread at rest for 20 bars
+  (Pi).
+- **`wave` / `boil` bubbles**: white at 55 %, fully visible for most of their
+  rise, as bright as 1.6.4's.
 
 ### 🐛 Fixes
 
 - **`--epb-ping-color`** colors every `ping`: icon, card and pill. The icon and
   card rings fade from `opacity: 0.7` instead of a `color-mix()` alpha, alike on
   Chrome 92.
+- **[`bar_position: background`][bar_position]** with an icon action: the icon
+  gets its hover and its own tap again, over the card's click area.
+- **`wave` / `boil`** on a tall bar: bubbles rise from the bar's visible bottom
+  instead of below it; `boil` steam keeps round puffs on a narrow bar.
 
 ### 📚 Documentation
 

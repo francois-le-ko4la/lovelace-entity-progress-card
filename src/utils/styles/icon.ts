@@ -351,12 +351,13 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringF
 }
 
 /* A 20% tint over a full-card bar vanishes into the fill: a card-colored layer
-   goes under it (the glyph is a descendant, see structure.ts). */
-ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.class} {
+   goes under it (the glyph is a descendant, see structure.ts). Not on
+   background-shape, whose disc is its own 60% layer below. */
+ha-card.background:not(.type-entities):not(.${CARD.style.dynamic.backgroundShape}) .${CARD.htmlStructure.elements.shape.class} {
   background-color: var(--card-background-color);
 }
 @supports (background-color: color-mix(in srgb, red 50%, transparent)) {
-  ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.class} {
+  ha-card.background:not(.type-entities):not(.${CARD.style.dynamic.backgroundShape}) .${CARD.htmlStructure.elements.shape.class} {
     background-color: color-mix(in srgb, var(--card-background-color) 60%, transparent);
   }
 }
@@ -385,11 +386,11 @@ ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.clas
   --shape-background-color: transparent;
 }
 
-/* The fill covers the whole card here and the icon carries its very color. The
-   disc takes the card back, opaque, so the icon reads against it as usual. */
+/* The fill covers the whole card here and the icon carries its very color: the
+   disc takes the card back at 60%, so the icon reads and the bar shows through. */
 ha-card.${CARD.style.dynamic.backgroundShape} .${CARD.htmlStructure.elements.shape.class} {
   --shape-fallback-color: var(--ha-card-background, var(--card-background-color));
-  --shape-opacity: 100%;
+  --shape-opacity: 60%;
 }
 
 .${CARD.htmlStructure.elements.icon.class},

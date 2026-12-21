@@ -292,6 +292,9 @@
   }
   .disc-fallback { background: var(--surface); }
   .disc-modern { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+  .disc-iso { background: transparent; }
+  .disc-iso::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--surface); opacity: 0.6; }
+  .disc-iso .icon-glyph { position: relative; }
 
   /* ---- table group divider row ---- */
   tr.group-row td {
@@ -745,9 +748,16 @@
 
         <tr>
           <td class="effect-name">icon disc · bar in background<span class="effect-loc">bar_position: background</span></td>
+          <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-iso"><span class="icon-glyph">➤</span></div></div></td>
+          <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-iso"><span class="icon-glyph">➤</span></div></div></td>
+          <td class="remark"><span class="iso">Iso.</span> The disc is its own layer at 60% of the card color, a plain <code>opacity</code>: the bar shows through on every engine.</td>
+        </tr>
+
+        <tr>
+          <td class="effect-name">icon disc · bar in background<span class="effect-loc">bar_position: background + icon action</span></td>
           <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-fallback"><span class="icon-glyph">➤</span></div></div></td>
           <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-modern"><span class="icon-glyph">➤</span></div></div></td>
-          <td class="remark"><span class="fixed">Adapted.</span> The disc lets the bar show through (60% card color) where <code>color-mix()</code> is supported; Chrome 92 keeps an opaque disc in the card color.</td>
+          <td class="remark"><span class="fixed">Adapted.</span> With an icon action, the disc under the icon tint lets the bar show through (60% card color) where <code>color-mix()</code> is supported; Chrome 92 keeps an opaque disc in the card color.</td>
         </tr>
 
         <tr class="group-row"><td colspan="4">Alert effects (<code>alert_when</code>)</td></tr>

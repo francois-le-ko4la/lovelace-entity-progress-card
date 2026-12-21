@@ -53,8 +53,16 @@ const bubbleRules = (scope: string, bubbles: number[][]) =>
     .join('\n');
 // Same fill height as .inner.positive's --inner-size, read from .bar.
 const FILL_TOP = `calc(var(${CARD.style.dynamic.progressBar.stackSizePos.var}, max(var(${CARD.style.dynamic.progressBar.value.var}, 0), 0)) * 100%)`;
+// Soft stops, not filter: blur(): the blur cost the most main thread at rest.
 const STEAM_PUFF = (alpha: number) =>
-  `radial-gradient(closest-side, rgba(var(--steam-rgb), ${alpha}), transparent) no-repeat`;
+  `radial-gradient(closest-side, ${[
+    [1, 0],
+    [0.8, 35],
+    [0.45, 60],
+    [0.15, 82],
+  ]
+    .map(([k, at]) => `rgba(var(--steam-rgb), ${+(alpha * k).toFixed(3)}) ${at}%`)
+    .join(', ')}, transparent) no-repeat`;
 
 const BAR_VARIANTS_CSS = css`
 /* === RADIUS EFFECT === */
@@ -302,11 +310,12 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
     animation: wave-front 3s linear infinite;
   }
 
-  /* Starts below the front crest's troughs: bubbles burst under the surface. */
+  /* Starts below the front crest's troughs: bubbles burst under the surface.
+     Ends at the bar's visible bottom: .inner is the bar's height, shifted down. */
   ${WAVE_INNER} .wave-bubbles {
     display: block;
     position: absolute;
-    inset: 16px 0 0;
+    inset: 16px 0 calc(100% - ${FILL_TOP});
     z-index: 1;
     overflow: hidden;
     pointer-events: none;
@@ -316,7 +325,7 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
     position: absolute;
     bottom: -8px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.55);
     animation: wave-bubble var(--bubble-duration) ease-in var(--bubble-delay) infinite;
   }
 
@@ -334,7 +343,7 @@ ${bubbleRules('', WAVE_BUBBLES)}
 
 @keyframes wave-bubble {
   0% { transform: translateY(0) scale(0.8); opacity: 0; }
-  20% { opacity: 0.7; }
+  12%, 75% { opacity: 1; }
   100% { transform: translateY(-110px) scale(1.1); opacity: 0; }
 }
 
@@ -357,9 +366,8 @@ ${bubbleRules(`.${BOIL.class} `, BOIL_BUBBLES)}
     bottom: calc(${FILL_TOP} - 11px);
     height: 40px;
     background: ${STEAM_PUFF(0.7)}, ${STEAM_PUFF(0.55)}, ${STEAM_PUFF(0.65)};
-    background-size: 30% 55%, 36% 70%, 26% 50%;
+    background-size: max(30%, 22px) 55%, max(36%, 28px) 70%, max(26%, 20px) 50%;
     background-position: 12% 100%, 50% 100%, 88% 100%;
-    filter: blur(4px);
     opacity: 0;
     pointer-events: none;
     animation: boil-steam 3.2s ease-out infinite;

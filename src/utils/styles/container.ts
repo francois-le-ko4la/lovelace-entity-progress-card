@@ -169,6 +169,11 @@ ha-card.background {
   z-index: 2;
 }
 
+/* An icon with its own action must sit over the card's click target. */
+.background.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.sections.container.class} {
+  z-index: 3;
+}
+
 :is(.background-container)
   :is(.${CARD.htmlStructure.elements.progressBar.bar.class},
     .${CARD.htmlStructure.elements.progressBar.inner.class}) {

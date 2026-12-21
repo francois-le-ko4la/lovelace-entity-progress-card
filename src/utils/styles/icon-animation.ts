@@ -41,11 +41,6 @@ const ICON_ANIMATION_CSS = css`
   80% { transform: translate(-0.4px, -0.4px) rotate(4deg); }
 }
 
-/* The disc starts at its own transform. */
-@keyframes epb-ping-layer {
-  75%, 100% { transform: scale(1); opacity: 0; }
-}
-
 /* circle() in every frame, 100% included: a frame of another shape (or none)
    keeps a clip-path animation off the compositor - same for drum and charge. */
 @keyframes epb-icon-reveal {
@@ -116,8 +111,11 @@ const ICON_ANIMATION_CSS = css`
   /* Drawn at its final reach: Chrome 92 cannot divide lengths for the start
      scale, so 0.55 matches the 36px shape and 15px spread defaults. */
   transform: scale(0.55);
+  --ping-sx: 1;
+  --ping-sy: 1;
   pointer-events: none;
-  animation: epb-ping-layer calc(2s / var(--epb-icon-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
+  /* alert.ts' ring, from its own transform to scale 1. */
+  animation: epb-ping-ring calc(2s / var(--epb-icon-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} {
