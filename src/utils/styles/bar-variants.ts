@@ -61,7 +61,7 @@ const STEAM_PUFF = (alpha: number) =>
     [0.45, 60],
     [0.15, 82],
   ]
-    .map(([k, at]) => `rgba(var(--steam-rgb), ${+(alpha * k).toFixed(3)}) ${at}%`)
+    .map(([k, at]) => `rgba(var(--steam-rgb), ${Number((alpha * k).toFixed(3))}) ${at}%`)
     .join(', ')}, transparent) no-repeat`;
 
 const BAR_VARIANTS_CSS = css`
