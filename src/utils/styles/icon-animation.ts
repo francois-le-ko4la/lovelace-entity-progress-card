@@ -118,11 +118,15 @@ const ICON_ANIMATION_CSS = css`
   animation: epb-ping-ring calc(2s / var(--epb-icon-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* One animation per element: shake and drum on one box tripled the cost of an
+   own-entity update in Chromium (Pi). */
 .icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} {
-  animation:
-    epb-icon-shake calc(400ms / var(--epb-icon-animation-speed, 1)) ease-in-out infinite,
-    epb-icon-drum calc(2s / var(--epb-icon-animation-speed, 1)) ease infinite;
+  animation: epb-icon-shake calc(400ms / var(--epb-icon-animation-speed, 1)) ease-in-out infinite;
   transform-origin: 50% 110%;
+}
+
+.icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} > ha-state-icon {
+  animation: epb-icon-drum calc(2s / var(--epb-icon-animation-speed, 1)) ease infinite;
 }
 
 .icon-anim-reveal .${CARD.htmlStructure.elements.icon.class} {

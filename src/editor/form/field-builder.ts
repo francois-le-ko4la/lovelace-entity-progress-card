@@ -14,7 +14,7 @@ import {
 import { is } from '../../utils/common-checks.js';
 import { HassProviderSingleton, buildTranslationTree, type HomeAssistant } from '../../utils/hass-provider.js';
 import { BaseConfigHelper } from '../../card/config/config-helpers.js';
-import { EditorDOMHelper, type HaExpansionPanel } from './dom-helper.js';
+import { EditorDOMHelper, setFieldShown, type HaExpansionPanel } from './dom-helper.js';
 import { type LovelaceConfig, type FieldDef } from '../../utils/types.js';
 import { EntityProgressEffectChips, EntityProgressHideChips, EntityProgressModeChips } from '../elements/chips.js';
 import { EntityProgressBarStackEditor } from '../elements/list-editors/bar-stack.js';
@@ -292,14 +292,10 @@ class FieldBuilder {
     return builders[field.type]?.();
   }
 
-  #buildField(field: FieldDef): EditorFieldElement {
-    const el = this.#buildFieldElement(field);
-    // updateAll skips collapsed panels: a field starting hidden inside one
-    // would otherwise flash visible when its panel first opens.
-    if (field.showIf) {
-      el.style.display = field.showIf(this.#deps.config(), this.#deps.configHelper().config) ? '' : 'none';
-    }
-    return el;
+  // Whether a field starts shown: updateAll skips collapsed panels, so one
+  // starting hidden inside would otherwise flash in when its panel opens.
+  #startsShown(field: FieldDef): boolean {
+    return !field.showIf || field.showIf(this.#deps.config(), this.#deps.configHelper().config);
   }
 
   #buildFieldElement(field: FieldDef): EditorFieldElement {
@@ -351,10 +347,17 @@ class FieldBuilder {
   }
 
   buildExpansionPanel(def: SectionDef): DocumentFragment | HTMLElement {
-    const built = Object.values(def.fields).map((field) => this.#buildField(field));
+    const fields = Object.values(def.fields);
+    const built = fields.map((field) => this.#buildFieldElement(field));
+    // Detached once placed, before the panel joins the page: never rendered.
+    const hideStartHidden = () =>
+      fields.forEach((field, index) => {
+        if (!this.#startsShown(field)) setFieldShown(built[index], false);
+      });
     if (def.flat) {
       const frag = document.createDocumentFragment();
       frag.append(...built);
+      hideStartHidden();
       return frag;
     }
 
@@ -362,9 +365,9 @@ class FieldBuilder {
     const title = def.title ?? '';
     panel.header = this.#hassProvider.localize(title);
     panel.outlined = true;
-    // Collapsed panels are skipped by updateAll: refresh on open (first open
-    // too).
-    panel.addEventListener('expanded-changed', (e) => {
+    // Collapsed panels are skipped by updateAll: catch up before the panel
+    // measures its height (expanded-changed fires after, the content jumped).
+    panel.addEventListener('expanded-will-change', (e) => {
       if ((e as CustomEvent<{ expanded: boolean }>).detail.expanded) this.#deps.refreshPanel(panel);
     });
 
@@ -379,6 +382,7 @@ class FieldBuilder {
     body.className = 'panel-body';
 
     body.append(...built);
+    hideStartHidden();
     panel.appendChild(body);
 
     return panel;

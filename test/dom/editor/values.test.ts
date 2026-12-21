@@ -55,7 +55,9 @@ const mountEditor = async (tag: string, config: Record<string, unknown>) => {
     assert.ok(last, `writing ${name} sent no config`);
     return last;
   };
-  return { field, write };
+  // A hidden field leaves the DOM (EditorDOMHelper.updateVisibility).
+  const shown = (name: string) => (el.shadowRoot as ShadowRoot).querySelector(`[id="${name}"]`) !== null;
+  return { field, shown, write };
 };
 
 describe('an unset min_value hints what the card will draw from', () => {
@@ -184,8 +186,9 @@ describe('an option with no effect is parked, not lost', () => {
 
   test('hiding the bar parks the ring, showing it again brings it back', async () => {
     const { write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, [POSITION]: 'icon' });
-    assert.equal(POSITION in (await write('hide', ['progress_bar'])), false);
-    assert.equal((await write('hide', [])).bar_position, 'icon');
+    // The chips: the Jinja `hide` field is out of the DOM for a list.
+    assert.equal(POSITION in (await write('hide_chips', ['progress_bar'])), false);
+    assert.equal((await write('hide_chips', [])).bar_position, 'icon');
   });
 
   test('a value set anew in between wins over the parked one', async () => {
@@ -272,19 +275,19 @@ describe('Migrate config clears what made it appear', () => {
   const MIGRATE = '_migrate_config';
 
   test('an option without effect shows the button, and the click clears it', async () => {
-    const { field, write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, text_effect: 'shadow' });
-    assert.notEqual(field(MIGRATE).style.display, 'none', 'text_effect off overlay should offer a clean-up');
+    const { shown, write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, text_effect: 'shadow' });
+    assert.ok(shown(MIGRATE), 'text_effect off overlay should offer a clean-up');
     assert.equal('text_effect' in (await write(MIGRATE, true)), false);
-    assert.equal(field(MIGRATE).style.display, 'none');
+    assert.equal(shown(MIGRATE), false);
   });
 
   test('a clean card offers nothing to migrate', async () => {
-    const { field } = await mountEditor(CARD_EDITOR, {
+    const { shown } = await mountEditor(CARD_EDITOR, {
       type: CARD_TYPE,
       bar_position: 'overlay',
       text_effect: 'shadow',
     });
-    assert.equal(field(MIGRATE).style.display, 'none');
+    assert.equal(shown(MIGRATE), false);
   });
 
   test('a Multi row: disable_unit folds into hide', async () => {

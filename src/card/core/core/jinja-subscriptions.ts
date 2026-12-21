@@ -89,8 +89,13 @@ class JinjaSubscriptions {
       return;
     }
 
-    // Nothing to subscribe nor to drop: no timer to arm on every refresh.
-    if (this.#templateSignatures.size === 0 && Object.keys(this.validFields).length === 0) return;
+    // Nothing to subscribe nor to drop, plain text already shown: no timer to
+    // arm on every refresh.
+    const fields = Object.entries(this.validFields);
+    const settled = fields.every(
+      ([key, text]) => jinjaKind(text) === 'none' && this.#templateSignatures.get(`template-${key}`) === text,
+    );
+    if (settled && fields.length === this.#templateSignatures.size) return;
 
     log?.debug('✅ Processing Jinja fields');
 

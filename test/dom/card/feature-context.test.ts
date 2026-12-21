@@ -58,15 +58,14 @@ describe('a feature editor judges by its tile entity', () => {
   test('peak_marker and attribute are offered for the tile entity', async () => {
     const { field } = await mountFeatureEditor({ entity_id: TEST_ENTITY });
     for (const name of [PEAK_TOGGLE, 'attribute']) {
-      const el = field(name);
-      assert.ok(el, `no ${name} field`);
-      assert.notEqual(el.style.display, 'none', `${name} is hidden`);
+      // A hidden field leaves the DOM (EditorDOMHelper.updateVisibility).
+      assert.ok(field(name), `${name} is hidden`);
     }
   });
 
   test('without a tile entity, they stay hidden', async () => {
     const { field } = await mountFeatureEditor({});
-    assert.equal(field(PEAK_TOGGLE)?.style.display, 'none');
+    assert.equal(field(PEAK_TOGGLE), null);
   });
 
   test('turning peak_marker on writes neither the entity nor the context key', async () => {

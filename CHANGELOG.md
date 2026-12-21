@@ -81,6 +81,7 @@ to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
   loading, a hidden conditional card) is drawn once, when it appears.
 - **Plain text stays plain**: less load on your Home Assistant server.
   `name: Salon` or `icon: mdi:sofa` no longer opens a template subscription.
+- **Lighter editor**: a section draws only the fields your config shows.
 
 Measured on a Raspberry Pi; figures depend on the device and browser. You won't
 feel it on a gaming PC, but on any constrained setup your cards weigh less
@@ -140,6 +141,8 @@ overall. Details: [performance report].
 
 - **[`bar_position: background`][bar_position]** with an icon action: the icon
   gets its hover and its own tap again, over the card's click area.
+- Editor sections open at their full height at once, instead of clipped then
+  jumping.
 - **`--epb-ping-color`** ([theme alert]) colors every `ping`:
   [`icon_animation`][icon_animation] and [`alert_when`][alert_when], card and
   label pill; it was ignored.
@@ -240,6 +243,17 @@ overall. Details: [performance report].
 - **`wave` / `boil` bubbles**: white at 55 %, fully visible for most of their
   rise, as bright as 1.6.4's.
 
+#### Performance
+
+- **[`icon_animation`][icon_animation] `washing_machine`**: shake and drum run
+  on two elements; an update of the card's own entity -61 % in Chromium (Pi),
+  back to 1.6.4's level.
+- **Plain-text fields** (`name`, `icon`, an `icon_animation` effect): an update
+  of the card's own entity no longer re-arms the Jinja timer; -32 % for a
+  Template in Chromium (Pi).
+- **Editor**: a field the config hides leaves the DOM instead of
+  `display: none`; a section opens with its shown fields only.
+
 ### 🐛 Fixes
 
 - **`--epb-ping-color`** colors every `ping`: icon, card and pill. The icon and
@@ -249,6 +263,8 @@ overall. Details: [performance report].
   gets its hover and its own tap again, over the card's click area.
 - **`wave` / `boil`** on a tall bar: bubbles rise from the bar's visible bottom
   instead of below it; `boil` steam keeps round puffs on a narrow bar.
+- **Editor sections** open at their full height at once, instead of clipped then
+  jumping (Peak markers).
 
 ### 📚 Documentation
 
@@ -264,6 +280,8 @@ overall. Details: [performance report].
 
 - `scripts/benchmark.js`: the `idle` group measures `alert_when` ping (card and
   label) and blink (border and background).
+- `scripts/benchmark.js`: the `editor` group measures a config edit and a
+  section opening with every section open, and the elements the editor holds.
 
 ## 1.6.5-rc7
 

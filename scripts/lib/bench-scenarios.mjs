@@ -18,7 +18,9 @@ const MOUNT_ITERATIONS = 30;
 const MOUNT_WARMUP = 5;
 const LEAK_WARMUP = 5;
 const LEAK_CYCLES = 20;
-const GROUPS = ['update', 'tick', 'dashboard', 'mount', 'mount-ha', 'memory', 'subscriptions'];
+const EDITOR_ITERATIONS = 40;
+const EDITOR_WARMUP = 5;
+const GROUPS = ['update', 'tick', 'dashboard', 'mount', 'mount-ha', 'memory', 'subscriptions', 'editor'];
 
 const percentile = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -189,6 +191,16 @@ async function runScenarios(env) {
     ['badge', { icon_animation: 'washing_machine' }],
   ];
 
+  // Enough options for most sections to show fields.
+  const EDITOR_CONFIG = {
+    max_value: 1000,
+    watermark: { low: 20, high: 80 },
+    alert_when: { below: 25, animation: 'blink' },
+    bar_effect: ['gradient'],
+    theme: 'optimal_when_high',
+    icon_animation: 'washing_machine',
+  };
+
   const results = {};
   const unsupported = {};
   const record = async (name, run) => {
@@ -342,6 +354,68 @@ async function runScenarios(env) {
       await pause(400);
     }
     results['render_template subscriptions · 3 elements, 1 real template'] = { value: sent.length, unit: 'count' };
+  }
+
+  // The card's visual editor, its file loaded beside the bundle. No Home
+  // Assistant components here: a section opens on the events HA fires.
+  if (groups.has('editor')) {
+    const editorTag = ['entity-progress-card-editor', 'entity-progress-card-editor-dev'].find((tag) =>
+      customElements.get(tag),
+    );
+    if (!editorTag) {
+      unsupported['editor'] = 'no editor element: editor file not loaded';
+    } else {
+      document.body.replaceChildren();
+      const config = { type: `custom:${TAGS.card}`, entity: own[0], ...EDITOR_CONFIG };
+      const editor = document.createElement(editorTag);
+      editor.hass = hass;
+      editor.setConfig(config);
+      document.body.appendChild(editor);
+      const panels = () => [...(editor.shadowRoot?.querySelectorAll('ha-expansion-panel') ?? [])];
+      for (let i = 0; i < 40 && panels().length === 0; i++) {
+        await flushFrames();
+        await pause(50);
+      }
+      // Both events: 1.6.4 caught a panel up on expanded-changed.
+      const open = (panel) => {
+        panel.expanded = true;
+        for (const type of ['expanded-will-change', 'expanded-changed'])
+          panel.dispatchEvent(new CustomEvent(type, { detail: { expanded: true } }));
+      };
+      const sections = panels();
+      const options = { withFrame: true, runs: EDITOR_ITERATIONS, warmup: EDITOR_WARMUP };
+      await record(`editor · open a section`, async () => {
+        if (!sections.length) throw new Error('no section in this editor');
+        let panel = null;
+        const { median, p90 } = await measure(
+          () => open(panel),
+          (i) => {
+            panel = sections[i % sections.length];
+            panel.expanded = false;
+          },
+          options,
+        );
+        return { value: median, p90, unit: 'ms/section' };
+      });
+      sections.forEach(open);
+      await flushFrames();
+      await record(`editor · elements in the DOM, every section open`, async () => ({
+        value: editor.shadowRoot.querySelectorAll('*').length,
+        unit: 'count',
+      }));
+      await record(`editor · config edit, every section open`, async () => {
+        let next = config;
+        const { median, p90 } = await measure(
+          () => editor.setConfig(next),
+          (i) => {
+            next = { ...config, max_value: 1000 + (i % 2) };
+          },
+          options,
+        );
+        return { value: median, p90, unit: 'ms/edit' };
+      });
+      document.body.replaceChildren();
+    }
   }
 
   return {

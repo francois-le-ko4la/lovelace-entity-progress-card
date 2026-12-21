@@ -7,7 +7,8 @@
 //   runtime  `set hass` per Card, Template and Badge, a running timer's tick,
 //            a 50-element view updated then mounted, heap per element and
 //            what a mount/unmount leaves, render_template subscriptions sent
-//            for options holding plain text. Happy-dom, one Node.js process
+//            for options holding plain text, the card editor (a config edit,
+//            a section opening, its DOM size). Happy-dom, one Node.js process
 //            per bundle;
 //   browser  the same in headless Chromium (Playwright, installed apart: see
 //            the report's protocol), one page per bundle, plus the main
@@ -24,7 +25,7 @@
 //   --iterations N    hass updates per scenario and round (default 200)
 //   --only list       comma-separated: load, runtime (every happy-dom group),
 //                     browser, or groups (update, tick, dashboard, mount,
-//                     mount-ha, memory, subscriptions, idle); groups listed
+//                     mount-ha, memory, subscriptions, editor, idle); groups listed
 //                     with browser limit the Chromium run too, idle is
 //                     Chromium only. Default: everything. A run
 //                     limited this way adds its scenarios to the history; the
@@ -72,9 +73,9 @@ const REFERENCE = '1.6.4';
 const UPDATE_DEFAULTS = { rounds: 3, metrics: 'docs/metrics', report: 'docs/performance.md' };
 // What makes two runs' figures comparable.
 const MACHINE_KEYS = ['device', 'cpu', 'memory', 'node', 'happyDom'];
-const HAPPY_GROUPS = ['update', 'tick', 'dashboard', 'mount', 'mount-ha', 'memory', 'subscriptions'];
+const HAPPY_GROUPS = ['update', 'tick', 'dashboard', 'mount', 'mount-ha', 'memory', 'subscriptions', 'editor'];
 // Ticks and subscriptions say nothing more in a browser.
-const BROWSER_GROUPS = ['update', 'dashboard', 'mount', 'mount-ha', 'memory'];
+const BROWSER_GROUPS = ['update', 'dashboard', 'mount', 'mount-ha', 'memory', 'editor'];
 // Read from outside the page (the DevTools protocol): Chromium only.
 const IDLE_GROUP = 'idle';
 const IDLE_CARDS = 20;
@@ -295,6 +296,8 @@ async function measureBrowser(browser, harness, bundle, { iterations, groups, pr
   try {
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ path: path.resolve(bundle.file) });
+    const editorFile = path.resolve(bundle.file).replace(/\.js$/, '-editor.js');
+    if (groups.includes('editor') && fs.existsSync(editorFile)) await page.addScriptTag({ path: editorFile });
     await page.addScriptTag({ path: harness.browser });
     const pageGroups = groups.filter((group) => group !== IDLE_GROUP);
     const output = pageGroups.length
@@ -837,6 +840,10 @@ function writeReport(file, history, metricsDir) {
     '  heap left per mount/unmount of it over 20 cycles (after 5 warm-up ones);',
     '- `render_template subscriptions`: what three elements whose options hold',
     '  plain text (and one real template) ask Home Assistant for;',
+    "- `editor`: the card's editor with most sections showing fields, no Home",
+    '  Assistant components: a section opened through the events Home Assistant',
+    '  fires, a config edit with every section open (frame included, 40 times),',
+    '  and the elements it holds then;',
     `- \`idle\` (Chromium): ${IDLE_CARDS} elements whose animation runs, left alone`,
     `  for ${IDLE_WINDOW_MS / 1000} s; main-thread time per second (style, layout, paint, script),`,
     '  absolute. n/a: the release has no such animation;',

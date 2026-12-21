@@ -15,15 +15,28 @@ export type HaExpansionPanel = HTMLElement & { header: string; outlined: boolean
 
 // A registered field element with the lazily-cached reference to its owning
 // panel (undefined = not yet resolved, null = flat/no panel).
-type PanelAwareField = HTMLElement & { _ownerPanel?: HaExpansionPanel | null };
+type PanelAwareField = HTMLElement & { _ownerPanel?: HaExpansionPanel | null; _anchor?: Comment };
 
 // A field's owning panel (null for flat `general`), resolved lazily: fields
-// join their panel only after registration.
+// join their panel only after registration. A hidden field asks its anchor.
 const ownerPanel = (el: PanelAwareField): HaExpansionPanel | null => {
   if (el._ownerPanel === undefined) {
-    el._ownerPanel = el.closest('ha-expansion-panel') as HaExpansionPanel | null;
+    const placed = el.parentNode ? el : el._anchor?.parentElement;
+    el._ownerPanel = (placed?.closest('ha-expansion-panel') ?? null) as HaExpansionPanel | null;
   }
   return el._ownerPanel;
+};
+
+// A hidden field leaves the DOM, as in ha-form: display: none still rendered
+// and restyled it on each panel opening. The anchor keeps its place.
+const setFieldShown = (el: PanelAwareField, shown: boolean) => {
+  if (shown) {
+    el._anchor?.replaceWith(el);
+    return;
+  }
+  if (!el.parentNode) return;
+  el._anchor ??= document.createComment(el.id);
+  el.replaceWith(el._anchor);
 };
 
 // What updateAll/updatePanel/updateKeys/_updateField need to resolve one field
@@ -96,9 +109,7 @@ class EditorDOMHelper extends DOMHelper {
    * Batched via RAF.
    */
   updateVisibility(name: string, visible: boolean) {
-    this._cachedUpdate(name, 'display', visible, (el, v) => {
-      el.style.display = v ? '' : 'none';
-    });
+    this._cachedUpdate(name, 'display', visible, (el, v) => setFieldShown(el, Boolean(v)));
   }
 
   // ─── Placeholder ──────────────────────────────────────────────────────────
@@ -189,7 +200,7 @@ class EditorDOMHelper extends DOMHelper {
     this.#forEachField((_def, panel) => !panel || panel.expanded, ctx);
   }
 
-  // Called on `expanded-changed` so a just-opened panel catches up.
+  // Called on `expanded-will-change` so a just-opened panel catches up.
   updatePanel(panel: HaExpansionPanel, ctx: FieldUpdateContext) {
     this.#forEachField((_def, p) => p === panel, ctx);
   }
@@ -203,7 +214,10 @@ class EditorDOMHelper extends DOMHelper {
   _updateField(name: string, def: FieldDef, ctx: FieldUpdateContext) {
     const { config, resolveValue, negotiated, resolveType } = ctx;
     if (def.showIf) {
-      this.updateVisibility(name, def.showIf(config, negotiated));
+      const shown = def.showIf(config, negotiated);
+      this.updateVisibility(name, shown);
+      // Out of the DOM: caught up in full on the pass that shows it again.
+      if (!shown) return;
     }
 
     // Dynamic type (e.g. bar_orientation offers 'up' only where it has an
@@ -266,5 +280,5 @@ class EditorDOMHelper extends DOMHelper {
   }
 }
 
-export { EditorDOMHelper };
+export { EditorDOMHelper, setFieldShown };
 export type { FieldUpdateContext };
