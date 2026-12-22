@@ -27,36 +27,39 @@ Written by the maintainers from the figures below; kept as is when the report is
 regenerated.
 
 Measured on a Raspberry Pi 4 (container limited to 2 CPUs, no GPU) and a Windows
-laptop (Intel Core i5-12450H), with and without its GPU.
+laptop (Intel Core i5-12450H), with and without its GPU. On each machine, 1.6.4
+and rc8 were measured in the same run (22/12).
 
-- **Animations at rest: the largest gain.** 20 animated cards took 180 to 540 ms
-  of main thread per second on the Pi with 1.6.4, up to half a core; 1 to 43 ms
-  with rc8. On the PC (GPU): -91 to -100 %. Icon animations, bar effects and now
-  `alert_when` (ping on the card or the label, border blink: -98 to -99 %) run
-  on the compositor: animated cards that nothing updates cost almost nothing.
-- **`alert_when` background blink: +46 to +59 %**, i.e. +1 to +1.5 ms per second
-  for 20 cards; it was already cheap and stays so.
-- **A card updating its own entity: -26 to -43 %** for Card, Badge and Template
-  on the Pi; -6 to -40 % on the PC.
-- **50 cards updated together: -15 to -36 %** in Chromium. In happy-dom: -33 %
-  on the Pi, unchanged on the PC.
-- **First display of a view of 50 cards: -9 to -17 %** in happy-dom on the Pi,
-  -10 % in Chromium on the PC; +4 to +8 % in Chromium on the Pi. The alert
-  layers rc8 adds cost +3 to +15 % against rc6 (same run, both machines).
-- **Memory: -39 % of heap per card** in Chromium on the Pi.
+- **Animations at rest: the largest gain.** 20 animated cards took 200 to 540 ms
+  of main thread per second on the Pi with 1.6.4, up to half a core; 0.5 to 5 ms
+  with rc8 (-98 to -100 %). On the PC: -93 to -100 %. Icon animations, bar
+  effects and `alert_when` (ping on the card or the label, border blink) run on
+  the compositor: animated cards that nothing updates cost almost nothing.
+- **A card updating its own entity: -34 to -41 %** for Card, Badge and Template
+  in happy-dom on the Pi, -18 to -53 % in Chromium; -20 to -41 % in happy-dom on
+  the PC, -20 to -50 % in Chromium.
+- **50 cards updated together: -33 to -34 %** on the Pi, -43 % in Chromium on
+  the PC; unchanged in happy-dom on the PC.
+- **First display of a view of 50 cards: -17 to -20 %** in Chromium on the Pi,
+  -8 to -19 % on the PC; -2 to -9 % in happy-dom.
+- **Editor: -47 % of elements in the DOM** with every section open; a config
+  edit -15 % (happy-dom) to -31 % (Chromium) on the Pi, -21 to -36 % on the PC.
+- **Memory: -37 to -39 % of heap per card** in Chromium, on both machines.
 - **Jinja: 1 subscription instead of 7** for 3 cards with one real template.
-- **Unchanged:** an update of an unrelated entity (a few µs: the Pi's +8 to +17
-  % is 1 to 3 µs), the one-second ticks, the bundle size (+2.3 KB gzip).
+- **Unchanged:** an update of an unrelated entity (a few µs), the one-second
+  ticks, the bundle size (+2.5 KB gzip) and its compile time (-3 to +10 %).
 
 Open points:
 
-- **`washing_machine` on the Pi in Chromium: +86 %**, not reproduced on the PC
-  (-17 %). Without a GPU, the compositor draws the animations on the same 2 CPUs
-  the update runs on; the old animations ran on the main thread and paused while
-  JavaScript ran. The cost moved: the main-thread time at rest fell by 99 %.
-- **First display in happy-dom on the PC: +49 %** against the 1.6.4 of 18/12;
-  measured in the same run on 20/12, 1.6.4 and rc8 are equal (109 ms). The
-  happy-dom mount on this laptop varies from day to day: not a regression.
+- **`bar_effect: boil` on the Pi: 37 ms per second** for 20 cards, against 1 to
+  2 ms on the PC with or without its GPU and 4 to 5 ms for the other effects on
+  the Pi. New in rc8: no 1.6.4 figure to compare with.
+- **`alert_when` background blink on the PC: +38 to +62 %**, i.e. +0.3 to +0.6
+  ms per second for 20 cards; unchanged on the Pi (3.3 ms).
+- **Icon ping on the PC: about 4.6 ms per second** in a full run, 0.3 ms when
+  run alone: bimodal noise, still -93 % against 1.6.4.
+- Chromium times a card update in 5 µs steps: on the PC (15 to 25 µs) a single
+  step moves the figure by 20 to 33 %. Noisy, but far too small to matter.
 - The `idle` figures count the main thread only. The compositor and raster
   threads that now draw the animations are not measured yet.
 
@@ -78,18 +81,14 @@ Each version's latest run. Sizes do not depend on the machine; compile times
 | Raspberry Pi 4 | 1.6.1     |    666.7 KB | 121.3 KB |   in bundle |         in bundle |      36.6 ms |       71.4 ms |
 | Raspberry Pi 4 | 1.6.2     |    648.0 KB | 156.8 KB |   in bundle |         in bundle |      34.8 ms |       83.2 ms |
 | Raspberry Pi 4 | 1.6.3     |    328.4 KB |  86.1 KB |     81.4 KB |     115.4 KB (38) |      24.6 ms |       63.5 ms |
-| Raspberry Pi 4 | 1.6.4     |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |      28.5 ms |       72.5 ms |
-| Raspberry Pi 4 | 1.6.5-rc5 |    359.0 KB |  98.2 KB |     94.4 KB |     135.5 KB (40) |      30.4 ms |       68.9 ms |
-| Raspberry Pi 4 | 1.6.5-rc6 |    362.9 KB |  99.4 KB |     94.4 KB |     135.5 KB (40) |      30.3 ms |       69.6 ms |
-| Raspberry Pi 4 | 1.6.5-rc8 |    364.3 KB | 100.0 KB |     95.8 KB |     170.9 KB (41) |      31.2 ms |       69.5 ms |
+| Raspberry Pi 4 | 1.6.4     |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |      32.9 ms |       66.6 ms |
+| Raspberry Pi 4 | 1.6.5-rc8 |    365.0 KB | 100.2 KB |     96.0 KB |     170.9 KB (41) |      32.0 ms |       69.4 ms |
 | PC Windows     | 1.6.0     |    559.0 KB | 106.6 KB |   in bundle |         in bundle |       7.0 ms |       11.4 ms |
 | PC Windows     | 1.6.1     |    666.7 KB | 121.3 KB |   in bundle |         in bundle |       7.2 ms |       14.1 ms |
 | PC Windows     | 1.6.2     |    648.0 KB | 156.8 KB |   in bundle |         in bundle |       6.3 ms |       13.2 ms |
 | PC Windows     | 1.6.3     |    328.4 KB |  86.1 KB |     81.4 KB |     115.4 KB (38) |       4.1 ms |        9.4 ms |
-| PC Windows     | 1.6.4     |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |       6.1 ms |       13.3 ms |
-| PC Windows     | 1.6.5-rc5 |    359.0 KB |  98.2 KB |     94.4 KB |     135.5 KB (40) |       5.3 ms |       11.4 ms |
-| PC Windows     | 1.6.5-rc6 |    362.9 KB |  99.4 KB |     94.4 KB |     135.5 KB (40) |       5.0 ms |       11.7 ms |
-| PC Windows     | 1.6.5-rc8 |    364.3 KB | 100.0 KB |     95.8 KB |     170.9 KB (41) |       6.5 ms |       14.2 ms |
+| PC Windows     | 1.6.4     |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |       5.9 ms |       13.3 ms |
+| PC Windows     | 1.6.5-rc8 |    365.0 KB | 100.2 KB |     96.0 KB |     170.9 KB (41) |       6.5 ms |       14.2 ms |
 
 Editor file: out of the main bundle since 1.6.3-rc11, loaded the first time an
 editor opens. Translation files: since 1.6.3-rc4; English stays in the main
@@ -101,246 +100,282 @@ The table below takes the reference release (1.6.4) measured on the same
 platform as base 100 and shows the ratio of each version to it. Memory retained
 per cycle is absolute: a ratio of figures near zero means nothing.
 
-| Platform       | Scenario                                                                |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |     1.6.4 | 1.6.5-rc5 | 1.6.5-rc6 | 1.6.5-rc8 |
-| :------------- | :---------------------------------------------------------------------- | --------: | --------: | --------: | --------: | --------: | --------: | --------: | --------: |
-| Raspberry Pi 4 | card · plain · unrelated entity changed                                 |      6043 |      8033 |      8822 |        97 |       100 |        90 |       117 |       116 |
-| Raspberry Pi 4 | card · plain · own entity changed                                       |       206 |       282 |       304 |        87 |       100 |       104 |        56 |        62 |
-| Raspberry Pi 4 | card · washing_machine · unrelated entity changed                       |     20004 |     23884 |     24371 |        95 |       100 |        84 |       108 |       108 |
-| Raspberry Pi 4 | card · washing_machine · own entity changed                             |       731 |       864 |       907 |        90 |       100 |       107 |        69 |        70 |
-| Raspberry Pi 4 | card · battery_adaptive · unrelated entity changed                      |     20454 |     25342 |     25784 |        93 |       100 |       102 |       113 |       111 |
-| Raspberry Pi 4 | card · battery_adaptive · own entity changed                            |       667 |       801 |       818 |        87 |       100 |       104 |        68 |        72 |
-| Raspberry Pi 4 | template · plain text · unrelated entity changed                        |      1425 |      1950 |      2155 |        90 |       100 |        91 |       114 |       116 |
-| Raspberry Pi 4 | template · plain text · own entity changed                              |        89 |       123 |       138 |        96 |       100 |       101 |        63 |        65 |
-| Raspberry Pi 4 | badge · plain · unrelated entity changed                                |      7815 |     11413 |     12698 |        95 |       100 |        91 |       112 |       111 |
-| Raspberry Pi 4 | badge · plain · own entity changed                                      |       220 |       314 |       347 |        95 |       100 |       112 |        62 |        62 |
-| Raspberry Pi 4 | dashboard · 50 elements, own entities changed                           |       225 |       286 |       300 |        93 |       100 |       102 |        68 |        67 |
-| Raspberry Pi 4 | render_template subscriptions · 3 elements, 1 real template             |        86 |       100 |       100 |       100 |       100 |       100 |        14 |        14 |
-| Raspberry Pi 4 | card · timer · tick                                                     |       n/a |       464 |       519 |        96 |       100 |       110 |       102 |       103 |
-| Raspberry Pi 4 | card · timer in % · tick                                                |       n/a |       647 |       747 |        98 |       100 |       107 |        98 |        99 |
-| Raspberry Pi 4 | card · last_changed · tick                                              |       n/a |       663 |       740 |        97 |       100 |       109 |        98 |        98 |
-| Raspberry Pi 4 | mount · 50 elements, first render                                       |        88 |       115 |       129 |        93 |       100 |       101 |        83 |        91 |
-| Raspberry Pi 4 | memory · heap per element                                               |        84 |        86 |       104 |        98 |       100 |       102 |        94 |        99 |
-| Raspberry Pi 4 | memory · retained per mount/unmount of 50 elements                      |    6.7 KB |    7.5 KB |    9.7 KB |    7.4 KB |    7.7 KB |    7.1 KB |    7.1 KB |    7.4 KB |
-| Raspberry Pi 4 | chromium · card · plain · unrelated entity changed                      |      4800 |      5300 |      5467 |        67 |       100 |        67 |        67 |        67 |
-| Raspberry Pi 4 | chromium · card · plain · own entity changed                            |       214 |       282 |       305 |        93 |       100 |       109 |        55 |        57 |
-| Raspberry Pi 4 | chromium · card · washing_machine · unrelated entity changed            |     11767 |     13633 |     13967 |       100 |       100 |       100 |        67 |        67 |
-| Raspberry Pi 4 | chromium · card · washing_machine · own entity changed                  |       743 |       853 |       882 |        94 |       100 |       155 |       196 |       186 |
-| Raspberry Pi 4 | chromium · card · battery_adaptive · unrelated entity changed           |     11633 |     13467 |     13867 |       100 |       100 |       100 |       100 |       100 |
-| Raspberry Pi 4 | chromium · card · battery_adaptive · own entity changed                 |       672 |       779 |       802 |        89 |       100 |       106 |        70 |        74 |
-| Raspberry Pi 4 | chromium · template · plain text · unrelated entity changed             |      1300 |      1733 |      2000 |        67 |       100 |        67 |        67 |        67 |
-| Raspberry Pi 4 | chromium · template · plain text · own entity changed                   |        85 |       113 |       124 |        98 |       100 |       102 |        67 |        65 |
-| Raspberry Pi 4 | chromium · badge · plain · unrelated entity changed                     |      7050 |      7950 |      8300 |       100 |       100 |       100 |       100 |       100 |
-| Raspberry Pi 4 | chromium · badge · plain · own entity changed                           |       202 |       280 |       294 |        98 |       100 |       108 |        59 |        61 |
-| Raspberry Pi 4 | chromium · dashboard · 50 elements, own entities changed                |        59 |       116 |       119 |        96 |       100 |       114 |        84 |        85 |
-| Raspberry Pi 4 | chromium · mount · 50 elements, first render                            |        90 |       162 |       169 |        90 |       100 |       105 |       107 |       108 |
-| Raspberry Pi 4 | chromium · memory · heap per element                                    |        85 |        79 |       147 |        86 |       100 |       104 |        60 |        61 |
-| Raspberry Pi 4 | chromium · memory · retained per mount/unmount of 50 elements           |    2.8 KB |    2.6 KB |  -77.6 KB |    1.1 KB |    1.3 KB |    1.7 KB |    1.1 KB |    1.2 KB |
-| Raspberry Pi 4 | mount · 50 elements, Home Assistant order                               |        88 |       114 |       125 |        95 |       100 |       102 |        82 |        83 |
-| Raspberry Pi 4 | chromium · mount · 50 elements, Home Assistant order                    |       103 |       178 |       171 |        92 |       100 |       115 |       105 |       104 |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation ping, main thread                 | 326.58 ms | 411.41 ms | 399.40 ms | 409.11 ms | 404.24 ms | 385.33 ms |   0.45 ms |   1.07 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation reveal, main thread               | 178.77 ms | 186.31 ms | 187.24 ms | 183.84 ms | 194.41 ms | 217.85 ms |  34.02 ms |  28.67 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation washing_machine, main thread      | 428.14 ms | 436.78 ms | 437.91 ms | 437.23 ms | 424.96 ms | 422.58 ms |   3.42 ms |   3.74 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation battery_charging, main thread     | 510.78 ms | 539.15 ms | 516.11 ms | 514.16 ms | 525.72 ms | 538.79 ms |   4.28 ms |   3.70 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a | 407.95 ms | 301.56 ms |  12.10 ms |   4.76 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a | 373.93 ms |  75.37 ms |  43.25 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping card, main thread                | 510.64 ms | 502.05 ms | 515.34 ms | 529.44 ms | 509.32 ms |       n/a | 515.12 ms |   3.35 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink, main thread                    | 440.12 ms | 468.13 ms | 442.51 ms | 445.47 ms | 457.74 ms |       n/a | 408.86 ms |   4.13 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink background, main thread         |   2.98 ms |   3.11 ms |   2.94 ms |   2.76 ms |   2.85 ms |       n/a |   2.55 ms |   4.17 ms |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping label, main thread               |       n/a | 531.36 ms | 520.55 ms | 536.11 ms | 541.67 ms |       n/a | 548.93 ms |   4.12 ms |
-| PC Windows     | memory · heap per element                                               |        86 |        87 |       106 |        99 |       100 |       102 |        97 |       102 |
-| PC Windows     | memory · retained per mount/unmount of 50 elements                      |    4.5 KB |    6.3 KB |    5.2 KB |    8.1 KB |    7.2 KB |    7.7 KB |    6.7 KB |    6.8 KB |
-| PC Windows     | render_template subscriptions · 3 elements, 1 real template             |        86 |       100 |       100 |       100 |       100 |       100 |        14 |        14 |
-| PC Windows     | chromium · card · plain · unrelated entity changed                      |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
-| PC Windows     | chromium · card · plain · own entity changed                            |       260 |       300 |       300 |       100 |       100 |       120 |        80 |       n/a |
-| PC Windows     | chromium · card · washing_machine · unrelated entity changed            |      6400 |      7100 |      7400 |       100 |       100 |       100 |       100 |       n/a |
-| PC Windows     | chromium · card · washing_machine · own entity changed                  |      1220 |      1380 |      1400 |       120 |       100 |       120 |       100 |       n/a |
-| PC Windows     | chromium · card · battery_adaptive · unrelated entity changed           |      6600 |      7500 |      8000 |       100 |       100 |       100 |       100 |       n/a |
-| PC Windows     | chromium · card · battery_adaptive · own entity changed                 |      1240 |      1380 |      1420 |       120 |       100 |       120 |       100 |       n/a |
-| PC Windows     | chromium · template · plain text · unrelated entity changed             |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
-| PC Windows     | chromium · template · plain text · own entity changed                   |        83 |       117 |       117 |       100 |       100 |       100 |        67 |       n/a |
-| PC Windows     | chromium · badge · plain · unrelated entity changed                     |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
-| PC Windows     | chromium · badge · plain · own entity changed                           |       220 |       320 |       340 |       100 |       100 |       100 |        80 |       n/a |
-| PC Windows     | chromium · dashboard · 50 elements, own entities changed                |       120 |       137 |       142 |        98 |       100 |       105 |        64 |       n/a |
-| PC Windows     | chromium · mount · 50 elements, first render                            |       203 |       272 |       269 |        93 |       100 |       108 |        85 |       n/a |
-| PC Windows     | chromium · mount · 50 elements, Home Assistant order                    |       204 |       279 |       270 |        92 |       100 |       106 |        81 |       n/a |
-| PC Windows     | chromium · memory · heap per element                                    |        86 |        80 |       143 |        86 |       100 |       104 |        60 |       n/a |
-| PC Windows     | chromium · memory · retained per mount/unmount of 50 elements           |    1.4 KB |    1.5 KB |    0.7 KB |    0.9 KB |    1.2 KB |    0.9 KB |    1.0 KB |       n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation ping, main thread                 |  62.28 ms |  70.71 ms |  67.86 ms |  71.08 ms |  67.08 ms |  73.46 ms |   0.34 ms |       n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation reveal, main thread               |  41.60 ms |  43.33 ms |  44.81 ms |  42.18 ms |  43.87 ms |  43.58 ms |   4.33 ms |       n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation washing_machine, main thread      |  76.58 ms |  77.10 ms |  78.41 ms |  74.59 ms |  75.47 ms |  77.85 ms |   1.03 ms |       n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation battery_charging, main thread     | 102.10 ms | 107.12 ms | 104.11 ms | 116.30 ms | 110.11 ms | 118.59 ms |   0.88 ms |       n/a |
-| PC Windows     | card · timer · tick                                                     |       n/a |       490 |       496 |       108 |       100 |       144 |       103 |       114 |
-| PC Windows     | card · timer in % · tick                                                |       n/a |       365 |       377 |        87 |       100 |       106 |        83 |        92 |
-| PC Windows     | card · last_changed · tick                                              |       n/a |       547 |       549 |       137 |       100 |       160 |       122 |       133 |
-| PC Windows     | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a |  81.75 ms |  71.49 ms |   3.03 ms |       n/a |
-| PC Windows     | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a | 117.12 ms |   1.29 ms |       n/a |
-| PC Windows     | card · plain · unrelated entity changed                                 |      2643 |      2859 |      3018 |       100 |       100 |        94 |        95 |        96 |
-| PC Windows     | card · plain · own entity changed                                       |       173 |       186 |       198 |       104 |       100 |       109 |        66 |        69 |
-| PC Windows     | card · washing_machine · unrelated entity changed                       |      6307 |      7089 |      7181 |        96 |       100 |       101 |        93 |        95 |
-| PC Windows     | card · washing_machine · own entity changed                             |       582 |       655 |       668 |        98 |       100 |       103 |        68 |        80 |
-| PC Windows     | card · battery_adaptive · unrelated entity changed                      |      7221 |      8164 |      8299 |        99 |       100 |        93 |        88 |        94 |
-| PC Windows     | card · battery_adaptive · own entity changed                            |       591 |       670 |       687 |       101 |       100 |       115 |        71 |        83 |
-| PC Windows     | template · plain text · unrelated entity changed                        |       929 |      1331 |      1351 |       107 |       100 |        99 |       100 |       104 |
-| PC Windows     | template · plain text · own entity changed                              |        83 |       120 |       121 |        97 |       100 |       106 |        59 |        63 |
-| PC Windows     | badge · plain · unrelated entity changed                                |      2405 |      2757 |      2845 |        98 |       100 |        90 |        85 |        90 |
-| PC Windows     | badge · plain · own entity changed                                      |       163 |       188 |       190 |        97 |       100 |       112 |        64 |        94 |
-| PC Windows     | dashboard · 50 elements, own entities changed                           |       102 |       103 |       103 |        99 |       100 |        99 |        99 |        98 |
-| PC Windows     | mount · 50 elements, first render                                       |       101 |       147 |       152 |       100 |       100 |       100 |        99 |       149 |
-| PC Windows     | mount · 50 elements, Home Assistant order                               |       101 |       131 |       152 |       100 |       100 |       101 |        76 |       150 |
-| PC Windows     | chromium-gpu · card · plain · unrelated entity changed                  |      1800 |      2300 |      2200 |         0 |       100 |         0 |         0 |         0 |
-| PC Windows     | chromium-gpu · card · plain · own entity changed                        |       240 |       260 |       260 |       100 |       100 |       100 |        60 |        60 |
-| PC Windows     | chromium-gpu · card · washing_machine · unrelated entity changed        |      6900 |      7400 |      7600 |       100 |       100 |       100 |       100 |       100 |
-| PC Windows     | chromium-gpu · card · washing_machine · own entity changed              |      1033 |      1167 |      1167 |       100 |       100 |       100 |        83 |        83 |
-| PC Windows     | chromium-gpu · card · battery_adaptive · unrelated entity changed       |      6400 |      7000 |      7200 |       100 |       100 |       100 |       100 |       100 |
-| PC Windows     | chromium-gpu · card · battery_adaptive · own entity changed             |      1240 |      1380 |      1400 |       100 |       100 |       120 |        80 |       100 |
-| PC Windows     | chromium-gpu · template · plain text · unrelated entity changed         |       500 |       700 |       700 |       100 |       100 |         0 |       100 |         0 |
-| PC Windows     | chromium-gpu · template · plain text · own entity changed               |        83 |       117 |       117 |        83 |       100 |       100 |        67 |        67 |
-| PC Windows     | chromium-gpu · badge · plain · unrelated entity changed                 |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
-| PC Windows     | chromium-gpu · badge · plain · own entity changed                       |       240 |       280 |       280 |       100 |       100 |       100 |        60 |        60 |
-| PC Windows     | chromium-gpu · dashboard · 50 elements, own entities changed            |       109 |       131 |       136 |        99 |       100 |       107 |        62 |        64 |
-| PC Windows     | chromium-gpu · mount · 50 elements, first render                        |       194 |       270 |       271 |        93 |       100 |       109 |        88 |        90 |
-| PC Windows     | chromium-gpu · mount · 50 elements, Home Assistant order                |       199 |       279 |       275 |        97 |       100 |       107 |        86 |        89 |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation ping, main thread             |  54.10 ms |  54.56 ms |  57.64 ms |  58.93 ms |  62.39 ms |  70.81 ms |   0.47 ms |   0.29 ms |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation reveal, main thread           |  43.33 ms |  55.20 ms |  54.10 ms |  42.82 ms |  44.56 ms |  43.22 ms |   1.92 ms |   4.22 ms |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation washing_machine, main thread  |  67.78 ms |  73.28 ms |  72.51 ms |  66.06 ms |  74.45 ms |  75.47 ms |   1.14 ms |   1.18 ms |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation battery_charging, main thread | 112.69 ms | 116.68 ms | 116.04 ms | 115.67 ms | 116.51 ms | 119.05 ms |   1.14 ms |   1.02 ms |
-| PC Windows     | chromium-gpu · idle · 20 × bar_effect wave, main thread                 |       n/a |       n/a |       n/a |       n/a |  96.60 ms |  99.41 ms |   2.11 ms |   1.69 ms |
-| PC Windows     | chromium-gpu · idle · 20 × bar_effect boil, main thread                 |       n/a |       n/a |       n/a |       n/a |       n/a | 149.35 ms |   1.94 ms |   1.97 ms |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when ping card, main thread            |  75.95 ms |  83.01 ms |  78.13 ms |  77.01 ms |  80.79 ms |       n/a |  83.42 ms |   1.51 ms |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when blink, main thread                |  86.21 ms |  80.57 ms |  82.83 ms |  86.48 ms |  86.83 ms |       n/a |  70.84 ms |   1.65 ms |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when blink background, main thread     |   1.06 ms |   1.10 ms |   1.18 ms |   0.88 ms |   1.13 ms |       n/a |   0.99 ms |   1.80 ms |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when ping label, main thread           |       n/a | 116.24 ms | 115.03 ms | 121.54 ms | 112.10 ms |       n/a | 123.05 ms |   1.41 ms |
-| PC Windows     | chromium-gpu · memory · heap per element                                |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
-| PC Windows     | chromium-gpu · memory · retained per mount/unmount of 50 elements       |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |    2.7 KB |
+| Platform       | Scenario                                                                |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |     1.6.4 | 1.6.5-rc8 |
+| :------------- | :---------------------------------------------------------------------- | --------: | --------: | --------: | --------: | --------: | --------: |
+| Raspberry Pi 4 | card · plain · unrelated entity changed                                 |      6043 |      8033 |      8822 |        97 |       100 |        93 |
+| Raspberry Pi 4 | card · plain · own entity changed                                       |       206 |       282 |       304 |        87 |       100 |        59 |
+| Raspberry Pi 4 | card · washing_machine · unrelated entity changed                       |     20004 |     23884 |     24371 |        95 |       100 |        90 |
+| Raspberry Pi 4 | card · washing_machine · own entity changed                             |       731 |       864 |       907 |        90 |       100 |        66 |
+| Raspberry Pi 4 | card · battery_adaptive · unrelated entity changed                      |     20454 |     25342 |     25784 |        93 |       100 |        93 |
+| Raspberry Pi 4 | card · battery_adaptive · own entity changed                            |       667 |       801 |       818 |        87 |       100 |        65 |
+| Raspberry Pi 4 | template · plain text · unrelated entity changed                        |      1425 |      1950 |      2155 |        90 |       100 |        97 |
+| Raspberry Pi 4 | template · plain text · own entity changed                              |        89 |       123 |       138 |        96 |       100 |        60 |
+| Raspberry Pi 4 | badge · plain · unrelated entity changed                                |      7815 |     11413 |     12698 |        95 |       100 |        95 |
+| Raspberry Pi 4 | badge · plain · own entity changed                                      |       220 |       314 |       347 |        95 |       100 |        61 |
+| Raspberry Pi 4 | dashboard · 50 elements, own entities changed                           |       225 |       286 |       300 |        93 |       100 |        66 |
+| Raspberry Pi 4 | render_template subscriptions · 3 elements, 1 real template             |        86 |       100 |       100 |       100 |       100 |        14 |
+| Raspberry Pi 4 | card · timer · tick                                                     |       n/a |       464 |       519 |        96 |       100 |        99 |
+| Raspberry Pi 4 | card · timer in % · tick                                                |       n/a |       647 |       747 |        98 |       100 |        99 |
+| Raspberry Pi 4 | card · last_changed · tick                                              |       n/a |       663 |       740 |        97 |       100 |       100 |
+| Raspberry Pi 4 | mount · 50 elements, first render                                       |        88 |       115 |       129 |        93 |       100 |        95 |
+| Raspberry Pi 4 | memory · heap per element                                               |        84 |        86 |       104 |        98 |       100 |       101 |
+| Raspberry Pi 4 | memory · retained per mount/unmount of 50 elements                      |    6.7 KB |    7.5 KB |    9.7 KB |    7.4 KB |    6.6 KB |    7.3 KB |
+| Raspberry Pi 4 | chromium · card · plain · unrelated entity changed                      |      4800 |      5300 |      5467 |        67 |       100 |       100 |
+| Raspberry Pi 4 | chromium · card · plain · own entity changed                            |       214 |       282 |       305 |        93 |       100 |        57 |
+| Raspberry Pi 4 | chromium · card · washing_machine · unrelated entity changed            |     11767 |     13633 |     13967 |       100 |       100 |       100 |
+| Raspberry Pi 4 | chromium · card · washing_machine · own entity changed                  |       743 |       853 |       882 |        94 |       100 |        82 |
+| Raspberry Pi 4 | chromium · card · battery_adaptive · unrelated entity changed           |     11633 |     13467 |     13867 |       100 |       100 |       100 |
+| Raspberry Pi 4 | chromium · card · battery_adaptive · own entity changed                 |       672 |       779 |       802 |        89 |       100 |        66 |
+| Raspberry Pi 4 | chromium · template · plain text · unrelated entity changed             |      1300 |      1733 |      2000 |        67 |       100 |        67 |
+| Raspberry Pi 4 | chromium · template · plain text · own entity changed                   |        85 |       113 |       124 |        98 |       100 |        47 |
+| Raspberry Pi 4 | chromium · badge · plain · unrelated entity changed                     |      7050 |      7950 |      8300 |       100 |       100 |       100 |
+| Raspberry Pi 4 | chromium · badge · plain · own entity changed                           |       202 |       280 |       294 |        98 |       100 |        59 |
+| Raspberry Pi 4 | chromium · dashboard · 50 elements, own entities changed                |        59 |       116 |       119 |        96 |       100 |        67 |
+| Raspberry Pi 4 | chromium · mount · 50 elements, first render                            |        90 |       162 |       169 |        90 |       100 |        80 |
+| Raspberry Pi 4 | chromium · memory · heap per element                                    |        85 |        79 |       147 |        86 |       100 |        61 |
+| Raspberry Pi 4 | chromium · memory · retained per mount/unmount of 50 elements           |    2.8 KB |    2.6 KB |  -77.6 KB |    1.1 KB |    1.0 KB |    1.2 KB |
+| Raspberry Pi 4 | mount · 50 elements, Home Assistant order                               |        88 |       114 |       125 |        95 |       100 |        94 |
+| Raspberry Pi 4 | chromium · mount · 50 elements, Home Assistant order                    |       103 |       178 |       171 |        92 |       100 |        83 |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation ping, main thread                 | 326.58 ms | 411.41 ms | 399.40 ms | 409.11 ms | 414.57 ms |   2.37 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation reveal, main thread               | 178.77 ms | 186.31 ms | 187.24 ms | 183.84 ms | 205.14 ms |   0.55 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation washing_machine, main thread      | 428.14 ms | 436.78 ms | 437.91 ms | 437.23 ms | 462.42 ms |   2.42 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation battery_charging, main thread     | 510.78 ms | 539.15 ms | 516.11 ms | 514.16 ms | 537.23 ms |   3.86 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a | 435.29 ms |   4.55 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping card, main thread                | 510.64 ms | 502.05 ms | 515.34 ms | 529.44 ms | 482.36 ms |   5.36 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink, main thread                    | 440.12 ms | 468.13 ms | 442.51 ms | 445.47 ms | 429.66 ms |   3.98 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink background, main thread         |   2.98 ms |   3.11 ms |   2.94 ms |   2.76 ms |   3.51 ms |   3.30 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a |  37.45 ms |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping label, main thread               |       n/a | 531.36 ms | 520.55 ms | 536.11 ms | 513.64 ms |   3.89 ms |
+| Raspberry Pi 4 | editor · open a section                                                 |       n/a |       n/a |       n/a |       n/a |       100 |        86 |
+| Raspberry Pi 4 | editor · elements in the DOM, every section open                        |       n/a |       n/a |       n/a |       n/a |       100 |        53 |
+| Raspberry Pi 4 | editor · config edit, every section open                                |       n/a |       n/a |       n/a |       n/a |       100 |        85 |
+| Raspberry Pi 4 | chromium · editor · open a section                                      |       n/a |       n/a |       n/a |       n/a |       100 |        78 |
+| Raspberry Pi 4 | chromium · editor · elements in the DOM, every section open             |       n/a |       n/a |       n/a |       n/a |       100 |        53 |
+| Raspberry Pi 4 | chromium · editor · config edit, every section open                     |       n/a |       n/a |       n/a |       n/a |       100 |        69 |
+| PC Windows     | memory · heap per element                                               |        86 |        87 |       106 |        99 |       100 |       102 |
+| PC Windows     | memory · retained per mount/unmount of 50 elements                      |    4.5 KB |    6.3 KB |    5.2 KB |    8.1 KB |    7.6 KB |    6.2 KB |
+| PC Windows     | render_template subscriptions · 3 elements, 1 real template             |        86 |       100 |       100 |       100 |       100 |        14 |
+| PC Windows     | chromium · card · plain · unrelated entity changed                      |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
+| PC Windows     | chromium · card · plain · own entity changed                            |       260 |       300 |       300 |       100 |       100 |        80 |
+| PC Windows     | chromium · card · washing_machine · unrelated entity changed            |      6400 |      7100 |      7400 |       100 |       100 |       100 |
+| PC Windows     | chromium · card · washing_machine · own entity changed                  |      1220 |      1380 |      1400 |       120 |       100 |        80 |
+| PC Windows     | chromium · card · battery_adaptive · unrelated entity changed           |      6600 |      7500 |      8000 |       100 |       100 |       100 |
+| PC Windows     | chromium · card · battery_adaptive · own entity changed                 |      1240 |      1380 |      1420 |       120 |       100 |        67 |
+| PC Windows     | chromium · template · plain text · unrelated entity changed             |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
+| PC Windows     | chromium · template · plain text · own entity changed                   |        83 |       117 |       117 |       100 |       100 |        50 |
+| PC Windows     | chromium · badge · plain · unrelated entity changed                     |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
+| PC Windows     | chromium · badge · plain · own entity changed                           |       220 |       320 |       340 |       100 |       100 |        80 |
+| PC Windows     | chromium · dashboard · 50 elements, own entities changed                |       120 |       137 |       142 |        98 |       100 |        57 |
+| PC Windows     | chromium · mount · 50 elements, first render                            |       203 |       272 |       269 |        93 |       100 |        83 |
+| PC Windows     | chromium · mount · 50 elements, Home Assistant order                    |       204 |       279 |       270 |        92 |       100 |        81 |
+| PC Windows     | chromium · memory · heap per element                                    |        86 |        80 |       143 |        86 |       100 |        61 |
+| PC Windows     | chromium · memory · retained per mount/unmount of 50 elements           |    1.4 KB |    1.5 KB |    0.7 KB |    0.9 KB |    0.9 KB |    1.0 KB |
+| PC Windows     | chromium · idle · 20 × icon_animation ping, main thread                 |  62.28 ms |  70.71 ms |  67.86 ms |  71.08 ms |  69.54 ms |   4.64 ms |
+| PC Windows     | chromium · idle · 20 × icon_animation reveal, main thread               |  41.60 ms |  43.33 ms |  44.81 ms |  42.18 ms |  39.05 ms |   0.29 ms |
+| PC Windows     | chromium · idle · 20 × icon_animation washing_machine, main thread      |  76.58 ms |  77.10 ms |  78.41 ms |  74.59 ms |  78.30 ms |   0.34 ms |
+| PC Windows     | chromium · idle · 20 × icon_animation battery_charging, main thread     | 102.10 ms | 107.12 ms | 104.11 ms | 116.30 ms | 110.69 ms |   0.99 ms |
+| PC Windows     | card · timer · tick                                                     |       n/a |       490 |       496 |       108 |       100 |        90 |
+| PC Windows     | card · timer in % · tick                                                |       n/a |       365 |       377 |        87 |       100 |        89 |
+| PC Windows     | card · last_changed · tick                                              |       n/a |       547 |       549 |       137 |       100 |        91 |
+| PC Windows     | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a |  81.22 ms |   2.59 ms |
+| PC Windows     | card · plain · unrelated entity changed                                 |      2643 |      2859 |      3018 |       100 |       100 |        86 |
+| PC Windows     | card · plain · own entity changed                                       |       173 |       186 |       198 |       104 |       100 |        59 |
+| PC Windows     | card · washing_machine · unrelated entity changed                       |      6307 |      7089 |      7181 |        96 |       100 |        97 |
+| PC Windows     | card · washing_machine · own entity changed                             |       582 |       655 |       668 |        98 |       100 |        64 |
+| PC Windows     | card · battery_adaptive · unrelated entity changed                      |      7221 |      8164 |      8299 |        99 |       100 |        83 |
+| PC Windows     | card · battery_adaptive · own entity changed                            |       591 |       670 |       687 |       101 |       100 |        59 |
+| PC Windows     | template · plain text · unrelated entity changed                        |       929 |      1331 |      1351 |       107 |       100 |        85 |
+| PC Windows     | template · plain text · own entity changed                              |        83 |       120 |       121 |        97 |       100 |        80 |
+| PC Windows     | badge · plain · unrelated entity changed                                |      2405 |      2757 |      2845 |        98 |       100 |       100 |
+| PC Windows     | badge · plain · own entity changed                                      |       163 |       188 |       190 |        97 |       100 |        73 |
+| PC Windows     | dashboard · 50 elements, own entities changed                           |       102 |       103 |       103 |        99 |       100 |       100 |
+| PC Windows     | mount · 50 elements, first render                                       |       101 |       147 |       152 |       100 |       100 |        98 |
+| PC Windows     | mount · 50 elements, Home Assistant order                               |       101 |       131 |       152 |       100 |       100 |        91 |
+| PC Windows     | chromium-gpu · card · plain · unrelated entity changed                  |      1800 |      2300 |      2200 |         0 |       n/a |       n/a |
+| PC Windows     | chromium-gpu · card · plain · own entity changed                        |       240 |       260 |       260 |       100 |       100 |        60 |
+| PC Windows     | chromium-gpu · card · washing_machine · unrelated entity changed        |      6900 |      7400 |      7600 |       100 |       100 |       100 |
+| PC Windows     | chromium-gpu · card · washing_machine · own entity changed              |      1033 |      1167 |      1167 |       100 |       100 |        67 |
+| PC Windows     | chromium-gpu · card · battery_adaptive · unrelated entity changed       |      6400 |      7000 |      7200 |       100 |       100 |       100 |
+| PC Windows     | chromium-gpu · card · battery_adaptive · own entity changed             |      1240 |      1380 |      1400 |       100 |       100 |        67 |
+| PC Windows     | chromium-gpu · template · plain text · unrelated entity changed         |       500 |       700 |       700 |       100 |       n/a |       n/a |
+| PC Windows     | chromium-gpu · template · plain text · own entity changed               |        83 |       117 |       117 |        83 |       100 |        60 |
+| PC Windows     | chromium-gpu · badge · plain · unrelated entity changed                 |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |
+| PC Windows     | chromium-gpu · badge · plain · own entity changed                       |       240 |       280 |       280 |       100 |       100 |        60 |
+| PC Windows     | chromium-gpu · dashboard · 50 elements, own entities changed            |       109 |       131 |       136 |        99 |       100 |        57 |
+| PC Windows     | chromium-gpu · mount · 50 elements, first render                        |       194 |       270 |       271 |        93 |       100 |        92 |
+| PC Windows     | chromium-gpu · mount · 50 elements, Home Assistant order                |       199 |       279 |       275 |        97 |       100 |        84 |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation ping, main thread             |  54.10 ms |  54.56 ms |  57.64 ms |  58.93 ms |  63.32 ms |   4.70 ms |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation reveal, main thread           |  43.33 ms |  55.20 ms |  54.10 ms |  42.82 ms |  38.68 ms |   0.38 ms |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation washing_machine, main thread  |  67.78 ms |  73.28 ms |  72.51 ms |  66.06 ms |  73.55 ms |   0.36 ms |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation battery_charging, main thread | 112.69 ms | 116.68 ms | 116.04 ms | 115.67 ms | 109.97 ms |   0.92 ms |
+| PC Windows     | chromium-gpu · idle · 20 × bar_effect wave, main thread                 |       n/a |       n/a |       n/a |       n/a | 104.54 ms |   1.74 ms |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when ping card, main thread            |  75.95 ms |  83.01 ms |  78.13 ms |  77.01 ms |  96.94 ms |   1.26 ms |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when blink, main thread                |  86.21 ms |  80.57 ms |  82.83 ms |  86.48 ms |  94.29 ms |   1.85 ms |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when blink background, main thread     |   1.06 ms |   1.10 ms |   1.18 ms |   0.88 ms |   0.95 ms |   1.54 ms |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when ping label, main thread           |       n/a | 116.24 ms | 115.03 ms | 121.54 ms |  96.10 ms |   1.29 ms |
+| PC Windows     | chromium-gpu · memory · heap per element                                |       n/a |       n/a |       n/a |       n/a |       100 |        63 |
+| PC Windows     | chromium-gpu · memory · retained per mount/unmount of 50 elements       |       n/a |       n/a |       n/a |       n/a |    2.7 KB |    2.6 KB |
+| PC Windows     | chromium-gpu · idle · 20 × bar_effect boil, main thread                 |       n/a |       n/a |       n/a |       n/a |       n/a |   1.95 ms |
+| PC Windows     | editor · open a section                                                 |       n/a |       n/a |       n/a |       n/a |       100 |       100 |
+| PC Windows     | editor · elements in the DOM, every section open                        |       n/a |       n/a |       n/a |       n/a |       100 |        53 |
+| PC Windows     | editor · config edit, every section open                                |       n/a |       n/a |       n/a |       n/a |       100 |        64 |
+| PC Windows     | chromium · editor · open a section                                      |       n/a |       n/a |       n/a |       n/a |       100 |        75 |
+| PC Windows     | chromium · editor · elements in the DOM, every section open             |       n/a |       n/a |       n/a |       n/a |       100 |        53 |
+| PC Windows     | chromium · editor · config edit, every section open                     |       n/a |       n/a |       n/a |       n/a |       100 |        74 |
+| PC Windows     | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a |   1.16 ms |
+| PC Windows     | chromium · idle · 20 × alert_when ping card, main thread                |       n/a |       n/a |       n/a |       n/a |  93.71 ms |   1.28 ms |
+| PC Windows     | chromium · idle · 20 × alert_when ping label, main thread               |       n/a |       n/a |       n/a |       n/a | 108.70 ms |   0.95 ms |
+| PC Windows     | chromium · idle · 20 × alert_when blink, main thread                    |       n/a |       n/a |       n/a |       n/a |  96.52 ms |   2.03 ms |
+| PC Windows     | chromium · idle · 20 × alert_when blink background, main thread         |       n/a |       n/a |       n/a |       n/a |   0.77 ms |   1.06 ms |
+| PC Windows     | chromium-gpu · editor · open a section                                  |       n/a |       n/a |       n/a |       n/a |       100 |        75 |
+| PC Windows     | chromium-gpu · editor · elements in the DOM, every section open         |       n/a |       n/a |       n/a |       n/a |       100 |        53 |
+| PC Windows     | chromium-gpu · editor · config edit, every section open                 |       n/a |       n/a |       n/a |       n/a |       100 |        79 |
 
 ## Absolute figures
 
 Median of the rounds of the latest run that measured each scenario; the bundles
 of one run are measured alternately, round after round.
 
-| Version   | Build | SHA-256 (12)   | Runs                                                                                                                                                                                                                                                                                                                                                                        |
-| :-------- | :---- | :------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.6.0     | prod  | `3d4f04075df4` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows) |
-| 1.6.1     | prod  | `a6e314452f57` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows) |
-| 1.6.2     | prod  | `189a9897e4a7` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows) |
-| 1.6.3     | prod  | `3417d7667277` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows) |
-| 1.6.4     | prod  | `1bb423ecf3b3` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows) |
-| 1.6.5-rc5 | prod  | `a7904a157a3f` | 2026-12-16 20:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows)                                                                                                                                                                                                       |
-| 1.6.5-rc6 | prod  | `3c23bf64a2ad` | 2026-12-18 09:16 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows)                                                                                                                                                                                                                                                                             |
-| 1.6.5-rc6 | prod  | `772b04fc3b11` | 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows)                                                                                                                                                                        |
-| 1.6.5-rc8 | prod  | `3174dfde9af8` | 2026-12-20 20:48 (Raspberry Pi 4), 2026-12-20 22:32 (PC Windows)                                                                                                                                                                                                                                                                                                            |
+| Version   | Build | SHA-256 (12)   | Runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| :-------- | :---- | :------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.6.0     | prod  | `3d4f04075df4` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows)                                                                                                                                                                                                       |
+| 1.6.1     | prod  | `a6e314452f57` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows)                                                                                                                                                                                                       |
+| 1.6.2     | prod  | `189a9897e4a7` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows)                                                                                                                                                                                                       |
+| 1.6.3     | prod  | `3417d7667277` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows)                                                                                                                                                                                                       |
+| 1.6.4     | prod  | `1bb423ecf3b3` | 2026-12-16 19:04 (Raspberry Pi 4), 2026-12-16 20:59 (Raspberry Pi 4), 2026-12-17 16:46 (Raspberry Pi 4), 2026-12-18 14:30 (PC Windows), 2026-12-18 15:31 (PC Windows), 2026-12-20 13:11 (Raspberry Pi 4), 2026-12-20 14:33 (PC Windows), 2026-12-20 19:51 (Raspberry Pi 4), 2026-12-20 21:09 (Raspberry Pi 4), 2026-12-20 21:46 (PC Windows), 2026-12-20 21:50 (PC Windows), 2026-12-21 14:44 (Raspberry Pi 4), 2026-12-21 14:47 (PC Windows), 2026-12-21 16:33 (Raspberry Pi 4), 2026-12-22 01:07 (Raspberry Pi 4), 2026-12-22 01:09 (PC Windows), 2026-12-22 01:30 (PC Windows) |
+| 1.6.5-rc8 | prod  | `3174dfde9af8` | 2026-12-20 20:48 (Raspberry Pi 4), 2026-12-20 22:32 (PC Windows)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 1.6.5-rc8 | prod  | `6d838c0eba25` | 2026-12-21 14:26 (Raspberry Pi 4), 2026-12-21 14:29 (PC Windows), 2026-12-21 14:39 (PC Windows), 2026-12-21 16:33 (Raspberry Pi 4), 2026-12-22 01:07 (Raspberry Pi 4), 2026-12-22 01:09 (PC Windows), 2026-12-22 01:30 (PC Windows)                                                                                                                                                                                                                                                                                                                                               |
 
-| Platform       | Scenario                                                                |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |     1.6.4 | 1.6.5-rc5 | 1.6.5-rc6 | 1.6.5-rc8 |     Δ |
-| :------------- | :---------------------------------------------------------------------- | --------: | --------: | --------: | --------: | --------: | --------: | --------: | --------: | ----: |
-| Raspberry Pi 4 | card · plain · unrelated entity changed                                 |  677.0 µs |  899.9 µs |  988.3 µs |   10.8 µs |   11.2 µs |   10.1 µs |   13.1 µs |   13.0 µs |   16% |
-| Raspberry Pi 4 | card · plain · own entity changed                                       |  671.2 µs |  919.4 µs |  990.9 µs |  282.2 µs |  325.9 µs |  337.8 µs |  182.7 µs |  203.0 µs |  -38% |
-| Raspberry Pi 4 | card · washing_machine · unrelated entity changed                       | 2364.5 µs | 2823.2 µs | 2880.7 µs |   11.3 µs |   11.8 µs |   10.0 µs |   12.8 µs |   12.8 µs |    8% |
-| Raspberry Pi 4 | card · washing_machine · own entity changed                             | 2390.5 µs | 2827.6 µs | 2967.4 µs |  292.8 µs |  327.1 µs |  349.4 µs |  224.6 µs |  229.9 µs |  -30% |
-| Raspberry Pi 4 | card · battery_adaptive · unrelated entity changed                      | 2216.8 µs | 2746.5 µs | 2794.5 µs |   10.1 µs |   10.8 µs |   11.0 µs |   12.2 µs |   12.1 µs |   11% |
-| Raspberry Pi 4 | card · battery_adaptive · own entity changed                            | 2212.5 µs | 2657.7 µs | 2714.3 µs |  287.4 µs |  331.8 µs |  345.3 µs |  225.5 µs |  239.7 µs |  -28% |
-| Raspberry Pi 4 | template · plain text · unrelated entity changed                        |  101.6 µs |  139.1 µs |  153.6 µs |    6.4 µs |    7.1 µs |    6.5 µs |    8.2 µs |    8.3 µs |   16% |
-| Raspberry Pi 4 | template · plain text · own entity changed                              |   96.0 µs |  132.9 µs |  149.2 µs |  103.7 µs |  108.2 µs |  109.0 µs |   67.7 µs |   70.7 µs |  -35% |
-| Raspberry Pi 4 | badge · plain · unrelated entity changed                                |  620.4 µs |  906.0 µs | 1008.1 µs |    7.6 µs |    7.9 µs |    7.2 µs |    8.9 µs |    8.8 µs |   11% |
-| Raspberry Pi 4 | badge · plain · own entity changed                                      |  640.2 µs |  912.6 µs | 1008.4 µs |  276.8 µs |  290.4 µs |  326.2 µs |  181.4 µs |  181.3 µs |  -38% |
-| Raspberry Pi 4 | dashboard · 50 elements, own entities changed                           |  53.49 ms |  67.89 ms |  71.42 ms |  22.08 ms |  23.77 ms |  24.35 ms |  16.23 ms |  15.96 ms |  -33% |
-| Raspberry Pi 4 | render_template subscriptions · 3 elements, 1 real template             |         6 |         7 |         7 |         7 |         7 |         7 |         1 |         1 |  -86% |
-| Raspberry Pi 4 | card · timer · tick                                                     |       n/a |  556.4 µs |  622.6 µs |  114.7 µs |  119.8 µs |  132.4 µs |  122.0 µs |  123.4 µs |    3% |
-| Raspberry Pi 4 | card · timer in % · tick                                                |       n/a |  711.1 µs |  820.1 µs |  107.6 µs |  109.8 µs |  117.7 µs |  108.0 µs |  108.8 µs |   -1% |
-| Raspberry Pi 4 | card · last_changed · tick                                              |       n/a |  794.0 µs |  885.7 µs |  115.7 µs |  119.7 µs |  130.8 µs |  117.3 µs |  117.6 µs |   -2% |
-| Raspberry Pi 4 | mount · 50 elements, first render                                       | 600.44 ms | 778.14 ms | 873.91 ms | 629.09 ms | 679.18 ms | 683.31 ms | 562.31 ms | 616.77 ms |   -9% |
-| Raspberry Pi 4 | memory · heap per element                                               |  310.9 KB |  317.9 KB |  384.4 KB |  362.1 KB |  369.9 KB |  375.5 KB |  346.4 KB |  367.3 KB |   -1% |
-| Raspberry Pi 4 | memory · retained per mount/unmount of 50 elements                      |    6.7 KB |    7.5 KB |    9.7 KB |    7.4 KB |    7.7 KB |    7.1 KB |    7.1 KB |    7.4 KB |   -4% |
-| Raspberry Pi 4 | chromium · card · plain · unrelated entity changed                      |  720.0 µs |  795.0 µs |  820.0 µs |   10.0 µs |   15.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |  -33% |
-| Raspberry Pi 4 | chromium · card · plain · own entity changed                            |  470.0 µs |  620.0 µs |  670.0 µs |  205.0 µs |  220.0 µs |  240.0 µs |  120.0 µs |  125.0 µs |  -43% |
-| Raspberry Pi 4 | chromium · card · washing_machine · unrelated entity changed            | 1765.0 µs | 2045.0 µs | 2095.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   10.0 µs |   10.0 µs |  -33% |
-| Raspberry Pi 4 | chromium · card · washing_machine · own entity changed                  | 1820.0 µs | 2090.0 µs | 2160.0 µs |  230.0 µs |  245.0 µs |  380.0 µs |  480.0 µs |  455.0 µs |   86% |
-| Raspberry Pi 4 | chromium · card · battery_adaptive · unrelated entity changed           | 1745.0 µs | 2020.0 µs | 2080.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |    0% |
-| Raspberry Pi 4 | chromium · card · battery_adaptive · own entity changed                 | 1780.0 µs | 2065.0 µs | 2125.0 µs |  235.0 µs |  265.0 µs |  280.0 µs |  185.0 µs |  195.0 µs |  -26% |
-| Raspberry Pi 4 | chromium · template · plain text · unrelated entity changed             |  195.0 µs |  260.0 µs |  300.0 µs |   10.0 µs |   15.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |  -33% |
-| Raspberry Pi 4 | chromium · template · plain text · own entity changed                   |  195.0 µs |  260.0 µs |  285.0 µs |  225.0 µs |  230.0 µs |  235.0 µs |  155.0 µs |  150.0 µs |  -35% |
-| Raspberry Pi 4 | chromium · badge · plain · unrelated entity changed                     |  705.0 µs |  795.0 µs |  830.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |   -0% |
-| Raspberry Pi 4 | chromium · badge · plain · own entity changed                           |  495.0 µs |  685.0 µs |  720.0 µs |  240.0 µs |  245.0 µs |  265.0 µs |  145.0 µs |  150.0 µs |  -39% |
-| Raspberry Pi 4 | chromium · dashboard · 50 elements, own entities changed                | 105.90 ms | 208.70 ms | 214.00 ms | 172.20 ms | 179.80 ms | 204.30 ms | 150.80 ms | 153.50 ms |  -15% |
-| Raspberry Pi 4 | chromium · mount · 50 elements, first render                            | 313.60 ms | 565.10 ms | 588.30 ms | 314.10 ms | 348.70 ms | 367.10 ms | 372.80 ms | 378.20 ms |    8% |
-| Raspberry Pi 4 | chromium · memory · heap per element                                    |   24.0 KB |   22.2 KB |   41.4 KB |   24.3 KB |   28.2 KB |   29.4 KB |   17.0 KB |   17.1 KB |  -39% |
-| Raspberry Pi 4 | chromium · memory · retained per mount/unmount of 50 elements           |    2.8 KB |    2.6 KB |  -77.6 KB |    1.1 KB |    1.3 KB |    1.7 KB |    1.1 KB |    1.2 KB |   -9% |
-| Raspberry Pi 4 | mount · 50 elements, Home Assistant order                               | 598.01 ms | 767.11 ms | 843.40 ms | 645.14 ms | 675.78 ms | 691.46 ms | 554.17 ms | 560.47 ms |  -17% |
-| Raspberry Pi 4 | chromium · mount · 50 elements, Home Assistant order                    | 323.60 ms | 561.70 ms | 539.20 ms | 290.10 ms | 315.10 ms | 362.30 ms | 329.80 ms | 329.10 ms |    4% |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation ping, main thread                 | 326.58 ms | 411.41 ms | 399.40 ms | 409.11 ms | 404.24 ms | 385.33 ms |   0.45 ms |   1.07 ms | -100% |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation reveal, main thread               | 178.77 ms | 186.31 ms | 187.24 ms | 183.84 ms | 194.41 ms | 217.85 ms |  34.02 ms |  28.67 ms |  -85% |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation washing_machine, main thread      | 428.14 ms | 436.78 ms | 437.91 ms | 437.23 ms | 424.96 ms | 422.58 ms |   3.42 ms |   3.74 ms |  -99% |
-| Raspberry Pi 4 | chromium · idle · 20 × icon_animation battery_charging, main thread     | 510.78 ms | 539.15 ms | 516.11 ms | 514.16 ms | 525.72 ms | 538.79 ms |   4.28 ms |   3.70 ms |  -99% |
-| Raspberry Pi 4 | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a | 407.95 ms | 301.56 ms |  12.10 ms |   4.76 ms |  -99% |
-| Raspberry Pi 4 | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a | 373.93 ms |  75.37 ms |  43.25 ms |   n/a |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping card, main thread                | 510.64 ms | 502.05 ms | 515.34 ms | 529.44 ms | 509.32 ms |       n/a | 515.12 ms |   3.35 ms |  -99% |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink, main thread                    | 440.12 ms | 468.13 ms | 442.51 ms | 445.47 ms | 457.74 ms |       n/a | 408.86 ms |   4.13 ms |  -99% |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink background, main thread         |   2.98 ms |   3.11 ms |   2.94 ms |   2.76 ms |   2.85 ms |       n/a |   2.55 ms |   4.17 ms |   46% |
-| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping label, main thread               |       n/a | 531.36 ms | 520.55 ms | 536.11 ms | 541.67 ms |       n/a | 548.93 ms |   4.12 ms |  -99% |
-| PC Windows     | memory · heap per element                                               |  305.6 KB |  310.6 KB |  378.5 KB |  353.3 KB |  355.9 KB |  362.1 KB |  343.8 KB |  364.3 KB |    2% |
-| PC Windows     | memory · retained per mount/unmount of 50 elements                      |    4.5 KB |    6.3 KB |    5.2 KB |    8.1 KB |    7.2 KB |    7.7 KB |    6.7 KB |    6.8 KB |   -6% |
-| PC Windows     | render_template subscriptions · 3 elements, 1 real template             |         6 |         7 |         7 |         7 |         7 |         7 |         1 |         1 |  -86% |
-| PC Windows     | chromium · card · plain · unrelated entity changed                      |  105.0 µs |  115.0 µs |  120.0 µs |    5.0 µs |    0.0 µs |    5.0 µs |    0.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · card · plain · own entity changed                            |   65.0 µs |   75.0 µs |   75.0 µs |   25.0 µs |   25.0 µs |   30.0 µs |   20.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · card · washing_machine · unrelated entity changed            |  320.0 µs |  355.0 µs |  370.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · card · washing_machine · own entity changed                  |  305.0 µs |  345.0 µs |  350.0 µs |   30.0 µs |   25.0 µs |   30.0 µs |   25.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · card · battery_adaptive · unrelated entity changed           |  330.0 µs |  375.0 µs |  400.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · card · battery_adaptive · own entity changed                 |  310.0 µs |  345.0 µs |  355.0 µs |   30.0 µs |   25.0 µs |   30.0 µs |   25.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · template · plain text · unrelated entity changed             |   25.0 µs |   35.0 µs |   35.0 µs |    5.0 µs |    0.0 µs |    5.0 µs |    5.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · template · plain text · own entity changed                   |   25.0 µs |   35.0 µs |   35.0 µs |   30.0 µs |   30.0 µs |   30.0 µs |   20.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · badge · plain · unrelated entity changed                     |   90.0 µs |  115.0 µs |  120.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · badge · plain · own entity changed                           |   55.0 µs |   80.0 µs |   85.0 µs |   25.0 µs |   25.0 µs |   25.0 µs |   20.0 µs |       n/a |   n/a |
-| PC Windows     | chromium · dashboard · 50 elements, own entities changed                |   9.70 ms |  11.10 ms |  11.50 ms |   7.90 ms |   8.10 ms |   8.50 ms |   5.20 ms |       n/a |   n/a |
-| PC Windows     | chromium · mount · 50 elements, first render                            |  32.40 ms |  43.50 ms |  43.10 ms |  14.80 ms |  16.00 ms |  17.30 ms |  13.60 ms |       n/a |   n/a |
-| PC Windows     | chromium · mount · 50 elements, Home Assistant order                    |  31.40 ms |  42.90 ms |  41.60 ms |  14.20 ms |  15.40 ms |  16.30 ms |  12.50 ms |       n/a |   n/a |
-| PC Windows     | chromium · memory · heap per element                                    |   24.0 KB |   22.2 KB |   39.8 KB |   24.0 KB |   27.9 KB |   29.1 KB |   16.8 KB |       n/a |   n/a |
-| PC Windows     | chromium · memory · retained per mount/unmount of 50 elements           |    1.4 KB |    1.5 KB |    0.7 KB |    0.9 KB |    1.2 KB |    0.9 KB |    1.0 KB |       n/a |   n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation ping, main thread                 |  62.28 ms |  70.71 ms |  67.86 ms |  71.08 ms |  67.08 ms |  73.46 ms |   0.34 ms |       n/a |   n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation reveal, main thread               |  41.60 ms |  43.33 ms |  44.81 ms |  42.18 ms |  43.87 ms |  43.58 ms |   4.33 ms |       n/a |   n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation washing_machine, main thread      |  76.58 ms |  77.10 ms |  78.41 ms |  74.59 ms |  75.47 ms |  77.85 ms |   1.03 ms |       n/a |   n/a |
-| PC Windows     | chromium · idle · 20 × icon_animation battery_charging, main thread     | 102.10 ms | 107.12 ms | 104.11 ms | 116.30 ms | 110.11 ms | 118.59 ms |   0.88 ms |       n/a |   n/a |
-| PC Windows     | card · timer · tick                                                     |       n/a |  158.0 µs |  160.1 µs |   34.8 µs |   32.3 µs |   46.3 µs |   33.3 µs |   36.8 µs |   14% |
-| PC Windows     | card · timer in % · tick                                                |       n/a |  149.8 µs |  154.8 µs |   35.6 µs |   41.1 µs |   43.4 µs |   33.9 µs |   38.0 µs |   -8% |
-| PC Windows     | card · last_changed · tick                                              |       n/a |  159.1 µs |  159.6 µs |   39.9 µs |   29.1 µs |   46.5 µs |   35.4 µs |   38.6 µs |   33% |
-| PC Windows     | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a |  81.75 ms |  71.49 ms |   3.03 ms |       n/a |   n/a |
-| PC Windows     | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a | 117.12 ms |   1.29 ms |       n/a |   n/a |
-| PC Windows     | card · plain · unrelated entity changed                                 |   98.8 µs |  106.9 µs |  112.9 µs |    3.7 µs |    3.7 µs |    3.5 µs |    3.5 µs |    3.6 µs |   -4% |
-| PC Windows     | card · plain · own entity changed                                       |   93.0 µs |   99.6 µs |  106.0 µs |   55.6 µs |   53.6 µs |   58.6 µs |   35.6 µs |   37.2 µs |  -31% |
-| PC Windows     | card · washing_machine · unrelated entity changed                       |  346.6 µs |  389.5 µs |  394.6 µs |    5.3 µs |    5.5 µs |    5.6 µs |    5.1 µs |    5.2 µs |   -5% |
-| PC Windows     | card · washing_machine · own entity changed                             |  346.4 µs |  390.3 µs |  397.5 µs |   58.5 µs |   59.5 µs |   61.4 µs |   40.7 µs |   47.5 µs |  -20% |
-| PC Windows     | card · battery_adaptive · unrelated entity changed                      |  342.3 µs |  387.0 µs |  393.4 µs |    4.7 µs |    4.7 µs |    4.4 µs |    4.2 µs |    4.4 µs |   -6% |
-| PC Windows     | card · battery_adaptive · own entity changed                            |  341.1 µs |  386.4 µs |  396.2 µs |   58.2 µs |   57.7 µs |   66.3 µs |   41.0 µs |   47.8 µs |  -17% |
-| PC Windows     | template · plain text · unrelated entity changed                        |   29.3 µs |   41.9 µs |   42.5 µs |    3.4 µs |    3.2 µs |    3.1 µs |    3.2 µs |    3.3 µs |    4% |
-| PC Windows     | template · plain text · own entity changed                              |   28.3 µs |   41.0 µs |   41.3 µs |   33.1 µs |   34.1 µs |   36.1 µs |   20.0 µs |   21.5 µs |  -37% |
-| PC Windows     | badge · plain · unrelated entity changed                                |   99.0 µs |  113.4 µs |  117.1 µs |    4.0 µs |    4.1 µs |    3.7 µs |    3.5 µs |    3.7 µs |  -10% |
-| PC Windows     | badge · plain · own entity changed                                      |   91.6 µs |  105.9 µs |  107.1 µs |   54.6 µs |   56.4 µs |   62.9 µs |   36.1 µs |   53.0 µs |   -6% |
-| PC Windows     | dashboard · 50 elements, own entities changed                           |  14.70 ms |  14.92 ms |  14.92 ms |  14.38 ms |  14.46 ms |  14.38 ms |  14.36 ms |  14.13 ms |   -2% |
-| PC Windows     | mount · 50 elements, first render                                       |  61.89 ms |  90.18 ms |  92.99 ms |  61.15 ms |  61.25 ms |  61.41 ms |  60.46 ms |  91.17 ms |   49% |
-| PC Windows     | mount · 50 elements, Home Assistant order                               |  61.87 ms |  80.18 ms |  92.42 ms |  61.02 ms |  60.98 ms |  61.35 ms |  46.18 ms |  91.46 ms |   50% |
-| PC Windows     | chromium-gpu · card · plain · unrelated entity changed                  |   90.0 µs |  115.0 µs |  110.0 µs |    0.0 µs |    5.0 µs |    0.0 µs |    0.0 µs |    0.0 µs | -100% |
-| PC Windows     | chromium-gpu · card · plain · own entity changed                        |   60.0 µs |   65.0 µs |   65.0 µs |   25.0 µs |   25.0 µs |   25.0 µs |   15.0 µs |   15.0 µs |  -40% |
-| PC Windows     | chromium-gpu · card · washing_machine · unrelated entity changed        |  345.0 µs |  370.0 µs |  380.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |   -0% |
-| PC Windows     | chromium-gpu · card · washing_machine · own entity changed              |  310.0 µs |  350.0 µs |  350.0 µs |   30.0 µs |   30.0 µs |   30.0 µs |   25.0 µs |   25.0 µs |  -17% |
-| PC Windows     | chromium-gpu · card · battery_adaptive · unrelated entity changed       |  320.0 µs |  350.0 µs |  360.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |   -0% |
-| PC Windows     | chromium-gpu · card · battery_adaptive · own entity changed             |  310.0 µs |  345.0 µs |  350.0 µs |   25.0 µs |   25.0 µs |   30.0 µs |   20.0 µs |   25.0 µs |    0% |
-| PC Windows     | chromium-gpu · template · plain text · unrelated entity changed         |   25.0 µs |   35.0 µs |   35.0 µs |    5.0 µs |    5.0 µs |    0.0 µs |    5.0 µs |    0.0 µs | -100% |
-| PC Windows     | chromium-gpu · template · plain text · own entity changed               |   25.0 µs |   35.0 µs |   35.0 µs |   25.0 µs |   30.0 µs |   30.0 µs |   20.0 µs |   20.0 µs |  -33% |
-| PC Windows     | chromium-gpu · badge · plain · unrelated entity changed                 |   95.0 µs |  115.0 µs |  120.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |   n/a |
-| PC Windows     | chromium-gpu · badge · plain · own entity changed                       |   60.0 µs |   70.0 µs |   70.0 µs |   25.0 µs |   25.0 µs |   25.0 µs |   15.0 µs |   15.0 µs |  -40% |
-| PC Windows     | chromium-gpu · dashboard · 50 elements, own entities changed            |   9.80 ms |  11.80 ms |  12.20 ms |   8.90 ms |   9.00 ms |   9.60 ms |   5.60 ms |   5.80 ms |  -36% |
-| PC Windows     | chromium-gpu · mount · 50 elements, first render                        |  32.80 ms |  45.70 ms |  45.80 ms |  15.70 ms |  16.90 ms |  18.40 ms |  14.80 ms |  15.20 ms |  -10% |
-| PC Windows     | chromium-gpu · mount · 50 elements, Home Assistant order                |  32.20 ms |  45.20 ms |  44.60 ms |  15.70 ms |  16.20 ms |  17.40 ms |  13.90 ms |  14.40 ms |  -11% |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation ping, main thread             |  54.10 ms |  54.56 ms |  57.64 ms |  58.93 ms |  62.39 ms |  70.81 ms |   0.47 ms |   0.29 ms | -100% |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation reveal, main thread           |  43.33 ms |  55.20 ms |  54.10 ms |  42.82 ms |  44.56 ms |  43.22 ms |   1.92 ms |   4.22 ms |  -91% |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation washing_machine, main thread  |  67.78 ms |  73.28 ms |  72.51 ms |  66.06 ms |  74.45 ms |  75.47 ms |   1.14 ms |   1.18 ms |  -98% |
-| PC Windows     | chromium-gpu · idle · 20 × icon_animation battery_charging, main thread | 112.69 ms | 116.68 ms | 116.04 ms | 115.67 ms | 116.51 ms | 119.05 ms |   1.14 ms |   1.02 ms |  -99% |
-| PC Windows     | chromium-gpu · idle · 20 × bar_effect wave, main thread                 |       n/a |       n/a |       n/a |       n/a |  96.60 ms |  99.41 ms |   2.11 ms |   1.69 ms |  -98% |
-| PC Windows     | chromium-gpu · idle · 20 × bar_effect boil, main thread                 |       n/a |       n/a |       n/a |       n/a |       n/a | 149.35 ms |   1.94 ms |   1.97 ms |   n/a |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when ping card, main thread            |  75.95 ms |  83.01 ms |  78.13 ms |  77.01 ms |  80.79 ms |       n/a |  83.42 ms |   1.51 ms |  -98% |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when blink, main thread                |  86.21 ms |  80.57 ms |  82.83 ms |  86.48 ms |  86.83 ms |       n/a |  70.84 ms |   1.65 ms |  -98% |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when blink background, main thread     |   1.06 ms |   1.10 ms |   1.18 ms |   0.88 ms |   1.13 ms |       n/a |   0.99 ms |   1.80 ms |   59% |
-| PC Windows     | chromium-gpu · idle · 20 × alert_when ping label, main thread           |       n/a | 116.24 ms | 115.03 ms | 121.54 ms | 112.10 ms |       n/a | 123.05 ms |   1.41 ms |  -99% |
-| PC Windows     | chromium-gpu · memory · heap per element                                |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |   16.8 KB |   n/a |
-| PC Windows     | chromium-gpu · memory · retained per mount/unmount of 50 elements       |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |       n/a |    2.7 KB |   n/a |
+| Platform       | Scenario                                                                |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |     1.6.4 | 1.6.5-rc8 |     Δ |
+| :------------- | :---------------------------------------------------------------------- | --------: | --------: | --------: | --------: | --------: | --------: | ----: |
+| Raspberry Pi 4 | card · plain · unrelated entity changed                                 |  677.0 µs |  899.9 µs |  988.3 µs |   10.8 µs |   14.2 µs |   13.1 µs |   -7% |
+| Raspberry Pi 4 | card · plain · own entity changed                                       |  671.2 µs |  919.4 µs |  990.9 µs |  282.2 µs |  333.0 µs |  196.1 µs |  -41% |
+| Raspberry Pi 4 | card · washing_machine · unrelated entity changed                       | 2364.5 µs | 2823.2 µs | 2880.7 µs |   11.3 µs |   14.6 µs |   13.2 µs |  -10% |
+| Raspberry Pi 4 | card · washing_machine · own entity changed                             | 2390.5 µs | 2827.6 µs | 2967.4 µs |  292.8 µs |  326.4 µs |  215.4 µs |  -34% |
+| Raspberry Pi 4 | card · battery_adaptive · unrelated entity changed                      | 2216.8 µs | 2746.5 µs | 2794.5 µs |   10.1 µs |   12.8 µs |   11.8 µs |   -7% |
+| Raspberry Pi 4 | card · battery_adaptive · own entity changed                            | 2212.5 µs | 2657.7 µs | 2714.3 µs |  287.4 µs |  332.7 µs |  217.2 µs |  -35% |
+| Raspberry Pi 4 | template · plain text · unrelated entity changed                        |  101.6 µs |  139.1 µs |  153.6 µs |    6.4 µs |    8.4 µs |    8.1 µs |   -3% |
+| Raspberry Pi 4 | template · plain text · own entity changed                              |   96.0 µs |  132.9 µs |  149.2 µs |  103.7 µs |  108.8 µs |   65.8 µs |  -40% |
+| Raspberry Pi 4 | badge · plain · unrelated entity changed                                |  620.4 µs |  906.0 µs | 1008.1 µs |    7.6 µs |    9.6 µs |    9.1 µs |   -5% |
+| Raspberry Pi 4 | badge · plain · own entity changed                                      |  640.2 µs |  912.6 µs | 1008.4 µs |  276.8 µs |  299.5 µs |  182.5 µs |  -39% |
+| Raspberry Pi 4 | dashboard · 50 elements, own entities changed                           |  53.49 ms |  67.89 ms |  71.42 ms |  22.08 ms |  23.43 ms |  15.55 ms |  -34% |
+| Raspberry Pi 4 | render_template subscriptions · 3 elements, 1 real template             |         6 |         7 |         7 |         7 |         7 |         1 |  -86% |
+| Raspberry Pi 4 | card · timer · tick                                                     |       n/a |  556.4 µs |  622.6 µs |  114.7 µs |  121.1 µs |  119.9 µs |   -1% |
+| Raspberry Pi 4 | card · timer in % · tick                                                |       n/a |  711.1 µs |  820.1 µs |  107.6 µs |  111.3 µs |  110.2 µs |   -1% |
+| Raspberry Pi 4 | card · last_changed · tick                                              |       n/a |  794.0 µs |  885.7 µs |  115.7 µs |  116.1 µs |  115.9 µs |   -0% |
+| Raspberry Pi 4 | mount · 50 elements, first render                                       | 600.44 ms | 778.14 ms | 873.91 ms | 629.09 ms | 648.79 ms | 618.91 ms |   -5% |
+| Raspberry Pi 4 | memory · heap per element                                               |  310.9 KB |  317.9 KB |  384.4 KB |  362.1 KB |  365.0 KB |  367.4 KB |    1% |
+| Raspberry Pi 4 | memory · retained per mount/unmount of 50 elements                      |    6.7 KB |    7.5 KB |    9.7 KB |    7.4 KB |    6.6 KB |    7.3 KB |   10% |
+| Raspberry Pi 4 | chromium · card · plain · unrelated entity changed                      |  720.0 µs |  795.0 µs |  820.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |    0% |
+| Raspberry Pi 4 | chromium · card · plain · own entity changed                            |  470.0 µs |  620.0 µs |  670.0 µs |  205.0 µs |  220.0 µs |  125.0 µs |  -43% |
+| Raspberry Pi 4 | chromium · card · washing_machine · unrelated entity changed            | 1765.0 µs | 2045.0 µs | 2095.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |    0% |
+| Raspberry Pi 4 | chromium · card · washing_machine · own entity changed                  | 1820.0 µs | 2090.0 µs | 2160.0 µs |  230.0 µs |  255.0 µs |  210.0 µs |  -18% |
+| Raspberry Pi 4 | chromium · card · battery_adaptive · unrelated entity changed           | 1745.0 µs | 2020.0 µs | 2080.0 µs |   15.0 µs |   15.0 µs |   15.0 µs |    0% |
+| Raspberry Pi 4 | chromium · card · battery_adaptive · own entity changed                 | 1780.0 µs | 2065.0 µs | 2125.0 µs |  235.0 µs |  265.0 µs |  175.0 µs |  -34% |
+| Raspberry Pi 4 | chromium · template · plain text · unrelated entity changed             |  195.0 µs |  260.0 µs |  300.0 µs |   10.0 µs |   15.0 µs |   10.0 µs |  -33% |
+| Raspberry Pi 4 | chromium · template · plain text · own entity changed                   |  195.0 µs |  260.0 µs |  285.0 µs |  225.0 µs |  225.0 µs |  105.0 µs |  -53% |
+| Raspberry Pi 4 | chromium · badge · plain · unrelated entity changed                     |  705.0 µs |  795.0 µs |  830.0 µs |   10.0 µs |   10.0 µs |   10.0 µs |    0% |
+| Raspberry Pi 4 | chromium · badge · plain · own entity changed                           |  495.0 µs |  685.0 µs |  720.0 µs |  240.0 µs |  255.0 µs |  150.0 µs |  -41% |
+| Raspberry Pi 4 | chromium · dashboard · 50 elements, own entities changed                | 105.90 ms | 208.70 ms | 214.00 ms | 172.20 ms | 180.60 ms | 120.60 ms |  -33% |
+| Raspberry Pi 4 | chromium · mount · 50 elements, first render                            | 313.60 ms | 565.10 ms | 588.30 ms | 314.10 ms | 315.40 ms | 253.60 ms |  -20% |
+| Raspberry Pi 4 | chromium · memory · heap per element                                    |   24.0 KB |   22.2 KB |   41.4 KB |   24.3 KB |   27.7 KB |   17.0 KB |  -39% |
+| Raspberry Pi 4 | chromium · memory · retained per mount/unmount of 50 elements           |    2.8 KB |    2.6 KB |  -77.6 KB |    1.1 KB |    1.0 KB |    1.2 KB |   23% |
+| Raspberry Pi 4 | mount · 50 elements, Home Assistant order                               | 598.01 ms | 767.11 ms | 843.40 ms | 645.14 ms | 639.21 ms | 600.87 ms |   -6% |
+| Raspberry Pi 4 | chromium · mount · 50 elements, Home Assistant order                    | 323.60 ms | 561.70 ms | 539.20 ms | 290.10 ms | 299.10 ms | 247.00 ms |  -17% |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation ping, main thread                 | 326.58 ms | 411.41 ms | 399.40 ms | 409.11 ms | 414.57 ms |   2.37 ms |  -99% |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation reveal, main thread               | 178.77 ms | 186.31 ms | 187.24 ms | 183.84 ms | 205.14 ms |   0.55 ms | -100% |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation washing_machine, main thread      | 428.14 ms | 436.78 ms | 437.91 ms | 437.23 ms | 462.42 ms |   2.42 ms |  -99% |
+| Raspberry Pi 4 | chromium · idle · 20 × icon_animation battery_charging, main thread     | 510.78 ms | 539.15 ms | 516.11 ms | 514.16 ms | 537.23 ms |   3.86 ms |  -99% |
+| Raspberry Pi 4 | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a | 435.29 ms |   4.55 ms |  -99% |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping card, main thread                | 510.64 ms | 502.05 ms | 515.34 ms | 529.44 ms | 482.36 ms |   5.36 ms |  -99% |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink, main thread                    | 440.12 ms | 468.13 ms | 442.51 ms | 445.47 ms | 429.66 ms |   3.98 ms |  -99% |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when blink background, main thread         |   2.98 ms |   3.11 ms |   2.94 ms |   2.76 ms |   3.51 ms |   3.30 ms |   -6% |
+| Raspberry Pi 4 | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a |  37.45 ms |   n/a |
+| Raspberry Pi 4 | chromium · idle · 20 × alert_when ping label, main thread               |       n/a | 531.36 ms | 520.55 ms | 536.11 ms | 513.64 ms |   3.89 ms |  -99% |
+| Raspberry Pi 4 | editor · open a section                                                 |       n/a |       n/a |       n/a |       n/a |   2.41 ms |   2.08 ms |  -14% |
+| Raspberry Pi 4 | editor · elements in the DOM, every section open                        |       n/a |       n/a |       n/a |       n/a |       204 |       108 |  -47% |
+| Raspberry Pi 4 | editor · config edit, every section open                                |       n/a |       n/a |       n/a |       n/a |   9.22 ms |   7.80 ms |  -15% |
+| Raspberry Pi 4 | chromium · editor · open a section                                      |       n/a |       n/a |       n/a |       n/a |   1.80 ms |   1.40 ms |  -22% |
+| Raspberry Pi 4 | chromium · editor · elements in the DOM, every section open             |       n/a |       n/a |       n/a |       n/a |       204 |       108 |  -47% |
+| Raspberry Pi 4 | chromium · editor · config edit, every section open                     |       n/a |       n/a |       n/a |       n/a |   9.10 ms |   6.30 ms |  -31% |
+| PC Windows     | memory · heap per element                                               |  305.6 KB |  310.6 KB |  378.5 KB |  353.3 KB |  355.3 KB |  364.1 KB |    2% |
+| PC Windows     | memory · retained per mount/unmount of 50 elements                      |    4.5 KB |    6.3 KB |    5.2 KB |    8.1 KB |    7.6 KB |    6.2 KB |  -18% |
+| PC Windows     | render_template subscriptions · 3 elements, 1 real template             |         6 |         7 |         7 |         7 |         7 |         1 |  -86% |
+| PC Windows     | chromium · card · plain · unrelated entity changed                      |  105.0 µs |  115.0 µs |  120.0 µs |    5.0 µs |    0.0 µs |    0.0 µs |   n/a |
+| PC Windows     | chromium · card · plain · own entity changed                            |   65.0 µs |   75.0 µs |   75.0 µs |   25.0 µs |   25.0 µs |   20.0 µs |  -20% |
+| PC Windows     | chromium · card · washing_machine · unrelated entity changed            |  320.0 µs |  355.0 µs |  370.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    0% |
+| PC Windows     | chromium · card · washing_machine · own entity changed                  |  305.0 µs |  345.0 µs |  350.0 µs |   30.0 µs |   25.0 µs |   20.0 µs |  -20% |
+| PC Windows     | chromium · card · battery_adaptive · unrelated entity changed           |  330.0 µs |  375.0 µs |  400.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    0% |
+| PC Windows     | chromium · card · battery_adaptive · own entity changed                 |  310.0 µs |  345.0 µs |  355.0 µs |   30.0 µs |   30.0 µs |   20.0 µs |  -33% |
+| PC Windows     | chromium · template · plain text · unrelated entity changed             |   25.0 µs |   35.0 µs |   35.0 µs |    5.0 µs |    0.0 µs |    0.0 µs |   n/a |
+| PC Windows     | chromium · template · plain text · own entity changed                   |   25.0 µs |   35.0 µs |   35.0 µs |   30.0 µs |   30.0 µs |   15.0 µs |  -50% |
+| PC Windows     | chromium · badge · plain · unrelated entity changed                     |   90.0 µs |  115.0 µs |  120.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |   n/a |
+| PC Windows     | chromium · badge · plain · own entity changed                           |   55.0 µs |   80.0 µs |   85.0 µs |   25.0 µs |   25.0 µs |   20.0 µs |  -20% |
+| PC Windows     | chromium · dashboard · 50 elements, own entities changed                |   9.70 ms |  11.10 ms |  11.50 ms |   7.90 ms |   8.20 ms |   4.70 ms |  -43% |
+| PC Windows     | chromium · mount · 50 elements, first render                            |  32.40 ms |  43.50 ms |  43.10 ms |  14.80 ms |  16.20 ms |  13.40 ms |  -17% |
+| PC Windows     | chromium · mount · 50 elements, Home Assistant order                    |  31.40 ms |  42.90 ms |  41.60 ms |  14.20 ms |  15.50 ms |  12.60 ms |  -19% |
+| PC Windows     | chromium · memory · heap per element                                    |   24.0 KB |   22.2 KB |   39.8 KB |   24.0 KB |   27.5 KB |   16.9 KB |  -39% |
+| PC Windows     | chromium · memory · retained per mount/unmount of 50 elements           |    1.4 KB |    1.5 KB |    0.7 KB |    0.9 KB |    0.9 KB |    1.0 KB |   14% |
+| PC Windows     | chromium · idle · 20 × icon_animation ping, main thread                 |  62.28 ms |  70.71 ms |  67.86 ms |  71.08 ms |  69.54 ms |   4.64 ms |  -93% |
+| PC Windows     | chromium · idle · 20 × icon_animation reveal, main thread               |  41.60 ms |  43.33 ms |  44.81 ms |  42.18 ms |  39.05 ms |   0.29 ms |  -99% |
+| PC Windows     | chromium · idle · 20 × icon_animation washing_machine, main thread      |  76.58 ms |  77.10 ms |  78.41 ms |  74.59 ms |  78.30 ms |   0.34 ms | -100% |
+| PC Windows     | chromium · idle · 20 × icon_animation battery_charging, main thread     | 102.10 ms | 107.12 ms | 104.11 ms | 116.30 ms | 110.69 ms |   0.99 ms |  -99% |
+| PC Windows     | card · timer · tick                                                     |       n/a |  158.0 µs |  160.1 µs |   34.8 µs |   41.8 µs |   37.6 µs |  -10% |
+| PC Windows     | card · timer in % · tick                                                |       n/a |  149.8 µs |  154.8 µs |   35.6 µs |   45.0 µs |   40.3 µs |  -11% |
+| PC Windows     | card · last_changed · tick                                              |       n/a |  159.1 µs |  159.6 µs |   39.9 µs |   47.9 µs |   43.6 µs |   -9% |
+| PC Windows     | chromium · idle · 20 × bar_effect wave, main thread                     |       n/a |       n/a |       n/a |       n/a |  81.22 ms |   2.59 ms |  -97% |
+| PC Windows     | card · plain · unrelated entity changed                                 |   98.8 µs |  106.9 µs |  112.9 µs |    3.7 µs |    3.9 µs |    3.3 µs |  -14% |
+| PC Windows     | card · plain · own entity changed                                       |   93.0 µs |   99.6 µs |  106.0 µs |   55.6 µs |   57.2 µs |   33.5 µs |  -41% |
+| PC Windows     | card · washing_machine · unrelated entity changed                       |  346.6 µs |  389.5 µs |  394.6 µs |    5.3 µs |    5.2 µs |    5.1 µs |   -3% |
+| PC Windows     | card · washing_machine · own entity changed                             |  346.4 µs |  390.3 µs |  397.5 µs |   58.5 µs |   58.9 µs |   38.0 µs |  -36% |
+| PC Windows     | card · battery_adaptive · unrelated entity changed                      |  342.3 µs |  387.0 µs |  393.4 µs |    4.7 µs |    4.9 µs |    4.0 µs |  -17% |
+| PC Windows     | card · battery_adaptive · own entity changed                            |  341.1 µs |  386.4 µs |  396.2 µs |   58.2 µs |   62.8 µs |   36.8 µs |  -41% |
+| PC Windows     | template · plain text · unrelated entity changed                        |   29.3 µs |   41.9 µs |   42.5 µs |    3.4 µs |    3.8 µs |    3.2 µs |  -15% |
+| PC Windows     | template · plain text · own entity changed                              |   28.3 µs |   41.0 µs |   41.3 µs |   33.1 µs |   25.3 µs |   20.2 µs |  -20% |
+| PC Windows     | badge · plain · unrelated entity changed                                |   99.0 µs |  113.4 µs |  117.1 µs |    4.0 µs |    4.0 µs |    4.0 µs |    0% |
+| PC Windows     | badge · plain · own entity changed                                      |   91.6 µs |  105.9 µs |  107.1 µs |   54.6 µs |   63.0 µs |   45.7 µs |  -27% |
+| PC Windows     | dashboard · 50 elements, own entities changed                           |  14.70 ms |  14.92 ms |  14.92 ms |  14.38 ms |  14.34 ms |  14.34 ms |    0% |
+| PC Windows     | mount · 50 elements, first render                                       |  61.89 ms |  90.18 ms |  92.99 ms |  61.15 ms |  61.69 ms |  60.70 ms |   -2% |
+| PC Windows     | mount · 50 elements, Home Assistant order                               |  61.87 ms |  80.18 ms |  92.42 ms |  61.02 ms |  61.24 ms |  55.95 ms |   -9% |
+| PC Windows     | chromium-gpu · card · plain · unrelated entity changed                  |   90.0 µs |  115.0 µs |  110.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |   n/a |
+| PC Windows     | chromium-gpu · card · plain · own entity changed                        |   60.0 µs |   65.0 µs |   65.0 µs |   25.0 µs |   25.0 µs |   15.0 µs |  -40% |
+| PC Windows     | chromium-gpu · card · washing_machine · unrelated entity changed        |  345.0 µs |  370.0 µs |  380.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    0% |
+| PC Windows     | chromium-gpu · card · washing_machine · own entity changed              |  310.0 µs |  350.0 µs |  350.0 µs |   30.0 µs |   30.0 µs |   20.0 µs |  -33% |
+| PC Windows     | chromium-gpu · card · battery_adaptive · unrelated entity changed       |  320.0 µs |  350.0 µs |  360.0 µs |    5.0 µs |    5.0 µs |    5.0 µs |    0% |
+| PC Windows     | chromium-gpu · card · battery_adaptive · own entity changed             |  310.0 µs |  345.0 µs |  350.0 µs |   25.0 µs |   30.0 µs |   20.0 µs |  -33% |
+| PC Windows     | chromium-gpu · template · plain text · unrelated entity changed         |   25.0 µs |   35.0 µs |   35.0 µs |    5.0 µs |    0.0 µs |    0.0 µs |   n/a |
+| PC Windows     | chromium-gpu · template · plain text · own entity changed               |   25.0 µs |   35.0 µs |   35.0 µs |   25.0 µs |   25.0 µs |   15.0 µs |  -40% |
+| PC Windows     | chromium-gpu · badge · plain · unrelated entity changed                 |   95.0 µs |  115.0 µs |  120.0 µs |    0.0 µs |    0.0 µs |    0.0 µs |   n/a |
+| PC Windows     | chromium-gpu · badge · plain · own entity changed                       |   60.0 µs |   70.0 µs |   70.0 µs |   25.0 µs |   25.0 µs |   15.0 µs |  -40% |
+| PC Windows     | chromium-gpu · dashboard · 50 elements, own entities changed            |   9.80 ms |  11.80 ms |  12.20 ms |   8.90 ms |   9.40 ms |   5.40 ms |  -43% |
+| PC Windows     | chromium-gpu · mount · 50 elements, first render                        |  32.80 ms |  45.70 ms |  45.80 ms |  15.70 ms |  17.20 ms |  15.80 ms |   -8% |
+| PC Windows     | chromium-gpu · mount · 50 elements, Home Assistant order                |  32.20 ms |  45.20 ms |  44.60 ms |  15.70 ms |  17.00 ms |  14.20 ms |  -16% |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation ping, main thread             |  54.10 ms |  54.56 ms |  57.64 ms |  58.93 ms |  63.32 ms |   4.70 ms |  -93% |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation reveal, main thread           |  43.33 ms |  55.20 ms |  54.10 ms |  42.82 ms |  38.68 ms |   0.38 ms |  -99% |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation washing_machine, main thread  |  67.78 ms |  73.28 ms |  72.51 ms |  66.06 ms |  73.55 ms |   0.36 ms | -100% |
+| PC Windows     | chromium-gpu · idle · 20 × icon_animation battery_charging, main thread | 112.69 ms | 116.68 ms | 116.04 ms | 115.67 ms | 109.97 ms |   0.92 ms |  -99% |
+| PC Windows     | chromium-gpu · idle · 20 × bar_effect wave, main thread                 |       n/a |       n/a |       n/a |       n/a | 104.54 ms |   1.74 ms |  -98% |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when ping card, main thread            |  75.95 ms |  83.01 ms |  78.13 ms |  77.01 ms |  96.94 ms |   1.26 ms |  -99% |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when blink, main thread                |  86.21 ms |  80.57 ms |  82.83 ms |  86.48 ms |  94.29 ms |   1.85 ms |  -98% |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when blink background, main thread     |   1.06 ms |   1.10 ms |   1.18 ms |   0.88 ms |   0.95 ms |   1.54 ms |   62% |
+| PC Windows     | chromium-gpu · idle · 20 × alert_when ping label, main thread           |       n/a | 116.24 ms | 115.03 ms | 121.54 ms |  96.10 ms |   1.29 ms |  -99% |
+| PC Windows     | chromium-gpu · memory · heap per element                                |       n/a |       n/a |       n/a |       n/a |   25.4 KB |   16.1 KB |  -37% |
+| PC Windows     | chromium-gpu · memory · retained per mount/unmount of 50 elements       |       n/a |       n/a |       n/a |       n/a |    2.7 KB |    2.6 KB |   -2% |
+| PC Windows     | chromium-gpu · idle · 20 × bar_effect boil, main thread                 |       n/a |       n/a |       n/a |       n/a |       n/a |   1.95 ms |   n/a |
+| PC Windows     | editor · open a section                                                 |       n/a |       n/a |       n/a |       n/a |  15.99 ms |  15.99 ms |    0% |
+| PC Windows     | editor · elements in the DOM, every section open                        |       n/a |       n/a |       n/a |       n/a |       204 |       108 |  -47% |
+| PC Windows     | editor · config edit, every section open                                |       n/a |       n/a |       n/a |       n/a |   5.48 ms |   3.49 ms |  -36% |
+| PC Windows     | chromium · editor · open a section                                      |       n/a |       n/a |       n/a |       n/a |   0.40 ms |   0.30 ms |  -25% |
+| PC Windows     | chromium · editor · elements in the DOM, every section open             |       n/a |       n/a |       n/a |       n/a |       204 |       108 |  -47% |
+| PC Windows     | chromium · editor · config edit, every section open                     |       n/a |       n/a |       n/a |       n/a |   1.90 ms |   1.40 ms |  -26% |
+| PC Windows     | chromium · idle · 20 × bar_effect boil, main thread                     |       n/a |       n/a |       n/a |       n/a |       n/a |   1.16 ms |   n/a |
+| PC Windows     | chromium · idle · 20 × alert_when ping card, main thread                |       n/a |       n/a |       n/a |       n/a |  93.71 ms |   1.28 ms |  -99% |
+| PC Windows     | chromium · idle · 20 × alert_when ping label, main thread               |       n/a |       n/a |       n/a |       n/a | 108.70 ms |   0.95 ms |  -99% |
+| PC Windows     | chromium · idle · 20 × alert_when blink, main thread                    |       n/a |       n/a |       n/a |       n/a |  96.52 ms |   2.03 ms |  -98% |
+| PC Windows     | chromium · idle · 20 × alert_when blink background, main thread         |       n/a |       n/a |       n/a |       n/a |   0.77 ms |   1.06 ms |   38% |
+| PC Windows     | chromium-gpu · editor · open a section                                  |       n/a |       n/a |       n/a |       n/a |   0.40 ms |   0.30 ms |  -25% |
+| PC Windows     | chromium-gpu · editor · elements in the DOM, every section open         |       n/a |       n/a |       n/a |       n/a |       204 |       108 |  -47% |
+| PC Windows     | chromium-gpu · editor · config edit, every section open                 |       n/a |       n/a |       n/a |       n/a |   1.90 ms |   1.50 ms |  -21% |
 
 Δ: 1.6.5-rc8 against 1.6.4 on the same platform, measured in the same run where
 there is one, else in its latest run.
@@ -424,10 +459,8 @@ Reported n/a:
 
    ```sh
    node scripts/benchmark.js --rounds 3 --note "Raspberry Pi 4 running Docker; the benchmark container runs next to a test Home Assistant container" --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc6=dist/entity-progress-card.js
-   node scripts/benchmark.js --update 1.6.5-rc5
    node scripts/benchmark.js --only mount,memory,browser --rounds 3 --note "Raspberry Pi 4 running Docker; the benchmark container runs next to a test Home Assistant container" --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5 1.6.5-rc6=dist/entity-progress-card.js
    node scripts/benchmark.js --rounds 3 --only mount-ha,idle,browser --metrics docs/metrics 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5
-   node scripts/benchmark.js --update 1.6.5-rc6=dist/entity-progress-card.js
    node scripts/benchmark.js --platform "PC Windows" --rounds 3 --metrics docs/metrics 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5 1.6.5-rc6=dist/entity-progress-card.js
    node scripts/benchmark.js --platform "PC Windows" --gpu --rounds 3 --metrics docs/metrics --only update,dashboard,mount,mount-ha,idle,browser 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3 1.6.5-rc5 1.6.5-rc6=dist/entity-progress-card.js
    node scripts/benchmark.js --rounds 3 --only idle --scenario ping --metrics docs/metrics --report docs/performance.md 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6
@@ -438,6 +471,15 @@ Reported n/a:
    node scripts/benchmark.js --gpu --platform "PC Windows" --rounds 3 --only idle --scenario blink --metrics docs/metrics 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6
    node scripts/benchmark.js --gpu --platform "PC Windows" --rounds 3 --only idle --scenario "ping label" --metrics docs/metrics 1.6.0 1.6.1 1.6.2 1.6.3 1.6.4 1.6.5-rc6
    node scripts/benchmark.js --gpu --platform "PC Windows" --update 1.6.5-rc8=dist/entity-progress-card.js
+   node scripts/benchmark.js --update 1.6.5-rc8=entity-progress-card.js
+   node scripts/benchmark.js --update 1.6.5-rc8=dist/entity-progress-card.js --platform "PC Windows"
+   node scripts/benchmark.js --rounds 3 --only browser --gpu --platform "PC Windows" --metrics docs/metrics 1.6.5-rc8=dist/entity-progress-card.js
+   node scripts/benchmark.js --rounds 3 --only editor,browser --metrics docs/metrics --report docs/performance.md 1.6.4
+   node scripts/benchmark.js --rounds 3 --only editor,browser --platform "PC Windows" --metrics docs/metrics 1.6.4
+   node scripts/benchmark.js --only load --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.5-rc8=dist/entity-progress-card.js
+   node scripts/benchmark.js --rounds 3 --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.5-rc8=dist/entity-progress-card.js
+   node scripts/benchmark.js --rounds 3 --platform "PC Windows" --metrics docs/metrics 1.6.4 1.6.5-rc8=dist/entity-progress-card.js
+   node scripts/benchmark.js --rounds 3 --platform "PC Windows" --gpu --only browser --metrics docs/metrics 1.6.4 1.6.5-rc8=dist/entity-progress-card.js
    ```
 
 Load, per bundle: sizes as the release ships them, then 40 compilations in
@@ -460,6 +502,10 @@ implementation for Node.js) and its own Chromium page (`chromium ·`):
   left per mount/unmount of it over 20 cycles (after 5 warm-up ones);
 - `render_template subscriptions`: what three elements whose options hold plain
   text (and one real template) ask Home Assistant for;
+- `editor`: the card's editor with most sections showing fields, no Home
+  Assistant components: a section opened through the events Home Assistant
+  fires, a config edit with every section open (frame included, 40 times), and
+  the elements it holds then;
 - `idle` (Chromium): 20 elements whose animation runs, left alone for 5 s;
   main-thread time per second (style, layout, paint, script), absolute. n/a: the
   release has no such animation;

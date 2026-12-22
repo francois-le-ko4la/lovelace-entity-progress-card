@@ -272,6 +272,8 @@ overall. Details: [performance report].
   `ping`'s default reach.
 - Performance report: `ping` history of every 1.6 release, and PC Windows (GPU)
   figures.
+- Performance report: 1.6.4 and rc8 measured in the same run on each machine;
+  the trend keeps the stable releases and the latest RC.
 - Graphic effects compatibility page: `ping` layers, 1.5 s blink, the
   see-through icon disc, `text_effect: plate` and `bar_effect` `wave`/`boil`
   rows.

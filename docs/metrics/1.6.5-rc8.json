@@ -1394,6 +1394,4056 @@
           }
         ]
       }
+    },
+    {
+      "run": "2026-12-21T14:26:55.047Z",
+      "order": 0,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --update 1.6.5-rc8=entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          1.55,
+          1.96,
+          1.8
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": "160.0.8195.19",
+        "gpu": null,
+        "commit": "31f7009",
+        "localChanges": false,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc8",
+        "build": "prod",
+        "sha256": "6d838c0eba25"
+      },
+      "measured": [
+        "load",
+        "update",
+        "tick",
+        "dashboard",
+        "mount",
+        "mount-ha",
+        "memory",
+        "subscriptions",
+        "editor",
+        "browser"
+      ],
+      "load": {
+        "main": {
+          "raw": 373795,
+          "gzip": 102628
+        },
+        "editor": {
+          "raw": 98304,
+          "gzip": 26695
+        },
+        "translations": {
+          "files": 41,
+          "raw": 175011,
+          "gzip": 68658
+        },
+        "compileLazy": {
+          "min": 34.543302,
+          "q1Mean": 37.0095642,
+          "bytecode": 431368
+        },
+        "compileEager": {
+          "min": 77.806524,
+          "q1Mean": 89.01396460000001,
+          "bytecode": 1039440
+        }
+      },
+      "runtime": {
+        "harness": 1,
+        "cards": 20,
+        "registry": 3000,
+        "iterations": 200,
+        "unsupported": {},
+        "rounds": [
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 13.387899999997899,
+              "p90": 17.747099999996863,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 209.48379999999815,
+              "p90": 497.42715000002136,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 13.370250000025408,
+              "p90": 15.285050000056799,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 209.53374999999141,
+              "p90": 381.60390000002735,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 11.938800000007177,
+              "p90": 13.937850000002072,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 220.13000000006286,
+              "p90": 789.5362999999634,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 8.624950000012177,
+              "p90": 11.28050000006624,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 65.66435000004276,
+              "p90": 80.36245000002964,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 8.543450000070152,
+              "p90": 9.941600000092876,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 183.56079999994108,
+              "p90": 381.61865000001853,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 121.07419999992999,
+              "p90": 273.2500000000073,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 107.82615000007354,
+              "p90": 151.67024999991554,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 121.62509999998292,
+              "p90": 223.3188500000324,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 15.31745100000262,
+              "p90": 26.35285699999804,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 658.3591379999998,
+              "p90": 772.9253919999974,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 569.537688000004,
+              "p90": 702.8419630000135,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 367.33640625,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 6.769140625,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 2.1024670000042534,
+              "p90": 4.944189000001643,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 11.895973999999114,
+              "p90": 18.24885699999868,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 125,
+              "p90": 250,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 210.0000023841858,
+              "p90": 400,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 165.0000035762787,
+              "p90": 335.0000023841858,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 105.0000011920929,
+              "p90": 115.00000357627869,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 144.9999988079071,
+              "p90": 269.9999988079071,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 122.09999990463257,
+              "p90": 171.79999995231628,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 259.0000001192093,
+              "p90": 433.10000014305115,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 245.19999992847443,
+              "p90": 301.2000000476837,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 17.1195703125,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.347265625,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 1.399999976158142,
+              "p90": 3.5,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 6.199999928474426,
+              "p90": 7.899999976158142,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 0.634800000000002,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 33.49040000000001,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.2660000000000107,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 3.8682000000000105,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.8953999999999915,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 31.1653999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 3.2572000000000045,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 4.29580000000005,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 4.002200000000045,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 3.0283999999999978,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 13.400849999993625,
+              "p90": 16.101750000007087,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 197.84584999997605,
+              "p90": 405.67595000002257,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 12.947100000019418,
+              "p90": 16.298049999977593,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 205.5458499999986,
+              "p90": 361.0253000000739,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 11.789749999934429,
+              "p90": 14.970249999987573,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 213.75969999999143,
+              "p90": 492.1124499999678,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 7.998049999878276,
+              "p90": 9.491600000001199,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 64.7736500000974,
+              "p90": 81.08369999990828,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 8.80364999993617,
+              "p90": 10.178599999926519,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 182.89874999991298,
+              "p90": 337.9708500000561,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 115.50015000011626,
+              "p90": 201.62270000000717,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 106.11040000003413,
+              "p90": 196.32000000001426,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 114.0371999999843,
+              "p90": 270.26110000006156,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 15.065139999998792,
+              "p90": 23.245380000000296,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 587.227816999999,
+              "p90": 693.9736720000001,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 583.4275469999993,
+              "p90": 665.459308999998,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 367.31125,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 7.348046875,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 1.9654679999948712,
+              "p90": 4.9180970000015805,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 8.349165999999968,
+              "p90": 10.532743999996455,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 125,
+              "p90": 219.9999988079071,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 210.0000023841858,
+              "p90": 360.0000023841858,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 155.0000011920929,
+              "p90": 310.0000023841858,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 105.0000011920929,
+              "p90": 125,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 139.9999976158142,
+              "p90": 310.0000023841858,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 121.70000004768372,
+              "p90": 171.70000004768372,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 252.5000001192093,
+              "p90": 383.60000002384186,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 231.19999992847443,
+              "p90": 329.5,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 16.9823828125,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.218359375,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 1.399999976158142,
+              "p90": 3.4000000953674316,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 6.100000023841858,
+              "p90": 7.699999928474426,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 0.5715999999999943,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 35.02580000000002,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.29159999999999187,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 3.9212000000000025,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 17.02539999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 22.834399999999988,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 2.084999999999937,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 4.179399999999944,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 5.914199999999958,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 3.4853999999999274,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 13.28414999998131,
+              "p90": 15.14715000000706,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 205.71525000000292,
+              "p90": 557.5453500000094,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 12.690650000013193,
+              "p90": 14.721199999985402,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 204.11345000002257,
+              "p90": 302.73035000000164,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 11.735099999987142,
+              "p90": 14.30820000005042,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 201.66715000004842,
+              "p90": 323.8043000000289,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 8.5666000000856,
+              "p90": 12.778649999927438,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 65.20139999993262,
+              "p90": 81.23835000005784,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 9.082350000062434,
+              "p90": 10.771199999908276,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 173.43399999990652,
+              "p90": 298.7804000000324,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 128.86485000017274,
+              "p90": 275.3509000000122,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 111.58720000003086,
+              "p90": 141.33424999999988,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 111.68164999999135,
+              "p90": 195.36070000012842,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 15.396950999998808,
+              "p90": 28.439252000000124,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 618.4368109999996,
+              "p90": 694.8305360000013,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 561.2047159999929,
+              "p90": 646.7840079999878,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 367.27625,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 6.910546875,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 2.4109650000027614,
+              "p90": 7.886780000000726,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 7.8637610000005225,
+              "p90": 10.110079999998561,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 130.0000011920929,
+              "p90": 214.9999976158142,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 209.9999964237213,
+              "p90": 400,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 164.9999976158142,
+              "p90": 309.9999964237213,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 105.0000011920929,
+              "p90": 119.9999988079071,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 140.0000035762787,
+              "p90": 215.0000035762787,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 118.39999997615814,
+              "p90": 165.29999995231628,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 258.3000000715256,
+              "p90": 375.40000009536743,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 235.60000014305115,
+              "p90": 305.7000000476837,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 17.1020703125,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.1650390625,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 1.2000000476837158,
+              "p90": 3.600000023841858,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 5.399999976158142,
+              "p90": 6.600000023841858,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 32.093,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 1.6521999999999926,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.2634000000000025,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 4.054799999999981,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 2.13239999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 51.50079999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 6.066000000000038,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 4.687800000000131,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 3.511600000000037,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 3.3147999999998845,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-21T14:29:03.511Z",
+      "order": 0,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --update 1.6.5-rc8=dist/entity-progress-card.js --platform \"PC Windows\"",
+      "platform": "PC Windows",
+      "environment": {
+        "device": null,
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450H × 12",
+        "memory": "15.7 GB",
+        "system": "Windows_NT · kernel 10.0.26300 · x64",
+        "container": false,
+        "loadAverage": [
+          0,
+          0,
+          0
+        ],
+        "node": "v26.15.1",
+        "happyDom": "20.14.0",
+        "chromium": "161.0.8219.4",
+        "gpu": null,
+        "commit": "31f7009",
+        "localChanges": false,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc8",
+        "build": "prod",
+        "sha256": "6d838c0eba25"
+      },
+      "measured": [
+        "load",
+        "update",
+        "tick",
+        "dashboard",
+        "mount",
+        "mount-ha",
+        "memory",
+        "subscriptions",
+        "editor",
+        "browser"
+      ],
+      "load": {
+        "main": {
+          "raw": 373795,
+          "gzip": 102628
+        },
+        "editor": {
+          "raw": 98304,
+          "gzip": 26695
+        },
+        "translations": {
+          "files": 41,
+          "raw": 175011,
+          "gzip": 68658
+        },
+        "compileLazy": {
+          "min": 6.115,
+          "q1Mean": 6.252540000000001,
+          "bytecode": 433176
+        },
+        "compileEager": {
+          "min": 13.7482,
+          "q1Mean": 13.89625,
+          "bytecode": 1062712
+        }
+      },
+      "runtime": {
+        "harness": 1,
+        "cards": 20,
+        "registry": 3000,
+        "iterations": 200,
+        "unsupported": {},
+        "rounds": [
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 3.459999999995489,
+              "p90": 4.355000000009568,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 34.520000000020445,
+              "p90": 47.24999999998545,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 3.0499999999847205,
+              "p90": 5.199999999967986,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 33.764999999948486,
+              "p90": 45.92499999998836,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 4.349999999976717,
+              "p90": 5.155000000013388,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 36.80500000009488,
+              "p90": 49.69999999993888,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 3.2699999999749707,
+              "p90": 4.425000000082946,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 18.810000000121363,
+              "p90": 23.480000000017753,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 3.875000000152795,
+              "p90": 4.900000000088767,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 37.999999999919964,
+              "p90": 53.86499999985972,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 37.514999999984866,
+              "p90": 58.53000000024622,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 29.720000000088476,
+              "p90": 55.054999999993015,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 42.044999999779975,
+              "p90": 73.26999999968393,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 14.230999999999767,
+              "p90": 15.139299999995274,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 92.67949999999837,
+              "p90": 110.52660000000469,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 90.83429999999498,
+              "p90": 107.09789999999339,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 363.31,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 6.17109375,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 15.939399999995658,
+              "p90": 16.323499999998603,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 3.2946999999985565,
+              "p90": 16.072000000000116,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 34.99999940395355,
+              "p90": 59.99999940395355,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 5.0000011920928955,
+              "p90": 9.999999403953552,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 40.00000059604645,
+              "p90": 70.00000178813934,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 25,
+              "p90": 54.99999821186066,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 30.000001192092896,
+              "p90": 64.99999761581421,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 10.099999964237213,
+              "p90": 13.300000011920929,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 20.5,
+              "p90": 41.89999997615814,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 23.000000059604645,
+              "p90": 34.5,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 12.5452734375,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": -17.162744140625,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 0.3999999761581421,
+              "p90": 0.800000011920929,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 1.5999999642372131,
+              "p90": 1.9000000357627869,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 0.2150000000000013,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.15240000000000253,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.13620000000000299,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.2546000000000057,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.256400000000002,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 0.7333999999999952,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 0.7187999999999972,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.2347999999999804,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 1.274199999999981,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 0.9656000000000109,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 4.120000000000346,
+              "p90": 5.66999999998643,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 39.2949999999928,
+              "p90": 68.89999999998508,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 5.555000000003929,
+              "p90": 6.944999999996071,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 43.33999999998923,
+              "p90": 78.96499999997104,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 4.404999999951542,
+              "p90": 5.695000000014261,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 44.00999999998021,
+              "p90": 85.53000000010798,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 3.0900000001565786,
+              "p90": 4.555000000073051,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 19.399999999950523,
+              "p90": 30.99999999994907,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 3.5350000000107684,
+              "p90": 4.70500000010361,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 40.2299999999741,
+              "p90": 77.56499999995867,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 36.345000000073924,
+              "p90": 61.709999999948195,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 33.67500000022119,
+              "p90": 68.36499999990338,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 38.82499999999709,
+              "p90": 69.54999999979918,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 14.18119999999908,
+              "p90": 15.000699999996868,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 95.318299999999,
+              "p90": 111.7609999999986,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 92.66150000000198,
+              "p90": 106.64830000000075,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 363.9528125,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 5.726953125,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 15.970799999995506,
+              "p90": 16.268399999993562,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 3.60740000000078,
+              "p90": 15.935899999996764,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 34.99999940395355,
+              "p90": 55.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 9.999999403953552,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 40.00000059604645,
+              "p90": 70.00000178813934,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 5.0000011920928955,
+              "p90": 9.999999403953552,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 40.00000059604645,
+              "p90": 70.00000178813934,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 29.999998211860657,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 40.00000059604645,
+              "p90": 59.99999940395355,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 9.299999952316284,
+              "p90": 12.899999976158142,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 23.399999976158142,
+              "p90": 40.30000001192093,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 16.600000023841858,
+              "p90": 29.899999976158142,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 16.8537890625,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 0.9955078125,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 0.30000001192092896,
+              "p90": 0.699999988079071,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 1.4000000357627869,
+              "p90": 1.899999976158142,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 10.7446,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.29959999999999987,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.3479999999999983,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.0252000000000039,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.2278000000000011,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 0.7464000000000137,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.313399999999998,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.2256000000000045,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 0.9231999999999907,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.0415999999999759,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 3.1049999999936517,
+              "p90": 5.029999999987922,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 39.18499999999767,
+              "p90": 68.38999999999942,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 6.3250000000152795,
+              "p90": 7.9399999999623105,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 44.79000000001179,
+              "p90": 83.64000000001397,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 5.155000000013388,
+              "p90": 6.844999999975698,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 46.12999999990279,
+              "p90": 85.5649999999514,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 3.9499999998952267,
+              "p90": 5.6450000000040745,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 21.969999999964784,
+              "p90": 34.04499999996915,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 3.885000000082073,
+              "p90": 5.310000000099535,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 42.154999999911524,
+              "p90": 79.16499999992084,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 33.55499999997846,
+              "p90": 62.660000000323635,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 34.53000000008615,
+              "p90": 59.42499999982829,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 37.60500000025786,
+              "p90": 68.37000000014086,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 14.345200000003388,
+              "p90": 15.235899999999674,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 91.8544000000038,
+              "p90": 107.47679999999673,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 90.92260000000533,
+              "p90": 106.9082999999955,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 363.52125,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 6.48984375,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 15.894000000000233,
+              "p90": 16.312200000000303,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 4.034700000003795,
+              "p90": 16.14900000000489,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 30.000001192092896,
+              "p90": 54.99999821186066,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 9.999999403953552,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 39.99999761581421,
+              "p90": 70.00000178813934,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 40.00000059604645,
+              "p90": 70.00000178813934,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 30.000001192092896,
+              "p90": 55.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 10.099999964237213,
+              "p90": 13.000000059604645,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 23.80000001192093,
+              "p90": 35.300000071525574,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 15.799999952316284,
+              "p90": 29,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 16.8521484375,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.580322265625,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 0.3999999761581421,
+              "p90": 1.3000000715255737,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 1.5999999642372131,
+              "p90": 2.199999988079071,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 8.341000000000001,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.1484000000000013,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.13120000000000354,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.3595999999999997,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.4973999999999932,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.3656000000000112,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.5179999999999971,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.5158000000000005,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 1.1910000000000087,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.1093999999999937,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-21T14:39:53.391Z",
+      "order": 0,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --rounds 3 --only browser --gpu --platform \"PC Windows\" --metrics docs/metrics 1.6.5-rc8=dist/entity-progress-card.js",
+      "platform": "PC Windows",
+      "environment": {
+        "device": null,
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450H × 12",
+        "memory": "15.7 GB",
+        "system": "Windows_NT · kernel 10.0.26300 · x64",
+        "container": false,
+        "loadAverage": [
+          0,
+          0,
+          0
+        ],
+        "node": "v26.15.1",
+        "happyDom": "20.14.0",
+        "chromium": "161.0.8219.4",
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "commit": "31f7009",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc8",
+        "build": "prod",
+        "sha256": "6d838c0eba25"
+      },
+      "measured": [
+        "browser"
+      ],
+      "load": null,
+      "runtime": {
+        "harness": 1,
+        "cards": 20,
+        "registry": 3000,
+        "iterations": 200,
+        "unsupported": {},
+        "rounds": [
+          {
+            "chromium-gpu · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · plain · own entity changed": {
+              "value": 25,
+              "p90": 54.99999821186066,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · own entity changed": {
+              "value": 10.000002384185791,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · dashboard · 50 elements, own entities changed": {
+              "value": 5.500000059604645,
+              "p90": 6,
+              "unit": "ms/update"
+            },
+            "chromium-gpu · mount · 50 elements, first render": {
+              "value": 15.199999988079071,
+              "p90": 17.5,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · mount · 50 elements, Home Assistant order": {
+              "value": 13.999999940395355,
+              "p90": 15.100000023841858,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · memory · heap per element": {
+              "value": 16.0544921875,
+              "unit": "KB/element"
+            },
+            "chromium-gpu · memory · retained per mount/unmount of 50 elements": {
+              "value": 2.6369140625,
+              "unit": "KB/cycle"
+            },
+            "chromium-gpu · editor · open a section": {
+              "value": 0.3999999761581421,
+              "p90": 0.699999988079071,
+              "unit": "ms/section"
+            },
+            "chromium-gpu · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium-gpu · editor · config edit, every section open": {
+              "value": 1.4000000357627869,
+              "p90": 1.7000000476837158,
+              "unit": "ms/edit"
+            },
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.6975999999999996,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.28800000000000214,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.494,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.1871999999999994,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.7921999999999993,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect boil, main thread": {
+              "value": 2.1600000000000064,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.3153999999999888,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.247799999999999,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink, main thread": {
+              "value": 1.8606000000000122,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.5398000000000023,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium-gpu · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 30.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 29.999998211860657,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · dashboard · 50 elements, own entities changed": {
+              "value": 5.399999976158142,
+              "p90": 5.800000071525574,
+              "unit": "ms/update"
+            },
+            "chromium-gpu · mount · 50 elements, first render": {
+              "value": 15.500000059604645,
+              "p90": 21.399999976158142,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · mount · 50 elements, Home Assistant order": {
+              "value": 13.600000023841858,
+              "p90": 14.600000023841858,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · memory · heap per element": {
+              "value": 17.1198046875,
+              "unit": "KB/element"
+            },
+            "chromium-gpu · memory · retained per mount/unmount of 50 elements": {
+              "value": 2.2251953125,
+              "unit": "KB/cycle"
+            },
+            "chromium-gpu · editor · open a section": {
+              "value": 0.3999999761581421,
+              "p90": 0.6000000238418579,
+              "unit": "ms/section"
+            },
+            "chromium-gpu · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium-gpu · editor · config edit, every section open": {
+              "value": 1.5,
+              "p90": 1.7999999523162842,
+              "unit": "ms/edit"
+            },
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.867599999999999,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.3832000000000002,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.5108000000000001,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.2614000000000014,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.8166000000000015,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.9808000000000048,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.5429999999999833,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.6043999999999947,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink, main thread": {
+              "value": 1.7361999999999878,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.4428000000000107,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium-gpu · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 20.000001788139343,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 30.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 30.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · dashboard · 50 elements, own entities changed": {
+              "value": 5.299999952316284,
+              "p90": 5.800000011920929,
+              "unit": "ms/update"
+            },
+            "chromium-gpu · mount · 50 elements, first render": {
+              "value": 15.199999988079071,
+              "p90": 17.5,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · mount · 50 elements, Home Assistant order": {
+              "value": 14.100000023841858,
+              "p90": 16.5,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · memory · heap per element": {
+              "value": 16.8503515625,
+              "unit": "KB/element"
+            },
+            "chromium-gpu · memory · retained per mount/unmount of 50 elements": {
+              "value": 2.075390625,
+              "unit": "KB/cycle"
+            },
+            "chromium-gpu · editor · open a section": {
+              "value": 0.40000003576278687,
+              "p90": 0.699999988079071,
+              "unit": "ms/section"
+            },
+            "chromium-gpu · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium-gpu · editor · config edit, every section open": {
+              "value": 1.4000000357627869,
+              "p90": 1.899999976158142,
+              "unit": "ms/edit"
+            },
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.390600000000001,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.3131999999999996,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.4367999999999983,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.0670000000000013,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.6032000000000046,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.453799999999994,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.639400000000002,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.2885999999999953,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink, main thread": {
+              "value": 1.7801999999999873,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.6364000000000045,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-21T16:33:37.545Z",
+      "order": 1,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --only load --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.5-rc8=dist/entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          0.67,
+          0.67,
+          0.71
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": null,
+        "gpu": null,
+        "commit": "31f7009",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc8",
+        "build": "prod",
+        "sha256": "6d838c0eba25"
+      },
+      "measured": [
+        "load"
+      ],
+      "load": {
+        "main": {
+          "raw": 373795,
+          "gzip": 102628
+        },
+        "editor": {
+          "raw": 98304,
+          "gzip": 26695
+        },
+        "translations": {
+          "files": 41,
+          "raw": 175011,
+          "gzip": 68658
+        },
+        "compileLazy": {
+          "min": 30.440714,
+          "q1Mean": 30.680393400000003,
+          "bytecode": 431288
+        },
+        "compileEager": {
+          "min": 68.862724,
+          "q1Mean": 69.3672612,
+          "bytecode": 1039360
+        }
+      },
+      "runtime": null
+    },
+    {
+      "run": "2026-12-22T01:07:42.770Z",
+      "order": 1,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --rounds 3 --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.5-rc8=dist/entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          1.68,
+          2.08,
+          1.94
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": "160.0.8195.19",
+        "gpu": null,
+        "commit": "31f7009",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc8",
+        "build": "prod",
+        "sha256": "6d838c0eba25"
+      },
+      "measured": [
+        "load",
+        "update",
+        "tick",
+        "dashboard",
+        "mount",
+        "mount-ha",
+        "memory",
+        "subscriptions",
+        "editor",
+        "browser"
+      ],
+      "load": {
+        "main": {
+          "raw": 373795,
+          "gzip": 102628
+        },
+        "editor": {
+          "raw": 98304,
+          "gzip": 26695
+        },
+        "translations": {
+          "files": 41,
+          "raw": 175011,
+          "gzip": 68658
+        },
+        "compileLazy": {
+          "min": 30.483719,
+          "q1Mean": 31.9836374,
+          "bytecode": 431288
+        },
+        "compileEager": {
+          "min": 69.093526,
+          "q1Mean": 69.4195177,
+          "bytecode": 1039360
+        }
+      },
+      "runtime": {
+        "harness": 1,
+        "cards": 20,
+        "registry": 3000,
+        "iterations": 200,
+        "unsupported": {},
+        "rounds": [
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 13.049899999987247,
+              "p90": 15.295249999985572,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 193.7477000000399,
+              "p90": 313.20245000001705,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 13.902649999999994,
+              "p90": 18.219350000072154,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 215.4466500000126,
+              "p90": 411.42024999999194,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 12.513799999942421,
+              "p90": 15.036899999995512,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 207.87355000002208,
+              "p90": 348.64199999992707,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 8.38514999995823,
+              "p90": 9.691599999860046,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 65.80880000001343,
+              "p90": 77.76424999992742,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 9.102700000039476,
+              "p90": 11.364750000029744,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 182.50239999997575,
+              "p90": 259.6731499999805,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 117.95474999998987,
+              "p90": 230.244649999986,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 107.31684999991558,
+              "p90": 167.0646000000488,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 115.94084999996994,
+              "p90": 241.43720000010944,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 15.675261000000319,
+              "p90": 27.877620999999635,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 618.9052069999962,
+              "p90": 730.8074820000038,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 600.8735180000003,
+              "p90": 721.3642330000002,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 367.35171875,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 7.2625,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 2.049874999996973,
+              "p90": 4.865706999989925,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 7.67835400000331,
+              "p90": 9.558359000002383,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 125,
+              "p90": 195.00000476837158,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 220.00000476837158,
+              "p90": 400,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 20.000004768371582,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 175,
+              "p90": 339.9999976158142,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 105.0000011920929,
+              "p90": 119.9999988079071,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 145.00000476837158,
+              "p90": 289.9999976158142,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 125.39999997615814,
+              "p90": 168,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 253.59999990463257,
+              "p90": 354.5,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 250.89999997615814,
+              "p90": 363.3000000715256,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 17.0328515625,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.2666015625,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 1.2999999523162842,
+              "p90": 3.8000000715255737,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 6.299999952316284,
+              "p90": 7.5,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 2.1293999999999924,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 44.9384,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 2.4199999999999777,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 3.8575999999999944,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 4.919399999999996,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 37.445000000000036,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.9622000000000028,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 3.8871999999999574,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 3.77559999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 3.3033999999998898,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 13.107300000001487,
+              "p90": 15.43695000000298,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 196.1310499999854,
+              "p90": 370.49369999999726,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 13.187849999985701,
+              "p90": 16.422149999971225,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 218.65129999996498,
+              "p90": 414.01935000003505,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 11.736949999976787,
+              "p90": 13.140649999968446,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 217.23275000003923,
+              "p90": 374.64184999998906,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 7.86565000016708,
+              "p90": 9.461949999968056,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 66.33660000006785,
+              "p90": 95.52894999997079,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 9.07310000002326,
+              "p90": 11.893450000025041,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 182.5756000000183,
+              "p90": 281.07490000002144,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 120.34360000016022,
+              "p90": 189.01255000000674,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 110.22235000000364,
+              "p90": 151.2554500000988,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 118.96214999997028,
+              "p90": 309.98119999985647,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 15.554854999998497,
+              "p90": 27.2116989999995,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 790.3830950000047,
+              "p90": 985.1577409999954,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 609.3880579999968,
+              "p90": 765.4689910000016,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 367.40921875,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 7.357421875,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 2.6577410000027157,
+              "p90": 8.85612399999809,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 10.190633000005619,
+              "p90": 12.552504999999655,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 130.0000011920929,
+              "p90": 235.0000023841858,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 205.0000011920929,
+              "p90": 369.9999988079071,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 165.0000035762787,
+              "p90": 305.0000011920929,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 105.0000011920929,
+              "p90": 120.00000476837158,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 150,
+              "p90": 275,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 120.20000004768372,
+              "p90": 163.60000002384186,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 270.89999997615814,
+              "p90": 396.1999999284744,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 231.69999992847443,
+              "p90": 318.59999990463257,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 17.1281640625,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.152734375,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 1.3999998569488525,
+              "p90": 3.899999976158142,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 6.199999928474426,
+              "p90": 7.899999976158142,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 2.4940000000000073,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.5473999999999979,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.39320000000000466,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 3.6290000000000155,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 4.547800000000013,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 14.678799999999903,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 5.691800000000136,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 3.869399999999956,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 21.993800000000086,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 3.392200000000045,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 13.26010000000224,
+              "p90": 16.33874999999989,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 215.34215000001495,
+              "p90": 465.17290000001594,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 12.916599999971368,
+              "p90": 16.690599999947153,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 213.68105000001378,
+              "p90": 349.6180999999524,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 11.799950000022363,
+              "p90": 13.737900000069203,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 222.20870000001014,
+              "p90": 416.1639500000092,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 8.10734999995475,
+              "p90": 9.612900000138325,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 65.73754999990342,
+              "p90": 94.78084999991552,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 8.71385000009468,
+              "p90": 10.045300000092539,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 180.56454999987182,
+              "p90": 250.9289499999795,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 119.8871999999028,
+              "p90": 216.95695000016713,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 113.41499999998632,
+              "p90": 153.329549999944,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 114.53630000014527,
+              "p90": 211.22640000012325,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 15.547860999999102,
+              "p90": 28.406166000000667,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 588.6004869999961,
+              "p90": 683.2562760000001,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 573.7881960000013,
+              "p90": 608.4767460000003,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 367.30546875,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 7.08359375,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 2.0810979999951087,
+              "p90": 4.782116999995196,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 7.804208000001381,
+              "p90": 9.531418999991729,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 119.9999988079071,
+              "p90": 155.0000011920929,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 210.0000023841858,
+              "p90": 410.0000023841858,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 14.999997615814209,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 175,
+              "p90": 314.9999976158142,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 105.0000011920929,
+              "p90": 125,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 10.000002384185791,
+              "p90": 15.000003576278687,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 150,
+              "p90": 309.9999964237213,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 120.60000002384186,
+              "p90": 163.40000009536743,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 247,
+              "p90": 371.39999997615814,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 247.0000001192093,
+              "p90": 327.5,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 16.9230859375,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.183984375,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 1.399999976158142,
+              "p90": 3.5,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 6.299999952316284,
+              "p90": 8.900000095367432,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 2.3677999999999977,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.4437999999999942,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 40.55220000000001,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 4.18639999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 4.3088000000000015,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 52.285000000000004,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 5.358399999999897,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 6.614400000000131,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 3.976199999999963,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 2.8983999999999455,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-22T01:09:53.491Z",
+      "order": 1,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --rounds 3 --platform \"PC Windows\" --metrics docs/metrics 1.6.4 1.6.5-rc8=dist/entity-progress-card.js",
+      "platform": "PC Windows",
+      "environment": {
+        "device": null,
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450H × 12",
+        "memory": "15.7 GB",
+        "system": "Windows_NT · kernel 10.0.26300 · x64",
+        "container": false,
+        "loadAverage": [
+          0,
+          0,
+          0
+        ],
+        "node": "v26.15.1",
+        "happyDom": "20.14.0",
+        "chromium": "161.0.8219.4",
+        "gpu": null,
+        "commit": "31f7009",
+        "localChanges": false,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc8",
+        "build": "prod",
+        "sha256": "6d838c0eba25"
+      },
+      "measured": [
+        "load",
+        "update",
+        "tick",
+        "dashboard",
+        "mount",
+        "mount-ha",
+        "memory",
+        "subscriptions",
+        "editor",
+        "browser"
+      ],
+      "load": {
+        "main": {
+          "raw": 373795,
+          "gzip": 102628
+        },
+        "editor": {
+          "raw": 98304,
+          "gzip": 26695
+        },
+        "translations": {
+          "files": 41,
+          "raw": 175011,
+          "gzip": 68658
+        },
+        "compileLazy": {
+          "min": 6.2831,
+          "q1Mean": 6.545410000000001,
+          "bytecode": 433176
+        },
+        "compileEager": {
+          "min": 13.9586,
+          "q1Mean": 14.16871,
+          "bytecode": 1062712
+        }
+      },
+      "runtime": {
+        "harness": 1,
+        "cards": 20,
+        "registry": 3000,
+        "iterations": 200,
+        "unsupported": {},
+        "rounds": [
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 3.3349999999927604,
+              "p90": 4.4549999999958345,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 36.00500000002285,
+              "p90": 43.859999999995125,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 5.059999999957654,
+              "p90": 6.209999999964566,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 37.964999999985594,
+              "p90": 45.11499999998705,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 4.039999999986321,
+              "p90": 5.120000000079017,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 36.7949999999837,
+              "p90": 45.640000000003056,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 2.9550000001108856,
+              "p90": 4.389999999875727,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 19.710000000122818,
+              "p90": 23.52499999997235,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 3.8400000001274748,
+              "p90": 5.069999999977881,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 42.37999999986641,
+              "p90": 52.75500000007014,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 37.625000000116415,
+              "p90": 57.12500000008731,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 40.270000000236905,
+              "p90": 65.54499999983818,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 43.63499999999476,
+              "p90": 66.86499999996158,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 14.409799999993993,
+              "p90": 15.22729999999865,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 60.596700000001874,
+              "p90": 62.054400000000896,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 45.838000000003376,
+              "p90": 61.87589999999909,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 364.375,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 7.47109375,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 15.987800000002608,
+              "p90": 16.217900000003283,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 3.489799999995739,
+              "p90": 16.224600000001374,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 29.999998211860657,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 30.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 4.699999928474426,
+              "p90": 5.100000023841858,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 13.399999976158142,
+              "p90": 16.899999976158142,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 12.600000023841858,
+              "p90": 13.800000011920929,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 16.7991796875,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 0.9515625,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 0.2999999523162842,
+              "p90": 0.699999988079071,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 1.4000000357627869,
+              "p90": 1.7000000476837158,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.649400000000001,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.28720000000000134,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.10300000000000309,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 0.9354000000000029,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.9727999999999968,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.041000000000003,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 0.7695999999999925,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 0.9538000000000046,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 2.1176000000000084,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.8025999999999875,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 2.595000000002301,
+              "p90": 4.169999999999163,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 23.684999999977663,
+              "p90": 44.74999999999909,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 3.9499999999861757,
+              "p90": 5.4350000000340515,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 30.090000000018335,
+              "p90": 45.74000000002343,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 3.965000000061991,
+              "p90": 5.389999999988504,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 32.12500000008731,
+              "p90": 47.32000000003609,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 3.200000000106229,
+              "p90": 4.535000000032596,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 20.194999999876018,
+              "p90": 27.735000000029686,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 4.019999999945867,
+              "p90": 5.045000000063737,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 45.904999999947904,
+              "p90": 66.21499999982916,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 24.094999999942956,
+              "p90": 53.94000000014785,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 46.014999999897555,
+              "p90": 67.18000000000757,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 53.585000000020955,
+              "p90": 73.92500000023574,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 14.34100000000035,
+              "p90": 15.145199999999022,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 60.69870000000083,
+              "p90": 61.972099999999045,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 55.94920000000275,
+              "p90": 62.138099999996484,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 364.13859375,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 6.141796875,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 16.098799999999756,
+              "p90": 16.37680000000546,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 3.683499999999185,
+              "p90": 16.105100000000675,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 29.999998211860657,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 30.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 20.000001788139343,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 4.799999952316284,
+              "p90": 5.400000035762787,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 13.600000023841858,
+              "p90": 16.299999952316284,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 12.600000023841858,
+              "p90": 13.300000071525574,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 16.8617578125,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 1.06875,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 0.3999999761581421,
+              "p90": 0.7000000476837158,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 1.300000011920929,
+              "p90": 1.9000000357627869,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.3176,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.3158000000000008,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.3608,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 0.9922000000000042,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 2.585599999999999,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.1606000000000005,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.2791999999999915,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.1101999999999945,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 2.0326000000000066,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.052199999999992,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "card · plain · unrelated entity changed": {
+              "value": 3.7550000000010186,
+              "p90": 4.780000000005202,
+              "unit": "µs/card"
+            },
+            "card · plain · own entity changed": {
+              "value": 33.495000000039,
+              "p90": 43.41500000000451,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · unrelated entity changed": {
+              "value": 5.799999999999272,
+              "p90": 6.860000000006039,
+              "unit": "µs/card"
+            },
+            "card · washing_machine · own entity changed": {
+              "value": 39.53000000001339,
+              "p90": 50.91499999998632,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · unrelated entity changed": {
+              "value": 4.539999999997235,
+              "p90": 5.594999999993888,
+              "unit": "µs/card"
+            },
+            "card · battery_adaptive · own entity changed": {
+              "value": 43.800000000010186,
+              "p90": 53.589999999894644,
+              "unit": "µs/card"
+            },
+            "template · plain text · unrelated entity changed": {
+              "value": 3.6000000000058208,
+              "p90": 5.4200000000491855,
+              "unit": "µs/card"
+            },
+            "template · plain text · own entity changed": {
+              "value": 22.155000000020664,
+              "p90": 25.349999999889405,
+              "unit": "µs/card"
+            },
+            "badge · plain · unrelated entity changed": {
+              "value": 4.025000000001455,
+              "p90": 5.174999999871943,
+              "unit": "µs/card"
+            },
+            "badge · plain · own entity changed": {
+              "value": 45.73500000005879,
+              "p90": 62.70000000004075,
+              "unit": "µs/card"
+            },
+            "card · timer · tick": {
+              "value": 38.27500000006694,
+              "p90": 59.41500000008091,
+              "unit": "µs/card"
+            },
+            "card · timer in % · tick": {
+              "value": 36.39499999990221,
+              "p90": 61.88000000001921,
+              "unit": "µs/card"
+            },
+            "card · last_changed · tick": {
+              "value": 40.07000000019616,
+              "p90": 69.93499999989581,
+              "unit": "µs/card"
+            },
+            "dashboard · 50 elements, own entities changed": {
+              "value": 14.33980000000156,
+              "p90": 15.188900000001013,
+              "unit": "ms/update"
+            },
+            "mount · 50 elements, first render": {
+              "value": 60.87940000000526,
+              "p90": 68.9036000000051,
+              "unit": "ms/view"
+            },
+            "mount · 50 elements, Home Assistant order": {
+              "value": 60.875,
+              "p90": 62.11499999999796,
+              "unit": "ms/view"
+            },
+            "memory · heap per element": {
+              "value": 363.9834375,
+              "unit": "KB/element"
+            },
+            "memory · retained per mount/unmount of 50 elements": {
+              "value": 6.194140625,
+              "unit": "KB/cycle"
+            },
+            "render_template subscriptions · 3 elements, 1 real template": {
+              "value": 1,
+              "unit": "count"
+            },
+            "editor · open a section": {
+              "value": 15.98410000000149,
+              "p90": 16.36649999999645,
+              "unit": "ms/section"
+            },
+            "editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "editor · config edit, every section open": {
+              "value": 3.178199999994831,
+              "p90": 16.11599999999453,
+              "unit": "ms/edit"
+            },
+            "chromium · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · plain · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · washing_machine · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · card · battery_adaptive · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 29.999998211860657,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 20.000001788139343,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium · badge · plain · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium · dashboard · 50 elements, own entities changed": {
+              "value": 4.599999964237213,
+              "p90": 5,
+              "unit": "ms/update"
+            },
+            "chromium · mount · 50 elements, first render": {
+              "value": 13.199999988079071,
+              "p90": 16.899999976158142,
+              "unit": "ms/view"
+            },
+            "chromium · mount · 50 elements, Home Assistant order": {
+              "value": 12.699999988079071,
+              "p90": 15.399999976158142,
+              "unit": "ms/view"
+            },
+            "chromium · memory · heap per element": {
+              "value": 16.8688671875,
+              "unit": "KB/element"
+            },
+            "chromium · memory · retained per mount/unmount of 50 elements": {
+              "value": 0.9974609375,
+              "unit": "KB/cycle"
+            },
+            "chromium · editor · open a section": {
+              "value": 0.30000001192092896,
+              "p90": 0.800000011920929,
+              "unit": "ms/section"
+            },
+            "chromium · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium · editor · config edit, every section open": {
+              "value": 1.4000000357627869,
+              "p90": 1.800000011920929,
+              "unit": "ms/edit"
+            },
+            "chromium · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.6428,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.2243999999999996,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.3366000000000008,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.2307999999999986,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect wave, main thread": {
+              "value": 3.713600000000006,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.2141999999999875,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.3686000000000087,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when ping label, main thread": {
+              "value": 0.873400000000002,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink, main thread": {
+              "value": 1.1426000000000158,
+              "unit": "ms/s"
+            },
+            "chromium · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.062199999999991,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "run": "2026-12-22T01:30:43.996Z",
+      "order": 1,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --rounds 3 --platform \"PC Windows\" --gpu --only browser --metrics docs/metrics 1.6.4 1.6.5-rc8=dist/entity-progress-card.js",
+      "platform": "PC Windows",
+      "environment": {
+        "device": null,
+        "cpu": "12th Gen Intel(R) Core(TM) i5-12450H × 12",
+        "memory": "15.7 GB",
+        "system": "Windows_NT · kernel 10.0.26300 · x64",
+        "container": false,
+        "loadAverage": [
+          0,
+          0,
+          0
+        ],
+        "node": "v26.15.1",
+        "happyDom": "20.14.0",
+        "chromium": "161.0.8219.4",
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "commit": "31f7009",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5-rc8",
+        "build": "prod",
+        "sha256": "6d838c0eba25"
+      },
+      "measured": [
+        "browser"
+      ],
+      "load": null,
+      "runtime": {
+        "harness": 1,
+        "cards": 20,
+        "registry": 3000,
+        "iterations": 200,
+        "unsupported": {},
+        "rounds": [
+          {
+            "chromium-gpu · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 30.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 30.000001192092896,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 20.000001788139343,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 20.000001788139343,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · dashboard · 50 elements, own entities changed": {
+              "value": 5.399999976158142,
+              "p90": 6.099999964237213,
+              "unit": "ms/update"
+            },
+            "chromium-gpu · mount · 50 elements, first render": {
+              "value": 15.800000011920929,
+              "p90": 28.80000001192093,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · mount · 50 elements, Home Assistant order": {
+              "value": 14.299999952316284,
+              "p90": 20.19999998807907,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · memory · heap per element": {
+              "value": 16.0833984375,
+              "unit": "KB/element"
+            },
+            "chromium-gpu · memory · retained per mount/unmount of 50 elements": {
+              "value": 2.993359375,
+              "unit": "KB/cycle"
+            },
+            "chromium-gpu · editor · open a section": {
+              "value": 0.30000001192092896,
+              "p90": 0.7999999523162842,
+              "unit": "ms/section"
+            },
+            "chromium-gpu · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium-gpu · editor · config edit, every section open": {
+              "value": 1.5,
+              "p90": 1.8000000715255737,
+              "unit": "ms/edit"
+            },
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.502,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.38559999999999983,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.3608,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 1.0618000000000016,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.366999999999996,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.9632000000000094,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.2032000000000043,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.294200000000001,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink, main thread": {
+              "value": 1.8518000000000034,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.7023999999999928,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium-gpu · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · own entity changed": {
+              "value": 20.000001788139343,
+              "p90": 34.99999940395355,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 29.999998211860657,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 19.999998807907104,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · dashboard · 50 elements, own entities changed": {
+              "value": 5.699999988079071,
+              "p90": 6.599999964237213,
+              "unit": "ms/update"
+            },
+            "chromium-gpu · mount · 50 elements, first render": {
+              "value": 15.900000035762787,
+              "p90": 21.5,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · mount · 50 elements, Home Assistant order": {
+              "value": 13.800000011920929,
+              "p90": 22.399999976158142,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · memory · heap per element": {
+              "value": 16.0374609375,
+              "unit": "KB/element"
+            },
+            "chromium-gpu · memory · retained per mount/unmount of 50 elements": {
+              "value": 2.618359375,
+              "unit": "KB/cycle"
+            },
+            "chromium-gpu · editor · open a section": {
+              "value": 0.30000001192092896,
+              "p90": 0.699999988079071,
+              "unit": "ms/section"
+            },
+            "chromium-gpu · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium-gpu · editor · config edit, every section open": {
+              "value": 1.5000000596046448,
+              "p90": 1.800000011920929,
+              "unit": "ms/edit"
+            },
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 4.696,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.3797999999999996,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.29939999999999967,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 0.8545999999999998,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.7423999999999995,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.9478000000000106,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.6100000000000003,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.4753999999999934,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink, main thread": {
+              "value": 1.6861999999999933,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.543799999999984,
+              "unit": "ms/s"
+            }
+          },
+          {
+            "chromium-gpu · card · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 20.000001788139343,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · unrelated entity changed": {
+              "value": 4.999998211860657,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · washing_machine · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · card · battery_adaptive · own entity changed": {
+              "value": 19.999998807907104,
+              "p90": 29.999998211860657,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · template · plain text · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 20.000001788139343,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · unrelated entity changed": {
+              "value": 0,
+              "p90": 5.0000011920928955,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · badge · plain · own entity changed": {
+              "value": 15.000000596046448,
+              "p90": 25,
+              "unit": "µs/card"
+            },
+            "chromium-gpu · dashboard · 50 elements, own entities changed": {
+              "value": 5.399999976158142,
+              "p90": 7.000000059604645,
+              "unit": "ms/update"
+            },
+            "chromium-gpu · mount · 50 elements, first render": {
+              "value": 15.699999988079071,
+              "p90": 28.399999976158142,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · mount · 50 elements, Home Assistant order": {
+              "value": 14.199999988079071,
+              "p90": 19.69999998807907,
+              "unit": "ms/view"
+            },
+            "chromium-gpu · memory · heap per element": {
+              "value": 16.9786328125,
+              "unit": "KB/element"
+            },
+            "chromium-gpu · memory · retained per mount/unmount of 50 elements": {
+              "value": 2.1525390625,
+              "unit": "KB/cycle"
+            },
+            "chromium-gpu · editor · open a section": {
+              "value": 0.30000007152557373,
+              "p90": 0.699999988079071,
+              "unit": "ms/section"
+            },
+            "chromium-gpu · editor · elements in the DOM, every section open": {
+              "value": 108,
+              "unit": "count"
+            },
+            "chromium-gpu · editor · config edit, every section open": {
+              "value": 1.4000000357627869,
+              "p90": 1.800000011920929,
+              "unit": "ms/edit"
+            },
+            "chromium-gpu · idle · 20 × icon_animation ping, main thread": {
+              "value": 5.2818000000000005,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation reveal, main thread": {
+              "value": 0.23799999999999932,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation washing_machine, main thread": {
+              "value": 0.4304000000000002,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × icon_animation battery_charging, main thread": {
+              "value": 0.9155999999999997,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect wave, main thread": {
+              "value": 1.757199999999992,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × bar_effect boil, main thread": {
+              "value": 1.2453999999999965,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping card, main thread": {
+              "value": 1.2620000000000076,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when ping label, main thread": {
+              "value": 1.2398000000000131,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink, main thread": {
+              "value": 1.8624000000000196,
+              "unit": "ms/s"
+            },
+            "chromium-gpu · idle · 20 × alert_when blink background, main thread": {
+              "value": 1.4593999999999996,
+              "unit": "ms/s"
+            }
+          }
+        ]
+      }
     }
   ]
 }

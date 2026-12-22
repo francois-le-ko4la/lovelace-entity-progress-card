@@ -257,10 +257,10 @@ needed:
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/alert-pulsing-dark-6b333b.png">
-  <img src="images/alert-pulsing-light-e33ce5.png"
+    srcset="images/alert-pulsing-dark-7e8bdd.png">
+  <img src="images/alert-pulsing-light-51bb08.png"
     alt="A pulsing alert on threshold"
-    width="358"/>
+    width="338"/>
 </picture>
 
 <details>
@@ -469,8 +469,8 @@ combined with `auto-entities` for dynamic listing and
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/stack-dark-4c4bae.png">
-  <img src="images/stack-light-7038fa.png"
+    srcset="images/stack-dark-93a08d.png">
+  <img src="images/stack-light-7ecee4.png"
     alt="Eight battery cards in a stack, red when low, green when charged"
     width="625"/>
 </picture>
@@ -1402,8 +1402,8 @@ bar_effect:
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/effect-wave-dark-342631.png">
-  <img src="images/effect-wave-light-4b32b5.png"
+    srcset="images/effect-wave-dark-08a7f2.png">
+  <img src="images/effect-wave-light-0eac6e.png"
     alt="Water filling a battery card, waves drifting on top (wave)"
     width="308"/>
 </picture>
@@ -1572,10 +1572,10 @@ force_circular_background: true
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/effect-icon-animation-dark-30d1e1.png">
-  <img src="images/effect-icon-animation-light-cef77d.png"
+    srcset="images/effect-icon-animation-dark-068fd2.png">
+  <img src="images/effect-icon-animation-light-a3c384.png"
     alt="Animated icons: a washing machine, a charging battery, a fan, a light"
-    width="672"/>
+    width="638"/>
 </picture>
 
 The icon itself reacts to what the entity is actually doing. `washing_machine`
@@ -1638,8 +1638,8 @@ not just the icon - both read the same `battery_charging` attribute:
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/battery-charging-dark-f0b2b5.png">
-  <img src="images/battery-charging-light-28a0ae.png"
+    srcset="images/battery-charging-dark-41439e.png">
+  <img src="images/battery-charging-light-4e6f2e.png"
     alt="theme: battery_adaptive"
     width="308"/>
 </picture>
@@ -1667,8 +1667,8 @@ icon_animation: battery_charging
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/alert-pulsing-dark-6b333b.png">
-  <img src="images/alert-pulsing-light-e33ce5.png"
+    srcset="images/alert-pulsing-dark-7e8bdd.png">
+  <img src="images/alert-pulsing-light-51bb08.png"
     alt="A ring bursting around the card when the value crosses a threshold"
     width="358"/>
 </picture>
@@ -1701,8 +1701,8 @@ shows up while the alert is actually active:
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/effect-alert-label-dark-53c66c.png">
-  <img src="images/effect-alert-label-light-6589ee.png"
+    srcset="images/effect-alert-label-dark-41dacb.png">
+  <img src="images/effect-alert-label-light-b46c79.png"
     alt="alert_when highlight: label"
     width="625"/>
 </picture>
@@ -2392,10 +2392,10 @@ condition needed for a fixed label.
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/showcase-garage-dark-f2c769.png">
-  <img src="images/showcase-garage-light-2812d0.png"
+    srcset="images/showcase-garage-dark-b87322.png">
+  <img src="images/showcase-garage-light-4190b5.png"
     alt="A tall garage card at 35 °C, a red hot pill, a bar ending in red"
-    width="181"/>
+    width="156"/>
 </picture>
 
 <br />
