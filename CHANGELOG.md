@@ -115,8 +115,13 @@ overall. Details: [performance report].
   [`density: compact`][density] starts at 3 columns and can now grow to 4.  
   ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
 - **See-through icon disc on a background bar**: the bar stays whole and the
-  icon readable. With [`bar_position: background`][bar_position], the bar shows
-  through the disc behind the icon.
+  icon readable, on every browser and glass theme. With
+  [`bar_position: background`][bar_position], the bar shows through the disc
+  behind the icon; an icon action tints it on hover only.
+- **Icon disc from your theme**: tune it without `card_mod`.
+  `--epb-icon-shape-hover-opacity` sets the hover strength;
+  `--epb-icon-backdrop-color` and `--epb-icon-backdrop-opacity` set the disc
+  under the icon on a background bar ([theme icon]).
 - **More entities for `attribute`**: show any attribute of your counters and
   number helpers. [`attribute`][attribute] now works on `counter`, `number` and
   `input_number`, on the entity's own range.
@@ -206,6 +211,42 @@ overall. Details: [performance report].
 - Editor words identical in every language (Auto, Default, Size…) stored once
   and shared by fields and dropdowns (10 keys fewer per language).
 
+## 1.6.5-rc9
+
+### ✨ New
+
+- **`--epb-icon-shape-hover-opacity`** ([theme icon]): the disc's opacity on
+  hover for a clickable icon (`35%`, `25%` on a background bar).
+- **`--epb-icon-backdrop-color`** and **`--epb-icon-backdrop-opacity`** ([theme
+  icon]): the card-colored layer under the icon with
+  [`bar_position: background`][bar_position] (`--card-background-color`, `0.6`).
+
+### 🔧 Improvements
+
+#### bar_position: background icon disc
+
+- **One layer** (`.shape-backdrop`) at 60 % card color under the icon, with or
+  without an icon action, on every browser: Chrome 92 no longer gets an opaque
+  disc.
+- **No tint at rest**: the disc protects the icon and no longer signals the
+  action; a clickable icon tints it on hover (25 %).
+- **Glass themes**: the layer reads `--card-background-color` before
+  `--ha-card-background`, which glass themes make transparent.
+- **`--epb-icon-shape-opacity`** sets the rest opacity only; hover reads
+  `--epb-icon-shape-hover-opacity`, else `--epb-icon-shape-opacity` as before.
+
+### 🐛 Fixes
+
+- **[`icon_animation`][icon_animation] `ping`** with
+  [`bar_position: icon`][bar_position]: the ping grows behind the icon again
+  instead of fading the ring's track; it is its own element (`.icon-ping`).
+
+### 📚 Documentation
+
+- Theme: the three new variables, and how the disc behaves on a background bar.
+- Graphic effects compatibility page: the background-bar disc is iso with an
+  icon action, and `ping` is drawn on `.icon-ping`.
+
 ## 1.6.5-rc8
 
 ### ✨ New
@@ -277,6 +318,8 @@ overall. Details: [performance report].
 - Graphic effects compatibility page: `ping` layers, 1.5 s blink, the
   see-through icon disc, `text_effect: plate` and `bar_effect` `wave`/`boil`
   rows.
+- Cookbook animations and the README showcase recaptured with this release's
+  rendering.
 
 ### 🧹 Under the hood
 
@@ -284,6 +327,8 @@ overall. Details: [performance report].
   label) and blink (border and background).
 - `scripts/benchmark.js`: the `editor` group measures a config edit and a
   section opening with every section open, and the elements the editor holds.
+- `scripts/benchmark.js`: `--scenario` runs only the `idle` scenarios whose name
+  holds the given text.
 
 ## 1.6.5-rc7
 

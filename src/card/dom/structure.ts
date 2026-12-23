@@ -94,7 +94,8 @@ const StructureElements = {
   // ha-tile-icon; .shape re-enables pointer-events to get its own clicks.
   iconAndShape: (options: StructureOptions = {}) =>
     Element(CARD.htmlStructure.elements.shape).html(
-      Element(CARD.htmlStructure.elements.icon).html() +
+      (options.barPosition === 'background' ? Element(CARD.htmlStructure.elements.shapeBackdrop).html() : '') +
+        Element(CARD.htmlStructure.elements.icon).html() +
         (options.barPosition === BAR_AROUND_ICON ? StructureElements.ringLayers() : ''),
     ),
   badge: () =>

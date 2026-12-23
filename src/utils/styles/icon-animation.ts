@@ -99,8 +99,12 @@ const ICON_ANIMATION_CSS = css`
 
 /* transform + opacity stay on the compositor: the box-shadow ring repainted
    every frame, about 20 ms/s of main thread per icon on a Raspberry Pi. */
-.icon-anim-ping .${CARD.htmlStructure.elements.shape.class}::after {
-  content: '';
+.${CARD.htmlStructure.elements.iconPing.class} {
+  display: none;
+}
+
+.icon-anim-ping .${CARD.htmlStructure.elements.iconPing.class} {
+  display: block;
   position: absolute;
   inset: calc(-1 * var(--epb-ping-spread, 15px));
   z-index: -1;

@@ -364,6 +364,17 @@ class HABase extends HACore {
     ]);
   }
 
+  // Created once, the first time ping runs: no node on other icons.
+  #addIconPing() {
+    const { shape, iconPing } = CARD.htmlStructure.elements;
+    const shapeEl = this._dom.get(CARD.htmlStructure.card.element)?.querySelector(`.${shape.class}`);
+    if (!shapeEl || shapeEl.querySelector(`.${iconPing.class}`)) return;
+    const ping = document.createElement(iconPing.element);
+    ping.className = iconPing.class;
+    ping.setAttribute('aria-hidden', 'true');
+    shapeEl.append(ping);
+  }
+
   #isChargingShifted(running: unknown): boolean {
     return running === 'battery_charging' && this._cardView.isBatteryIconShifted;
   }
@@ -386,6 +397,7 @@ class HABase extends HACore {
     const applied = `${running}:${this.#isChargingShifted(running)}`;
     if (applied !== this.#appliedIconAnimation) {
       this.#appliedIconAnimation = applied;
+      if (running === 'ping') this.#addIconPing();
       this._toggleClasses(this._iconAnimationStyle);
     }
     this._dom.setStyle(

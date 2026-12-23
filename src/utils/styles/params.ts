@@ -40,7 +40,6 @@ const PARAMS_CSS = css`
   --progress-container-height: var(--current-row-bar-box, 16px);
 
   /* === COLOR OPACITY VARIABLES === */
-  --shape-opacity: 20%;
 
   /* === TRANSITION VARIABLES === */
   --progress-transition: var(--epb-progress-transition, 0.5s cubic-bezier(0.4, 0, 0.2, 1));

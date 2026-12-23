@@ -290,8 +290,6 @@
     border-radius: 12px;
     background: linear-gradient(90deg, var(--icon-demo) 60%, var(--surface-2) 60%);
   }
-  .disc-fallback { background: var(--surface); }
-  .disc-modern { background: color-mix(in srgb, var(--surface) 60%, transparent); }
   .disc-iso { background: transparent; }
   .disc-iso::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--surface); opacity: 0.6; }
   .disc-iso .icon-glyph { position: relative; }
@@ -736,7 +734,7 @@
           <td class="effect-name">ping<span class="effect-loc">epb-ping-layer</span></td>
           <td class="demo-cell"><div class="icon-stage anim-ping-fallback"><span class="icon-glyph">➤</span></div></td>
           <td class="demo-cell"><div class="icon-stage anim-ping-modern"><span class="icon-glyph">➤</span></div></td>
-          <td class="remark"><span class="iso">Iso.</span> A disc behind the icon (<code>.shape::after</code>) grows and fades on <code>transform</code> + <code>opacity</code>, never repainted. Its color (<code>--epb-ping-color</code>, else the icon color) is drawn at <code>opacity: 0.7</code>, not through <code>color-mix()</code>: the same ring on every engine.</td>
+          <td class="remark"><span class="iso">Iso.</span> A disc behind the icon (<code>.icon-ping</code>, created the first time ping runs) grows and fades on <code>transform</code> + <code>opacity</code>, never repainted. Its color (<code>--epb-ping-color</code>, else the icon color) is drawn at <code>opacity: 0.7</code>, not through <code>color-mix()</code>: the same ring on every engine.</td>
         </tr>
 
         <tr>
@@ -750,14 +748,7 @@
           <td class="effect-name">icon disc · bar in background<span class="effect-loc">bar_position: background</span></td>
           <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-iso"><span class="icon-glyph">➤</span></div></div></td>
           <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-iso"><span class="icon-glyph">➤</span></div></div></td>
-          <td class="remark"><span class="iso">Iso.</span> The disc is its own layer at 60% of the card color, a plain <code>opacity</code>: the bar shows through on every engine.</td>
-        </tr>
-
-        <tr>
-          <td class="effect-name">icon disc · bar in background<span class="effect-loc">bar_position: background + icon action</span></td>
-          <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-fallback"><span class="icon-glyph">➤</span></div></div></td>
-          <td class="demo-cell"><div class="disc-backdrop"><div class="icon-stage disc-modern"><span class="icon-glyph">➤</span></div></div></td>
-          <td class="remark"><span class="fixed">Adapted.</span> With an icon action, the disc under the icon tint lets the bar show through (60% card color) where <code>color-mix()</code> is supported; Chrome 92 keeps an opaque disc in the card color.</td>
+          <td class="remark"><span class="iso">Iso.</span> One layer (<code>.shape-backdrop</code>) at 60% of the card color, a plain <code>opacity</code>, with or without an icon action: the bar shows through on every engine. An icon action tints it on hover only; <code>--epb-icon-backdrop-color</code> / <code>-opacity</code> set the layer.</td>
         </tr>
 
         <tr class="group-row"><td colspan="4">Alert effects (<code>alert_when</code>)</td></tr>

@@ -58,6 +58,10 @@ ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.marginless}:not
    icon glyph would fade with it. A childless ::before leaves the icon opaque -
    ha-tile-icon's own technique. Plain opacity is identical to a color-mix()
    toward transparent here, and cheaper for the :hover/:active transitions. */
+/* On .shape, not :host: a card_mod value set on ha-card must reach it. */
+.${CARD.htmlStructure.elements.shape.class} {
+  --shape-opacity: var(--epb-icon-shape-opacity, 20%);
+}
 .${CARD.htmlStructure.elements.shape.class}::before {
   content: '';
   position: absolute;
@@ -66,8 +70,8 @@ ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.marginless}:not
   /* --shape-background-color: a project-namespaced override slot rather than a
      context redefining background-color directly - a bare property name is a
      far easier accidental collision target (a user's card_mod included). */
-  background-color: var(--shape-hover-color, var(--shape-background-color, var(--epb-icon-shape-color, var(--shape-fallback-color, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default}))))));
-  opacity: var(--epb-icon-shape-opacity, var(--shape-opacity));
+  background-color: var(--shape-hover-color, var(--shape-background-color, var(--epb-icon-shape-color, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default})))));
+  opacity: var(--shape-opacity);
 }
 
 /* bar_position: icon - the fill drawn as a ring around the icon: a conic fill
@@ -350,16 +354,30 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringF
   transform: rotate(calc((1 - var(--ring-flip, 1)) * var(--ring-axis, 0deg))) scaleX(var(--ring-flip, 1));
 }
 
-/* A 20% tint over a full-card bar vanishes into the fill: a card-colored layer
-   goes under it (the glyph is a descendant, see structure.ts). Not on
-   background-shape, whose disc is its own 60% layer below. */
-ha-card.background:not(.type-entities):not(.${CARD.style.dynamic.backgroundShape}) .${CARD.htmlStructure.elements.shape.class} {
-  background-color: var(--card-background-color);
+/* The fill covers the whole card: the card color goes back under the icon at
+   60%, its own layer since Chrome 92 has no color-mix(). */
+.${CARD.htmlStructure.elements.shapeBackdrop.class} {
+  display: none;
 }
-@supports (background-color: color-mix(in srgb, red 50%, transparent)) {
-  ha-card.background:not(.type-entities):not(.${CARD.style.dynamic.backgroundShape}) .${CARD.htmlStructure.elements.shape.class} {
-    background-color: color-mix(in srgb, var(--card-background-color) 60%, transparent);
-  }
+ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.class} {
+  isolation: isolate;
+  /* The disc is always there to protect the icon, so it signals no action:
+     no tint at rest, only the hover feedback. */
+  --shape-opacity: 0%;
+}
+ha-card.background.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.elements.shape.class}:hover {
+  --shape-opacity: var(--epb-icon-shape-hover-opacity, var(--epb-icon-shape-opacity, 25%));
+}
+ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shapeBackdrop.class} {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  /* card-background-color first: glass themes clear --ha-card-background. */
+  background-color: var(--epb-icon-backdrop-color, var(--card-background-color, var(--ha-card-background)));
+  opacity: var(--epb-icon-backdrop-opacity, 0.6);
+  pointer-events: none;
 }
 
 /* CSS-only click feedback (ha-tile-icon's technique) instead of a second
@@ -374,7 +392,7 @@ ha-card.background:not(.type-entities):not(.${CARD.style.dynamic.backgroundShape
 /* No fallback here is deliberate - unset --epb-icon-shape-hover-color makes
    --shape-hover-color invalid, so ::before's chain falls through untouched. */
 .${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.elements.shape.class}:hover {
-  --shape-opacity: 35%;
+  --shape-opacity: var(--epb-icon-shape-hover-opacity, var(--epb-icon-shape-opacity, 35%));
   --shape-hover-color: var(--epb-icon-shape-hover-color);
 }
 
@@ -386,11 +404,9 @@ ha-card.background:not(.type-entities):not(.${CARD.style.dynamic.backgroundShape
   --shape-background-color: transparent;
 }
 
-/* The fill covers the whole card here and the icon carries its very color: the
-   disc takes the card back at 60%, so the icon reads and the bar shows through. */
-ha-card.${CARD.style.dynamic.backgroundShape} .${CARD.htmlStructure.elements.shape.class} {
-  --shape-fallback-color: var(--ha-card-background, var(--card-background-color));
-  --shape-opacity: 60%;
+/* The tint signals an icon action: none on the disc only background mode asks for. */
+ha-card.${CARD.style.dynamic.backgroundShape} .${CARD.htmlStructure.elements.shape.class}::before {
+  --shape-background-color: transparent;
 }
 
 .${CARD.htmlStructure.elements.icon.class},
