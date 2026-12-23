@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Brez roba",
       "migrate_config": "Preseli konfiguracijo",
+      "clean_up_config": "Počisti konfiguracijo",
+      "migrate_clean_up_config": "Preseli in počisti konfiguracijo",
       "min_width": "Najm. širina",
       "multiline": "Večvrstično",
       "name_info": "Prilagojena informacija o imenu",

@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Be paraščių",
       "migrate_config": "Perkelti konfigūraciją",
+      "clean_up_config": "Išvalyti konfigūraciją",
+      "migrate_clean_up_config": "Perkelti ir išvalyti konfigūraciją",
       "min_width": "Min. plotis",
       "multiline": "Kelių eilučių",
       "name_info": "Pasirinktinė pavadinimo informacija",

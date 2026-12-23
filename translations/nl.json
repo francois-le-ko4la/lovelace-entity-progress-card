@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Zonder marge",
       "migrate_config": "Configuratie migreren",
+      "clean_up_config": "Configuratie opschonen",
+      "migrate_clean_up_config": "Configuratie migreren en opschonen",
       "min_width": "Min. breedte",
       "multiline": "Meerdere regels",
       "name_info": "Aangepaste naaminfo",

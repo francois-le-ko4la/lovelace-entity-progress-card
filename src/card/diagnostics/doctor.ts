@@ -156,13 +156,33 @@ const cards = (): HTMLElement[] => {
 
 const FENCE = '```';
 
+// The editor's one button names what its click does: migrate, clean up, or both.
+const CLEANUP_BUTTON_LABELS = {
+  migrate_config: 'Migrate config',
+  clean_up_config: 'Clean up config',
+  migrate_clean_up_config: 'Migrate and clean up config',
+} as const;
+type CleanupButtonKey = keyof typeof CLEANUP_BUTTON_LABELS;
+
+const cleanupButtonKey = (toMigrate: boolean, toClean: boolean): CleanupButtonKey | null => {
+  if (toMigrate) return toClean ? 'migrate_clean_up_config' : 'migrate_config';
+  return toClean ? 'clean_up_config' : null;
+};
+
 // Ready to paste into a GitHub issue: the environment dump() prints, then the
 // card's YAML with its deprecated options and options without effect marked.
 const issueReportFor = (config: LovelaceConfig, drawn: string): string => {
-  const toMigrate = cleanupOf(config).deprecated.length > 0;
+  const { deprecated, inert, effects } = cleanupOf(config);
+  const toMigrate = deprecated.length > 0;
+  const toClean = inert.length > 0 || effects.length > 0;
+  const key = cleanupButtonKey(toMigrate, toClean);
   return [
     `${FENCE}text`,
-    environmentReport([`migrate config : ${toMigrate ? 'yes (editor: Migrate config)' : 'no'}`]),
+    environmentReport([
+      `migrate config : ${toMigrate ? 'yes' : 'no'}`,
+      `cleanup config : ${toClean ? 'yes' : 'no'}`,
+      ...(key ? [`editor button  : ${CLEANUP_BUTTON_LABELS[key]}`] : []),
+    ]),
     FENCE,
     '',
     `${FENCE}yaml`,
@@ -245,4 +265,14 @@ const inspect = (target: unknown): Node | null => {
   return report;
 };
 
-export { cards, inspect, jinja, history, copy, drawnOfPreview, issueReportFor };
+export {
+  cards,
+  inspect,
+  jinja,
+  history,
+  copy,
+  drawnOfPreview,
+  issueReportFor,
+  cleanupButtonKey,
+  CLEANUP_BUTTON_LABELS,
+};

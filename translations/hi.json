@@ -72,6 +72,8 @@
       "issue_report_copied": "क्लिपबोर्ड पर कॉपी किया गया",
       "marginless": "मार्जिनरहित",
       "migrate_config": "कॉन्फ़िगरेशन माइग्रेट करें",
+      "clean_up_config": "कॉन्फ़िगरेशन साफ़ करें",
+      "migrate_clean_up_config": "कॉन्फ़िगरेशन माइग्रेट करें और साफ़ करें",
       "min_width": "न्यूनतम चौड़ाई",
       "multiline": "मल्टीलाइन",
       "name_info": "कस्टम नाम जानकारी",

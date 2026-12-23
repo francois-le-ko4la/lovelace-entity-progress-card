@@ -72,6 +72,8 @@
       "issue_report_copied": "คัดลอกไปยังคลิปบอร์ดแล้ว",
       "marginless": "ไม่มีระยะขอบ",
       "migrate_config": "ย้ายการตั้งค่า",
+      "clean_up_config": "ล้างการตั้งค่า",
+      "migrate_clean_up_config": "ย้ายและล้างการตั้งค่า",
       "min_width": "ความกว้างต่ำสุด",
       "multiline": "หลายบรรทัด",
       "name_info": "ข้อมูลชื่อที่กำหนดเอง",

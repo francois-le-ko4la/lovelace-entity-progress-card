@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "بدون هامش",
       "migrate_config": "ترحيل الإعداد",
+      "clean_up_config": "تنظيف الإعداد",
+      "migrate_clean_up_config": "ترحيل الإعداد وتنظيفه",
       "min_width": "أدنى عرض",
       "multiline": "متعدد الأسطر",
       "name_info": "معلومات إضافية (الاسم)",

@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Kenar boşluksuz",
       "migrate_config": "Yapılandırmayı taşı",
+      "clean_up_config": "Yapılandırmayı temizle",
+      "migrate_clean_up_config": "Yapılandırmayı taşı ve temizle",
       "min_width": "Min. genişlik",
       "multiline": "Çok satırlı",
       "name_info": "Özel ad bilgisi",

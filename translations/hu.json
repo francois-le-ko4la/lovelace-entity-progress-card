@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Margó nélküli",
       "migrate_config": "Konfiguráció migrálása",
+      "clean_up_config": "Konfiguráció tisztítása",
+      "migrate_clean_up_config": "Konfiguráció migrálása és tisztítása",
       "min_width": "Min. szélesség",
       "multiline": "Többsoros",
       "name_info": "Egyéni névinfo",

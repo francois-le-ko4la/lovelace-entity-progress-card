@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Без отступа",
       "migrate_config": "Перенести конфигурацию",
+      "clean_up_config": "Очистить конфигурацию",
+      "migrate_clean_up_config": "Перенести и очистить конфигурацию",
       "min_width": "Мин. ширина",
       "multiline": "Многострочный",
       "name_info": "Доп. информация (имя)",

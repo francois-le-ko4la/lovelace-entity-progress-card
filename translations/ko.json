@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "여백 없음",
       "migrate_config": "구성 마이그레이션",
+      "clean_up_config": "구성 정리",
+      "migrate_clean_up_config": "구성 마이그레이션 및 정리",
       "min_width": "최소 너비",
       "multiline": "여러 줄",
       "name_info": "사용자 정의 이름 정보",

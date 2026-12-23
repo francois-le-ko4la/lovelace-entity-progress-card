@@ -2,22 +2,23 @@ import { css } from './css-tag.js';
 import { CARD } from '../parameters.js';
 import { BAR_EFFECT_GRADIENTS } from './shared.js';
 
-// One period of a wave crest, 14px tall, filled below the line.
+// One period of a wave crest, 14px tall, filled below the line. Inside a quoted
+// url() only < and > need escaping; full URI encoding grew it by half.
 const waveCrest = (width: number) =>
-  `url("data:image/svg+xml,${encodeURIComponent(
+  `url("data:image/svg+xml,${(
     `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='14'>` +
-      `<path d='M0 7Q${width / 4} 1 ${width / 2} 7T${width} 7V14H0Z'/></svg>`,
-  )}")`;
+    `<path d='M0 7Q${width / 4} 1 ${width / 2} 7T${width} 7V14H0Z'/></svg>`
+  )
+    .replace(/</g, '%3C')
+    .replace(/>/g, '%3E')}")`;
 // Chrome < 120 and Safari only read the prefixed mask properties.
 const mask = (property: string, value: string) => `-webkit-mask-${property}: ${value}; mask-${property}: ${value};`;
-// Up only: down fills from the top, and its crest would hang upside down.
-// center_zero excluded: only the positive half would turn to water.
-const RISING_BAR = `.vertical-bar:not(.${CARD.style.dynamic.progressBar.orientation.down}):not(.${CARD.style.dynamic.progressBar.centerZero})`;
 const { wave: WAVE, boil: BOIL } = CARD.style.dynamic.progressBar.effect;
 const INNER = `.${CARD.htmlStructure.elements.progressBar.inner.class}.positive`;
-const WAVE_INNER = `${RISING_BAR}:is(.${WAVE.class}, .${BOIL.class}) ${INNER}`;
-const BOIL_INNER = `${RISING_BAR}.${BOIL.class} ${INNER}`;
-const BOIL_BAR = `${RISING_BAR}.${BOIL.class} .${CARD.htmlStructure.elements.progressBar.bar.class}`;
+// resolveBarEffects sets wave/boil on a rising fill only (hasRisingFill).
+const WAVE_INNER = `:is(.${WAVE.class}, .${BOIL.class}) ${INNER}`;
+const BOIL_INNER = `.${BOIL.class} ${INNER}`;
+const BOIL_BAR = `.${BOIL.class} .${CARD.htmlStructure.elements.progressBar.bar.class}`;
 // Left offset (%), size (px), rise time and delay (s) of each .wave-bubble;
 // bar-effect.ts creates as many as boil uses, wave shows the first ones.
 const WAVE_BUBBLES = [
@@ -51,8 +52,8 @@ const bubbleRules = (scope: string, bubbles: number[][]) =>
   }`,
     )
     .join('\n');
-// Same fill height as .inner.positive's --inner-size, read from .bar.
-const FILL_TOP = `calc(var(${CARD.style.dynamic.progressBar.stackSizePos.var}, max(var(${CARD.style.dynamic.progressBar.value.var}, 0), 0)) * 100%)`;
+// The fill height, read from .bar: wave/boil never meet a stack's own sizes.
+const FILL_TOP = `calc(max(var(${CARD.style.dynamic.progressBar.value.var}, 0), 0) * 100%)`;
 // Soft stops, not filter: blur(): the blur cost the most main thread at rest.
 const STEAM_PUFF = (alpha: number) =>
   `radial-gradient(closest-side, ${[
@@ -287,13 +288,14 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
     bottom: 0;
     will-change: transform;
     ${mask('repeat', 'repeat-x, no-repeat')}
+    ${mask('image', 'var(--wave-crest), linear-gradient(#000 0 0)')}
   }
 
   ${WAVE_INNER}::before {
     left: -90px;
     background: var(--inner-background);
     opacity: 0.5;
-    ${mask('image', `${waveCrest(90)}, linear-gradient(#000 0 0)`)}
+    --wave-crest: ${waveCrest(90)};
     ${mask('size', '90px 14px, 100% 100%')}
     ${mask('position', '0 0, 0 13px')}
     animation: wave-back 4.5s linear infinite;
@@ -304,7 +306,7 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
     background:
       linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0.28)),
       var(--inner-background);
-    ${mask('image', `${waveCrest(120)}, linear-gradient(#000 0 0)`)}
+    --wave-crest: ${waveCrest(120)};
     ${mask('size', '120px 14px, 100% 100%')}
     ${mask('position', '0 7px, 0 20px')}
     animation: wave-front 3s linear infinite;

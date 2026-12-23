@@ -16,6 +16,7 @@ import {
   BAR_SIZES,
   raisesRainbowFullRow,
   isFullScaleColorMode,
+  barSharesTextRow,
 } from '../config/schema.js';
 import { ResourceManager, DOMHelper, ActionHelper } from '../dom/dom-helpers.js';
 import { JinjaSubscriptions } from './core/jinja-subscriptions.js';
@@ -539,6 +540,8 @@ class HACore extends HTMLElement {
       ['rainbow-full-raised', raisesRainbowFullRow(config)],
       ['vertical-bar', isVerticalBar],
       ['horizontal-bar', !isVerticalBar],
+      ['down-bar', this._cardView.isDownBar],
+      ['bar-in-row', barSharesTextRow(config)],
     ]);
   }
 

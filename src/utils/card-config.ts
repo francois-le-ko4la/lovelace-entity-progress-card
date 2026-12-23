@@ -376,21 +376,8 @@ const style = {
         wave: { label: 'wave', class: 'progress-bar-effect-wave' },
         boil: { label: 'boil', class: 'progress-bar-effect-boil' },
       },
-      // Single source of truth for mutually-exclusive effects (both
-      // EntityProgressEffectChips - the visual editor - and
-      // HACore._handleBarEffect - the runtime guard for Jinja/raw-array
-      // configs the editor can't filter - read this same map, so the two
-      // never drift apart.
-      effectIncompatibilities: {
-        glass: ['gradient', 'gradient_reverse'],
-        gradient: ['gradient_reverse', 'glass', 'wave', 'boil'],
-        gradient_reverse: ['gradient', 'glass', 'wave', 'boil'],
-        shimmer: ['shimmer_reverse', 'wave', 'boil'],
-        shimmer_reverse: ['shimmer', 'wave', 'boil'],
-        // wave and boil paint both of .inner's pseudo-elements.
-        wave: ['gradient', 'gradient_reverse', 'shimmer', 'shimmer_reverse', 'boil'],
-        boil: ['gradient', 'gradient_reverse', 'shimmer', 'shimmer_reverse', 'wave'],
-      },
+      // Set beside glass/gradient/gradient_reverse (SHEEN_EFFECTS).
+      effectSheen: 'progress-bar-effect-sheen',
       centerZero: 'center-zero',
       noValue: 'no-value',
     },

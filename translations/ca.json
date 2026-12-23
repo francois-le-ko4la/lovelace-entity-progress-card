@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Sense marge",
       "migrate_config": "Migra la configuració",
+      "clean_up_config": "Neteja la configuració",
+      "migrate_clean_up_config": "Migra i neteja la configuració",
       "min_width": "Amplada mínima",
       "multiline": "Multilínia",
       "name_info": "Informació addicional (nom)",

@@ -229,6 +229,8 @@ const EDITOR_BASE_STYLE = css`
   /* A unit select and nothing else - its own px width, never stretched. */
   .panel-body > .field-fixed { flex: 0 0 auto; }
   .panel-body ha-selector.field-toggle { margin-block: -18px; }
+  /* First in its panel: nothing above to tighten against, -18px would slide it under the header. */
+  .panel-body > ha-selector.field-toggle:first-child { margin-block-start: 0; }
   .section-label {
     display: block;
     font-size: 1rem;
@@ -237,7 +239,7 @@ const EDITOR_BASE_STYLE = css`
     color: var(--primary-text-color);
   }
   .editor-header { display: flex; align-items: center; }
-  .editor-header > ha-button { margin-inline-start: auto; }
+  .editor-header > .cleanup-button { margin-inline-start: auto; }
   ${ROW_DELETE_STYLE}
 `;
 

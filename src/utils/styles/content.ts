@@ -17,7 +17,7 @@ const CONTENT_CSS = css`
   width: var(--current-content-width);
   /* min-height, not height (issue #131): calibrated for the default font scale,
      so the look is unchanged; a scaled-up OS font size grows the box instead of
-     clipping text mid-glyph. Excluded for .vertical.up-orientation.overlay,
+     clipping text mid-glyph. Excluded for .vertical-bar.overlay,
      which clears it back to auto - a re-declared height isn't enough, min-height
      keeps applying alongside it and measurably changed this item's size. */
   min-height: var(--current-content-height);
@@ -238,11 +238,9 @@ ha-card.vertical.${CARD.style.dynamic.hiddenComponent.secondary_info.class} .${C
   --detail-height: 0px;
 }
 
-/* General, not layout-scoped: name+secondary_info both invisible (explicit
-   hide, or secondary_info auto-blanked below) still leaves .content a real
-   flex item, biasing the centered icon off (#139). default/overlay/
-   compact_below excluded - .content still hosts the bar or fill there. */
-ha-card:not(.default):not(.overlay):not(.compact_below).${CARD.style.dynamic.hiddenComponent.name.class}:is(.${CARD.style.dynamic.hiddenComponent.secondary_info.class}, .secondary-info-blank) .${CARD.htmlStructure.sections.content.class} {
+/* .content-empty (HABase, contentHostsBar): an empty .content still biases the
+   centered icon off as a flex item (#139). */
+ha-card.content-empty .${CARD.htmlStructure.sections.content.class} {
   display: none;
 }
 
@@ -250,7 +248,7 @@ ha-card:not(.default):not(.overlay):not(.compact_below).${CARD.style.dynamic.hid
    default 36px shape leaves 20px for padding+border - 2px short of the
    usual 2x10px --spacing, so the icon-only row grows past its reserved row.
    9px (not 10px) makes it fit exactly, assuming the default shape size. */
-ha-card.vertical:not(.default):not(.overlay):not(.compact_below).${CARD.style.dynamic.hiddenComponent.name.class}:is(.${CARD.style.dynamic.hiddenComponent.secondary_info.class}, .secondary-info-blank) {
+ha-card.vertical.content-empty {
   --current-card-padding: 9px;
 }
 
@@ -275,7 +273,7 @@ ha-card.type-entities .${CARD.htmlStructure.sections.content.class},
   --current-content-height: var(--progress-size);
 }
 
-.vertical.up-orientation.overlay .${CARD.htmlStructure.sections.content.class} {
+.vertical-bar.overlay .${CARD.htmlStructure.sections.content.class} {
   --current-content-flex-grow: 1;
   --current-content-width: var(--epb-progress-bar-size, 50%);
   --current-content-height: 100%;
@@ -303,7 +301,7 @@ ha-card.type-entities .${CARD.htmlStructure.sections.content.class},
   max-width: var(--group-max-width, none);
   /* min-height + a real line-height, not one pinned to it (issue #131, see
      .content): unchanged at the default font scale, grows only if a larger OS
-     font size needs it. Not excluded for .vertical.up-orientation.overlay
+     font size needs it. Not excluded for .vertical-bar.overlay
      unlike .content: this wrapper isn't a flex item competing with the icon. */
   min-height: var(--group-height);
   line-height: max(var(--group-height), 1.2em);
@@ -345,10 +343,8 @@ ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.secondaryInfoWra
   --group-max-width: unset;
 }
 
-/* Same set as StructureElements.createSecondaryInfo's excludedPositions
-   (structure.ts): only bar_position: default puts the bar in .secondary-info's
-   row, so every other position gets the row's full width. */
-ha-card:is(.vertical, .xlarge, .below, .bottom, .top, .overlay, .background, .${CARD.style.dynamic.barAroundIcon}) .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+/* .bar-in-row: barSharesTextRow (schema); every other row gets the full width. */
+ha-card:not(.bar-in-row) .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
   --group-min-width: 100%;
   --group-max-width: 100%;
 }
@@ -462,7 +458,7 @@ ha-card.horizontal .${CARD.htmlStructure.sections.contentGroup.class}.value-end 
   z-index: 1;
   padding-inline: 7px 10px;
 }
-.vertical.up-orientation.overlay .${CARD.htmlStructure.sections.contentLine.class} {
+.vertical-bar.overlay .${CARD.htmlStructure.sections.contentLine.class} {
   padding-inline: 0;
 }
 ha-card.vertical .${CARD.htmlStructure.sections.contentLine.class} {
@@ -505,7 +501,7 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --group-margin-left: 7px;
   --group-margin-right: 10px;
 }
-.vertical.up-orientation.overlay :is(.${CARD.htmlStructure.elements.nameContent.class}, .${CARD.htmlStructure.elements.secondaryInfoWrapper.class}) {
+.vertical-bar.overlay :is(.${CARD.htmlStructure.elements.nameContent.class}, .${CARD.htmlStructure.elements.secondaryInfoWrapper.class}) {
   --group-margin-left: 0;
   --group-margin-right: 0;
 }
@@ -616,22 +612,23 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --text-font-size: var(--ha-font-size-m);
 }
 
-/* text_effect: only overlay/background draw text over the bar (HAS_EFFECT.textEffect).
+/* text_effect: postProcess resets it to none where HAS_EFFECT.textEffect says it
+   has no effect, so its class alone scopes these rules.
    Hooks: --epb-text-effect-color / -size / -blur. */
-:is(.overlay, .background):is(.text-effect-shadow, .text-effect-halo, .text-effect-outline, .text-effect-plate)
+:is(.text-effect-shadow, .text-effect-halo, .text-effect-outline, .text-effect-plate)
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   --text-effect-color: var(--epb-text-effect-color, var(--card-background-color));
   --text-effect-size: var(--epb-text-effect-size, 1px);
 }
 
-:is(.overlay, .background).text-effect-shadow
+.text-effect-shadow
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   --text-shadow: 1px 1px var(--epb-text-effect-blur, 2px) var(--text-effect-color);
 }
 
 /* outline is the halo with no blur: -webkit-text-stroke needs paint-order to
    stay under the glyph, which HTML text lacks before Chrome 123. */
-:is(.overlay, .background):is(.text-effect-halo, .text-effect-outline)
+:is(.text-effect-halo, .text-effect-outline)
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   --halo-blur: var(--epb-text-effect-blur, 1px);
   --halo-tail: var(--halo-blur) var(--text-effect-color);
@@ -647,12 +644,12 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
     var(--halo-neg) var(--text-effect-size) var(--halo-tail);
 }
 
-:is(.overlay, .background).text-effect-outline
+.text-effect-outline
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   --halo-blur: 0px;
 }
 
-:is(.overlay, .background).text-effect-plate
+.text-effect-plate
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   background: var(--text-effect-color);
   border-radius: 999px;
@@ -663,20 +660,20 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 }
 
 @supports (background: color-mix(in srgb, red, blue)) {
-  :is(.overlay, .background).text-effect-plate
+  .text-effect-plate
     :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
     background: color-mix(in srgb, var(--text-effect-color) 70%, transparent);
   }
 }
 
 /* The pill hugs its text, so a centred layout has to centre the pill itself. */
-:is(.overlay, .background).${CARD.layout.orientations.vertical.label}.text-effect-plate
+.${CARD.layout.orientations.vertical.label}.text-effect-plate
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   margin-inline: auto;
 }
 
 /* --text-contrast-color is written by TextContrast; unset, the text keeps its own colour. */
-:is(.overlay, .background).text-effect-contrast
+.text-effect-contrast
   :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
   color: var(${CARD.style.dynamic.textContrast.color.var}, var(--text-color));
 }

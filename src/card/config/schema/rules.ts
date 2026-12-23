@@ -111,6 +111,9 @@ const contentShape = (raw: ConfigLike): ContentShape | null => {
 };
 // Only bar_position: default puts the bar among the texts.
 const contentHoldsBar = (c: ConfigLike) => (c.bar_position ?? 'default') === 'default';
+// .content keeps a box with no text when it hosts the bar or the fill (#139);
+// an unset bar_position (a variant without one) hosts neither.
+const contentHostsBar = (c: ConfigLike) => ['default', 'overlay', 'compact_below'].includes(c.bar_position as string);
 
 // Each shape's lines as the card always drew them.
 const NAME_GROUP = ['name', 'name_info'];
@@ -174,6 +177,9 @@ const contentOrderKey = (c: ConfigLike): string | undefined => {
   return key === joinLines(defaultLines(tokens, shape)) ? undefined : key;
 };
 
+// The bar shares the secondary-info row: every other row gets the full width.
+const barSharesTextRow = (c: ConfigLike) => isDefaultRow(c) && c.bar_size !== CARD.style.bar.sizeOptions.xlarge;
+
 // Where each option has any effect: postProcess resets it everywhere else, the
 // editor hides its field there. Reads a raw config as well as a negotiated one.
 const HAS_EFFECT = {
@@ -193,7 +199,7 @@ const HAS_EFFECT = {
     !(isVerticalStack(c) && isUpright(c)),
   contentOrder: (c: ConfigLike) => contentShape(c) !== null,
   // Only .horizontal.small/.medium/.large honour it.
-  barMaxWidth: (c: ConfigLike) => isDefaultRow(c) && c.bar_size !== CARD.style.bar.sizeOptions.xlarge,
+  barMaxWidth: barSharesTextRow,
   // layout: vertical forces the secondary-info row into a column.
   // An ordered row says where its bar goes.
   reverseSecondaryInfoRow: (c: ConfigLike) => isDefaultRow(c) && contentOrderKey(c) === undefined,
@@ -211,6 +217,65 @@ const HAS_EFFECT = {
   barAligned: (c: ConfigLike) => !c.bar_max_width && (c.density === 'single_line' || HAS_EFFECT.barMaxWidth(c)),
   // Both take the top-right corner: a whole Jinja template outranks a toggle.
   trendIndicator: (c: ConfigLike) => !is.nonEmptyString(statusLabelObj(c.status_label).jinja),
+};
+
+// Cells replace .inner: segment gaps would cut the water, nothing is left to round.
+const hasSegmentedFill = (c: ConfigLike) => Boolean(c.bar_segments) && HAS_EFFECT.barSegments(c);
+// wave/boil: the crest rides the top of a fill rising upward; down would hang
+// it upside down, center_zero would turn only the positive half to water, a
+// stack would drown its entities' colours.
+const hasRisingFill = (c: ConfigLike) =>
+  c.bar_orientation === 'up' &&
+  HAS_EFFECT.barOrientationUp(c) &&
+  !c.center_zero &&
+  !hasSegmentedFill(c) &&
+  !hasStack(c);
+// glass/gradient paint the fill themselves: no colour mode or stack may be
+// painting it. A mode without a theme is reset to auto: a raw config reads the same.
+const paintsOwnFill = (c: ConfigLike) =>
+  (isAutoColorMode(c.bar_color_mode) || !HAS_EFFECT.barColorMode(c)) && !hasStack(c);
+
+// Where each bar_effect value applies: the editor hides its chip, the card drops
+// it (YAML and Jinja bypass the editor). The ring draws no .inner for radius or
+// shimmer to act on.
+const BAR_EFFECT_APPLIES: Record<string, (c: ConfigLike) => boolean> = {
+  radius: (c: ConfigLike) => hasStraightBar(c) && !hasSegmentedFill(c),
+  glass: paintsOwnFill,
+  gradient: paintsOwnFill,
+  gradient_reverse: paintsOwnFill,
+  shimmer: hasStraightBar,
+  shimmer_reverse: hasStraightBar,
+  wave: hasRisingFill,
+  boil: hasRisingFill,
+};
+
+// They paint the same .inner::before layer.
+const SHEEN_EFFECTS = ['glass', 'gradient', 'gradient_reverse'];
+
+// Mutually exclusive effects share a CSS property; wave and boil paint both of
+// .inner's pseudo-elements.
+const BAR_EFFECT_INCOMPATIBILITIES: Record<string, string[]> = {
+  glass: ['gradient', 'gradient_reverse', 'wave', 'boil'],
+  gradient: ['gradient_reverse', 'glass', 'wave', 'boil'],
+  gradient_reverse: ['gradient', 'glass', 'wave', 'boil'],
+  shimmer: ['shimmer_reverse', 'wave', 'boil'],
+  shimmer_reverse: ['shimmer', 'wave', 'boil'],
+  wave: ['gradient', 'gradient_reverse', 'glass', 'shimmer', 'shimmer_reverse', 'boil'],
+  boil: ['gradient', 'gradient_reverse', 'glass', 'shimmer', 'shimmer_reverse', 'wave'],
+};
+
+const barEffectApplies = (label: string, c: ConfigLike) => BAR_EFFECT_APPLIES[label]?.(c) ?? true;
+
+// The effects a config actually gets: inapplicable ones dropped first, so they
+// block nothing; of two incompatible ones, the first requested wins.
+const resolveBarEffects = (c: ConfigLike, requested: string[]): string[] => {
+  const kept: string[] = [];
+  for (const label of requested) {
+    if (!barEffectApplies(label, c)) continue;
+    if (kept.some((keptLabel) => BAR_EFFECT_INCOMPATIBILITIES[keptLabel]?.includes(label))) continue;
+    kept.push(label);
+  }
+  return kept;
 };
 
 // The hide targets compact + vertical takes off whatever hide says: the card
@@ -256,6 +321,24 @@ const INERT_OPTIONS: InertOption[] = [
   { key: 'bar_stack', hasEffect: hasStraightBar, fallback: undefined },
 ];
 
+// What postProcess puts back: each inert option's fallback, in list order.
+const withInertFallbacks = <C extends ConfigLike>(c: C): C => {
+  const result: ConfigLike = { ...c };
+  for (const { key, hasEffect, fallback } of INERT_OPTIONS) {
+    if (!is.nullish(result[key]) && result[key] !== fallback && !hasEffect(result)) result[key] = fallback;
+  }
+  return result as C;
+};
+
+// The listed bar_effect values the card drops, judged on the config it
+// negotiates. A Jinja template is known only once rendered: never reported,
+// never rewritten.
+const droppedBarEffects = (c: ConfigLike): string[] => {
+  const requested = is.array(c.bar_effect) ? c.bar_effect.filter(is.string) : [];
+  const kept = resolveBarEffects(withInertFallbacks(c), requested);
+  return requested.filter((label) => !kept.includes(label));
+};
+
 // What the editor parks and the audit reports: bar_size too, which the schema
 // forces to the thickness top/bottom draw at rather than resetting it.
 const OPTIONS_WITHOUT_EFFECT: InertOption[] = [
@@ -280,10 +363,18 @@ export {
   hasStack,
   raisesRainbowFullRow,
   HAS_EFFECT,
+  contentHostsBar,
+  barSharesTextRow,
+  SHEEN_EFFECTS,
+  BAR_EFFECT_APPLIES,
+  BAR_EFFECT_INCOMPATIBILITIES,
+  barEffectApplies,
+  resolveBarEffects,
+  droppedBarEffects,
   densityOverrides,
   densityCapsXlarge,
   densityForcedHide,
-  INERT_OPTIONS,
+  withInertFallbacks,
   OPTIONS_WITHOUT_EFFECT,
 };
 export type { ContentShape };

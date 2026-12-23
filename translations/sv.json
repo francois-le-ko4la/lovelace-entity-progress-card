@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Utan marginal",
       "migrate_config": "Migrera konfiguration",
+      "clean_up_config": "Rensa konfiguration",
+      "migrate_clean_up_config": "Migrera och rensa konfiguration",
       "min_width": "Min bredd",
       "multiline": "Flerradig",
       "name_info": "Anpassad namninfo",

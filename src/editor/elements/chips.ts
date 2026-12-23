@@ -4,13 +4,18 @@
  * mode, bar_stack mode...).
  */
 
-import { CARD, HA_CONTEXT, suffixedName } from '../../utils/parameters.js';
+import { HA_CONTEXT, suffixedName } from '../../utils/parameters.js';
 import { CHIPS_HOST_STYLE } from '../../utils/styles/editor.js';
 import { is } from '../../utils/common-checks.js';
 import { defineElement } from '../../utils/register.js';
 import { fire } from './fire.js';
 import type { LovelaceConfig } from '../../utils/types.js';
-import { HAS_EFFECT, densityForcedHide, hasStraightBar, isAutoColorMode } from '../../card/config/schema.js';
+import {
+  BAR_EFFECT_APPLIES,
+  BAR_EFFECT_INCOMPATIBILITIES,
+  barEffectApplies,
+  densityForcedHide,
+} from '../../card/config/schema.js';
 
 /**
  * Shared base for the editor's chip-based selector custom elements: builds
@@ -149,41 +154,16 @@ abstract class MultiSelectChipsBase extends ChipsBase {
 /**
  * Multi-select chips for `icon_animation`: toggles a set of visual bar
  * effects, hiding/blocking chips that are mutually incompatible with the
- * current selection (`effectIncompatibilities`).
+ * current selection (`BAR_EFFECT_INCOMPATIBILITIES`).
  *
  * @extends MultiSelectChipsBase
  */
 class EntityProgressEffectChips extends MultiSelectChipsBase {
   static ELEMENT_NAME = suffixedName('entity-progress-effect-chips');
-  // Three effects paint the fill themselves, so they only exist while nothing
-  // else is painting it - one rule, not three copies to keep in agreement.
-  static #AUTO_COLOR_ONLY = (c: LovelaceConfig) => isAutoColorMode(c.bar_color_mode);
-  // The ring draws no .inner for radius or shimmer to act on.
-  static #STRAIGHT_BAR_ONLY = hasStraightBar;
-  // The crest rides the top of a fill rising upward.
-  static #RISING_FILL_ONLY = (c: LovelaceConfig) =>
-    c.bar_orientation === 'up' && HAS_EFFECT.barOrientationUp(c) && !c.center_zero;
-  static #EFFECTS: { value: string; showIf?: (c: LovelaceConfig) => boolean }[] = [
-    { value: 'radius', showIf: EntityProgressEffectChips.#STRAIGHT_BAR_ONLY },
-    { value: 'glass', showIf: EntityProgressEffectChips.#AUTO_COLOR_ONLY },
-    { value: 'gradient', showIf: EntityProgressEffectChips.#AUTO_COLOR_ONLY },
-    { value: 'gradient_reverse', showIf: EntityProgressEffectChips.#AUTO_COLOR_ONLY },
-    { value: 'shimmer', showIf: EntityProgressEffectChips.#STRAIGHT_BAR_ONLY },
-    { value: 'shimmer_reverse', showIf: EntityProgressEffectChips.#STRAIGHT_BAR_ONLY },
-    { value: 'wave', showIf: EntityProgressEffectChips.#RISING_FILL_ONLY },
-    { value: 'boil', showIf: EntityProgressEffectChips.#RISING_FILL_ONLY },
-  ];
-
-  // Shared with the runtime guard in HACore._handleBarEffect - see
-  // CARD.style.dynamic.progressBar.effectIncompatibilities.
-  static get #INCOMPATIBLE(): Record<string, string[]> {
-    return CARD.style.dynamic.progressBar.effectIncompatibilities;
-  }
 
   _buildDOM() {
-    this._buildChipSet(
-      EntityProgressEffectChips.#EFFECTS.map((effect) => effect.value),
-      (value) => this._emit(this._toggled(value, EntityProgressEffectChips.#INCOMPATIBLE[value] ?? [])),
+    this._buildChipSet(Object.keys(BAR_EFFECT_APPLIES), (value) =>
+      this._emit(this._toggled(value, BAR_EFFECT_INCOMPATIBILITIES[value] ?? [])),
     );
   }
 
@@ -192,17 +172,12 @@ class EntityProgressEffectChips extends MultiSelectChipsBase {
     // A chip hidden mid-selection (bar_color_mode left 'auto') must leave the
     // selection too, or it stays in config with no way to remove it.
     const stillHidden: string[] = [];
-    for (const effect of EntityProgressEffectChips.#EFFECTS) {
-      const chip = this._chips.get(effect.value);
-      if (!chip) continue;
-      const visible = !effect.showIf || effect.showIf(this._config);
-      const blocked = (EntityProgressEffectChips.#INCOMPATIBLE[effect.value] ?? []).some((v) =>
-        this._selected.includes(v),
-      );
-      const isVisible = visible && !blocked;
+    for (const [value, chip] of this._chips) {
+      const blocked = (BAR_EFFECT_INCOMPATIBILITIES[value] ?? []).some((v) => this._selected.includes(v));
+      const isVisible = barEffectApplies(value, this._config) && !blocked;
       chip.style.display = isVisible ? '' : 'none';
-      chip.classList.toggle('selected', this._selected.includes(effect.value));
-      if (!isVisible && this._selected.includes(effect.value)) stillHidden.push(effect.value);
+      chip.classList.toggle('selected', this._selected.includes(value));
+      if (!isVisible && this._selected.includes(value)) stillHidden.push(value);
     }
     if (stillHidden.length) {
       this._selected = this._selected.filter((v) => !stillHidden.includes(v));

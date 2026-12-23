@@ -2106,21 +2106,36 @@ bar_effect: |-
 
 _Effect incompatibilities_ — some effects cannot be combined:
 
-| Effect selected    | Incompatible with                                                    |
-| ------------------ | -------------------------------------------------------------------- |
-| `glass`            | `gradient`, `gradient_reverse`                                       |
-| `gradient`         | `gradient_reverse`, `glass`, `wave`, `boil`                          |
-| `gradient_reverse` | `gradient`, `glass`, `wave`, `boil`                                  |
-| `shimmer`          | `shimmer_reverse`, `wave`, `boil`                                    |
-| `shimmer_reverse`  | `shimmer`, `wave`, `boil`                                            |
-| `wave`             | `gradient`, `gradient_reverse`, `shimmer`, `shimmer_reverse`, `boil` |
-| `boil`             | `gradient`, `gradient_reverse`, `shimmer`, `shimmer_reverse`, `wave` |
+| Effect selected    | Incompatible with                                                             |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `glass`            | `gradient`, `gradient_reverse`, `wave`, `boil`                                |
+| `gradient`         | `gradient_reverse`, `glass`, `wave`, `boil`                                   |
+| `gradient_reverse` | `gradient`, `glass`, `wave`, `boil`                                           |
+| `shimmer`          | `shimmer_reverse`, `wave`, `boil`                                             |
+| `shimmer_reverse`  | `shimmer`, `wave`, `boil`                                                     |
+| `wave`             | `gradient`, `gradient_reverse`, `glass`, `shimmer`, `shimmer_reverse`, `boil` |
+| `boil`             | `gradient`, `gradient_reverse`, `glass`, `shimmer`, `shimmer_reverse`, `wave` |
 
 The visual editor enforces these rules automatically by hiding incompatible
 chips when a conflicting effect is active. In YAML or Jinja, the first effect
 listed wins and the incompatible ones after it are ignored. An unknown effect
-name is ignored. The visual editor offers `glass`, `gradient` and
-`gradient_reverse` only with `bar_color_mode: auto`.
+name is ignored.
+
+_Where an effect applies_ — the editor does not offer it elsewhere, and the card
+ignores it in YAML or Jinja:
+
+- `radius`: not on the ring ([`bar_position: icon`](#bar_position)), nor with
+  [`bar_segments`](#bar_segments).
+- `shimmer` and `shimmer_reverse`: not on the ring.
+- `glass`, `gradient` and `gradient_reverse`: only with
+  [`bar_color_mode: auto`](#bar_color_mode), and not with
+  [`bar_stack`](#bar_stack), whose colors they would cover.
+- `wave` and `boil`: only on a bar filling upward
+  ([`bar_orientation: up`](#bar_orientation)), and not with
+  [`center_zero`](#center_zero), [`bar_segments`](#bar_segments) or
+  [`bar_stack`](#bar_stack).
+
+Every constraint is summed up in the [appendix](#appendix-option-constraints).
 
 [🔼 Back to top]
 
@@ -4944,6 +4959,50 @@ card:
   type: custom:vertical-stack-in-card
 card_param: cards
 ```
+
+[🔼 Back to top]
+
+## Appendix: option constraints
+
+What the visual editor does not offer, and the card ignores in YAML or Jinja.
+
+_bar_effect_ — an effect is dropped where it does not apply; of two incompatible
+effects, the first listed wins.
+
+| Effect             | Not applied                                                          | Incompatible with                                                             |
+| ------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `radius`           | `bar_position: icon`; `bar_segments`                                 | —                                                                             |
+| `glass`            | `bar_color_mode` other than `auto`; `bar_stack`                      | `gradient`, `gradient_reverse`, `wave`, `boil`                                |
+| `gradient`         | `bar_color_mode` other than `auto`; `bar_stack`                      | `gradient_reverse`, `glass`, `wave`, `boil`                                   |
+| `gradient_reverse` | `bar_color_mode` other than `auto`; `bar_stack`                      | `gradient`, `glass`, `wave`, `boil`                                           |
+| `shimmer`          | `bar_position: icon`                                                 | `shimmer_reverse`, `wave`, `boil`                                             |
+| `shimmer_reverse`  | `bar_position: icon`                                                 | `shimmer`, `wave`, `boil`                                                     |
+| `wave`             | a bar not filling upward; `center_zero`; `bar_segments`; `bar_stack` | `gradient`, `gradient_reverse`, `glass`, `shimmer`, `shimmer_reverse`, `boil` |
+| `boil`             | a bar not filling upward; `center_zero`; `bar_segments`; `bar_stack` | `gradient`, `gradient_reverse`, `glass`, `shimmer`, `shimmer_reverse`, `wave` |
+
+A bar fills upward with `bar_orientation: up` on `bar_position: background`, on
+`overlay` in the vertical layout, and in the vertical layout's single column.
+`bar_color_mode` and `bar_segments` count only where they have an effect
+themselves (table below).
+
+_Options without effect_ — the card falls back to the value shown:
+
+| Option                                                      | Has an effect only                                                                                                               | Falls back to                |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| [`bar_position`](#bar_position)                             | `compact_below`: horizontal layout; `icon`: progress bar not hidden                                                              | `default`                    |
+| [`bar_orientation`](#bar_orientation)                       | `up`/`down`: where the bar fills upward (see above); `clockwise`/`counterclockwise`: on the ring                                 | `ltr`                        |
+| [`bar_size`](#bar_size)                                     | not with `bar_position` `top`, `bottom`, `overlay` or `background`, nor an upright bar in the vertical single column             | the position's own thickness |
+| [`bar_single_line`](#bar_single_line)                       | `bar_position: overlay`                                                                                                          | `false`                      |
+| [`bar_max_width`](#bar_max_width)                           | horizontal layout, `bar_position: default`, `bar_size` other than `xlarge`                                                       | unset                        |
+| [`bar_ring`](#bar_ring)                                     | `bar_position: icon`                                                                                                             | unset                        |
+| [`bar_stack`](#bar_stack)                                   | not with `bar_position: icon`                                                                                                    | unset                        |
+| [`bar_segments`](#bar_segments)                             | not with `bar_color_mode` `rainbow_full`/`segment_full`, nor `bar_stack`                                                         | unset                        |
+| [`bar_color_mode`](#bar_color_mode)                         | with a [`theme`](#theme) or [`custom_theme`](#custom_theme)                                                                      | `auto`                       |
+| [`interpolate`](#interpolate)                               | with a theme and `bar_color_mode: auto`                                                                                          | `false`                      |
+| [`text_effect`](#text_effect)                               | `bar_position` `overlay` or `background`                                                                                         | `none`                       |
+| [`reverse_secondary_info_row`](#reverse_secondary_info_row) | horizontal layout, `bar_position: default`, no [`content_order`](#content_order)                                                 | `false`                      |
+| [`content_order`](#content_order)                           | `density` `default`, `single_column` or `single_line`; not with `bar_position: icon`, nor `compact_below` in the vertical layout | unset                        |
+| [`trend_indicator`](#trend_indicator)                       | not with a Jinja [`status_label`](#status_label)                                                                                 | `false`                      |
 
 [🔼 Back to top]
 

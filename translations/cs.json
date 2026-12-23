@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Bez okrajů",
       "migrate_config": "Migrovat konfiguraci",
+      "clean_up_config": "Vyčistit konfiguraci",
+      "migrate_clean_up_config": "Migrovat a vyčistit konfiguraci",
       "min_width": "Min. šířka",
       "multiline": "Víceřádkové",
       "name_info": "Vlastní info názvu",

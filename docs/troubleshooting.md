@@ -275,10 +275,12 @@ your YAML to the current syntax — the rendered card doesn't change, only how
 it's written. If you already wrote the new option next to the old one, the new
 one is what counts: the old one is simply removed.
 
-The same button shows up for an option that has no effect where it is set —
-`text_effect` on a bar that isn't `overlay` or `background`, a `bar_color_mode`
-without a theme. The click takes it out of your YAML; undo the change that made
-it pointless while the editor is still open, and it comes back as it was.
+The same button, labelled **Clean up config**, shows up for an option that has
+no effect where it is set — `text_effect` on a bar that isn't `overlay` or
+`background`, a `bar_color_mode` without a theme, a `bar_effect` value the card
+leaves out (never a Jinja template). With both kinds at once it reads **Migrate
+and clean up config**. The click takes it out of your YAML; undo the change that
+made it pointless while the editor is still open, and it comes back as it was.
 
 To find every card that needs it, on every dashboard — views you never open
 included — run this in the [browser console](#open-the-browser-console) on any

@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Bez malas",
       "migrate_config": "Migrēt konfigurāciju",
+      "clean_up_config": "Sakopt konfigurāciju",
+      "migrate_clean_up_config": "Migrēt un sakopt konfigurāciju",
       "min_width": "Min. platums",
       "multiline": "Vairākrindu",
       "name_info": "Pielāgota nosaukuma informācija",

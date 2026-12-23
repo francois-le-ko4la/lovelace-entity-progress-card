@@ -1011,6 +1011,13 @@ diagnostics and the docs all read it there instead of keeping their own copy:
   `layout` yet. `postProcess` applies them to the negotiated config, the editor
   hides and parks a field by them, and `card-audit.ts` reports "no effect" by
   them — in `EPB.doctor` and the issue report.
+- **Where an option value applies, and which values exclude each other**:
+  `BAR_EFFECT_APPLIES` and `BAR_EFFECT_INCOMPATIBILITIES`, resolved by
+  `resolveBarEffects`. The editor hides and blocks chips by them, the card drops
+  a value by them before setting its class (`applyBarEffects`), since YAML and
+  Jinja bypass the editor. The stylesheet keys on the class alone and never
+  re-derives the condition: a `:not()` chain re-encoding it in CSS is a third
+  copy, and it weighs on every rule that carries it.
 - **Marks**: `MARK_FIELDS`, which mark has which field and whether it inherits
   ([Shared values](#shared-values-one-factorisation)).
 - **The Multi's split**: `AGGREGATOR_FIELDS` (the aggregator's own keys) and
@@ -1252,9 +1259,10 @@ one implementation, three call sites (`valueRangeFields`, `wmSide`,
   effect in the new config moves to `_<key>_inert_draft` and leaves the YAML; it
   comes back once it has an effect again, unless the user set it anew meanwhile.
   Apart from `draftToggle`'s `_<key>_draft`, which holds a value the user
-  switched off and must not return on its own. **Migrate config** shows for such
-  an option too: its click's own write parks it. Not on a Multi host
-  (`_parksInertOptions = false`): its shared level is a partial config.
+  switched off and must not return on its own. The same button shows for such an
+  option too, labelled **Clean up config** (or **Migrate and clean up config**
+  alongside a deprecated one): its click's own write parks it. Not on a Multi
+  host (`_parksInertOptions = false`): its shared level is a partial config.
 - **Field `width`** can be a plain string (set once, at build) or a function of
   config (re-evaluated on every relevant update via `EditorDOMHelper`, same as a
   dynamic `type`). Two fields meant to sit side by side in the same flex-wrap

@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Không lề",
       "migrate_config": "Di chuyển cấu hình",
+      "clean_up_config": "Dọn dẹp cấu hình",
+      "migrate_clean_up_config": "Di chuyển và dọn dẹp cấu hình",
       "min_width": "Chiều rộng tối thiểu",
       "multiline": "Nhiều dòng",
       "name_info": "Thông tin tên tùy chỉnh",

@@ -7419,8 +7419,6 @@ views:
                 max: 100
                 color: '#ff2200'
             bar_color_mode: segment
-            bar_effect:
-              - radius
             card_mod:
               style: |
                 ha-card {
@@ -7484,8 +7482,6 @@ views:
             center_zero: true
             min_value: -3000
             max_value: 3000
-            bar_effect:
-              - glass
             bar_color_mode: rainbow
             theme: optimal_when_low
             watermark:
@@ -7547,7 +7543,6 @@ views:
             bar_size: xlarge
             bar_color_mode: rainbow
             bar_effect:
-              - glass
               - shimmer
             force_circular_background: true
             theme: optimal_when_high

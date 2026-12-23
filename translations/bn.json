@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "মার্জিনহীন",
       "migrate_config": "কনফিগারেশন মাইগ্রেট করুন",
+      "clean_up_config": "কনফিগারেশন পরিষ্কার করুন",
+      "migrate_clean_up_config": "কনফিগারেশন মাইগ্রেট ও পরিষ্কার করুন",
       "min_width": "সর্বনিম্ন প্রস্থ",
       "multiline": "মাল্টিলাইন",
       "name_info": "কাস্টম নাম তথ্য",

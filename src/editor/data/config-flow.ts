@@ -6,7 +6,12 @@
 import { is } from '../../utils/common-checks.js';
 import { type LovelaceConfig } from '../../utils/types.js';
 import { BaseConfigHelper } from '../../card/config/config-helpers.js';
-import { ACTION_FIELDS, OPTIONS_WITHOUT_EFFECT, translateOrientation } from '../../card/config/schema.js';
+import {
+  ACTION_FIELDS,
+  OPTIONS_WITHOUT_EFFECT,
+  droppedBarEffects,
+  translateOrientation,
+} from '../../card/config/schema.js';
 import { rewriteForEditor } from '../../card/config/deprecations.js';
 
 const isInert = (config: LovelaceConfig, { key, hasEffect }: (typeof OPTIONS_WITHOUT_EFFECT)[number]) =>
@@ -44,6 +49,15 @@ const assignOrUnset = <T extends object>(target: T, key: string, value: unknown)
   if (is.nullishOrEmptyString(value)) Reflect.deleteProperty(next, key);
   else (next as Record<string, unknown>)[key] = value;
   return next;
+};
+
+// What the card drops from a listed bar_effect leaves the YAML; the key goes
+// with the last value. A Jinja bar_effect is left as written.
+const dropBarEffects = (config: LovelaceConfig): LovelaceConfig => {
+  const dropped = droppedBarEffects(config);
+  if (dropped.length === 0) return config;
+  const kept = (config.bar_effect as unknown[]).filter((label) => !dropped.includes(label as string));
+  return assignOrUnset(config, 'bar_effect', kept.length > 0 ? kept : undefined);
 };
 
 // Leaf keys no other field reads; an allowlist, so an absent key takes the full
@@ -119,6 +133,7 @@ export {
   assignOrUnset,
   canonicalOrder,
   changedTopLevelKeys,
+  dropBarEffects,
   isInert,
   migrateDeprecatedConfig,
   parkInertOptions,

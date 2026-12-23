@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Fără margine",
       "migrate_config": "Migrează configurația",
+      "clean_up_config": "Curăță configurația",
+      "migrate_clean_up_config": "Migrează și curăță configurația",
       "min_width": "Lățime min.",
       "multiline": "Multilinie",
       "name_info": "Info nume personalizată",

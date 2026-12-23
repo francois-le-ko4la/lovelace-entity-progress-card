@@ -100,6 +100,10 @@ overall. Details: [performance report].
 
 #### And more
 
+- **One button, the right words**: the editor's button reads _Migrate config_,
+  _Clean up config_ or _Migrate and clean up config_, after what its click will
+  do. It also removes the effects the card leaves out from
+  [`bar_effect`][bar_effect]; a Jinja template stays as written.
 - **Same alert tint everywhere**: [`alert_when`][alert_when]
   `highlight: background` looks alike on every browser, and
   [`--epb-alert-background-opacity`][theme alert] sets its strength on all of
@@ -127,7 +131,8 @@ overall. Details: [performance report].
   `input_number`, on the entity's own range.
 - **Smarter diagnostics**: catch a typo or an outdated option before it bites.
   [`EPB.doctor`][diagnostic] and the editor's issue report say when the config
-  needs migrating, and flag options, values or templates the card ignores.
+  needs cleaning up, and flag options, values, templates or effects the card
+  ignores.
 
 #### Translations
 
@@ -148,6 +153,8 @@ overall. Details: [performance report].
   gets its hover and its own tap again, over the card's click area.
 - Editor sections open at their full height at once, instead of clipped then
   jumping.
+- Badge editor: the first toggle of _Layout & text_ is no longer cut off by the
+  section title.
 - **`--epb-ping-color`** ([theme alert]) colors every `ping`:
   [`icon_animation`][icon_animation] and [`alert_when`][alert_when], card and
   label pill; it was ignored.
@@ -172,6 +179,12 @@ overall. Details: [performance report].
 - **[`bar_effect`][bar_effect] `wave`** with [`center_zero`][center_zero]: no
   longer fills only the positive half with water; the effect is off there and
   the editor no longer offers it.
+- **Effects that clash are left out**: a [`bar_effect`][bar_effect] written in
+  YAML or Jinja that the editor would not offer (over a rainbow or segment color
+  mode, a [`bar_stack`][bar_stack] or [`bar_segments`][bar_segments], on the
+  icon ring, `wave`/`boil` on a bar not filling upward) is no longer drawn, and
+  of two incompatible effects only the first is kept; `glass` no longer combines
+  with `wave` or `boil`.
 - **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
   `threshold` applies at once, instead of waiting for an entity change.
 - **[`icon_animation`][icon_animation] `battery_charging`**: the area emptied at
@@ -199,6 +212,8 @@ overall. Details: [performance report].
 - Theme: `--epb-alert-animation-speed`, and each `ping`'s default reach.
 - Graphic effects compatibility page matches today's animations, with the new
   effects added.
+- Configuration: where each [`bar_effect`][bar_effect] applies, and an appendix
+  summing up every option constraint.
 
 ### 🧹 Under the hood
 
@@ -208,6 +223,8 @@ overall. Details: [performance report].
   scripts; every run is kept in `docs/metrics/`.
 - `node scripts/translations.js ha-check <url>` lists, per language, the labels
   borrowed from Home Assistant that it leaves in English.
+- Effect and layout rules read by the editor, the card and its stylesheet from
+  one place; stylesheet about 3 KB smaller.
 - Editor words identical in every language (Auto, Default, Size…) stored once
   and shared by fields and dropdowns (10 keys fewer per language).
 
@@ -222,6 +239,14 @@ overall. Details: [performance report].
   [`bar_position: background`][bar_position] (`--card-background-color`, `0.6`).
 
 ### 🔧 Improvements
+
+- **`EPB.doctor.audit()`**, `copy()` and the issue report mark the
+  [`bar_effect`][bar_effect] values the card drops (`dropped: glass`).
+- **Migrate config button**: labelled _Migrate config_ (deprecated options),
+  _Clean up config_ (options or effects without effect) or _Migrate and clean up
+  config_ (both), in every language; it also removes dropped
+  [`bar_effect`][bar_effect] values (never a Jinja template). The issue report
+  prints `migrate config`, `cleanup config` and `editor button` apart.
 
 #### bar_position: background icon disc
 
@@ -240,12 +265,30 @@ overall. Details: [performance report].
 - **[`icon_animation`][icon_animation] `ping`** with
   [`bar_position: icon`][bar_position]: the ping grows behind the icon again
   instead of fading the ring's track; it is its own element (`.icon-ping`).
+- **[`bar_effect`][bar_effect] in YAML or Jinja**: the card drops what the
+  editor does not offer: `glass`/`gradient`/`gradient_reverse` over a non-`auto`
+  [`bar_color_mode`][bar_color_mode] or a [`bar_stack`][bar_stack];
+  `radius`/`shimmer` on the icon ring; `radius`/`wave`/`boil` with
+  [`bar_segments`][bar_segments]; `wave`/`boil` with a `bar_stack` or on a bar
+  not filling upward. Of two incompatible effects only the first is kept;
+  `glass` is now incompatible with `wave` and `boil`.
+- **Tile Feature** with [`bar_position`][bar_position] `top` or `bottom`: the
+  bar shows again (invisible since rc8).
+- Badge editor: the first toggle of _Layout & text_ (`Card size`) is no longer
+  cut off by the section title.
 
 ### 📚 Documentation
 
 - Theme: the three new variables, and how the disc behaves on a background bar.
 - Graphic effects compatibility page: the background-bar disc is iso with an
   icon action, and `ping` is drawn on `.icon-ping`.
+- Configuration: where each [`bar_effect`][bar_effect] applies, as a list, and
+  an appendix summing up every option constraint.
+
+### 🧹 Under the hood
+
+- Effect and layout rules read by the editor, the card and its stylesheet from
+  one place; stylesheet about 3 KB smaller.
 
 ## 1.6.5-rc8
 

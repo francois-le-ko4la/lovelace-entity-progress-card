@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Marjinarik gabe",
       "migrate_config": "Migratu konfigurazioa",
+      "clean_up_config": "Garbitu konfigurazioa",
+      "migrate_clean_up_config": "Migratu eta garbitu konfigurazioa",
       "min_width": "Gutxieneko zabalera",
       "multiline": "Lerro anitz",
       "name_info": "Izen pertsonalizatuaren informazioa",

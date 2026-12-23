@@ -10,6 +10,7 @@ import {
   BAR_AROUND_ICON,
   ICON_ANIMATIONS,
   contentShape,
+  contentHostsBar,
 } from '../config/schema.js';
 import { ActionHelper, type CacheValue } from '../dom/dom-helpers.js';
 import { StatusLabel } from '../dom/status-label.js';
@@ -437,6 +438,7 @@ class HABase extends HACore {
         this._cardView.hasComponentHiddenFlag(component.label),
       );
     });
+    this.#updateEmptyContent();
   }
 
   // ─── DYNAMIC ELEMENTS UPDATE ──────────────────────────────────────────────
@@ -581,7 +583,22 @@ class HABase extends HACore {
     const { extra1, extra2, main } = this._secondaryInfoEmpty;
     const multiline = Boolean(this._cardView.config?.multiline);
     const empty = extra1 && main && (!multiline || extra2);
+    this.#secondaryInfoBlank = empty;
     this._dom.toggleClass(CARD.htmlStructure.card.element, 'secondary-info-blank', empty);
+    this.#updateEmptyContent();
+  }
+
+  #secondaryInfoBlank = false;
+
+  // Name and secondary_info both invisible: .content goes (#139).
+  #updateEmptyContent() {
+    const view = this._cardView;
+    const { name, secondary_info: secondaryInfo } = CARD.style.dynamic.hiddenComponent;
+    const empty =
+      !contentHostsBar(view.config ?? {}) &&
+      view.hasComponentHiddenFlag(name.label) &&
+      (view.hasComponentHiddenFlag(secondaryInfo.label) || this.#secondaryInfoBlank);
+    this._dom.toggleClass(CARD.htmlStructure.card.element, 'content-empty', empty);
   }
 
   // ─── JINJA TEMPLATE RENDERING ─────────────────────────────────────────────

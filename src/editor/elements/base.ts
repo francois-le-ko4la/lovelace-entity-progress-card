@@ -179,6 +179,8 @@ class EditorBase extends HTMLElement {
     }
 
     this.#shadow.append(style, container);
+    // HA may set the config before connecting: that pass found no field yet.
+    this.#updateFields();
   }
 
   // ─── UPDATE (every setConfig) ─────────────────────────────────────────────

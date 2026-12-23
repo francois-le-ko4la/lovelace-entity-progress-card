@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Ilma veeriseta",
       "migrate_config": "Migreeri seadistus",
+      "clean_up_config": "Puhasta seadistus",
+      "migrate_clean_up_config": "Migreeri ja puhasta seadistus",
       "min_width": "Min laius",
       "multiline": "Mitmerealine",
       "name_info": "Kohandatud nime teave",

@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Uten marg",
       "migrate_config": "Migrer konfigurasjon",
+      "clean_up_config": "Rydd opp i konfigurasjon",
+      "migrate_clean_up_config": "Migrer og rydd opp i konfigurasjon",
       "min_width": "Min. bredde",
       "multiline": "Flerlinjet",
       "name_info": "Egendefinert navneinfo",

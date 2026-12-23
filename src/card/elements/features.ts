@@ -85,6 +85,9 @@ class EntityProgressFeatures extends HACore {
       this._dom.setStyleNow('ext:card', 'overflow', 'hidden');
       this._dom.setStyleNow('ext:container', 'position', 'static');
       this._dom.setStyleNow('ext:features', 'position', 'static');
+      // alert.ts's :host { position: relative } would anchor the overlay to this
+      // element, whose row is cancelled below: ha-card must stay its reference.
+      this.style.setProperty('position', 'static');
       this._dom.setStyleNow('ext:card-container', HA_CONTEXT.styles.rowSize, targetRowSize);
       observer?.observe(cardContainer, observerOptions);
     };

@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "余白なし",
       "migrate_config": "設定を移行",
+      "clean_up_config": "設定をクリーンアップ",
+      "migrate_clean_up_config": "設定を移行してクリーンアップ",
       "min_width": "最小幅",
       "multiline": "複数行",
       "name_info": "カスタム名前情報",

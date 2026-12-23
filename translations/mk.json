@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Без маргина",
       "migrate_config": "Мигрирај конфигурација",
+      "clean_up_config": "Исчисти конфигурација",
+      "migrate_clean_up_config": "Мигрирај и исчисти конфигурација",
       "min_width": "Мин. ширина",
       "multiline": "Повеќередно",
       "name_info": "Прилагодена информација за имиња",

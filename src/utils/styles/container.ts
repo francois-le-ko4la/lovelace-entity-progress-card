@@ -62,10 +62,6 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.sections.conta
   --current-container-overflow: visible;
 }
 
-.${CARD.htmlStructure.sections.container.class}.vertical.up-orientation.overlay {
-  --current-container-gap: 9.5px;
-}
-
 .type-entities .${CARD.htmlStructure.sections.container.class} {
   --current-container-gap: var(--gap-entities);
 }

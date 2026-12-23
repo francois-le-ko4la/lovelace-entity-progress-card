@@ -7,7 +7,7 @@ import { currentHass, HassProviderSingleton, type HomeAssistant } from '../../ut
 import type { LovelaceConfig } from '../../utils/types.js';
 import { deprecatedOptionsOf } from '../config/config-helpers.js';
 import type { DeprecationScope } from '../config/deprecations.js';
-import { OPTIONS_WITHOUT_EFFECT } from '../config/schema.js';
+import { OPTIONS_WITHOUT_EFFECT, droppedBarEffects } from '../config/schema.js';
 
 type Node = Record<string, unknown>;
 type Finding = { where: string; notes: string[] };
@@ -20,6 +20,7 @@ type Invalid = { path: string; note: string; isError: boolean };
 type Cleanup = {
   deprecated: string[];
   inert: string[];
+  effects: string[];
   rows: string[][];
   unknown: string[];
   invalid: Invalid[];
@@ -183,6 +184,7 @@ const cleanupOf = (card: Node): Cleanup => {
     deprecated,
     // A Multi's shared level is a partial config: each row is judged whole.
     inert: isMulti ? [] : inertOptionsOf(card),
+    effects: isMulti ? [] : droppedBarEffects(card),
     rows: rows.map((row) => inertOptionsOf({ ...card, ...row })),
     unknown: helper && schema && migrated ? unknownOf(card, migrated, helper, schema, deprecated) : [],
     invalid: helper && schema && migrated ? invalidOf(card, migrated, helper, schema) : [],
@@ -193,12 +195,13 @@ const cleanupOf = (card: Node): Cleanup => {
 
 const JINJA_NOTE = 'jinja not rendered here';
 
-const notesOf = ({ deprecated, inert, rows, unknown, invalid, jinja, newLook }: Cleanup): string[] => [
+const notesOf = ({ deprecated, inert, effects, rows, unknown, invalid, jinja, newLook }: Cleanup): string[] => [
   ...invalid.map(({ path, note }) => (path ? `${path}: ${note}` : note)),
   ...(deprecated.length > 0 ? [`deprecated: ${deprecated.join(', ')}`] : []),
   ...(unknown.length > 0 ? [`unknown option: ${unknown.join(', ')}`] : []),
   ...(jinja.length > 0 ? [`${JINJA_NOTE}: ${jinja.join(', ')}`] : []),
   ...(inert.length > 0 ? [`no effect: ${inert.join(', ')}`] : []),
+  ...(effects.length > 0 ? [`bar_effect dropped: ${effects.join(', ')}`] : []),
   ...rows.flatMap((keys, index) => (keys.length > 0 ? [`row ${index + 1}, no effect: ${keys.join(', ')}`] : [])),
   ...(newLook ? [NEW_LOOK_NOTE] : []),
 ];
@@ -208,7 +211,7 @@ const isSetOn = (level: unknown, key: string): boolean => is.plainObject(level) 
 // Each note at the key it is about, as a dotted path into the card's YAML: a
 // row's own key when the row sets it, the shared one otherwise; '' is the card.
 const notesByPath = (card: Node): Map<string, string[]> => {
-  const { deprecated, inert, rows, unknown, invalid, jinja, newLook } = cleanupOf(card);
+  const { deprecated, inert, effects, rows, unknown, invalid, jinja, newLook } = cleanupOf(card);
   const notes = new Map<string, string[]>();
   const add = (path: string, note: string) => notes.set(path, [...(notes.get(path) ?? []), note]);
   const entities = is.array(card.entities) ? card.entities : [];
@@ -222,6 +225,7 @@ const notesByPath = (card: Node): Map<string, string[]> => {
   for (const path of unknown) add(path, 'unknown option');
   for (const path of jinja) add(path, JINJA_NOTE);
   for (const key of inert) add(key, 'no effect');
+  if (effects.length > 0) add('bar_effect', `dropped: ${effects.join(', ')}`);
   const inherited = new Map<string, number[]>();
   rows.forEach((keys, index) => {
     for (const key of keys) {
@@ -305,7 +309,7 @@ const readFindings = async (connection: HomeAssistant['connection']): Promise<Fi
 const summarize = (findings: Finding[]): string[] => [
   ...findings.map(({ where, notes }) => `${where}\n    ${notes.join('\n    ')}`),
   findings.length > 0
-    ? `${findings.length} card(s) to review — Migrate config, in each card's editor, rewrites or removes what it can.`
+    ? `${findings.length} card(s) to review — the Migrate / Clean up config button, in each card's editor, rewrites or removes what it can.`
     : 'Nothing to review.',
 ];
 

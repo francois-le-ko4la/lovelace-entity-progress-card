@@ -5571,6 +5571,344 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: 'CSS conditions moved to the schema: before (rc8) / after (dev)'
+            heading_style: title
+          - type: markdown
+            content: |
+              {% raw %}
+              Left: the shipped card (rc8). Right: the dev build, same config.
+              Both must look the same; rc9's icon disc on a background bar is
+              the only expected difference.
+              {% endraw %}
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'content-empty · before (rc8)'
+            bar_position: below
+            hide:
+              - name
+              - secondary_info
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'content-empty · after (dev)'
+            bar_position: below
+            hide:
+              - name
+              - secondary_info
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'content-empty, vertical · before (rc8)'
+            layout: vertical
+            bar_position: below
+            hide:
+              - name
+              - secondary_info
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'content-empty, vertical · after (dev)'
+            layout: vertical
+            bar_position: below
+            hide:
+              - name
+              - secondary_info
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'vertical overlay up · before (rc8)'
+            layout: vertical
+            bar_position: overlay
+            bar_orientation: up
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'vertical overlay up · after (dev)'
+            layout: vertical
+            bar_position: overlay
+            bar_orientation: up
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'vertical overlay down · before (rc8)'
+            layout: vertical
+            bar_position: overlay
+            bar_orientation: down
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'vertical overlay down · after (dev)'
+            layout: vertical
+            bar_position: overlay
+            bar_orientation: down
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'down + watermarks · before (rc8)'
+            bar_position: background
+            bar_orientation: down
+            watermark:
+              type: line
+              low: 20
+              high: 80
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'down + watermarks · after (dev)'
+            bar_position: background
+            bar_orientation: down
+            watermark:
+              type: line
+              low: 20
+              high: 80
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'down + bar_segments · before (rc8)'
+            bar_position: background
+            bar_orientation: down
+            bar_segments: 5
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'down + bar_segments · after (dev)'
+            bar_position: background
+            bar_orientation: down
+            bar_segments: 5
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'down + glass · before (rc8)'
+            bar_position: background
+            bar_orientation: down
+            bar_effect:
+              - glass
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'down + glass · after (dev)'
+            bar_position: background
+            bar_orientation: down
+            bar_effect:
+              - glass
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_temp_negative
+            name: 'down + center_zero + gradient · before (rc8)'
+            bar_position: background
+            bar_orientation: down
+            center_zero: true
+            bar_effect:
+              - gradient
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_temp_negative
+            name: 'down + center_zero + gradient · after (dev)'
+            bar_position: background
+            bar_orientation: down
+            center_zero: true
+            bar_effect:
+              - gradient
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'down + shimmer · before (rc8)'
+            bar_position: background
+            bar_orientation: down
+            bar_effect:
+              - shimmer
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'down + shimmer · after (dev)'
+            bar_position: background
+            bar_orientation: down
+            bar_effect:
+              - shimmer
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'gradient_reverse, horizontal · before (rc8)'
+            bar_effect:
+              - gradient_reverse
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'gradient_reverse, horizontal · after (dev)'
+            bar_effect:
+              - gradient_reverse
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'bar in row (small) · before (rc8)'
+            bar_size: small
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'bar in row (small) · after (dev)'
+            bar_size: small
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'full-width row (xlarge) · before (rc8)'
+            bar_size: xlarge
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'full-width row (xlarge) · after (dev)'
+            bar_size: xlarge
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: 'vertical overlay plate · before (rc8)'
+            layout: vertical
+            bar_position: overlay
+            text_effect: plate
+            grid_options:
+              columns: 6
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'vertical overlay plate · after (dev)'
+            layout: vertical
+            bar_position: overlay
+            text_effect: plate
+            grid_options:
+              columns: 6
+      - type: grid
+        cards:
+          - type: heading
+            heading: 'YAML outside the editor''s rules (resolveBarEffects, INERT_OPTIONS)'
+            heading_style: title
+          - type: markdown
+            content: |
+              {% raw %}
+              Each card asks in YAML for what the editor would not offer; its
+              name says what must render. An inapplicable effect is dropped
+              first, then the first of two incompatible ones wins.
+              {% endraw %}
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'wave, horizontal → none'
+            bar_effect:
+              - wave
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'boil, background down → none'
+            bar_position: background
+            bar_orientation: down
+            bar_effect:
+              - boil
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_temp_negative
+            name: 'wave, center_zero → none'
+            bar_position: background
+            bar_orientation: up
+            center_zero: true
+            bar_effect:
+              - wave
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'glass, rainbow_full → none'
+            bar_color_mode: rainbow_full
+            bar_effect:
+              - glass
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'radius + shimmer, icon → none'
+            bar_position: icon
+            bar_effect:
+              - radius
+              - shimmer
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: '[wave, gradient] → wave'
+            bar_position: background
+            bar_orientation: up
+            bar_effect:
+              - wave
+              - gradient
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: '[gradient, wave] → gradient'
+            bar_position: background
+            bar_orientation: up
+            bar_effect:
+              - gradient
+              - wave
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: '[wave, glass] → wave'
+            bar_position: background
+            bar_orientation: up
+            bar_effect:
+              - wave
+              - glass
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: '[shimmer, wave] → shimmer'
+            bar_position: background
+            bar_orientation: up
+            bar_effect:
+              - shimmer
+              - wave
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: '[wave, shimmer], horizontal → shimmer'
+            bar_effect:
+              - wave
+              - shimmer
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'Jinja wave, horizontal → none'
+            bar_effect: "{{ ['wave'] }}"
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'Jinja [shimmer, wave] → shimmer'
+            bar_position: background
+            bar_orientation: up
+            bar_effect: "{{ ['shimmer', 'wave'] }}"
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'text_effect plate, default → none'
+            text_effect: plate
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'text_effect plate, overlay → plate'
+            bar_position: overlay
+            text_effect: plate
+      - type: grid
+        cards:
+          - type: heading
             heading: '#31 — watermark: only low defined, no phantom high line'
             heading_style: title
           - type: markdown
@@ -9770,8 +10108,6 @@ views:
                 max: 100
                 color: '#ff2200'
             bar_color_mode: segment
-            bar_effect:
-              - radius
             card_mod:
               style: |
                 ha-card {
@@ -9835,8 +10171,6 @@ views:
             center_zero: true
             min_value: -3000
             max_value: 3000
-            bar_effect:
-              - glass
             bar_color_mode: rainbow
             theme: optimal_when_low
             watermark:
@@ -9898,7 +10232,6 @@ views:
             bar_size: xlarge
             bar_color_mode: rainbow
             bar_effect:
-              - glass
               - shimmer
             force_circular_background: true
             theme: optimal_when_high

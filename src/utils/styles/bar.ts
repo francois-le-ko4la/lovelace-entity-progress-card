@@ -44,7 +44,7 @@ const BAR_CSS = css`
    ha-card's own auto-height - fine for ltr/rtl, where the bar lies over content
    that already sizes the card. .vertical.up-orientation needs real vertical
    room, so it falls back to 100% instead of shrinking to content. */
-.vertical.up-orientation.overlay {
+.vertical-bar.overlay {
   --current-height-fallback: 100%;
 }
 

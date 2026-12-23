@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Marginaaliton",
       "migrate_config": "Siirrä asetukset",
+      "clean_up_config": "Siivoa asetukset",
+      "migrate_clean_up_config": "Siirrä ja siivoa asetukset",
       "min_width": "Vähimmäisleveys",
       "multiline": "Monirivinen",
       "name_info": "Mukautettu nimitieto",

@@ -3,7 +3,7 @@ import { is } from '../../../utils/common-checks.js';
 import { HassProviderSingleton } from '../../../utils/hass-provider.js';
 import { isToggleDomain } from '../../values/ha-state.js';
 import { type Validator, type Path, ValidationError, type ErrorLike, type ErrorSummary } from './errors.js';
-import { HAS_EFFECT, hasStack, INERT_OPTIONS, translateOrientation, densityOverrides } from './rules.js';
+import { HAS_EFFECT, hasStack, withInertFallbacks, translateOrientation, densityOverrides } from './rules.js';
 import { rawThemeRange, isFullScaleColorMode } from './enums.js';
 import { types } from './types.js';
 
@@ -172,11 +172,7 @@ function struct<T>(
     }
   };
 
-  const applyInertOptionsRule = (result: Record<string, unknown>) => {
-    for (const { key, hasEffect, fallback } of INERT_OPTIONS) {
-      if (!is.nullish(result[key]) && result[key] !== fallback && !hasEffect(result)) result[key] = fallback;
-    }
-  };
+  const applyInertOptionsRule = (result: Record<string, unknown>) => Object.assign(result, withInertFallbacks(result));
 
   const applyOrientationRule = (result: Record<string, unknown>) => {
     if (!is.nullish(result.bar_orientation)) result.bar_orientation = translateOrientation(result);

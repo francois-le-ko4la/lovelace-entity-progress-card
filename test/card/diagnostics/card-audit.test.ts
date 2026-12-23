@@ -133,6 +133,13 @@ describe('notesByPath - each note at the key it is about, for the issue report Y
     assert.deepEqual(Object.fromEntries(stacked), { bar_stack: [NO_EFFECT] });
   });
 
+  test('bar_effect: the values the card drops, not a Jinja list it cannot know', () => {
+    const card = { type: CARD, entity: 'sensor.x', bar_position: 'background', bar_orientation: 'up' };
+    const notes = notesByPath({ ...card, bar_effect: ['wave', 'glass', 'radius', 'gradient'] });
+    assert.deepEqual(Object.fromEntries(notes), { bar_effect: ['dropped: glass, gradient'] });
+    assert.equal(notesByPath({ ...card, bar_effect: "{{ ['wave', 'glass'] }}" }).size, 0);
+  });
+
   test('a Multi on its default look: the note sits on the card itself', () => {
     const notes = notesByPath({ type: MULTI_CARD, entities: ['sensor.a'] });
     assert.match(notes.get('')?.[0] ?? '', /since 1\.6\.3/);

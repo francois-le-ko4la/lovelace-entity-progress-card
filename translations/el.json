@@ -72,6 +72,8 @@
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
       "marginless": "Χωρίς περιθώριο",
       "migrate_config": "Μετάβαση διαμόρφωσης",
+      "clean_up_config": "Εκκαθάριση διαμόρφωσης",
+      "migrate_clean_up_config": "Μετάβαση και εκκαθάριση διαμόρφωσης",
       "min_width": "Ελάχιστο πλάτος",
       "multiline": "Πολλαπλών γραμμών",
       "name_info": "Προσαρμοσμένη πληροφορία ονόματος",

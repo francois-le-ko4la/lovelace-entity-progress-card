@@ -38,7 +38,6 @@ const RAINBOW_CSS = css`
    Any fixed height clipped or shifted the moment one of those differed. */
 .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
   --mark-top: 50%;
-  --mark-height: calc(100% - 2px);
   /* Internal, bar_size-scaled defaults - never set by JS, only the inner
      fallback of the public --epb-rainbow-marker-* var so a card_mod override
      wins regardless of bar_size. xsmall/small deliberately stay at 5px/1px. */
@@ -47,6 +46,8 @@ const RAINBOW_CSS = css`
      --mark-width - extracted here so --mark-left's clamp can account for the
      footprint it adds. */
   --mark-border-width: var(--epb-rainbow-marker-border-width, var(--rainbow-marker-border-width, 1px));
+  /* 2x the ring: a box-shadow outside the box, clipped by a 100% height. */
+  --mark-height: calc(100% - 2 * var(--mark-border-width));
   /* Clamped, not the raw position: centered via translate(-50%, -50%), a bare
      0%/100% pushed half the marker's footprint (--mark-width plus the ring)
      past the container's edge, clipped by .content-section's overflow: hidden.
@@ -103,47 +104,37 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
   --current-specific-progress-container-height: 16px;
 }
 
-/* top/bottom force a 6px bar (xsmall scale). A self-relative fit reads poorly
-   there - the 4px marker's fill often lands on a same-hued patch of gradient -
-   so a small fixed floor lets it overshoot the bar; the containers don't clip. */
+/* top/bottom force a 6px bar (xsmall scale): a small fixed floor lets the
+   marker overshoot it, readable on any gradient; the containers don't clip. */
 .rainbow-full-bar .top-container .${CARD.htmlStructure.elements.progressBar.valueMarker.class},
 .rainbow-full-bar .bottom-container .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-height: max(calc(100% - 2px), 10px);
+  --mark-height: max(calc(100% - 2 * var(--mark-border-width)), var(--rainbow-marker-floor, 10px));
 }
 
-/* From medium up the bar gets chunkier while the marker stayed at xsmall's
-   scale. --mark-height gains 2x the ring width: below medium the 14px floor has
-   slack for it, above it 100% has none and the ring clipped instead of capping. */
+/* From medium up the bar gets chunkier while the marker stayed at xsmall's scale. */
 .rainbow-full-bar.${CARD.style.bar.sizeOptions.medium} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
   --rainbow-marker-width: 7px;
   --rainbow-marker-border-width: 1.5px;
-  --mark-height: calc(100% - 3px);
+  --rainbow-marker-floor: 0px;
 }
 .rainbow-full-bar.${CARD.style.bar.sizeOptions.large} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
   --rainbow-marker-width: 9px;
   --rainbow-marker-border-width: 2px;
-  --mark-height: calc(100% - 4px);
+  --rainbow-marker-floor: 0px;
 }
 .rainbow-full-bar.${CARD.style.bar.sizeOptions.xlarge} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
   --rainbow-marker-width: 12px;
   --rainbow-marker-border-width: 3px;
-  --mark-height: calc(100% - 6px);
+  --rainbow-marker-floor: 0px;
 }
 
-/* A Feature's row height is fixed regardless of bar_size (--feature-height), so
-   the "100%"-relative rules above left the mark one height at every size.
-   Re-anchored to the same per-size container height Card itself uses. */
+/* A Feature's row height is fixed regardless of bar_size (--feature-height):
+   anchored to the per-size container height Card itself uses. */
 .entity-progress-feature.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-height: calc(var(--progress-size-l) - 2px);
-}
-.entity-progress-feature.rainbow-full-bar.${CARD.style.bar.sizeOptions.medium} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-height: calc(var(--progress-size-l) - 3px);
-}
-.entity-progress-feature.rainbow-full-bar.${CARD.style.bar.sizeOptions.large} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-height: calc(var(--progress-size-l) - 4px);
+  --mark-height: calc(var(--progress-size-l) - 2 * var(--mark-border-width));
 }
 .entity-progress-feature.rainbow-full-bar.${CARD.style.bar.sizeOptions.xlarge} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-height: calc(var(--progress-size-xl) - 6px);
+  --mark-height: calc(var(--progress-size-xl) - 2 * var(--mark-border-width));
 }
 
 /* bar_position: top/bottom forces --progress-container-height back down to
