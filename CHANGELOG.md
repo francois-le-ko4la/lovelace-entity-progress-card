@@ -112,6 +112,8 @@ overall. Details: [performance report].
   eye. [`alert_when`][alert_when] blink and ping share one 1.5 s pace. The card
   and pill pings grow evenly on every side; on a see-through card, each wave
   lights it up from inside.
+- **An alert that leaves the card**: the pill's `ping` no longer stops at the
+  card's edge in recent browsers. [`alert_when`][alert_when] `highlight: label`.
 - **Small status label**: fits small cards without hiding the name.
   [`status_label`][status_label] `size: small`, the alert pill included. The
   editor offers it next to Color source and in the alert panel.
@@ -155,6 +157,8 @@ overall. Details: [performance report].
   jumping.
 - Badge editor: the first toggle of _Layout & text_ is no longer cut off by the
   section title.
+- [`EPB.doctor`][diagnostic] on a Multi: `cards()` reports its outdated options,
+  `copy()` includes its YAML.
 - **`--epb-ping-color`** ([theme alert]) colors every `ping`:
   [`icon_animation`][icon_animation] and [`alert_when`][alert_when], card and
   label pill; it was ignored.
@@ -241,7 +245,11 @@ overall. Details: [performance report].
 ### 🔧 Improvements
 
 - **`EPB.doctor.audit()`**, `copy()` and the issue report mark the
-  [`bar_effect`][bar_effect] values the card drops (`dropped: glass`).
+  [`bar_effect`][bar_effect] values the card drops (`dropped: glass`), on each
+  Multi row too; `cards()` shows them as `no effect`. A Multi's report names the
+  rows to clean up.
+- **[`alert_when`][alert_when] `ping`** with `highlight: label`: the ring
+  spreads past the card's edge in browsers with CSS anchor positioning.
 - **Migrate config button**: labelled _Migrate config_ (deprecated options),
   _Clean up config_ (options or effects without effect) or _Migrate and clean up
   config_ (both), in every language; it also removes dropped
@@ -276,6 +284,8 @@ overall. Details: [performance report].
   bar shows again (invisible since rc8).
 - Badge editor: the first toggle of _Layout & text_ (`Card size`) is no longer
   cut off by the section title.
+- **`EPB.doctor`** on a Multi: `cards()` always said `ok` and `copy()` gave an
+  empty YAML.
 
 ### 📚 Documentation
 

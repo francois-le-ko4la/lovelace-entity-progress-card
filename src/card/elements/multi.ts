@@ -90,6 +90,7 @@ class EntityProgressMultiBase extends HACore {
   // the result (inheritedOf).
   setConfig(config: LovelaceConfig) {
     if (!config) throw new Error('setConfig: invalid config');
+    this._givenConfig = config;
     this._configHelper.config = config;
     this.#config = this._configHelper.config as unknown as LovelaceConfig;
     const key = EntityProgressMultiBase.#computeStructureKey(config);

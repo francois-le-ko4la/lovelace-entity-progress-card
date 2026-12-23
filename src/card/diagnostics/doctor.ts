@@ -86,7 +86,9 @@ const cleanupOfCard = (card: HTMLElement): Cleanup => {
 const configStateOf = (view: InspectedView, cleanup: Cleanup): string => {
   if (view.hasValidatedConfig === false || cleanup?.invalid.some(({ isError }) => isError)) return '❌ invalid';
   if (cleanup?.deprecated.length) return '⚠️ deprecated';
-  const leftovers = cleanup ? [cleanup.inert, cleanup.unknown, cleanup.jinja, ...cleanup.rows] : [];
+  const leftovers = cleanup
+    ? [cleanup.inert, cleanup.effects, cleanup.unknown, cleanup.jinja, ...cleanup.rows, ...cleanup.rowEffects]
+    : [];
   if (leftovers.some((keys) => keys.length > 0)) return '🧹 no effect';
   if (cleanup?.newLook) return '🎨 new look';
   return '✅ ok';
@@ -172,16 +174,24 @@ const cleanupButtonKey = (toMigrate: boolean, toClean: boolean): CleanupButtonKe
 // Ready to paste into a GitHub issue: the environment dump() prints, then the
 // card's YAML with its deprecated options and options without effect marked.
 const issueReportFor = (config: LovelaceConfig, drawn: string): string => {
-  const { deprecated, inert, effects } = cleanupOf(config);
+  const { deprecated, inert, effects, rows, rowEffects } = cleanupOf(config);
   const toMigrate = deprecated.length > 0;
   const toClean = inert.length > 0 || effects.length > 0;
+  // A Multi's own button never cleans its rows: each row's editor does.
+  const rowsToClean = rows.flatMap((keys, index) =>
+    keys.length > 0 || rowEffects[index].length > 0 ? [index + 1] : [],
+  );
   const key = cleanupButtonKey(toMigrate, toClean);
+  const buttons = [
+    ...(key ? [CLEANUP_BUTTON_LABELS[key]] : []),
+    ...(rowsToClean.length > 0 ? [`${CLEANUP_BUTTON_LABELS.clean_up_config} (row ${rowsToClean.join(', ')})`] : []),
+  ];
   return [
     `${FENCE}text`,
     environmentReport([
       `migrate config : ${toMigrate ? 'yes' : 'no'}`,
-      `cleanup config : ${toClean ? 'yes' : 'no'}`,
-      ...(key ? [`editor button  : ${CLEANUP_BUTTON_LABELS[key]}`] : []),
+      `cleanup config : ${toClean || rowsToClean.length > 0 ? 'yes' : 'no'}`,
+      ...(buttons.length > 0 ? [`editor button  : ${buttons.join(', ')}`] : []),
     ]),
     FENCE,
     '',

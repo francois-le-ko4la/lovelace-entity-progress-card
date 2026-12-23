@@ -281,6 +281,42 @@ describe('Migrate config clears what made it appear', () => {
     assert.equal(shown(MIGRATE), false);
   });
 
+  for (const { label, config } of [
+    { label: 'Migrate config', config: { disable_unit: true } },
+    { label: 'Clean up config', config: { bar_effect: ['wave'] } },
+    { label: 'Migrate and clean up config', config: { disable_unit: true, bar_effect: ['wave'] } },
+  ]) {
+    test(`the button reads "${label}"`, async () => {
+      const { field } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, ...config });
+      assert.equal(field(MIGRATE).textContent, label);
+    });
+  }
+
+  test('one click migrates, drops the ignored effects and leaves a Jinja list alone', async () => {
+    const { write } = await mountEditor(CARD_EDITOR, {
+      type: CARD_TYPE,
+      disable_unit: true,
+      bar_effect: ['wave', 'radius'],
+    });
+    const sent = await write(MIGRATE, true);
+    assert.deepEqual([sent.hide, sent.bar_effect], [['unit'], ['radius']]);
+
+    const jinja = "{{ ['wave'] }}";
+    const template = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, disable_unit: true, bar_effect: jinja });
+    assert.equal((await template.write(MIGRATE, true)).bar_effect, jinja);
+  });
+
+  // Home Assistant does so for a YAML pasted into a new card.
+  test('a config set a frame before the editor is inserted still labels the button', async () => {
+    const el = document.createElement(CARD_EDITOR) as EditorEl;
+    el.hass = makeHass();
+    el.setConfig?.({ type: CARD_TYPE, entity: TEST_ENTITY, disable_unit: true });
+    await flushFrames();
+    document.body.appendChild(el);
+    await flushFrames();
+    assert.equal(el.shadowRoot?.querySelector(`[id="${MIGRATE}"]`)?.textContent, 'Migrate config');
+  });
+
   test('a clean card offers nothing to migrate', async () => {
     const { shown } = await mountEditor(CARD_EDITOR, {
       type: CARD_TYPE,

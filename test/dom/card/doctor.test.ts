@@ -11,7 +11,8 @@ import { flushFrames } from '../../dom-setup.js';
 import { makeHass, TEST_ENTITY } from '../../ha-stubs.js';
 
 import '../../../src/index.js';
-import { cards, inspect } from '../../../src/card/diagnostics/doctor.js';
+import { cards, copy, inspect, issueReportFor } from '../../../src/card/diagnostics/doctor.js';
+import type { LovelaceConfig } from '../../../src/utils/types.js';
 
 type CardEl = HTMLElement & { setConfig?: (c: unknown) => void; hass?: unknown };
 
@@ -90,5 +91,33 @@ describe('EPB.doctor - the cards on this page', () => {
     const report = inspect(deprecated);
     assert.equal(report?.config, '⚠️ deprecated');
     assert.match(String(report?.details), /deprecated: disable_unit/);
+  });
+
+  test('a dropped bar_effect is no effect, on a card and on the Multi row that drops it', async () => {
+    const dropped = mount(CARD, { entity: TEST_ENTITY, bar_effect: ['wave'] });
+    const multi = mount(MULTI, { entities: [TEST_ENTITY, { entity: TEST_ENTITY, bar_effect: ['wave'] }] });
+    await flushFrames();
+    assert.equal(inspect(dropped)?.config, '🧹 no effect');
+    const rows = cards().filter((element) => (element.getRootNode() as ShadowRoot).host === multi);
+    assert.deepEqual(
+      rows.map((row) => inspect(row)?.config),
+      ['✅ ok', '🧹 no effect'],
+    );
+  });
+
+  test('a Multi is judged and copied as written, its deprecated options included', async () => {
+    const multi = mount(MULTI, { value_position: 'right', entities: [TEST_ENTITY, TEST_ENTITY] });
+    await flushFrames();
+    assert.equal(inspect(multi)?.config, '⚠️ deprecated');
+    const report = copy(multi) ?? '';
+    assert.match(report, /migrate config : yes/);
+    assert.match(report, /value_position: right {2}# deprecated/);
+  });
+
+  test("a Multi's issue report sends to the editor of the row to clean", () => {
+    const entities = [TEST_ENTITY, { entity: TEST_ENTITY, bar_effect: ['wave'] }];
+    const config = { type: `custom:${MULTI}`, hide: ['icon'], entities } as unknown as LovelaceConfig;
+    const report = issueReportFor(config, '');
+    assert.match(report, /migrate config : no\ncleanup config : yes\neditor button {2}: Clean up config \(row 2\)/);
   });
 });

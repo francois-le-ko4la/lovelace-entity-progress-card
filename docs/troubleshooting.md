@@ -312,7 +312,9 @@ compatibility overview].
 
 - **Older Chromium (e.g. Chrome 92, common on wall-mounted tablets)**: the card
   loads and works (see [issue #128]). We do our best to keep it compatible,
-  though a few details may look slightly different.
+  though a few details may look slightly different. This is compatibility, not
+  advice: a browser its vendor no longer updates gets no security fixes, so
+  update it wherever the device allows.
 
 ### Quick checks and reporting
 

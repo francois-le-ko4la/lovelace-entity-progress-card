@@ -108,6 +108,9 @@ browser work; for an older tablet or wall panel, check the table below.
 > isn't always simple, so this is a deliberate, pragmatic trade-off rather than
 > an oversight: full functionality first, full polish where the browser allows
 > it.
+>
+> That the card runs there is no reason to stay: a browser its vendor no longer
+> updates gets no security fixes. Update it wherever the device allows.
 
 </details>
 

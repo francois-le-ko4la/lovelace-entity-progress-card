@@ -140,6 +140,19 @@ describe('notesByPath - each note at the key it is about, for the issue report Y
     assert.equal(notesByPath({ ...card, bar_effect: "{{ ['wave', 'glass'] }}" }).size, 0);
   });
 
+  test('a Multi: the bar_effect values each row drops, set on it or inherited', () => {
+    const notes = notesByPath({
+      type: MULTI_CARD,
+      hide: ['icon'],
+      bar_effect: ['wave', 'radius'],
+      entities: ['sensor.a', { entity: 'sensor.b', bar_effect: ['boil'] }, 'sensor.c'],
+    });
+    assert.deepEqual(Object.fromEntries(notes), {
+      bar_effect: ['dropped: wave on row 1, 3'],
+      'entities.1.bar_effect': ['dropped: boil'],
+    });
+  });
+
   test('a Multi on its default look: the note sits on the card itself', () => {
     const notes = notesByPath({ type: MULTI_CARD, entities: ['sensor.a'] });
     assert.match(notes.get('')?.[0] ?? '', /since 1\.6\.3/);

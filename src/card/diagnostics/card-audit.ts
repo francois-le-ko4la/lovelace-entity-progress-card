@@ -12,7 +12,8 @@ import { OPTIONS_WITHOUT_EFFECT, droppedBarEffects } from '../config/schema.js';
 type Node = Record<string, unknown>;
 type Finding = { where: string; notes: string[] };
 type Dashboard = { title: string; urlPath: string | null };
-// rows: each Multi row's options without effect, by row index.
+// rows, rowEffects: each Multi row's options without effect and dropped
+// bar_effect values, by row index.
 // unknown: dotted paths of keys the card's schema does not have. invalid: what
 // the schema refuses, at the deepest key the YAML holds. jinja: templates in
 // options the card type never renders.
@@ -22,6 +23,7 @@ type Cleanup = {
   inert: string[];
   effects: string[];
   rows: string[][];
+  rowEffects: string[][];
   unknown: string[];
   invalid: Invalid[];
   jinja: string[];
@@ -186,6 +188,7 @@ const cleanupOf = (card: Node): Cleanup => {
     inert: isMulti ? [] : inertOptionsOf(card),
     effects: isMulti ? [] : droppedBarEffects(card),
     rows: rows.map((row) => inertOptionsOf({ ...card, ...row })),
+    rowEffects: rows.map((row) => droppedBarEffects({ ...card, ...row })),
     unknown: helper && schema && migrated ? unknownOf(card, migrated, helper, schema, deprecated) : [],
     invalid: helper && schema && migrated ? invalidOf(card, migrated, helper, schema) : [],
     jinja: jinjaOf(card, deprecated),
@@ -195,7 +198,17 @@ const cleanupOf = (card: Node): Cleanup => {
 
 const JINJA_NOTE = 'jinja not rendered here';
 
-const notesOf = ({ deprecated, inert, effects, rows, unknown, invalid, jinja, newLook }: Cleanup): string[] => [
+const notesOf = ({
+  deprecated,
+  inert,
+  effects,
+  rows,
+  rowEffects,
+  unknown,
+  invalid,
+  jinja,
+  newLook,
+}: Cleanup): string[] => [
   ...invalid.map(({ path, note }) => (path ? `${path}: ${note}` : note)),
   ...(deprecated.length > 0 ? [`deprecated: ${deprecated.join(', ')}`] : []),
   ...(unknown.length > 0 ? [`unknown option: ${unknown.join(', ')}`] : []),
@@ -203,17 +216,42 @@ const notesOf = ({ deprecated, inert, effects, rows, unknown, invalid, jinja, ne
   ...(inert.length > 0 ? [`no effect: ${inert.join(', ')}`] : []),
   ...(effects.length > 0 ? [`bar_effect dropped: ${effects.join(', ')}`] : []),
   ...rows.flatMap((keys, index) => (keys.length > 0 ? [`row ${index + 1}, no effect: ${keys.join(', ')}`] : [])),
+  ...rowEffects.flatMap((labels, index) =>
+    labels.length > 0 ? [`row ${index + 1}, bar_effect dropped: ${labels.join(', ')}`] : [],
+  ),
   ...(newLook ? [NEW_LOOK_NOTE] : []),
 ];
 
 const isSetOn = (level: unknown, key: string): boolean => is.plainObject(level) && level[key] !== undefined;
 
+type AddNote = (path: string, note: string) => void;
+
+// One finding per row, at the row's own key when it sets one; the rows that
+// inherit it share one note at the shared key, numbered unless it is all of them.
+const addRowNotes = (entities: unknown[], findings: { key: string; note: string }[][], add: AddNote) => {
+  const inherited = new Map<string, { key: string; note: string; rows: number[] }>();
+  findings.forEach((found, index) => {
+    for (const { key, note } of found) {
+      if (isSetOn(entities[index], key)) {
+        add(`entities.${index}.${key}`, note);
+        continue;
+      }
+      const id = `${key} ${note}`;
+      const shared = inherited.get(id) ?? { key, note, rows: [] };
+      shared.rows.push(index + 1);
+      inherited.set(id, shared);
+    }
+  });
+  for (const { key, note, rows } of inherited.values())
+    add(key, rows.length === findings.length ? note : `${note} on row ${rows.join(', ')}`);
+};
+
 // Each note at the key it is about, as a dotted path into the card's YAML: a
 // row's own key when the row sets it, the shared one otherwise; '' is the card.
 const notesByPath = (card: Node): Map<string, string[]> => {
-  const { deprecated, inert, effects, rows, unknown, invalid, jinja, newLook } = cleanupOf(card);
+  const { deprecated, inert, effects, rows, rowEffects, unknown, invalid, jinja, newLook } = cleanupOf(card);
   const notes = new Map<string, string[]>();
-  const add = (path: string, note: string) => notes.set(path, [...(notes.get(path) ?? []), note]);
+  const add: AddNote = (path, note) => notes.set(path, [...(notes.get(path) ?? []), note]);
   const entities = is.array(card.entities) ? card.entities : [];
   for (const key of deprecated) {
     const rowPaths = entities.flatMap((row, index) => (isSetOn(row, key) ? [`entities.${index}.${key}`] : []));
@@ -226,15 +264,11 @@ const notesByPath = (card: Node): Map<string, string[]> => {
   for (const path of jinja) add(path, JINJA_NOTE);
   for (const key of inert) add(key, 'no effect');
   if (effects.length > 0) add('bar_effect', `dropped: ${effects.join(', ')}`);
-  const inherited = new Map<string, number[]>();
-  rows.forEach((keys, index) => {
-    for (const key of keys) {
-      if (isSetOn(entities[index], key)) add(`entities.${index}.${key}`, 'no effect');
-      else inherited.set(key, [...(inherited.get(key) ?? []), index + 1]);
-    }
-  });
-  for (const [key, rowNumbers] of inherited)
-    add(key, rowNumbers.length === rows.length ? 'no effect' : `no effect on row ${rowNumbers.join(', ')}`);
+  const rowFindings = rows.map((keys, index) => [
+    ...keys.map((key) => ({ key, note: 'no effect' })),
+    ...(rowEffects[index].length > 0 ? [{ key: 'bar_effect', note: `dropped: ${rowEffects[index].join(', ')}` }] : []),
+  ]);
+  addRowNotes(entities, rowFindings, add);
   if (newLook) add('', NEW_LOOK_NOTE);
   return notes;
 };

@@ -389,6 +389,14 @@
     border-radius: 999px;
   }
 
+  /* Without anchor positioning: the card's edge, 4px from the pill, clips it. */
+  .ping-clip {
+    display: inline-block;
+    padding: 4px;
+    overflow: hidden;
+    vertical-align: middle;
+  }
+
   /* ---- progress bar effects ---- */
   .bar-stage {
     width: 90px;
@@ -783,9 +791,9 @@
 
         <tr>
           <td class="effect-name">ping · label<span class="effect-loc">epb-ping-ring</span></td>
+          <td class="demo-cell"><div class="ping-clip"><div class="ping-host"><div class="ping-ring ring-pill"></div><div class="pill-stage"></div></div></div></td>
           <td class="demo-cell"><div class="ping-host"><div class="ping-ring ring-pill"></div><div class="pill-stage"></div></div></td>
-          <td class="demo-cell"><div class="ping-host"><div class="ping-ring ring-pill"></div><div class="pill-stage"></div></div></td>
-          <td class="remark"><span class="iso">Iso.</span> Same per-axis ring as the card, behind the pill (8px reach), in the pill's own solid color on both tiers.</td>
+          <td class="remark"><span class="fixed">Adapted.</span> Same per-axis ring as the card, behind the pill (8px reach), in the pill's own solid color on both tiers. With CSS anchor positioning it is <code>position: fixed</code>, anchored on the pill, and spreads past the card; without it, <code>ha-card</code>'s <code>overflow: hidden</code> stops it at the card's edge, 4px from the pill.</td>
         </tr>
 
       </tbody>

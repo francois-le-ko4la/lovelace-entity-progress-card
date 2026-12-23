@@ -123,6 +123,24 @@ const ALERT_CSS = css`
   pointer-events: none;
 }
 
+/* Fixed escapes ha-card's clip; the anchor keeps it on the pill. Elsewhere,
+   the ping stays clipped at the card's edge. */
+@supports (anchor-name: --epb-pill) {
+  .status-label-container {
+    anchor-name: --epb-pill;
+  }
+
+  .alert-active.alert-label.alert-anim-ping .status-label-container.${CARD.style.dynamic.alertPingRun}::after {
+    position: fixed;
+    position-anchor: --epb-pill;
+    inset: auto;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+  }
+}
+
 `;
 
 export { ALERT_CSS };

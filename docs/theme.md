@@ -1240,6 +1240,9 @@ card_mod: # or: uix:
 | `alert_when` (`highlight: border`)     | `12px`        |
 | `alert_when` (`highlight: label`) pill | `8px`         |
 
+The pill's ring spreads past the card's edge in browsers with CSS anchor
+positioning; in others, it stops at the edge.
+
 #### Status Label
 
 | Variable                       | Description                          | Example   |
