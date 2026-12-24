@@ -9,7 +9,7 @@ import { ThemeManager } from '../color/theme-manager.js';
 import { EntityCollectionHelper } from '../color/entity-collection.js';
 import { PeakMarkerView } from '../history/peak-marker-view.js';
 import { type WatermarkConfig, type WatermarkSide } from './watermark-view.js';
-import { HassProviderSingleton, type HomeAssistant } from '../../utils/hass-provider.js';
+import { type HomeAssistant } from '../../utils/hass-provider.js';
 import { CardConfigHelper, BadgeConfigHelper, FeatureConfigHelper } from '../config/config-helpers.js';
 import { ViewCore } from './core.js';
 import { ProgressView } from './progress-view.js';
@@ -276,32 +276,8 @@ class CardView extends ViewBase {
   override _configHelper = new CardConfigHelper();
 }
 
-// As HA's entity badge (hui-entity-badge): a missing entity is a red alert
-// named by its id, with no bar.
 class BadgeView extends ViewBase {
   override _configHelper = new BadgeConfigHelper();
-
-  override get icon(): string | null {
-    return this._currentValue.isMissing ? HA_CONTEXT.icons.alertCircle : super.icon;
-  }
-
-  override get iconColor(): string | null {
-    return this._currentValue.isMissing ? CARD.style.color.error : super.iconColor;
-  }
-
-  override get name(): string | null {
-    return this._currentValue.isMissing ? (this.config.entity ?? null) : super.name;
-  }
-
-  override get secondaryInfoMain(): string | null {
-    const localize = this._currentValue.isMissing ? HassProviderSingleton.getInstance().hass?.localize : undefined;
-    return localize?.(HA_CONTEXT.localizeKeys.badgeEntityNotFound) || super.secondaryInfoMain;
-  }
-
-  override hasComponentHiddenFlag(component: string): boolean {
-    const isBar = component === CARD.style.dynamic.hiddenComponent.progress_bar.label;
-    return (isBar && this._currentValue.isMissing) || super.hasComponentHiddenFlag(component);
-  }
 }
 
 class FeatureView extends ViewBase {

@@ -227,7 +227,8 @@ const isSetOn = (level: unknown, key: string): boolean => is.plainObject(level) 
 type AddNote = (path: string, note: string) => void;
 
 // One finding per row, at the row's own key when it sets one; the rows that
-// inherit it share one note at the shared key, numbered unless it is all of them.
+// inherit it share one note at the shared key, numbered unless it is all of
+// them.
 const addRowNotes = (entities: unknown[], findings: { key: string; note: string }[][], add: AddNote) => {
   const inherited = new Map<string, { key: string; note: string; rows: number[] }>();
   findings.forEach((found, index) => {

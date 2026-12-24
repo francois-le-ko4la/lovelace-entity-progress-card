@@ -7,7 +7,7 @@
 
 import { CARD_CONTEXT, HA_CONTEXT, CARD, SEV, VERSION } from './parameters.js';
 import { TRANSLATION_KEYS, EDITOR_KEY_START, TRANSLATIONS_CARD, TRANSLATIONS_EDITOR_EN } from './translations.js';
-import { is, has, getOrCreate } from './common-checks.js';
+import { is, has, getOrCreate, textOf } from './common-checks.js';
 import { Logger, type LoggerInstance } from './log.js';
 import { relativeAge } from './clock.js';
 
@@ -243,7 +243,7 @@ class HassProviderSingleton {
     if (firstHass || previousLanguage !== currentLanguage) this.#loadTranslations(currentLanguage);
     if (firstHass) {
       this.#log?.debug(
-        `first HASS: HA core=${this.#version ?? '?'}, lang=${currentLanguage}, connected=${hass.connection?.connected ?? '?'}`,
+        `first HASS: HA core=${this.#version ?? '?'}, lang=${currentLanguage}, connected=${textOf(hass.connection?.connected ?? '?')}`,
       );
     } else if (previousLanguage !== currentLanguage) {
       this.#log?.debug(`language changed: ${previousLanguage} → ${currentLanguage}`);

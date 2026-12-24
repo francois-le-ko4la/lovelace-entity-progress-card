@@ -361,11 +361,14 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringF
 }
 ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.class} {
   isolation: isolate;
-  /* The disc is always there to protect the icon, so it signals no action:
-     no tint at rest, only the hover feedback. */
+}
+/* A see-through disc is always there to protect the icon, so it signals no
+   action: no tint at rest, only the hover feedback. Opaque (segments, below),
+   it keeps the usual tint of an icon with its own action. */
+ha-card.background:not(.type-entities):not(.bar-segmented) .${CARD.htmlStructure.elements.shape.class} {
   --shape-opacity: 0%;
 }
-ha-card.background.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.elements.shape.class}:hover {
+ha-card.background.${CARD.style.dynamic.clickable.icon}:not(.bar-segmented) .${CARD.htmlStructure.elements.shape.class}:hover {
   --shape-opacity: var(--epb-icon-shape-hover-opacity, var(--epb-icon-shape-opacity, 25%));
 }
 ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shapeBackdrop.class} {
@@ -378,6 +381,10 @@ ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shapeBackd
   background-color: var(--epb-icon-backdrop-color, var(--card-background-color, var(--ha-card-background)));
   opacity: var(--epb-icon-backdrop-opacity, 0.6);
   pointer-events: none;
+}
+/* Segment gaps would stripe the icon: opaque there. */
+ha-card.background.bar-segmented:not(.type-entities) .${CARD.htmlStructure.elements.shapeBackdrop.class} {
+  opacity: var(--epb-icon-backdrop-opacity, 1);
 }
 
 /* CSS-only click feedback (ha-tile-icon's technique) instead of a second

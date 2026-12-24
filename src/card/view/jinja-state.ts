@@ -1,4 +1,4 @@
-import { is } from '../../utils/common-checks.js';
+import { is, textOf } from '../../utils/common-checks.js';
 
 // Values pushed by Jinja subscriptions; null = no override.
 class JinjaState {
@@ -45,8 +45,8 @@ class JinjaState {
   // CF5 - issue (critical) resolved - a native list crashed on .split(): list
   // and comma-separated string results are normalized alike.
   setResolvedHide(content: unknown) {
-    const items = (is.array(content) ? content : String(content).split(','))
-      .map((item: unknown) => String(item).trim())
+    const items = (is.array(content) ? content : textOf(content).split(','))
+      .map((item: unknown) => textOf(item).trim())
       .filter(Boolean);
     this.resolvedHide = new Set(items);
   }

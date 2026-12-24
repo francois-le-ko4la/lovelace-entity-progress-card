@@ -433,13 +433,6 @@ class EntityHelper {
     let elapsed: number;
     let startedAt: number | null = null;
     switch (this.#state) {
-      case HA_CONTEXT.entity.state.idle: {
-        // No timer running: the [0, 100] placeholder, pre-multiplied so the
-        // shared msFactor division keeps it (a watermark read [0, 0.1]).
-        elapsed = CARD.config.value.min * CARD.config.msFactor;
-        duration = CARD.config.value.max * CARD.config.msFactor;
-        break;
-      }
       case HA_CONTEXT.entity.state.active: {
         const finished_at = new Date(
           this.#hassProvider.getEntityProp(this.#entity, HA_CONTEXT.attributes.timer.finishesAt),
@@ -461,8 +454,13 @@ class EntityHelper {
         elapsed = duration - remaining;
         break;
       }
-      default:
-        throw new Error('Timer entity - Unknown case');
+      // idle, and any state Home Assistant may add: drawn empty, never thrown.
+      default: {
+        // No timer running: the [0, 100] placeholder, pre-multiplied so the
+        // shared msFactor division keeps it (a watermark read [0, 0.1]).
+        elapsed = CARD.config.value.min * CARD.config.msFactor;
+        duration = CARD.config.value.max * CARD.config.msFactor;
+      }
     }
     this.#reading = {
       kind: 'timer',

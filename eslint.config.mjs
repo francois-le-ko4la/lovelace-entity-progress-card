@@ -172,7 +172,7 @@ export default [
       // doesn't understand type-only constructs like interfaces/generics).
       'no-undef': 'off',
       'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
 
@@ -189,6 +189,26 @@ export default [
     },
     rules: {
       'import-x/no-restricted-paths': ['error', { zones: LAYER_ZONES }],
+    },
+  },
+
+  // An async callback where nothing awaits it (a click, a listener) loses its
+  // failure. These rules need the types, hence src/ only.
+  {
+    files: ['src/**/*.ts'],
+    languageOptions: {
+      parserOptions: { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/await-thenable': 'error',
+      // An object would show as [object Object].
+      '@typescript-eslint/no-base-to-string': 'error',
+      // A method handed over loses its this; our static ones use the class name.
+      '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
+      // A union with no case for one of its values, unless a default takes it.
+      '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
     },
   },
 

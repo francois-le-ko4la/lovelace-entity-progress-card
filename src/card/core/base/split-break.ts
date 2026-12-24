@@ -1,5 +1,7 @@
 // Splits Jinja-sourced HTML at its first <br> for the two-line secondary info.
 
+import { textOf } from '../../../utils/common-checks.js';
+
 const BREAK_RE = /<br\s*\/?>/gi;
 
 // Tree-aware: both halves re-wrap the ancestors the break sat in, so nested
@@ -35,7 +37,7 @@ const domSplitOnce = (html: string): [string, string | null] => {
 
 // `multiline` off strips every <br>; on keeps the first and drops the rest.
 const splitAtFirstBreak = (content: unknown, multiline: boolean): [string, string | null] => {
-  const html = String(content);
+  const html = textOf(content);
   if (!multiline) return [html.replace(BREAK_RE, ''), null];
 
   const [before, afterRaw] = domSplitOnce(html);

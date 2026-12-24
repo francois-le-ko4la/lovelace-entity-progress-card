@@ -70,6 +70,7 @@
       "interpolate": "تدرج الألوان",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "تعذّر النسخ إلى الحافظة",
       "marginless": "بدون هامش",
       "migrate_config": "ترحيل الإعداد",
       "clean_up_config": "تنظيف الإعداد",

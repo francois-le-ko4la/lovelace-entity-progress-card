@@ -31,7 +31,7 @@ your configuration or in an entity's state, and says so on the card itself.
 
 | Case                                                                                                                         | What you see                                                                             | Detail                                                 | Browser console                        |
 | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| The card's entity is not found                                                                                               | `Entity not found`                                                                       | —                                                      | warning                                |
+| The card's entity is not found, or its ID is malformed (`entity: nope`)                                                      | `Entity not found`                                                                       | —                                                      | warning, error if malformed            |
 | A well-formed entity ID in `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` is not found (`sensor.nope`)   | `Entity not found`                                                                       | Edit mode: `max_value.entity · Entity not found`       | warning                                |
 | An option is invalid (`decimal: -1`, no `entity`)                                                                            | `Configuration error`                                                                    | Edit mode: `decimal · Expected type: positive integer` | error                                  |
 | An attribute holds text (`heating`), in any option                                                                           | `Configuration error`                                                                    | Edit mode: `attribute · Expected type: number`         | error                                  |
@@ -107,6 +107,15 @@ the card
 Home Assistant hasn't loaded the card's file: see **Card not loading?** under
 [Try common quick checks first](#try-common-quick-checks-first).
 
+**On a badge**, the message takes the shape of Home Assistant's own badges:
+
+| What you see                                                  | What to do                                                                                      |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Red icon, `Entity not found` under an entity ID               | No entity has this ID: check it, as above                                                       |
+| Red icon, `Entity not found` alone                            | The badge has no entity: pick one in the editor, or add `entity:` to the YAML                   |
+| Red border, `Error`, then an option (`watermark.high…`)       | Click the badge to read the full message and its YAML, then fix the option named before the `·` |
+| The badge, with `sensor.nope · Entity not found` as its value | Check this entity, in `min_value` or `max_value`                                                |
+
 <!-- markdownlint-enable MD013 -->
 
 A Jinja template is a value written between `{{ }}`; if you never wrote one,
@@ -123,8 +132,8 @@ templates. When one of them cannot give a value, the card does not guess.
 
 - `not found`: no entity has this ID in Home Assistant (a typo, or a removed
   entity). Whichever option names it, `Entity not found` replaces the whole
-  card. A badge stays: it names the entity when the missing one is its own or
-  the one in `min_value` or `max_value`, and does without any other.
+  card. Badges differ: see
+  [What you see, and what to do](#what-you-see-and-what-to-do).
 - `unavailable`: the integration behind the entity is offline.
 - `unknown`: the entity exists but has no value yet.
 
@@ -407,7 +416,9 @@ its top-left corner. It copies a report ready to paste into your issue — the
 diagnostic below, then the card's YAML with its deprecated options and options
 without effect marked, and a `# drawn from:` comment with the range and value
 the bar is drawn from. On a Multi card, use the icon on the card itself, not on
-one of its rows. The issue will be public: read the report before posting it.
+one of its rows. The issue will be public: read the report before posting it. If
+the browser refuses the copy, a notification says so: use the
+[built-in diagnostic](#run-the-built-in-diagnostic) instead.
 
 #### Run the built-in diagnostic
 

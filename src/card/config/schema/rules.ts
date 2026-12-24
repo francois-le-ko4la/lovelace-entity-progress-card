@@ -219,7 +219,8 @@ const HAS_EFFECT = {
   trendIndicator: (c: ConfigLike) => !is.nonEmptyString(statusLabelObj(c.status_label).jinja),
 };
 
-// Cells replace .inner: segment gaps would cut the water, nothing is left to round.
+// Cells replace .inner: segment gaps would cut the water, nothing is left to
+// round.
 const hasSegmentedFill = (c: ConfigLike) => Boolean(c.bar_segments) && HAS_EFFECT.barSegments(c);
 // wave/boil: the crest rides the top of a fill rising upward; down would hang
 // it upside down, center_zero would turn only the positive half to water, a
@@ -231,13 +232,14 @@ const hasRisingFill = (c: ConfigLike) =>
   !hasSegmentedFill(c) &&
   !hasStack(c);
 // glass/gradient paint the fill themselves: no colour mode or stack may be
-// painting it. A mode without a theme is reset to auto: a raw config reads the same.
+// painting it. A mode without a theme is reset to auto: a raw config reads the
+// same.
 const paintsOwnFill = (c: ConfigLike) =>
   (isAutoColorMode(c.bar_color_mode) || !HAS_EFFECT.barColorMode(c)) && !hasStack(c);
 
-// Where each bar_effect value applies: the editor hides its chip, the card drops
-// it (YAML and Jinja bypass the editor). The ring draws no .inner for radius or
-// shimmer to act on.
+// Where each bar_effect value applies: the editor hides its chip, the card
+// drops it (YAML and Jinja bypass the editor). The ring draws no .inner for
+// radius or shimmer to act on.
 const BAR_EFFECT_APPLIES: Record<string, (c: ConfigLike) => boolean> = {
   radius: (c: ConfigLike) => hasStraightBar(c) && !hasSegmentedFill(c),
   glass: paintsOwnFill,
@@ -252,17 +254,25 @@ const BAR_EFFECT_APPLIES: Record<string, (c: ConfigLike) => boolean> = {
 // They paint the same .inner::before layer.
 const SHEEN_EFFECTS = ['glass', 'gradient', 'gradient_reverse'];
 
-// Mutually exclusive effects share a CSS property; wave and boil paint both of
-// .inner's pseudo-elements.
-const BAR_EFFECT_INCOMPATIBILITIES: Record<string, string[]> = {
-  glass: ['gradient', 'gradient_reverse', 'wave', 'boil'],
-  gradient: ['gradient_reverse', 'glass', 'wave', 'boil'],
-  gradient_reverse: ['gradient', 'glass', 'wave', 'boil'],
-  shimmer: ['shimmer_reverse', 'wave', 'boil'],
-  shimmer_reverse: ['shimmer', 'wave', 'boil'],
-  wave: ['gradient', 'gradient_reverse', 'glass', 'shimmer', 'shimmer_reverse', 'boil'],
-  boil: ['gradient', 'gradient_reverse', 'glass', 'shimmer', 'shimmer_reverse', 'wave'],
+// The pseudo-elements of .inner each effect paints: two on the same one cannot
+// go together.
+const BAR_EFFECT_LAYERS: Record<string, string[]> = {
+  glass: ['before'],
+  gradient: ['before'],
+  gradient_reverse: ['before'],
+  shimmer: ['after'],
+  shimmer_reverse: ['after'],
+  wave: ['before', 'after'],
+  boil: ['before', 'after'],
 };
+const BAR_EFFECT_INCOMPATIBILITIES: Record<string, string[]> = Object.fromEntries(
+  Object.entries(BAR_EFFECT_LAYERS).map(([label, layers]) => [
+    label,
+    Object.keys(BAR_EFFECT_LAYERS).filter(
+      (other) => other !== label && BAR_EFFECT_LAYERS[other].some((layer) => layers.includes(layer)),
+    ),
+  ]),
+);
 
 const barEffectApplies = (label: string, c: ConfigLike) => BAR_EFFECT_APPLIES[label]?.(c) ?? true;
 

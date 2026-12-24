@@ -104,7 +104,10 @@ export class ProgressView {
 
   get percent(): number {
     if (!this.#deps.isAvailable()) return 0;
-    return ProgressMath.clampPercent(this.#current.math.percent ?? 0, this.#deps.config().centerZero.enabled);
+    const percent = this.#current.math.percent ?? 0;
+    return this.#deps.config().centerZero.enabled
+      ? ProgressMath.clampCenteredPercent(percent)
+      : ProgressMath.clampPercent(percent);
   }
 
   // Unclamped: trend detection wants the true delta.

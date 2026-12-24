@@ -70,6 +70,7 @@
       "interpolate": "Interpoler farger",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "Kunne ikke kopiere til utklippstavlen",
       "marginless": "Uten marg",
       "migrate_config": "Migrer konfigurasjon",
       "clean_up_config": "Rydd opp i konfigurasjon",

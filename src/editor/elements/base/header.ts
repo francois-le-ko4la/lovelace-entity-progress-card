@@ -22,10 +22,17 @@ type HeaderDeps = {
 };
 
 // What Home Assistant holds, not the form's state: the YAML the user has.
-const copyIssueReport = async ({ host, shadow, hassProvider, lastConfig }: HeaderDeps) => {
-  if (!(await copyText(issueReport(lastConfig(), host), shadow))) return;
-  const message = hassProvider.localizeGroup(EDITOR_FIELD_NS)?.issue_report_copied ?? 'Copied to clipboard';
-  fire(host, HA_CONTEXT.events.notification, { message });
+const copyIssueReport = ({ host, shadow, hassProvider, lastConfig }: HeaderDeps): void => {
+  const texts = hassProvider.localizeGroup(EDITOR_FIELD_NS);
+  const notify = (message: string) => fire(host, HA_CONTEXT.events.notification, { message });
+  const notifyFailed = () => notify(texts?.issue_report_failed ?? 'Could not copy to clipboard');
+  const copy = async () => copyText(issueReport(lastConfig(), host), shadow);
+  copy()
+    .then((copied) => (copied ? notify(texts?.issue_report_copied ?? 'Copied to clipboard') : notifyFailed()))
+    .catch((error) => {
+      console.error('[Entity Progress Card] Issue report failed:', error);
+      notifyFailed();
+    });
 };
 
 const buildMigrateButton = (deps: HeaderDeps): HTMLElement => {

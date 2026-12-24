@@ -1,6 +1,7 @@
 // window.EPB (EPB_DEV, EPB_RC… under a suffix), the card's browser console
 // helper: version, help() and the doctor tools - see troubleshooting.md.
 
+import { textOf } from './common-checks.js';
 import { VERSION, CARD_CONTEXT, HA_CONTEXT, isBundleEntry } from './parameters.js';
 import { CONSTRUCTED_SHEETS, CONSTRUCTIBLE_STYLESHEETS } from './styles.js';
 import { currentHass, editorFileReport, sidecarUrl } from './hass-provider.js';
@@ -64,15 +65,11 @@ let uaHints: UaHints | null = null;
 const requestUaHints = async (): Promise<void> => {
   const uaData = (navigator as Navigator & { userAgentData?: UaData }).userAgentData;
   if (!uaData) return;
-  try {
-    const hints = await uaData.getHighEntropyValues(['fullVersionList', 'platformVersion']);
-    // Chrome < 98 predates fullVersionList, and answers only the hints asked:
-    // its uaFullVersion (deprecated since), brands and platform off uaData.
-    const legacy = hints.fullVersionList ? {} : await uaData.getHighEntropyValues(['uaFullVersion']);
-    uaHints = { brands: uaData.brands, platform: uaData.platform, ...hints, ...legacy };
-  } catch {
-    uaHints = null;
-  }
+  const hints = await uaData.getHighEntropyValues(['fullVersionList', 'platformVersion']);
+  // Chrome < 98 predates fullVersionList, and answers only the hints asked:
+  // its uaFullVersion (deprecated since), brands and platform off uaData.
+  const legacy = hints.fullVersionList ? {} : await uaData.getHighEntropyValues(['uaFullVersion']);
+  uaHints = { brands: uaData.brands, platform: uaData.platform, ...hints, ...legacy };
 };
 
 // The made-up brands Chrome mixes into the list on purpose ("Not)A;Brand",
@@ -142,7 +139,7 @@ function environmentReport(extraLines: string[] = []): string {
     `HA core        : ${hass?.config?.version ?? 'unknown (no hass yet)'}`,
     // Two different sources under one label otherwise: a dump taken
     // before any card holds hass reports the browser, not Home Assistant.
-    `language       : ${hass?.locale?.language ?? `${navigator.language} (browser, no hass yet)`}`,
+    `language       : ${textOf(hass?.locale?.language ?? `${navigator.language} (browser, no hass yet)`)}`,
     `browser        : ${browserOf(uaHints, window.isSecureContext)}`,
     `user agent     : ${navigator.userAgent}`,
     `dark mode      : ${window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ?? 'n/a'}`,
@@ -240,7 +237,9 @@ const publish = (name: string, descriptor: PropertyDescriptor): void => {
 
 function installDiagnostic(cardTools: CardTools): void {
   if (CONSOLE_GLOBAL in window) return;
-  requestUaHints();
+  requestUaHints().catch(() => {
+    uaHints = null;
+  });
   const doctor: Doctor = Object.freeze({
     dump: async () => printed(environmentReport(await digestLines())),
     ...cardTools,

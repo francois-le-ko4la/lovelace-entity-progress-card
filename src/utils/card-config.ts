@@ -114,7 +114,7 @@ const htmlStructure = {
   elements: {
     icon: { element: 'div', class: 'icon' },
     shape: { element: 'shape', class: 'shape' },
-    // bar_position: background, icon with a disc: the card color under the tint.
+    // bar_position: background, icon with a disc: card color under the tint.
     shapeBackdrop: { element: 'div', class: 'shape-backdrop', extraAttr: ARIA_HIDDEN },
     iconPing: { element: 'div', class: 'icon-ping', extraAttr: ARIA_HIDDEN },
     // rainbow_full's value pill on the ring (bar_position: icon).

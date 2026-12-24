@@ -2,7 +2,7 @@
 // Holds what it last resolved and painted; HABase picks the owner.
 
 import { CARD } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
+import { is, textOf } from '../../utils/common-checks.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { statusLabelObj } from '../config/schema.js';
 import type { ViewCore } from '../view/core.js';
@@ -30,11 +30,11 @@ export class StatusLabel {
   // A null color means no override: the caller falls back to the bar's own.
   #receive(content: unknown) {
     if (is.plainObject(content)) {
-      this.#text = String(content.label ?? '').trim();
+      this.#text = textOf(content.label).trim();
       // is.nonEmptyString: an explicit `color: ''` must fall back too.
       this.#color = ThemeManager.adaptColor(is.nonEmptyString(content.color) ? content.color : null);
     } else {
-      this.#text = String(content ?? '').trim();
+      this.#text = textOf(content).trim();
       this.#color = null;
     }
   }

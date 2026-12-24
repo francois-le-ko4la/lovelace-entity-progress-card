@@ -70,6 +70,7 @@
       "interpolate": "Farben interpolieren",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "Kopieren in die Zwischenablage fehlgeschlagen",
       "marginless": "Randlos",
       "migrate_config": "Konfiguration migrieren",
       "clean_up_config": "Konfiguration bereinigen",

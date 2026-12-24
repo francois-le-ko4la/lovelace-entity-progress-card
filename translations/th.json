@@ -70,6 +70,7 @@
       "interpolate": "การสอดแทรกสี",
       "issue_report": "คัดลอกไปยังคลิปบอร์ด",
       "issue_report_copied": "คัดลอกไปยังคลิปบอร์ดแล้ว",
+      "issue_report_failed": "ไม่สามารถคัดลอกไปยังคลิปบอร์ดได้",
       "marginless": "ไม่มีระยะขอบ",
       "migrate_config": "ย้ายการตั้งค่า",
       "clean_up_config": "ล้างการตั้งค่า",

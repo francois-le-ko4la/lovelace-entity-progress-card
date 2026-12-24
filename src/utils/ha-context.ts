@@ -422,6 +422,9 @@ const HA_CONTEXT = {
     alert: 'ha-alert',
     warning: 'hui-warning',
     errorCard: 'hui-error-card',
+    errorBadge: 'hui-error-badge',
+    badge: 'ha-badge',
+    icon: 'ha-icon',
   },
   // hass.config.state while HA starts: entities are not loaded yet.
   notRunning: 'NOT_RUNNING',

@@ -70,6 +70,7 @@
       "interpolate": "রঙ ইন্টারপোলেশন",
       "issue_report": "ক্লিপবোর্ডে কপি করুন",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "ক্লিপবোর্ডে কপি করা যায়নি",
       "marginless": "মার্জিনহীন",
       "migrate_config": "কনফিগারেশন মাইগ্রেট করুন",
       "clean_up_config": "কনফিগারেশন পরিষ্কার করুন",

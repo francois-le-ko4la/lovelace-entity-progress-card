@@ -70,6 +70,7 @@
       "interpolate": "Interpolasi warna",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "Gagal menyalin ke papan klip",
       "marginless": "Tanpa margin",
       "migrate_config": "Migrasikan konfigurasi",
       "clean_up_config": "Bersihkan konfigurasi",

@@ -111,8 +111,13 @@ class ProgressMath {
 
   // Static: a Jinja percent has no input. A translateX fill never self-clamps,
   // past the bounds the bar draws a gap.
-  static clampPercent(percent: number, centerZero: boolean): number {
-    return centerZero ? Math.max(-100, Math.min(100, percent)) : Math.max(0, Math.min(100, percent));
+  static clampPercent(percent: number): number {
+    return Math.max(0, Math.min(100, percent));
+  }
+
+  // center_zero opens the negative half.
+  static clampCenteredPercent(percent: number): number {
+    return Math.max(-100, Math.min(100, percent));
   }
 
   // A counter/number's own min, unless center_zero needs a negative half that

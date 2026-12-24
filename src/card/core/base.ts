@@ -1,4 +1,4 @@
-import { META, suffixedName, HA_CONTEXT, CARD, SEV } from '../../utils/parameters.js';
+import { META, suffixedName, HA_CONTEXT, CARD } from '../../utils/parameters.js';
 import { is, assertDefined } from '../../utils/common-checks.js';
 import { type HomeAssistant } from '../../utils/hass-provider.js';
 import { type ViewCore } from '../view/core.js';
@@ -77,7 +77,12 @@ class HABase extends HACore {
     isConnected: () => this.isConnected,
     log: () => this._log,
   });
-  #message = new CardMessage({ shadow: () => this._shadow, hass: () => this.hass, isPreview: () => this._isPreview });
+  #message = new CardMessage({
+    shadow: () => this._shadow,
+    hass: () => this.hass,
+    isPreview: () => this._isPreview,
+    badgeConfig: () => (this._isBadge ? this._givenConfig : null),
+  });
   #statusLabel = new StatusLabel(
     () => this._dom,
     () => this._cardView,
@@ -118,7 +123,8 @@ class HABase extends HACore {
 
   constructor() {
     super();
-    this._actionHelper = new ActionHelper(this);
+    // hui-error-badge opens its own dialog on a tap.
+    this._actionHelper = new ActionHelper(this, () => this._isBadge && this.#message.isShown);
   }
 
   // Badge/status_label caches reset here since they live on HABase (shared
@@ -227,17 +233,26 @@ class HABase extends HACore {
     return false;
   }
 
+  // The ID as written: the schema drops a malformed one (`nope`), one more
+  // missing entity for Tile. None at all is missing for HA's entity badge only;
+  // Tile refuses the config.
+  get #isEntityMissing(): boolean {
+    const entityId = this._givenConfig?.entity;
+    if (!entityId) return this._isBadge;
+    return Boolean(this.hass) && !this.hass?.states[entityId];
+  }
+
   // As Tile: a missing entity replaces the card, unavailable/unknown still draw
-  // it. A badge keeps drawing whichever entity is missing: HA's own has no
-  // warning card, only an error stops it.
+  // it. A badge names a missing min/max entity itself.
   #blockingMessage(): Message | null {
     const view = this._cardView.entityView;
     if (!view) return null;
+    if (this.#isEntityMissing) return this.#message.entityNotFound(this._givenConfig?.entity);
     const { status, msg } = view;
-    if (status.isMissing && !this._isBadge) return this.#message.entityNotFound();
-    if (!msg || (this._isBadge && msg.sev === SEV.warning)) return null;
+    if (!msg) return null;
+    const isNotFound = status.isNotFound && !this._isBadge;
     const isBlocking =
-      is.nullish(this._cardView.entity) || status.isNotFound || (status.isAvailable && !view.hasValidatedConfig);
+      is.nullish(this._cardView.entity) || isNotFound || (status.isAvailable && !view.hasValidatedConfig);
     return isBlocking ? msg : null;
   }
 

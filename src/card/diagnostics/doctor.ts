@@ -158,7 +158,7 @@ const cards = (): HTMLElement[] => {
 
 const FENCE = '```';
 
-// The editor's one button names what its click does: migrate, clean up, or both.
+// The editor's one button names what its click does: migrate, clean up or both.
 const CLEANUP_BUTTON_LABELS = {
   migrate_config: 'Migrate config',
   clean_up_config: 'Clean up config',

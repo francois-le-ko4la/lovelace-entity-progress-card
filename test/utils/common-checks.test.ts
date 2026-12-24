@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { is, has, assertDefined, jinjaKind } from '../../src/utils/common-checks.js';
+import { is, has, assertDefined, jinjaKind, textOf } from '../../src/utils/common-checks.js';
 
 describe('is.nullish / emptyString / nonEmptyString / nullishOrEmptyString - drawing the line consistently', () => {
   test('nullish is true only for null/undefined, never for an empty string or 0', () => {
@@ -193,4 +193,21 @@ describe('assertDefined - throws instead of silently masking a broken invariant'
     const absent: { value?: unknown } = {};
     assert.throws(() => assertDefined(absent.value, 'boom'), /boom/);
   });
+});
+
+describe('textOf - any value as a text to show', () => {
+  const absent: { value?: unknown } = {};
+  const cases: [string, unknown, string][] = [
+    ['a text', ' kWh ', ' kWh '],
+    ['zero', 0, '0'],
+    ['a boolean', false, 'false'],
+    ['null', null, ''],
+    ['a missing key', absent.value, ''],
+    ['a list, as its items', ['glass', null, 2], 'glass,,2'],
+    ['an object, readable', { code: 'template_error' }, '{"code":"template_error"}'],
+    ['a list of objects', [{ id: 1 }], '{"id":1}'],
+  ];
+  for (const [name, value, expected] of cases) {
+    test(name, () => assert.equal(textOf(value), expected));
+  }
 });

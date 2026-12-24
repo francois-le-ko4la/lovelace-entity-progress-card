@@ -576,9 +576,10 @@ Conventions relied upon:
   `hass-action` events; HA executes more-info/toggle/navigate.
 - **Native components** are reused in the editor (`ha-selector`,
   `ha-expansion-panel`, `ha-button`, `ha-svg-icon`) and in the card (`ha-card`,
-  `ha-icon`, `ha-state-icon`, `hui-warning`/`hui-error-card` for messages, with
-  `ha-alert` while they are not loaded). This keeps look & feel aligned with
-  each HA release, at the cost of depending on their (stable) public behavior.
+  `ha-icon`, `ha-state-icon`, `hui-warning`/`hui-error-card` for messages,
+  `hui-error-badge` on a badge, with `ha-alert` while they are not loaded). This
+  keeps look & feel aligned with each HA release, at the cost of depending on
+  their (stable) public behavior.
 - **Theming** goes through HA CSS custom properties (`--primary-color`,
   `--state-icon-color`, `--ha-card-*`) plus the card's public `--epb-*` API (see
   [Theme Guide](theme.md)); dark-mode switches need no JavaScript. The `--epb-*`

@@ -70,6 +70,7 @@
       "interpolate": "Интерполирај боје",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Копирај у клипборд",
       "issue_report_copied": "@ui.common.copied_clipboard|Копирано у клипборд",
+      "issue_report_failed": "Копирање у клипборд није успело",
       "marginless": "Без маргина",
       "migrate_config": "Мигрирај конфигурацију",
       "clean_up_config": "Очисти конфигурацију",

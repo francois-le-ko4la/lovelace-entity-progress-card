@@ -14,6 +14,7 @@ interface ActionHandlerElement extends HTMLElement {
 
 class ActionHelper {
   #target: HTMLElement | null = null;
+  readonly #isBlocked: () => boolean;
   #config: Config | null = null;
   #fromIcon = false;
   #initialized = false;
@@ -22,8 +23,9 @@ class ActionHelper {
   #debug = CARD_CONTEXT.debug.interactionHandler;
   #log: LoggerInstance | null = null;
 
-  constructor(target: HTMLElement | null) {
+  constructor(target: HTMLElement | null, isBlocked: () => boolean = () => false) {
     this.#target = target;
+    this.#isBlocked = isBlocked;
     this.#log = initLogger(this, 'ActionHelper', this.#debug, ['init']);
   }
 
@@ -64,6 +66,7 @@ class ActionHelper {
     );
 
     this.#target.addEventListener('action', (ev) => {
+      if (this.#isBlocked()) return;
       this.#handleAction(ev as CustomEvent, this.#fromIcon);
     });
   }

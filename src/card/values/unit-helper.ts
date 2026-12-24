@@ -1,5 +1,5 @@
 import { CARD, CARD_CONTEXT } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
+import { is, textOf } from '../../utils/common-checks.js';
 import { traceInstance } from '../../utils/log.js';
 
 class UnitHelper {
@@ -15,7 +15,7 @@ class UnitHelper {
   set value(newValue: unknown) {
     // CF5 - issue (critical) resolved - some integrations expose a non-string
     // unit_of_measurement; .trim() crashed and the ?? fallback was dead code
-    this.#value = is.nullish(newValue) ? CARD.config.unit.default : String(newValue).trim();
+    this.#value = is.nullish(newValue) ? CARD.config.unit.default : textOf(newValue).trim();
   }
 
   get value(): string {

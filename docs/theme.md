@@ -1121,23 +1121,23 @@ card_mod: # or: uix:
 
 #### Icon
 
-| Variable                         | Description                                                                                         | Example   |
-| :------------------------------- | :-------------------------------------------------------------------------------------------------- | :-------- |
-| `--epb-icon-size`                | Icon size (standard card layout)                                                                    | `28px`    |
-| `--epb-shape-size`               | Circular shape size behind the icon                                                                 | `42px`    |
-| `--epb-icon-and-shape-color`     | Icon and shape background color, both at once                                                       | `#ff6600` |
-| `--epb-icon-color`               | Icon color only, overrides `--epb-icon-and-shape-color` for just the icon                           | `#ff6600` |
-| `--epb-icon-shape-color`         | Shape background color only, overrides `--epb-icon-and-shape-color` for just the shape              | `#ff6600` |
-| `--epb-icon-shape-hover-color`   | Shape background color on hover, for a clickable icon — settable from a theme, no `card_mod` needed | `#ff6600` |
-| `--epb-icon-shape-opacity`       | Circular shape opacity behind the icon (`0` removes it entirely, new in 1.6.2)                      | `0`       |
-| `--epb-icon-shape-hover-opacity` | Shape opacity on hover, for a clickable icon (default `35%`, `25%` with `bar_position: background`) | `50%`     |
-| `--epb-icon-backdrop-color`      | Layer under the icon with `bar_position: background` (default: the card color)                      | `#000000` |
-| `--epb-icon-backdrop-opacity`    | Its opacity (default `0.6`; `1` hides the bar under the icon, `0` removes the layer)                | `1`       |
-| `--epb-charge-x1`                | `icon_animation: battery_charging` bolt left edge                                                   | `33.333%` |
-| `--epb-charge-x2`                | `icon_animation: battery_charging` bolt right edge                                                  | `66.667%` |
-| `--epb-charge-y1`                | `icon_animation: battery_charging` bolt top edge                                                    | `29.167%` |
-| `--epb-charge-drop`              | `icon_animation: battery_charging` bolt height hidden at the start of the sweep                     | `58.333%` |
-| `--epb-icon-animation-speed`     | Pace of every `icon_animation` (`2` twice as fast); wins over a Jinja `{ speed }`                   | `1`       |
+| Variable                         | Description                                                                                                      | Example   |
+| :------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :-------- |
+| `--epb-icon-size`                | Icon size (standard card layout)                                                                                 | `28px`    |
+| `--epb-shape-size`               | Circular shape size behind the icon                                                                              | `42px`    |
+| `--epb-icon-and-shape-color`     | Icon and shape background color, both at once                                                                    | `#ff6600` |
+| `--epb-icon-color`               | Icon color only, overrides `--epb-icon-and-shape-color` for just the icon                                        | `#ff6600` |
+| `--epb-icon-shape-color`         | Shape background color only, overrides `--epb-icon-and-shape-color` for just the shape                           | `#ff6600` |
+| `--epb-icon-shape-hover-color`   | Shape background color on hover, for a clickable icon — settable from a theme, no `card_mod` needed              | `#ff6600` |
+| `--epb-icon-shape-opacity`       | Circular shape opacity behind the icon (`0` removes it entirely, new in 1.6.2)                                   | `0`       |
+| `--epb-icon-shape-hover-opacity` | Shape opacity on hover, for a clickable icon (default `35%`, `25%` with `bar_position: background`)              | `50%`     |
+| `--epb-icon-backdrop-color`      | Layer under the icon with `bar_position: background` (default: the card color)                                   | `#000000` |
+| `--epb-icon-backdrop-opacity`    | Its opacity (default `0.6`, or `1` with `bar_segments`; `1` hides the bar under the icon, `0` removes the layer) | `1`       |
+| `--epb-charge-x1`                | `icon_animation: battery_charging` bolt left edge                                                                | `33.333%` |
+| `--epb-charge-x2`                | `icon_animation: battery_charging` bolt right edge                                                               | `66.667%` |
+| `--epb-charge-y1`                | `icon_animation: battery_charging` bolt top edge                                                                 | `29.167%` |
+| `--epb-charge-drop`              | `icon_animation: battery_charging` bolt height hidden at the start of the sweep                                  | `58.333%` |
+| `--epb-icon-animation-speed`     | Pace of every `icon_animation` (`2` twice as fast); wins over a Jinja `{ speed }`                                | `1`       |
 
 #### Progress Bar
 
@@ -1292,7 +1292,9 @@ my_custom_theme:
 With `bar_position: background`, the disc is there to keep the icon readable
 over the bar, not to signal an action: no shape color at rest, 25% on hover for
 a clickable icon. Under it, a layer in the card color at 60% lets the bar show
-through; `--epb-icon-backdrop-color` and `--epb-icon-backdrop-opacity` set it.
+through (with `bar_segments`, whose gaps would stripe the icon, the layer is
+opaque and the shape color of a clickable icon stays);
+`--epb-icon-backdrop-color` and `--epb-icon-backdrop-opacity` set it.
 
 The same thing also works from `card_mod`, scoped to a single card. Its `style:`
 is injected straight into the card's own shadow root, so it can also target

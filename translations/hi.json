@@ -70,6 +70,7 @@
       "interpolate": "रंग इंटरपोलेशन",
       "issue_report": "क्लिपबोर्ड पर कॉपी करें",
       "issue_report_copied": "क्लिपबोर्ड पर कॉपी किया गया",
+      "issue_report_failed": "क्लिपबोर्ड पर कॉपी नहीं किया जा सका",
       "marginless": "मार्जिनरहित",
       "migrate_config": "कॉन्फ़िगरेशन माइग्रेट करें",
       "clean_up_config": "कॉन्फ़िगरेशन साफ़ करें",

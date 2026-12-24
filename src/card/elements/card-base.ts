@@ -1,3 +1,4 @@
+import { textOf } from '../../utils/common-checks.js';
 import { META, CARD } from '../../utils/parameters.js';
 import { CardView, BadgeView, type ViewBase } from '../view/base.js';
 import { HABase } from '../core/base.js';
@@ -114,7 +115,7 @@ class EntityProgressCardBase extends HABase {
   _renderNameInfo(content: unknown) {
     this.#texts.name_info = content;
     const hidden = this._cardView.isTextHidden(CARD.style.dynamic.hiddenComponent.name_info.label);
-    this._dom.setHTML(CARD.htmlStructure.elements.nameExtra.class, hidden ? '' : String(content).trim());
+    this._dom.setHTML(CARD.htmlStructure.elements.nameExtra.class, hidden ? '' : textOf(content).trim());
   }
 
   // A Jinja hide can change after the texts it hides were pushed.
@@ -156,13 +157,6 @@ class EntityProgressBadge extends EntityProgressCardBase {
   static configHelper = BadgeConfigHelper;
   static override _structureType = 'badge';
   static override _hasInnerBadge = false;
-
-  // Unlike hidden components (render only): the view hides the bar while the
-  // entity is missing.
-  override get _stateStyle(): Map<string, boolean> {
-    const { progress_bar: bar } = CARD.style.dynamic.hiddenComponent;
-    return new Map([...super._stateStyle, [bar.class, this._cardView.hasComponentHiddenFlag(bar.label)]]);
-  }
 }
 
 export { EntityProgressCard };

@@ -159,8 +159,16 @@ function jinjaKind(value: unknown): 'none' | 'valid' | 'malformed' {
   return sawOpener ? 'valid' : 'none';
 }
 
+// Any value from a template, a YAML or Home Assistant, as a text to show: an
+// object as JSON rather than [object Object], a list as its items.
+const textOf = (value: unknown): string => {
+  if (is.nullish(value)) return '';
+  if (is.array(value)) return value.map(textOf).join(',');
+  return typeof value === 'object' ? JSON.stringify(value) : String(value as string | number | boolean);
+};
+
 export { is };
 export { has };
-export { toNumberOrNull, getOrCreate };
+export { toNumberOrNull, getOrCreate, textOf };
 export { assertDefined };
 export { jinjaKind };

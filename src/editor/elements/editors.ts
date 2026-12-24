@@ -3,6 +3,7 @@
  * field set EditorFactory builds for it.
  */
 
+import { textOf } from '../../utils/common-checks.js';
 import {
   CardConfigHelper,
   BadgeConfigHelper,
@@ -110,7 +111,7 @@ class MultiEditorBase extends EditorBase {
     back.className = 'back-bar';
     const title = document.createElement('span');
     title.className = 'back-title';
-    title.textContent = String(row.entity ?? `#${index + 1}`);
+    title.textContent = textOf(row.entity ?? `#${index + 1}`);
     back.append(
       buildIconButton(BACK_ICON_PATH, 'Back', () => this.#closeRow()),
       title,

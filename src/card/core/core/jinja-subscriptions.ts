@@ -1,4 +1,4 @@
-import { is, jinjaKind } from '../../../utils/common-checks.js';
+import { is, jinjaKind, textOf } from '../../../utils/common-checks.js';
 import { HA_CONTEXT, CARD } from '../../../utils/parameters.js';
 import type { HomeAssistant } from '../../../utils/hass-provider.js';
 import type { LoggerInstance } from '../../../utils/log.js';
@@ -115,7 +115,10 @@ class JinjaSubscriptions {
     const view = this.#host.view();
     const faulty = Boolean(view.config?.entity && view.entityView?.status.fault);
     for (const [key, template] of Object.entries(templates)) {
-      if (!faulty || FAULT_PROOF_FIELDS.has(key)) this.#subscribe(key, template, force);
+      if (faulty && !FAULT_PROOF_FIELDS.has(key)) continue;
+      this.#subscribe(key, template, force).catch((error) => {
+        console.error(`[Entity Progress Card] Jinja field '${key}' failed:`, error);
+      });
     }
   }
 
@@ -136,7 +139,7 @@ class JinjaSubscriptions {
       this.#lastAnswers.set(key, { result: msg.result, at: Date.now() });
       this.#render(key, msg.result);
     } else {
-      this.#fail(key, String(msg.error));
+      this.#fail(key, textOf(msg.error));
     }
   }
 
@@ -292,7 +295,8 @@ class JinjaSubscriptions {
   }
 
   // HA would render it as itself: one subscription per field and card saved.
-  // The signature keeps it applied once, and lets clear()/invalidate() re-apply.
+  // The signature keeps it applied once, and lets clear()/invalidate()
+  // re-apply.
   #applyPlainText(key: string, subscriptionKey: string, text: string) {
     if (this.#templateSignatures.get(subscriptionKey) === text) return;
     this.#templateSignatures.set(subscriptionKey, text);

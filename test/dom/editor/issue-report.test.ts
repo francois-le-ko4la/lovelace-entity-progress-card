@@ -80,6 +80,35 @@ describe('the editor header copies an issue report', () => {
     assert.match(await copy(editor), /\n# drawn from: min 0 · max 100 · value 42 · 42%\n```\n$/);
   });
 
+  test('says so when nothing was copied', async () => {
+    const el = await mountEditor(EDITOR_TAG, { type: CARD_TYPE });
+    const { clipboard } = navigator;
+    const { execCommand } = document;
+    const refuse = () => Promise.reject(new Error('refused'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: refuse }, configurable: true });
+    try {
+      const fallbacks = [
+        () => false,
+        () => {
+          throw new Error('no execCommand');
+        },
+      ];
+      for (const fallback of fallbacks) {
+        document.execCommand = fallback;
+        const toast = new Promise<string>((resolve) => {
+          el.addEventListener('hass-notification', (event) => resolve((event as CustomEvent).detail.message), {
+            once: true,
+          });
+        });
+        bugIconOf(el)?.click();
+        assert.equal(await toast, 'Could not copy to clipboard');
+      }
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+      document.execCommand = execCommand;
+    }
+  });
+
   test('a Multi offers it, one of its rows does not', async () => {
     const multi = await mountEditor('entity-progress-multi-card-editor', {
       type: 'custom:entity-progress-multi-card',

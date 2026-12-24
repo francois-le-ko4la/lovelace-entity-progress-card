@@ -1,6 +1,11 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { OPTIONS_WITHOUT_EFFECT, droppedBarEffects, resolveBarEffects } from '../../../src/card/config/schema.js';
+import {
+  BAR_EFFECT_INCOMPATIBILITIES,
+  OPTIONS_WITHOUT_EFFECT,
+  droppedBarEffects,
+  resolveBarEffects,
+} from '../../../src/card/config/schema.js';
 
 type Config = Record<string, unknown>;
 
@@ -142,4 +147,23 @@ describe('OPTIONS_WITHOUT_EFFECT - options the card resets', () => {
     assert.ok(!isInert('bar_orientation', { ...RISING }));
     assert.ok(!isInert('bar_segments', { bar_segments: 5 }));
   });
+});
+
+describe('BAR_EFFECT_INCOMPATIBILITIES - effects painting the same layer', () => {
+  const SHEENS = ['glass', 'gradient', 'gradient_reverse'];
+  const SWEEPS = ['shimmer', 'shimmer_reverse'];
+  const WATERS = ['wave', 'boil'];
+  const others = (labels: string[], own: string) => labels.filter((label) => label !== own);
+  const cases: [string[], string[]][] = [
+    [SHEENS, [...SHEENS, ...WATERS]],
+    [SWEEPS, [...SWEEPS, ...WATERS]],
+    [WATERS, [...SHEENS, ...SWEEPS, ...WATERS]],
+  ];
+  for (const [labels, excluded] of cases) {
+    for (const label of labels) {
+      test(label, () =>
+        assert.deepEqual([...BAR_EFFECT_INCOMPATIBILITIES[label]].sort(), others(excluded, label).sort()),
+      );
+    }
+  }
 });

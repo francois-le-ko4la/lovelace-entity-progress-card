@@ -1,7 +1,6 @@
 /*
- * Which missing entity replaces the element: any of them on a card, none on a
- * badge - Home Assistant's own has no warning card - where only a config error
- * does.
+ * Which missing entity replaces the element: any of them on a card; on a badge
+ * all but a min/max one, which it names itself.
  */
 
 import { test, describe } from 'node:test';
@@ -34,9 +33,10 @@ const isDrawn = async (tag: string, option: Record<string, unknown>) => {
 
 describe('a missing entity', () => {
   for (const [option, config] of Object.entries(OPTIONS)) {
-    test(`${option}: replaces the card, not the badge`, async () => {
+    const isNamedByBadge = option === 'max_value';
+    test(`${option}: replaces the card, ${isNamedByBadge ? 'not' : 'and'} the badge`, async () => {
       assert.equal(await isDrawn('entity-progress-card', config), false);
-      assert.equal(await isDrawn('entity-progress-badge', config), true);
+      assert.equal(await isDrawn('entity-progress-badge', config), isNamedByBadge);
     });
   }
 

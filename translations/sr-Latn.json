@@ -70,6 +70,7 @@
       "interpolate": "Interpoliraj boje",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Kopiraj u klipbord",
       "issue_report_copied": "@ui.common.copied_clipboard|Kopirano u klipbord",
+      "issue_report_failed": "Kopiranje u klipbord nije uspelo",
       "marginless": "Bez margina",
       "migrate_config": "Migriraj konfiguraciju",
       "clean_up_config": "Očisti konfiguraciju",

@@ -1,5 +1,5 @@
 import { CARD } from '../../../utils/parameters.js';
-import { is } from '../../../utils/common-checks.js';
+import { is, textOf } from '../../../utils/common-checks.js';
 import { SHEEN_EFFECTS, resolveBarEffects } from '../../config/schema.js';
 import { type ViewCore } from '../../view/core.js';
 import { type CardDom } from '../../dom/dom-keys.js';
@@ -49,6 +49,6 @@ const applyBarEffects = ({ view, dom }: { view: ViewCore; dom: CardDom }, jinjaE
 // CF5 - issue (critical) resolved - render_template returns native types: a
 // template yielding a list (e.g. {{ ['glass'] }}) crashed on .split()
 const barEffectsOf = (content: unknown): string[] =>
-  (is.array(content) ? content : String(content ?? '').split(',')).map((s: unknown) => String(s).trim());
+  (is.array(content) ? content : textOf(content).split(',')).map((s: unknown) => textOf(s).trim());
 
 export { applyBarEffects, barEffectsOf };

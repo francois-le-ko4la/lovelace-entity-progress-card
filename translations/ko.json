@@ -70,6 +70,7 @@
       "interpolate": "색상 보간",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "클립보드에 복사하지 못했습니다",
       "marginless": "여백 없음",
       "migrate_config": "구성 마이그레이션",
       "clean_up_config": "구성 정리",

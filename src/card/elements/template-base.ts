@@ -153,7 +153,9 @@ class EntityProgressTemplateBase extends HABase {
 
     // CF5 - issue (major) resolved - a Jinja percent is unbounded: same clamp
     // as a min/max division (ProgressMath.clampPercent).
-    const clamped = ProgressMath.clampPercent(value, this._cardView.isCenterZero);
+    const clamped = this._cardView.isCenterZero
+      ? ProgressMath.clampCenteredPercent(value)
+      : ProgressMath.clampPercent(value);
 
     // theme re-derives icon/bar color (and gradient) from this push. Unclamped:
     // ThemeManager already clamps to its own first/last zone.

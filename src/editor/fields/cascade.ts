@@ -1,3 +1,4 @@
+import { textOf } from '../../utils/common-checks.js';
 import { WATERMARK_ENTITY_PATHS } from '../../utils/parameters.js';
 import { type LovelaceConfig } from '../../utils/types.js';
 import {
@@ -70,7 +71,7 @@ const effectiveValue = <K extends string>(
 
 // A greyed hint only helps if it is what the field would actually use: the
 // value inherited from just above, not the schema's own default two levels up.
-const inheritedHint = (value: unknown): string => (value === undefined ? '' : String(value));
+const inheritedHint = (value: unknown): string => textOf(value);
 
 // Whether a mark is drawn as a line - the one place its thickness means
 // anything - by the type it really uses, inherited or not.

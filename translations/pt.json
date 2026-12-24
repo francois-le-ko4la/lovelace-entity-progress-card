@@ -70,6 +70,7 @@
       "interpolate": "Interpolar cores",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "Não foi possível copiar para a área de transferência",
       "marginless": "Sem margem",
       "migrate_config": "Migrar configuração",
       "clean_up_config": "Limpar configuração",

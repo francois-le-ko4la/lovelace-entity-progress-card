@@ -70,6 +70,7 @@
       "interpolate": "Kleuren interpoleren",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "Kopiëren naar klembord mislukt",
       "marginless": "Zonder marge",
       "migrate_config": "Configuratie migreren",
       "clean_up_config": "Configuratie opschonen",

@@ -35,11 +35,11 @@ to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
 
 - **Errors look native**: a broken card no longer sticks out of your dashboard.
   Configuration errors and missing entities use Home Assistant's own [error and
-  warning cards][error handling]. They match your card's look, size and shape,
-  blend into every theme (glass included), speak your Home Assistant language
-  and follow its design as it evolves. Technical details stay in edit mode and
-  the browser console. Messages name the option first:
-  `decimal · Expected type: positive integer`.
+  warning cards][error handling], and its error badge on a badge. They match
+  your card's look, size and shape, blend into every theme (glass included),
+  speak your Home Assistant language and follow its design as it evolves.
+  Technical details stay in edit mode and the browser console. Messages name the
+  option first: `decimal · Expected type: positive integer`.
 - **Missing entity**: a renamed or removed device shows up the way it does
   everywhere in Home Assistant: its warning on a card, its missing-entity badge
   on a badge; Multi rows and features keep drawing.
@@ -214,11 +214,16 @@ overall. Details: [performance report].
   ➡️ [Enhancement]: Status label overlaps with the progress bar #161 (@FoxP)
 - **[`bar_stack`][bar_stack] on a number helper or a counter**: the bar and the
   value count every entity, not the main one alone.
-- **Badges stay badges**: a missing [`watermark`][watermark],
-  [`alert_when`][alert_when] or [`bar_stack`][bar_stack] entity no longer turns
-  a badge into a warning.
 - **[`max_value`][max_value] / [`min_value`][min_value] from a template**: when
   it fails, the orange badge shows at once, not at the entity's next change.
+- **Issue report** button of the editor: it tells you when the copy failed,
+  instead of staying silent.
+- **Templates** that return an object or nothing no longer show
+  `[object Object]` or `null` on the card.
+- **[`bar_position: background`][bar_position]**: the
+  [`status_label`][status_label] or alert pill and the
+  [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
+  any other bar.
 
 ### 📚 Documentation
 
@@ -309,6 +314,8 @@ overall. Details: [performance report].
   `--ha-card-background`, which glass themes make transparent.
 - **`--epb-icon-shape-opacity`** sets the rest opacity only; hover reads
   `--epb-icon-shape-hover-opacity`, else `--epb-icon-shape-opacity` as before.
+- **With [`bar_segments`][bar_segments]**: the layer is opaque, so the gaps do
+  not stripe the icon, and a clickable icon keeps its tint at rest (20 %).
 
 ### 🐛 Fixes
 
@@ -326,12 +333,27 @@ overall. Details: [performance report].
 - **[`alert_when`][alert_when]** `blink` on the border and `ping` in a stack or
   a grid: drawn on their own card again on older Chromium (seen on 92 and 98),
   instead of on the next one (since rc8).
-- **Badge** with a missing [`watermark`][watermark], [`alert_when`][alert_when]
-  or [`bar_stack`][bar_stack] entity: drawn without it, as Home Assistant has no
-  warning badge; only a configuration error replaces it.
+- **Badge** with a configuration error, or a missing [`watermark`][watermark],
+  [`alert_when`][alert_when] or [`bar_stack`][bar_stack] entity: Home
+  Assistant's own error badge (`hui-error-badge`) instead of the error card; a
+  click shows the full message and the YAML.
+- **Badge** with a missing entity, or no `entity` at all: Home Assistant's own
+  `Entity not found` badge, no longer clickable.
+- A malformed entity ID (`entity: nope`) reads `Entity not found`, as on Tile,
+  instead of `Configuration error`.
 - **[`min_value`][min_value] / [`max_value`][max_value] `jinja`**: a push or a
   failure repaints the badge, icon and error look too, not the bar and text
   only.
+- Editor, issue report button: a failed copy shows a
+  `Could not copy to clipboard` notification, in every language.
+- **Jinja texts** ([`custom_info`][custom_info], [`name_info`][name_info],
+  [`status_label`][status_label]) and [`unit`][unit]: an object reads as JSON
+  instead of `[object Object]`, and a template returning `None` shows nothing
+  instead of `null`.
+- **[`bar_position: background`][bar_position]**: the
+  [`status_label`][status_label] or alert pill and the
+  [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
+  any other bar.
 
 ### 📚 Documentation
 
@@ -352,7 +374,8 @@ overall. Details: [performance report].
 - Effect and layout rules read by the editor, the card and its stylesheet from
   one place; stylesheet about 3 KB smaller.
 - Stricter TypeScript settings (`noImplicitOverride`, `lib` at ES2021), element
-  names checked at compile time, and lint rules for two old-browser traps.
+  names checked at compile time, and lint rules for two old-browser traps,
+  unawaited async callbacks and incomplete `switch` statements.
 
 ## 1.6.5-rc8
 

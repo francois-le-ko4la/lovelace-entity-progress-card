@@ -126,15 +126,15 @@ describe('growthPercent - the change relative to the zero point', () => {
 
 describe('clampPercent - what a percentage may be on this bar', () => {
   test('a plain bar is held between 0 and 100', () => {
-    assert.equal(ProgressMath.clampPercent(140, false), 100);
-    assert.equal(ProgressMath.clampPercent(-40, false), 0);
-    assert.equal(ProgressMath.clampPercent(42, false), 42);
+    assert.equal(ProgressMath.clampPercent(140), 100);
+    assert.equal(ProgressMath.clampPercent(-40), 0);
+    assert.equal(ProgressMath.clampPercent(42), 42);
   });
 
   test('center_zero opens the negative half, and no further', () => {
-    assert.equal(ProgressMath.clampPercent(-140, true), -100);
-    assert.equal(ProgressMath.clampPercent(-40, true), -40);
-    assert.equal(ProgressMath.clampPercent(140, true), 100);
+    assert.equal(ProgressMath.clampCenteredPercent(-140), -100);
+    assert.equal(ProgressMath.clampCenteredPercent(-40), -40);
+    assert.equal(ProgressMath.clampCenteredPercent(140), 100);
   });
 });
 
@@ -159,7 +159,7 @@ describe('an inverted range is a supported way to mirror the scale', () => {
 
   test('a value past the inverted bounds overshoots, and the bar clamps it', () => {
     assert.equal(inverted(120).percent, -20);
-    assert.equal(ProgressMath.clampPercent(inverted(120).percent ?? 0, false), 0);
+    assert.equal(ProgressMath.clampPercent(inverted(120).percent ?? 0), 0);
   });
 });
 

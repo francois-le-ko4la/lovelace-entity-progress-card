@@ -34,6 +34,7 @@ const entities: Record<string, { state: string; attributes?: Record<string, unkn
     attributes: { duration: '0:10:00', finishes_at: new Date(Date.now() + 60000).toISOString() },
   },
   'timer.idle': { state: 'idle', attributes: { duration: '0:10:00' } },
+  'timer.unheard_of': { state: 'snoozed', attributes: { duration: '0:10:00' } },
   'sensor.battery_low': { state: '29', attributes: { device_class: 'battery' } },
   'sensor.battery_medium': { state: '30', attributes: { device_class: 'battery' } },
   'sensor.battery_high': { state: '70', attributes: { device_class: 'battery' } },
@@ -144,6 +145,11 @@ describe('valueKind - how value, min and max are read', () => {
     test(`${entityId}${attribute ? ` (${attribute})` : ''}`, () =>
       assert.equal(helperFor(entityId, attribute).valueKind, expected));
   }
+
+  test('a timer state the card does not know reads as an idle one, without throwing', () => {
+    const readingOf = (entityId: string) => ({ ...helperFor(entityId).reading, state: null });
+    assert.deepEqual(readingOf('timer.unheard_of'), readingOf('timer.idle'));
+  });
 
   test('input_number reads its own min and max', () => {
     assert.deepEqual(helperFor(INPUT_NUMBER).reading, { kind: 'ranged', current: 5, min: 0, max: 10 });

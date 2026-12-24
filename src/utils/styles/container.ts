@@ -152,13 +152,14 @@ ha-card.background {
   z-index: 0;
 }
 
+/* No position: the pill and the trend arrow would leave the card's corner for
+   this box's. ha-card is a flex box, z-index needs none. */
 .background .${CARD.htmlStructure.sections.container.class} {
-  position: relative;
   z-index: 1;
 }
 
 /* The bar is appended after everything (see wrapWithBarPosition) and .container
-   is positioned here, so both painted over the card ripple and swallowed the
+   has a z-index here, so both painted over the card ripple and swallowed the
    hover feedback. Above both, which is where every other position has it: there
    .container is unpositioned, hence below the ripple to begin with. */
 .background .${CARD.htmlStructure.sections.rippleZone.class} {

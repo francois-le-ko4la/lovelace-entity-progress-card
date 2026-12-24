@@ -40,5 +40,7 @@ describe('splitAtFirstBreak', () => {
 
   test('coerces non-string content', () => {
     assert.deepEqual(split(42, true), ['42', null]);
+    assert.deepEqual(split(null, true), ['', null]);
+    assert.deepEqual(split({ code: 1 }, true), ['{"code":1}', null]);
   });
 });

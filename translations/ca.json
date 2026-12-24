@@ -70,6 +70,7 @@
       "interpolate": "Interpolar colors",
       "issue_report": "@ui.components.yaml-editor.copy_to_clipboard|Copy to clipboard",
       "issue_report_copied": "@ui.common.copied_clipboard|Copied to clipboard",
+      "issue_report_failed": "No s'ha pogut copiar al porta-retalls",
       "marginless": "Sense marge",
       "migrate_config": "Migra la configuració",
       "clean_up_config": "Neteja la configuració",

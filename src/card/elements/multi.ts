@@ -4,7 +4,7 @@
  */
 
 import { CARD, HA_CONTEXT, META, suffixedName } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
+import { is, textOf } from '../../utils/common-checks.js';
 import { adoptStyle } from '../../utils/styles.js';
 import { HACore } from '../core/core.js';
 import { inheritedOf, rowConfigsOf } from '../config/multi-rows.js';
@@ -114,7 +114,7 @@ class EntityProgressMultiBase extends HACore {
 
   static #computeStructureKey(config: LovelaceConfig): string {
     const entities = is.array(config.entities) ? config.entities : [];
-    return entities.map((e: unknown) => (is.plainObject(e) ? String(e.entity ?? '') : String(e))).join(' ');
+    return entities.map((e: unknown) => textOf(is.plainObject(e) ? e.entity : e)).join(' ');
   }
 
   // ─── RENDER ───────────────────────────────────────────────────────────────
