@@ -23,10 +23,10 @@ tank level, shown as a bar with its color and icon.
 
 <!-- markdownlint-disable MD013 -->
 <picture>
-  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-dark-425983.png">
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-light-d6b60b.png">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-dark-208833.png">
-  <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-light-5346f1.png" alt="A dashboard of Entity Progress Cards: room temperature, fan, light, batteries, energy, printer ink, washing machine and more" width="100%" style="max-width: 1000px;" />
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-dark-11d0a0.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-light-f26b07.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-dark-600b9f.png">
+  <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-light-196ea6.png" alt="A dashboard of Entity Progress Cards: room temperature, fan, light, batteries, energy, printer ink, washing machine and more" width="100%" style="max-width: 1000px;" />
 </picture>
 <!-- markdownlint-enable MD013 -->
 
@@ -87,11 +87,15 @@ browser work; for an older tablet or wall panel, check the table below.
 <details>
 <summary><strong>Browser compatibility (click to expand)</strong></summary>
 
-| **Support level** | ![Chrome][chrome-logo]<br>**Chrome** | ![Edge][edge-logo]<br>**Edge** | ![Firefox][firefox-logo]<br>**Firefox** | ![Safari][safari-logo]<br>**Safari** | ![Opera][opera-logo]<br>**Opera** |
+<!-- markdownlint-disable MD060 -->
+
+| **Support level** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/chrome/chrome_64x64.png" alt="" width="24"><br>**Chrome** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/edge/edge_64x64.png" alt="" width="24"><br>**Edge** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/firefox/firefox_64x64.png" alt="" width="24"><br>**Firefox** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/safari/safari_64x64.png" alt="" width="24"><br>**Safari** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/opera/opera_64x64.png" alt="" width="24"><br>**Opera** |
 | ----------------- | :----------------------------------: | :----------------------------: | :-------------------------------------: | :----------------------------------: | :-------------------------------: |
 | **Best effort**   |                `92+`                 |                                |                                         |                                      |                                   |
 | **Supported**     |                `98+`                 |             `98+`              |                  `94+`                  |               `15.4+`                |               `84+`               |
 | **Full visuals**  |                `125+`                |             `125+`             |                  `147+`                 |                `26+`                 |               `111+`              |
+
+<!-- markdownlint-enable MD060 -->
 
 - **Best effort**: it works today, thanks to extra checks on our side and
   simpler visual effects. We do it for devices that can't be updated
@@ -221,12 +225,15 @@ The [option map] shows which ones each accepts.
 That's enough to get started. Past that, here's where the rest of the depth
 lives — pick whichever guide matches what you're trying to do:
 
-| Guide                                                 | What's in it                                                                                                                                                   |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🍳&nbsp;[Cookbook][cookbook]                          | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
-| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]               | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for `card_mod`/UI-X styling                            |
-| 📖&nbsp;[Full&nbsp;Configuration&nbsp;Reference][FCR] | Every option, every variant — type, default, and a working example                                                                                             |
-| 🗺️&nbsp;[Option&nbsp;map][Option map]                 | Which options each of the 7 variants accepts, in one table                                                                                                     |
+| Guide                                                                   | What's in it                                                                                                                                                   |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🍳&nbsp;[Cookbook][cookbook]                                            | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
+| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]                                 | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for `card_mod`/UI-X styling                            |
+| 📖&nbsp;[Configuration][FCR]                                            | Every option, every variant — type, default, and a working example                                                                                             |
+| 🗺️&nbsp;[Option&nbsp;map][Option map]                                   | Which options each of the 7 variants accepts, in one table                                                                                                     |
+| 🚨&nbsp;[Troubleshooting][Errors, Deprecations & Troubleshooting Guide] | What each message means, what to do, and how to replace an old option                                                                                          |
+| 🌐&nbsp;[Browser&nbsp;Compatibility][Browser Compatibility guide]       | Which browsers are supported, and what an older one draws differently, in pictures                                                                             |
+| 🧪&nbsp;[Testing&nbsp;an&nbsp;RC][RC testing]                           | How to try the next version early, and go back                                                                                                                 |
 
 <!-- doc-version -->
 
@@ -509,20 +516,11 @@ This project is licensed under the [GPL-3.0 license].
 [unavailable-entities]: ../docs/troubleshooting.md#what-you-see-and-what-to-do
 [Contributing Guide]: ../docs/contributing.md
 [Browser Compatibility guide]: ../docs/browser-compatibility.md
+[RC testing]: ../docs/rc-testing.md
 [Theme Guide]: ../docs/theme.md
 [custom theme]: ../docs/theme.md#custom-theme
 [cookbook]: ../docs/cookbook.md
 [Option map]: ../docs/option-map.md
-[chrome-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/chrome/chrome_64x64.png
-[edge-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/edge/edge_64x64.png
-[firefox-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/firefox/firefox_64x64.png
-[safari-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/safari/safari_64x64.png
-[opera-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/opera/opera_64x64.png
 [FCR]: ../docs/configuration.md
 [config-alert_when]: ../docs/configuration.md#alert_when
 [config-watermark]: ../docs/configuration.md#watermark

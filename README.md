@@ -24,10 +24,10 @@ tank level, shown as a bar with its color and icon.
 
 <!-- markdownlint-disable MD013 -->
 <picture>
-  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-dark-425983.png">
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-light-d6b60b.png">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-dark-208833.png">
-  <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-light-5346f1.png" alt="A dashboard of Entity Progress Cards: room temperature, fan, light, batteries, energy, printer ink, washing machine and more" width="100%" style="max-width: 1000px;" />
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-dark-11d0a0.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-still-light-f26b07.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-dark-600b9f.png">
+  <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/showcase-loop-light-196ea6.png" alt="A dashboard of Entity Progress Cards: room temperature, fan, light, batteries, energy, printer ink, washing machine and more" width="100%" style="max-width: 1000px;" />
 </picture>
 <!-- markdownlint-enable MD013 -->
 
@@ -88,11 +88,15 @@ browser work; for an older tablet or wall panel, check the table below.
 <details>
 <summary><strong>Browser compatibility (click to expand)</strong></summary>
 
-| **Support level** | ![Chrome][chrome-logo]<br>**Chrome** | ![Edge][edge-logo]<br>**Edge** | ![Firefox][firefox-logo]<br>**Firefox** | ![Safari][safari-logo]<br>**Safari** | ![Opera][opera-logo]<br>**Opera** |
+<!-- markdownlint-disable MD060 -->
+
+| **Support level** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/chrome/chrome_64x64.png" alt="" width="24"><br>**Chrome** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/edge/edge_64x64.png" alt="" width="24"><br>**Edge** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/firefox/firefox_64x64.png" alt="" width="24"><br>**Firefox** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/safari/safari_64x64.png" alt="" width="24"><br>**Safari** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/opera/opera_64x64.png" alt="" width="24"><br>**Opera** |
 | ----------------- | :----------------------------------: | :----------------------------: | :-------------------------------------: | :----------------------------------: | :-------------------------------: |
 | **Best effort**   |                `92+`                 |                                |                                         |                                      |                                   |
 | **Supported**     |                `98+`                 |             `98+`              |                  `94+`                  |               `15.4+`                |               `84+`               |
 | **Full visuals**  |                `125+`                |             `125+`             |                  `147+`                 |                `26+`                 |               `111+`              |
+
+<!-- markdownlint-enable MD060 -->
 
 - **Best effort**: it works today, thanks to extra checks on our side and
   simpler visual effects. We do it for devices that can't be updated
@@ -222,12 +226,15 @@ The [option map] shows which ones each accepts.
 That's enough to get started. Past that, here's where the rest of the depth
 lives — pick whichever guide matches what you're trying to do:
 
-| Guide                                                 | What's in it                                                                                                                                                   |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🍳&nbsp;[Cookbook][cookbook]                          | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
-| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]               | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for `card_mod`/UI-X styling                            |
-| 📖&nbsp;[Full&nbsp;Configuration&nbsp;Reference][FCR] | Every option, every variant — type, default, and a working example                                                                                             |
-| 🗺️&nbsp;[Option&nbsp;map][Option map]                 | Which options each of the 7 variants accepts, in one table                                                                                                     |
+| Guide                                                                   | What's in it                                                                                                                                                   |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🍳&nbsp;[Cookbook][cookbook]                                            | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
+| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]                                 | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for `card_mod`/UI-X styling                            |
+| 📖&nbsp;[Configuration][FCR]                                            | Every option, every variant — type, default, and a working example                                                                                             |
+| 🗺️&nbsp;[Option&nbsp;map][Option map]                                   | Which options each of the 7 variants accepts, in one table                                                                                                     |
+| 🚨&nbsp;[Troubleshooting][Errors, Deprecations & Troubleshooting Guide] | What each message means, what to do, and how to replace an old option                                                                                          |
+| 🌐&nbsp;[Browser&nbsp;Compatibility][Browser Compatibility guide]       | Which browsers are supported, and what an older one draws differently, in pictures                                                                             |
+| 🧪&nbsp;[Testing&nbsp;an&nbsp;RC][RC testing]                           | How to try the next version early, and go back                                                                                                                 |
 
 <!-- doc-version -->
 These guides describe the latest stable release. Testing a release candidate,
@@ -508,20 +515,11 @@ This project is licensed under the [GPL-3.0 license].
 [unavailable-entities]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/troubleshooting/#what-you-see-and-what-to-do
 [Contributing Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/contributing/
 [Browser Compatibility guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/browser-compatibility/
+[RC testing]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/rc-testing/
 [Theme Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/theme/
 [custom theme]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/theme/#custom-theme
 [cookbook]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/cookbook/
 [Option map]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/option-map/
-[chrome-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/chrome/chrome_64x64.png
-[edge-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/edge/edge_64x64.png
-[firefox-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/firefox/firefox_64x64.png
-[safari-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/safari/safari_64x64.png
-[opera-logo]:
-  https://raw.githubusercontent.com/alrra/browser-logos/main/src/opera/opera_64x64.png
 [FCR]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/configuration/
 [config-alert_when]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/configuration/#alert_when
 [config-watermark]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/configuration/#watermark

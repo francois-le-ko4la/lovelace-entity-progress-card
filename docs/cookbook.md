@@ -287,8 +287,8 @@ with [`bar_stack`](configuration.md#bar_stack):
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/bar-stack-circuits-dark-740b64.png">
-  <img src="images/bar-stack-circuits-light-27f256.png"
+    srcset="images/bar-stack-circuits-dark-f058b8.png">
+  <img src="images/bar-stack-circuits-light-e9742c.png"
     alt="Three circuits, one bar"
     width="308"/>
 </picture>
@@ -2060,8 +2060,8 @@ custom_theme:
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/effect-bar-stack-dark-e151fb.png">
-  <img src="images/effect-bar-stack-light-448549.png"
+    srcset="images/effect-bar-stack-dark-31d146.png">
+  <img src="images/effect-bar-stack-light-40a299.png"
     alt="Two stacked bars: a battery breakdown and a net power total"
     width="625"/>
 </picture>
@@ -2392,10 +2392,10 @@ condition needed for a fixed label.
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/showcase-garage-dark-b87322.png">
-  <img src="images/showcase-garage-light-4190b5.png"
+    srcset="images/showcase-garage-dark-78c80e.png">
+  <img src="images/showcase-garage-light-8b3fe1.png"
     alt="A tall garage card at 35 °C, a red hot pill, a bar ending in red"
-    width="156"/>
+    width="164"/>
 </picture>
 
 <br />
@@ -2435,8 +2435,8 @@ Same `rainbow_full` idea as Living room, this time
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/showcase-energy-dark-6f38c2.png">
-  <img src="images/showcase-energy-light-f38c8f.png"
+    srcset="images/showcase-energy-dark-911dd2.png">
+  <img src="images/showcase-energy-light-5ec411.png"
     alt="Consumption and production bars above a net bar centered on zero"
     width="625"/>
 </picture>

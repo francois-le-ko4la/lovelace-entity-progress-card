@@ -56,7 +56,7 @@ const pinFanIcon = (c) => (c.entity.startsWith('fan.') && !c.icon ? { ...c, icon
 const gridOf = (cards) => ({ type: 'grid', columns: 2, square: false, cards: ownCards(cards).map(withoutGrid).map(pinFanIcon) });
 
 // name = file stem in docs/images; timer = needs timer.epb_demo_timer running (started, then cancelled);
-// element/pad = capture.mjs --type/--pad for a badge (the view's badges row, built on its own).
+// element/pad = capture.mjs --type/--pad: a badge (the view's badges row, built on its own), or a pill's ping past the card.
 const JOBS = [
   { name: 'battery-charging', card: () => ({ entity: 'sensor.epb_demo_battery_95', theme: 'battery_adaptive', bar_color_mode: 'rainbow_full', icon_animation: 'battery_charging' }) },
   { name: 'rgb-loop', card: () => withoutGrid(sectionByHeading('card_mod / animation').find((c) => c.card_mod)) },
@@ -65,7 +65,7 @@ const JOBS = [
   { name: 'effect-wave', card: () => sectionByHeading('bar_effect: wave').find((c) => c.bar_effect) },
   { name: 'stack', card: () => ({ ...sectionByHeading('vertical-stack-in-card').find((c) => c.type === 'custom:vertical-stack-in-card'), grid_options: undefined }) },
   { name: 'effect-alert-label', card: () => gridOf(sectionByHeading('alert_when: label + entity-driven')) },
-  { name: 'showcase-garage', card: () => ownCards(sectionByHeading('Recreate the Showcase: Garage'))[0] },
+  { name: 'showcase-garage', pad: 3, card: () => ownCards(sectionByHeading('Recreate the Showcase: Garage'))[0] },
   { name: 'alert-pulsing', card: () => ownCards(sectionByHeading('Pulsing alert on threshold'))[0] },
   { name: 'badge-shimmer', element: 'entity-progress-badge-dev', pad: 6, card: () => ({ ...dashboardView('epb-cookbook-examples').badges.find((b) => b.bar_effect === 'shimmer') }) },
   { name: 'effect-icon-animation', timer: true, card: () => gridOf(sectionByHeading('icon_animation: washing_machine')) },
@@ -97,7 +97,7 @@ const record = (job, config, scheme) => {
 // APNG: squeezed by apngopt (lossless, zopfli), renamed after its new content (<name>-<scheme>-<sha256:6>.png).
 // A failure keeps the raw file: apngopt runs out of memory on a large view on a small host.
 const optimise = (file) => {
-  if (args.format !== 'apng' || file.startsWith('FAILED')) return file;
+  if (args.format !== 'apng' || args.opt === '0' || file.startsWith('FAILED')) return file;
   const tmp = `${file}.opt`;
   try {
     // apngopt reads a long absolute path as '': relative names from the file's own directory.

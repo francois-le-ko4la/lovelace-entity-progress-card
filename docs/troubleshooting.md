@@ -34,13 +34,13 @@ your configuration or in an entity's state, and says so on the card itself.
 | The card's entity is not found                                                                                               | `Entity not found`                                                                       | —                                                      | warning                                |
 | A well-formed entity ID in `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` is not found (`sensor.nope`)   | `Entity not found`                                                                       | Edit mode: `max_value.entity · Entity not found`       | warning                                |
 | An option is invalid (`decimal: -1`, no `entity`)                                                                            | `Configuration error`                                                                    | Edit mode: `decimal · Expected type: positive integer` | error                                  |
-| An attribute holds text (`heating`)                                                                                          | `Configuration error`                                                                    | Edit mode: `attribute · Expected type: number`         | error                                  |
+| An attribute holds text (`heating`), in any option                                                                           | `Configuration error`                                                                    | Edit mode: `attribute · Expected type: number`         | error                                  |
 | The entity is `unavailable` or `unknown`                                                                                     | The card, the state in place of the value, empty bar (orange badge if `unavailable`)     | —                                                      | —                                      |
-| The attribute is missing or reads `unknown` (device off)                                                                     | The card, the entity's state (`Off`), empty bar                                          | —                                                      | —                                      |
+| The card's `attribute` is missing or reads `unknown` (device off)                                                            | The card, the entity's state (`Off`), empty bar                                          | —                                                      | —                                      |
 | The entity or attribute in `min_value` or `max_value` is `unavailable` or `unknown`                                          | The card, `<name> · Unavailable` as the value, empty bar (orange badge if `unavailable`) | —                                                      | —                                      |
 | A Jinja template in `min_value` or `max_value` fails                                                                         | The card, `max_value · JINJA unavailable` as the value, empty bar                        | See [Jinja templates](#jinja-templates)                | warning if Home Assistant refuses it   |
 | `min_value` and `max_value` are equal                                                                                        | The card, `Div0` as the value                                                            | —                                                      | —                                      |
-| An entity in `watermark`, `alert_when` or `bar_stack` is `unavailable` or `unknown`                                          | The card without that mark or threshold, or with that entity left out of the total       | —                                                      | —                                      |
+| An entity in `watermark`, `alert_when` or `bar_stack` is `unavailable` or `unknown`, or its attribute is missing             | The card without that mark or threshold, or with that entity left out of the total       | —                                                      | —                                      |
 | `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` can't be read (`{ entity: nope }`, `min_value: sensor.x`) | The card, that option ignored or at its default                                          | —                                                      | info or warning (none for `watermark`) |
 | A value the option doesn't know (`bar_size: huge`)                                                                           | The card, the option's default used instead                                              | —                                                      | warning                                |
 | A deprecated option                                                                                                          | The card, unchanged                                                                      | Editor: **Migrate config** button                      | warning                                |
@@ -71,8 +71,9 @@ named before the `·`.
 The attribute exists but holds text (`heating`), or a number with a decimal
 comma (`"12,5"`): the bar needs a number. Pick a numeric attribute, or fix the
 value at its source, for example `{{ value | replace(',', '.') | float }}` in
-the integration's `value_template`. A missing attribute, or one reading
-`unknown`, is not an error: the card shows the entity's state.
+the integration's `value_template`. Inside another option, the message names it:
+`max_value.attribute · Expected type: number`. A missing attribute, or one
+reading `unknown`, is not an error.
 
 **`Entity not found`**, in a warning card instead of the card  
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/error-not-found-dark-c06e88.png"><img src="images/error-not-found-light-a9269e.png" alt="Warning card showing: Entity not found" width="308"/></picture>  
@@ -132,7 +133,9 @@ stops drawing what depends on it.
 
 A missing `attribute` is not an error: a device turned off often drops some (a
 TV its `volume_level`). The card's own then shows the entity's state (`Off`);
-one in `min_value` or `max_value` counts as `unavailable`.
+one in `min_value` or `max_value` counts as `unavailable`; one in `watermark` or
+`alert_when` drops its mark or threshold; one in `bar_stack` leaves its entity
+out of the total.
 
 #### What the card shows
 

@@ -54,8 +54,8 @@ to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
 - **Missing attribute**: a device turned off no longer breaks your card, it
   shows the entity's state; text where a number is expected is a configuration
   error. A missing [`watermark`][watermark] or [`alert_when`][alert_when]
-  attribute just drops its mark; in [`bar_stack`][bar_stack], it is a
-  configuration error.
+  attribute just drops its mark or threshold; in [`bar_stack`][bar_stack], the
+  entity is left out of the total.
 - **Icon color**: off looks off, as on Home Assistant's own cards.
   [`color`][color] applies only while the entity is on. Off, closed, unknown or
   unavailable shows the inactive color, unknown is grey instead of blue, and
@@ -135,6 +135,17 @@ overall. Details: [performance report].
   [`EPB.doctor`][diagnostic] and the editor's issue report say when the config
   needs cleaning up, and flag options, values, templates or effects the card
   ignores.
+- **Effects that clash are left out**: a [`bar_effect`][bar_effect] written in
+  YAML or Jinja that the editor would not offer (over a rainbow or segment color
+  mode, a [`bar_stack`][bar_stack] or [`bar_segments`][bar_segments], on the
+  icon ring, `wave`/`boil` on a bar not filling upward) is no longer drawn, and
+  of two incompatible effects only the first is kept; `glass` no longer combines
+  with `wave` or `boil`.
+- **No more invisible bars on older browsers**: with
+  [`interpolate`][interpolate], or a [`bar_stack`][bar_stack] whose entities
+  have no `color`, the bar now shows on a browser older than spring 2023, in
+  plain colors. To tell the stacked entities apart, pick their colors in the
+  editor.
 
 #### Translations
 
@@ -192,12 +203,6 @@ overall. Details: [performance report].
 - **[`bar_effect`][bar_effect] `wave`** with [`center_zero`][center_zero]: no
   longer fills only the positive half with water; the effect is off there and
   the editor no longer offers it.
-- **Effects that clash are left out**: a [`bar_effect`][bar_effect] written in
-  YAML or Jinja that the editor would not offer (over a rainbow or segment color
-  mode, a [`bar_stack`][bar_stack] or [`bar_segments`][bar_segments], on the
-  icon ring, `wave`/`boil` on a bar not filling upward) is no longer drawn, and
-  of two incompatible effects only the first is kept; `glass` no longer combines
-  with `wave` or `boil`.
 - **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
   `threshold` applies at once, instead of waiting for an entity change.
 - **[`icon_animation`][icon_animation] `battery_charging`**: the area emptied at
@@ -207,10 +212,6 @@ overall. Details: [performance report].
   with [`density: compact`][density] (or `bar_position: top`): they take the
   bottom corner instead of covering the bar.  
   ➡️ [Enhancement]: Status label overlaps with the progress bar #161 (@FoxP)
-- **No more invisible bars on older browsers**: with
-  [`interpolate`][interpolate], or a [`bar_stack`][bar_stack] whose entities
-  have no `color`, the bar shows again on a browser older than spring 2023, in
-  plain colors.
 - **[`bar_stack`][bar_stack] on a number helper or a counter**: the bar and the
   value count every entity, not the main one alone.
 
@@ -275,6 +276,19 @@ overall. Details: [performance report].
   config_ (both), in every language; it also removes dropped
   [`bar_effect`][bar_effect] values (never a Jinja template). The issue report
   prints `migrate config`, `cleanup config` and `editor button` apart.
+- **[`bar_effect`][bar_effect] in YAML or Jinja**: of two incompatible effects
+  only the first is kept (`glass` is now incompatible with `wave` and `boil`),
+  and the card drops what the editor does not offer:
+  - `glass`, `gradient` and `gradient_reverse` over a non-`auto`
+    [`bar_color_mode`][bar_color_mode] or a [`bar_stack`][bar_stack];
+  - `radius` and `shimmer` on the icon ring;
+  - `radius`, `wave` and `boil` with [`bar_segments`][bar_segments];
+  - `wave` and `boil` with a `bar_stack` or on a bar not filling upward.
+- **[`interpolate`][interpolate]** and [`bar_stack`][bar_stack] entities without
+  a `color`: the bar is now visible below Chrome 111, Firefox 113 and Safari
+  16.2 (no `color-mix()`). `interpolate` keeps the color of the value's zone,
+  the stack's entities take the main one; set each one's `color` in the editor
+  to tell them apart.
 - **End of support in 1.6.7** for `theme: battery` / `cpu` / `memory`,
   `navigate_to` and `show_more_info`: announced in the console warning and the
   [Deprecated Options].
@@ -296,23 +310,12 @@ overall. Details: [performance report].
 - **[`icon_animation`][icon_animation] `ping`** with
   [`bar_position: icon`][bar_position]: the ping grows behind the icon again
   instead of fading the ring's track; it is its own element (`.icon-ping`).
-- **[`bar_effect`][bar_effect] in YAML or Jinja**: the card drops what the
-  editor does not offer: `glass`/`gradient`/`gradient_reverse` over a non-`auto`
-  [`bar_color_mode`][bar_color_mode] or a [`bar_stack`][bar_stack];
-  `radius`/`shimmer` on the icon ring; `radius`/`wave`/`boil` with
-  [`bar_segments`][bar_segments]; `wave`/`boil` with a `bar_stack` or on a bar
-  not filling upward. Of two incompatible effects only the first is kept;
-  `glass` is now incompatible with `wave` and `boil`.
 - **Tile Feature** with [`bar_position`][bar_position] `top` or `bottom`: the
   bar shows again (invisible since rc8).
 - Badge editor: the first toggle of _Layout & text_ (`Card size`) is no longer
   cut off by the section title.
 - **`EPB.doctor`** on a Multi: `cards()` always said `ok` and `copy()` gave an
   empty YAML.
-- **[`interpolate`][interpolate]** and [`bar_stack`][bar_stack] entities without
-  a `color`: the bar is visible again below Chrome 111, Firefox 113 and Safari
-  16.2 (no `color-mix()`). `interpolate` keeps the color of the value's zone,
-  the stack's entities take the main one.
 - **[`bar_stack`][bar_stack]** with an `input_number`, `number` or `counter` as
   main entity: value and percent use the stack's total, in every mode.
 - **[`alert_when`][alert_when]** `blink` on the border and `ping` in a stack or
