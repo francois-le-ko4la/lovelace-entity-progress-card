@@ -68,13 +68,14 @@ const sharedRules = {
   ],
   eqeqeq: ['error', 'smart'],
   // DeepSource checks that failed a push before: JS-0357, JS-0045, JS-0041,
-  // JS-0246, JS-0098, JS-0114, in that order.
+  // JS-0246, JS-0098, JS-0114, JS-0116, in that order.
   'no-use-before-define': ['error', { functions: false, classes: false, variables: true }],
   'consistent-return': 'error',
   'accessor-pairs': ['error', { setWithoutGet: true, enforceForClassMembers: true }],
   'prefer-template': 'error',
   'no-void': 'error',
   'prefer-promise-reject-errors': 'error',
+  'require-await': 'error',
   // DeepSource JS-W1042, caught before the push rather than after it: at any
   // argument position, where eslint-plugin-unicorn only sees the last one.
   'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],

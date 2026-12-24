@@ -260,7 +260,7 @@ class EntityProgressMultiBase extends HACore {
   }
 
   // One stub for both: `this` in a static method is the subclass asked.
-  // skipcq: JS-0116 -- async matches the custom-card-helpers contract
+  // eslint-disable-next-line require-await -- HA contract. skipcq: JS-0116
   static async getStubConfig(): Promise<LovelaceConfig> {
     return { type: `custom:${suffixedName(this._baseClass)}`, entities: [] } as unknown as LovelaceConfig;
   }

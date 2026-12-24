@@ -163,7 +163,7 @@ class HABase extends HACore {
     return [META.types.card.typeName, META.types.template.typeName].includes(this.baseClass);
   }
 
-  // skipcq: JS-0116 -- async is intentional, no await by design.
+  // eslint-disable-next-line require-await -- HA contract. skipcq: JS-0116
   async getCardSize(): Promise<number | undefined> {
     if (!this.#isSizeableCard) return undefined;
     const cardSize = this._cardView.grid.size;
@@ -714,7 +714,7 @@ class HABase extends HACore {
   // becomes a rejected promise instead of a synchronous exception that could
   // abort whatever loop HA's card-picker uses to build previews for every
   // registered card type, not just this one.
-  // skipcq: JS-0116 -- async is intentional, no await by design.
+  // eslint-disable-next-line require-await -- HA contract. skipcq: JS-0116
   static async getStubConfig(hass: HomeAssistant): Promise<LovelaceConfig> {
     return {
       type: `custom:${suffixedName(this._baseClass)}`,

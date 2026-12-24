@@ -22,7 +22,7 @@ class EntityProgressFeatures extends HACore {
   // ─── STATIC ───────────────────────────────────────────────────────────────
 
   // See HABase.getStubConfig for why this is async.
-  // skipcq: JS-0116 -- async is intentional, no await by design.
+  // eslint-disable-next-line require-await -- HA contract. skipcq: JS-0116
   static async getStubConfig(): Promise<LovelaceConfig> {
     return { type: `custom:${suffixedName(META.types.feature.typeName)}` } as unknown as LovelaceConfig;
   }

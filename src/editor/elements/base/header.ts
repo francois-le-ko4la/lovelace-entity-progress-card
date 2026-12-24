@@ -26,8 +26,9 @@ const copyIssueReport = ({ host, shadow, hassProvider, lastConfig }: HeaderDeps)
   const texts = hassProvider.localizeGroup(EDITOR_FIELD_NS);
   const notify = (message: string) => fire(host, HA_CONTEXT.events.notification, { message });
   const notifyFailed = () => notify(texts?.issue_report_failed ?? 'Could not copy to clipboard');
-  const copy = async () => copyText(issueReport(lastConfig(), host), shadow);
-  copy()
+  // In the chain: building the report may throw too.
+  Promise.resolve()
+    .then(() => copyText(issueReport(lastConfig(), host), shadow))
     .then((copied) => (copied ? notify(texts?.issue_report_copied ?? 'Copied to clipboard') : notifyFailed()))
     .catch((error) => {
       console.error('[Entity Progress Card] Issue report failed:', error);
