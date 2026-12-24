@@ -22,14 +22,14 @@ import { CARD_LAYOUT_METHODS } from './layout-methods.js';
  * @extends HABase
  */
 class EntityProgressTemplateBase extends HABase {
-  static _structureType = 'template';
+  static override _structureType = 'template';
   // The picker's template stub ships a worked example (icon/name/secondary/
   // badge_*) on top of the shared type/entity pair.
-  static _stubExtras: Record<string, unknown> = CARD.config.stub.template;
+  static override _stubExtras: Record<string, unknown> = CARD.config.stub.template;
   // TemplateView: the Badge subclass assigns its sibling BadgeTemplateView.
-  _cardView: TemplateView = new CardTemplateView();
+  override _cardView: TemplateView = new CardTemplateView();
 
-  static get _loggedMethods() {
+  static override get _loggedMethods() {
     return [
       ...super._loggedMethods,
       '_updateWatermark',
@@ -42,19 +42,19 @@ class EntityProgressTemplateBase extends HABase {
     ];
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback(); // render, _updateDynamicElements, hass, watchWebSocket
     this._updateWatermark();
   }
 
   // An empty percent is never subscribed, yet 0% must still be painted: the
   // one synchronous fallback, re-checked on every setConfig.
-  setConfig(config: LovelaceConfig) {
+  override setConfig(config: LovelaceConfig) {
     super.setConfig(config);
     if (!is.nonEmptyString(this._cardView.config.percent)) this._managePercent('');
   }
 
-  _handleHassUpdate() {
+  override _handleHassUpdate() {
     this.refresh(); // refresh() → _cardView.refresh() → _showIcon() → _updateCSS()
     // Also the now() refresh HA pushes only once a minute (#127).
     this._manageAutoRefresh();
@@ -62,13 +62,13 @@ class EntityProgressTemplateBase extends HABase {
 
   // The display is Jinja-pushed: the tick only resubscribes, so now()/utcnow()
   // re-evaluate (#127); refresh() would recompute nothing.
-  _onAutoRefreshTick() {
+  override _onAutoRefreshTick() {
     this._jinjaSubscriptions.resubscribeAll();
   }
 
   // ─── CSS MANAGEMENT ───────────────────────────────────────────────────────
 
-  _updateCSS() {
+  override _updateCSS() {
     this._applyProgressCSS(null, this._barPaint);
     this._marks.watermarkCSS(this._cardView.watermark.resolved);
   }
@@ -83,7 +83,7 @@ class EntityProgressTemplateBase extends HABase {
 
   // ─── ICON MANAGEMENT ──────────────────────────────────────────────────────
 
-  _showIcon(iconFromJinja: unknown = null) {
+  override _showIcon(iconFromJinja: unknown = null) {
     const jinjaIconNotReady = this._cardView.config.icon !== undefined && iconFromJinja === null;
     if (jinjaIconNotReady) return;
     this._cardView.icon = iconFromJinja as string | null;
@@ -92,7 +92,7 @@ class EntityProgressTemplateBase extends HABase {
 
   // ─── JINJA TEMPLATE RENDERING - CUSTOMIZATION ─────────────────────────────
 
-  _getJinjaHandlers(content: unknown): Record<string, () => void> {
+  override _getJinjaHandlers(content: unknown): Record<string, () => void> {
     const handlers: Record<string, () => void> = {
       ...this._baseJinjaHandlers(content),
       ...this._badgeJinjaHandlers(content),
@@ -172,7 +172,7 @@ class EntityProgressTemplateBase extends HABase {
 
   // ─── TEMPLATE PROCESSING ──────────────────────────────────────────────────
 
-  _validateProcessJinjaFields(): boolean {
+  override _validateProcessJinjaFields(): boolean {
     return Boolean(this.hass) && super._validateProcessJinjaFields();
   }
 }
@@ -183,10 +183,10 @@ class EntityProgressTemplateBase extends HABase {
  * @extends EntityProgressTemplateBase
  */
 class EntityProgressTemplateCard extends EntityProgressTemplateBase {
-  static _baseClass: string = META.types.template.typeName;
+  static override _baseClass: string = META.types.template.typeName;
   static configHelper = TemplateConfigHelper;
 
-  static get _loggedMethods() {
+  static override get _loggedMethods() {
     return [...super._loggedMethods, ...CARD_LAYOUT_METHODS];
   }
 }
@@ -197,15 +197,15 @@ class EntityProgressTemplateCard extends EntityProgressTemplateBase {
  * @extends EntityProgressTemplateBase
  */
 class EntityProgressTemplateBadge extends EntityProgressTemplateBase {
-  static _baseClass: string = META.types.badgeTemplate.typeName;
+  static override _baseClass: string = META.types.badgeTemplate.typeName;
   static configHelper = BadgeTemplateConfigHelper;
   // A badge has no icon/name/secondary row - back to the bare stub.
-  static _stubExtras: Record<string, unknown> = {};
-  static _structureType = 'badge';
-  static _hasInnerBadge = false;
-  _cardView: TemplateView = new BadgeTemplateView();
+  static override _stubExtras: Record<string, unknown> = {};
+  static override _structureType = 'badge';
+  static override _hasInnerBadge = false;
+  override _cardView: TemplateView = new BadgeTemplateView();
 
-  setConfig(config: LovelaceConfig) {
+  override setConfig(config: LovelaceConfig) {
     super.setConfig(config);
     // One tick later, once HA's DOM update is done. CF5 - issue (minor)
     // resolved - via the ResourceManager: cancelled on cleanup, deduped by id.

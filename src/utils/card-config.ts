@@ -217,7 +217,7 @@ const htmlStructure = {
       icon: { element: 'ha-icon', class: 'badge-icon' },
     },
   },
-};
+} as const;
 
 // The parts of a card `hide` can remove. Every table keyed by a hide target -
 // hiddenComponent below, the schema's allowed values, the editor's per-target

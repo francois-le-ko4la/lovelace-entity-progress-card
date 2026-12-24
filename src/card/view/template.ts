@@ -12,13 +12,13 @@ abstract class TemplateViewBase extends ViewCore<null> {
   #templateColorValue: string | null = null;
   #templateBarColorValue: string | null = null;
 
-  set config(config: LovelaceConfig) {
+  override set config(config: LovelaceConfig) {
     super.config = config;
     this.#templateColorValue = null;
     this.#templateBarColorValue = null;
   }
 
-  get config(): Config {
+  override get config(): Config {
     return super.config;
   }
 
@@ -90,11 +90,11 @@ abstract class TemplateViewBase extends ViewCore<null> {
 }
 
 class CardTemplateView extends TemplateViewBase {
-  _configHelper = new TemplateConfigHelper();
+  override _configHelper = new TemplateConfigHelper();
 }
 
 class BadgeTemplateView extends TemplateViewBase {
-  _configHelper = new BadgeTemplateConfigHelper();
+  override _configHelper = new BadgeTemplateConfigHelper();
 }
 
 // CardTemplateView and BadgeTemplateView are siblings: this names what

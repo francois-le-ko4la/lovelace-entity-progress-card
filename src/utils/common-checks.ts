@@ -41,10 +41,15 @@ const is = {
   },
 };
 
+// tsconfig's lib stops at es2021, so that no newer API slips in unguarded.
+type ObjectWithHasOwn = ObjectConstructor & { hasOwn: (obj: object, key: PropertyKey) => boolean };
+
 const has = {
   // Object.hasOwn (Chrome/Edge 93) - see IN_SUPPORTED_MATRIX (browser-support).
   own: (obj: object, key: PropertyKey): boolean =>
-    IN_SUPPORTED_MATRIX ? Object.hasOwn(obj, key) : Object.prototype.hasOwnProperty.call(obj, key),
+    IN_SUPPORTED_MATRIX
+      ? (Object as ObjectWithHasOwn).hasOwn(obj, key)
+      : Object.prototype.hasOwnProperty.call(obj, key),
   method: (obj: unknown, key: PropertyKey): boolean =>
     typeof (obj as Record<PropertyKey, unknown>)?.[key] === 'function',
   validKey: (obj: object, key: unknown): key is string => typeof key === 'string' && key !== '' && has.own(obj, key),

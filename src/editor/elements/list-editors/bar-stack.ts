@@ -14,7 +14,7 @@ type BarStackRow = { entity?: string; attribute?: string; color?: string; subtra
  */
 class EntityProgressBarStackEditor extends ListEditorBase {
   static ELEMENT_NAME = suffixedName('entity-progress-bar-stack-editor');
-  _addLabel = 'Add entity';
+  override _addLabel = 'Add entity';
   _styleText = BAR_STACK_EDITOR_STYLE;
 
   #attributeField(item: BarStackRow, index: number): HaSelectorElement {

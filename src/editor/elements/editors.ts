@@ -25,28 +25,28 @@ import { defineElement } from '../../utils/register.js';
 import { EditorFactory } from '../factory.js';
 
 class EntityProgressCardEditor extends EditorBase {
-  _configHelper = new CardConfigHelper();
-  static _fields = EditorFactory.build({ template: false, badge: false });
+  override _configHelper = new CardConfigHelper();
+  static override _fields = EditorFactory.build({ template: false, badge: false });
 }
 
 class EntityProgressBadgeEditor extends EditorBase {
-  _configHelper = new BadgeConfigHelper();
-  static _fields = EditorFactory.build({ template: false, badge: true });
+  override _configHelper = new BadgeConfigHelper();
+  static override _fields = EditorFactory.build({ template: false, badge: true });
 }
 
 class EntityProgressTemplateEditor extends EditorBase {
-  _configHelper = new TemplateConfigHelper();
-  static _fields = EditorFactory.build({ template: true, badge: false });
+  override _configHelper = new TemplateConfigHelper();
+  static override _fields = EditorFactory.build({ template: true, badge: false });
 }
 
 class EntityProgressBadgeTemplateEditor extends EditorBase {
-  _configHelper = new BadgeTemplateConfigHelper();
-  static _fields = EditorFactory.build({ template: true, badge: true });
+  override _configHelper = new BadgeTemplateConfigHelper();
+  static override _fields = EditorFactory.build({ template: true, badge: true });
 }
 
 class EntityProgressFeatureEditor extends EditorBase {
-  _configHelper = new FeatureConfigHelper();
-  static _fields = EditorFactory.buildFeature();
+  override _configHelper = new FeatureConfigHelper();
+  static override _fields = EditorFactory.buildFeature();
 }
 
 type SubEditorElement = HTMLElement & {
@@ -68,18 +68,18 @@ class MultiEditorBase extends EditorBase {
   // Rows decide where a value belongs, so row changes settle the shared level
   // like edits do; parks nothing, a partial config can't tell where options
   // work.
-  static _parksInertOptions = false;
+  static override _parksInertOptions = false;
 
-  _settle(config: LovelaceConfig): LovelaceConfig {
+  override _settle(config: LovelaceConfig): LovelaceConfig {
     return cascade(config);
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.addEventListener(EDIT_ROW_EVENT, this.#onEditRow as EventListener);
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener(EDIT_ROW_EVENT, this.#onEditRow as EventListener);
   }
@@ -145,14 +145,14 @@ class MultiEditorBase extends EditorBase {
 }
 
 class EntityProgressMultiCardEditor extends MultiEditorBase {
-  _configHelper = new MultiCardConfigHelper();
-  static _fields = EditorFactory.buildMulti(false);
+  override _configHelper = new MultiCardConfigHelper();
+  static override _fields = EditorFactory.buildMulti(false);
 }
 
 class EntityProgressMultiFeatureEditor extends MultiEditorBase {
-  static _rowEditorTag = MULTI_FEATURE_ROW_EDITOR_NAME;
-  _configHelper = new MultiFeatureConfigHelper();
-  static _fields = EditorFactory.buildMulti(true);
+  static override _rowEditorTag = MULTI_FEATURE_ROW_EDITOR_NAME;
+  override _configHelper = new MultiFeatureConfigHelper();
+  static override _fields = EditorFactory.buildMulti(true);
 }
 
 /**
@@ -162,15 +162,15 @@ class EntityProgressMultiFeatureEditor extends MultiEditorBase {
  * RegistrationHelper: HA never asks for it, its own list does.
  */
 class EntityProgressMultiCardRowEditor extends EditorBase {
-  static _offersIssueReport = false;
-  _configHelper = new MultiRowConfigHelper();
-  static _fields = EditorFactory.buildMultiRow(false);
+  static override _offersIssueReport = false;
+  override _configHelper = new MultiRowConfigHelper();
+  static override _fields = EditorFactory.buildMultiRow(false);
 }
 
 class EntityProgressMultiFeatureRowEditor extends EditorBase {
-  static _offersIssueReport = false;
-  _configHelper = new MultiFeatureRowConfigHelper();
-  static _fields = EditorFactory.buildMultiRow(true);
+  static override _offersIssueReport = false;
+  override _configHelper = new MultiFeatureRowConfigHelper();
+  static override _fields = EditorFactory.buildMultiRow(true);
 }
 
 defineElement(MULTI_CARD_ROW_EDITOR_NAME, EntityProgressMultiCardRowEditor);

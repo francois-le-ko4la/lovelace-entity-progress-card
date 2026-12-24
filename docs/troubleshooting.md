@@ -38,7 +38,7 @@ your configuration or in an entity's state, and says so on the card itself.
 | The entity is `unavailable` or `unknown`                                                                                     | The card, the state in place of the value, empty bar (orange badge if `unavailable`)     | —                                                      | —                                      |
 | The card's `attribute` is missing or reads `unknown` (device off)                                                            | The card, the entity's state (`Off`), empty bar                                          | —                                                      | —                                      |
 | The entity or attribute in `min_value` or `max_value` is `unavailable` or `unknown`                                          | The card, `<name> · Unavailable` as the value, empty bar (orange badge if `unavailable`) | —                                                      | —                                      |
-| A Jinja template in `min_value` or `max_value` fails                                                                         | The card, `max_value · JINJA unavailable` as the value, empty bar                        | See [Jinja templates](#jinja-templates)                | warning if Home Assistant refuses it   |
+| A Jinja template in `min_value` or `max_value` fails                                                                         | The card, `max_value · JINJA unavailable` as the value, empty bar, orange badge          | See [Jinja templates](#jinja-templates)                | warning if Home Assistant refuses it   |
 | `min_value` and `max_value` are equal                                                                                        | The card, `Div0` as the value                                                            | —                                                      | —                                      |
 | An entity in `watermark`, `alert_when` or `bar_stack` is `unavailable` or `unknown`, or its attribute is missing             | The card without that mark or threshold, or with that entity left out of the total       | —                                                      | —                                      |
 | `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` can't be read (`{ entity: nope }`, `min_value: sensor.x`) | The card, that option ignored or at its default                                          | —                                                      | info or warning (none for `watermark`) |
@@ -123,8 +123,8 @@ templates. When one of them cannot give a value, the card does not guess.
 
 - `not found`: no entity has this ID in Home Assistant (a typo, or a removed
   entity). Whichever option names it, `Entity not found` replaces the whole
-  card. A badge stays, and names the entity, when the missing one is its own or
-  the one in `min_value` or `max_value`.
+  card. A badge stays: it names the entity when the missing one is its own or
+  the one in `min_value` or `max_value`, and does without any other.
 - `unavailable`: the integration behind the entity is offline.
 - `unknown`: the entity exists but has no value yet.
 
@@ -142,7 +142,7 @@ out of the total.
 When the card's entity, `min_value` or `max_value` is down, the bar is empty (0
 %, grayed out unless the state is `unknown`), and a message naming the cause
 replaces the value. The icon shows the matching look, with an orange badge for
-an `unavailable` entity.
+an `unavailable` entity or a failed template.
 
 - The card's own entity: its state, as Home Assistant words it (`Unavailable`).
 - An entity in `min_value` or `max_value`: its name and state, for example

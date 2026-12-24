@@ -11,14 +11,14 @@ import {
   markValue,
 } from '../config/schema.js';
 import type { Config } from '../../utils/types.js';
-import type { DOMHelper } from './dom-helpers.js';
+import type { CardDom, DomKey } from './dom-keys.js';
 import type { ViewBase } from '../view/base.js';
 import type { ViewCore } from '../view/core.js';
 import type { ResolvedWatermark } from '../view/watermark-view.js';
 
 type MarkDeps = {
   view: () => ViewCore<ViewBase>;
-  dom: () => DOMHelper;
+  dom: () => CardDom;
 };
 
 // HABase's own number pipeline, with the content and the repaint already bound.
@@ -109,7 +109,7 @@ export class Marks {
   // The bar's mark and its ring twin: only one of them is ever built. The
   // shape class sits on the mark: one CSS rule per shape serves every family.
   #markClasses(
-    markKeys: string[],
+    markKeys: DomKey[],
     mark: { shown: boolean; type: string },
     shapes: readonly string[],
     fallback: string,
@@ -129,7 +129,7 @@ export class Marks {
 
   // The bare-number `-num` companion is read by the bar_segments position
   // compensation (styles.ts), which needs a plain number, not a percentage.
-  #markCSS(cardKey: string, vars: MarkVars, mark: MarkValues) {
+  #markCSS(cardKey: DomKey, vars: MarkVars, mark: MarkValues) {
     const dom = this.#deps.dom();
     dom.setStyle(cardKey, vars.value.var, `${mark.value}%`);
     dom.setStyle(cardKey, `${vars.value.var}-num`, mark.value);

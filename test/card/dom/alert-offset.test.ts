@@ -5,7 +5,7 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { offsetInHost } from '../../../src/card/dom/alert.js';
+import { offsetInHost } from '../../../src/card/dom/offset-in-host.js';
 
 const box = (offsetLeft: number, offsetTop: number, offsetParent: unknown = null) =>
   ({ offsetLeft, offsetTop, offsetParent }) as unknown as HTMLElement;

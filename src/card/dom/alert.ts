@@ -3,13 +3,15 @@
 
 import { CARD } from '../../utils/parameters.js';
 import { ThemeManager } from '../color/theme-manager.js';
-import type { DOMHelper, ResourceManager } from './dom-helpers.js';
+import { offsetInHost } from './offset-in-host.js';
+import type { CardDom } from './dom-keys.js';
+import type { ResourceManager } from './dom-helpers.js';
 import type { StatusLabel } from './status-label.js';
 import type { ViewCore } from '../view/core.js';
 
 type AlertDeps = {
   view: () => ViewCore;
-  dom: () => DOMHelper;
+  dom: () => CardDom;
   toggleClasses: (style: Map<string, boolean>) => void;
   statusLabel: StatusLabel;
   resources: () => ResourceManager | null;
@@ -27,16 +29,6 @@ type LayerRuns = { ping: boolean; blink: boolean; pill: boolean };
 
 const pillOf = (card: HTMLElement | undefined) =>
   card?.querySelector<HTMLElement>(`.${CARD.htmlStructure.elements.labelContainer.class}`) ?? null;
-
-// Chrome 92 and 98 measure a shadow child from past its host (a stack, a grid):
-// the host's own offset comes off.
-const offsetInHost = (card: HTMLElement, host: HTMLElement): { x: number; y: number } => {
-  const isPastHost = card.offsetParent !== host;
-  return {
-    x: card.offsetLeft - (isPastHost ? host.offsetLeft : 0),
-    y: card.offsetTop - (isPastHost ? host.offsetTop : 0),
-  };
-};
 
 // Sized from what it copies: the layer is display: none until it runs.
 const scalePing = (el: HTMLElement, size: HTMLElement, reach: number, wanted: () => boolean) => {
@@ -170,4 +162,4 @@ class Alert {
   }
 }
 
-export { Alert, offsetInHost };
+export { Alert };

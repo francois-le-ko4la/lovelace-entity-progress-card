@@ -41,9 +41,13 @@ class AutoRefresh {
 
   // A timer firing a hair early, while the text would still read the old value,
   // only re-arms - from the clock, so one set back re-grids instead of waiting.
+  // finally: a tick that throws must not stop the countdown for good.
   #onDue(at: number) {
-    if (Date.now() >= at) this.#deps.onTick();
-    this.manage();
+    try {
+      if (Date.now() >= at) this.#deps.onTick();
+    } finally {
+      this.manage();
+    }
   }
 
   #stop() {

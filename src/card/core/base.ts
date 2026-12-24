@@ -1,4 +1,4 @@
-import { META, suffixedName, HA_CONTEXT, CARD } from '../../utils/parameters.js';
+import { META, suffixedName, HA_CONTEXT, CARD, SEV } from '../../utils/parameters.js';
 import { is, assertDefined } from '../../utils/common-checks.js';
 import { type HomeAssistant } from '../../utils/hass-provider.js';
 import { type ViewCore } from '../view/core.js';
@@ -18,6 +18,7 @@ import { BadgeIcon } from '../dom/badge-icon.js';
 import { IconManager } from './base/icon-manager.js';
 import { Alert } from '../dom/alert.js';
 import { CardMessage, type Message } from '../dom/card-message.js';
+import type { DomKey, StandardField } from '../dom/dom-keys.js';
 import { type LovelaceConfig } from '../../utils/types.js';
 import { type StructureOptions } from '../dom/structure.js';
 import { gridOptionsOf } from './base/layout.js';
@@ -55,8 +56,8 @@ const RING_MAX_GAP = 330;
  */
 
 class HABase extends HACore {
-  static _baseClass: string = META.types.card.typeName;
-  static _structureType = 'card';
+  static override _baseClass: string = META.types.card.typeName;
+  static override _structureType = 'card';
   static _hiddenComponents: { label: string; class?: string }[] = [
     CARD.style.dynamic.hiddenComponent.icon,
     CARD.style.dynamic.hiddenComponent.name,
@@ -92,7 +93,7 @@ class HABase extends HACore {
 
   // ─── LIFECYCLE METHODS ────────────────────────────────────────────────────
 
-  static get _loggedMethods() {
+  static override get _loggedMethods() {
     return [
       ...super._loggedMethods,
       '_showIcon',
@@ -122,13 +123,13 @@ class HABase extends HACore {
 
   // Badge/status_label caches reset here since they live on HABase (shared
   // by Card/Badge/Feature/Template), not ViewCore's own `set config`.
-  setConfig(config: LovelaceConfig) {
+  override setConfig(config: LovelaceConfig) {
     super.setConfig(config);
     this.#badgeIcon.reset();
     this.#statusLabel.clearStatus();
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback(); // render, _updateDynamicElements, watchWebSocket
     // Always assigned unconditionally in the constructor above, for every
     // HABase instance - assertDefined throws instead of masking a broken
@@ -188,7 +189,7 @@ class HABase extends HACore {
 
   // ─── PUBLIC API METHODS ───────────────────────────────────────────────────
 
-  refresh() {
+  override refresh() {
     this._cardView.refresh(this.hass as HomeAssistant);
     if (this._manageErrorMessage()) return;
     // Detached (before HA inserts it, or a hidden conditional card): the view
@@ -197,7 +198,7 @@ class HABase extends HACore {
     this._updateDynamicElements();
   }
 
-  reset() {
+  override reset() {
     super.reset(); // #isRendered, _dom.destroy(), shadowRoot.innerHTML
     this.#iconManager.reset();
     this.#statusLabel.forgetPaint();
@@ -206,7 +207,7 @@ class HABase extends HACore {
   // ─── ERROR MESSAGE MANAGEMENT ─────────────────────────────────────────────
 
   // A card replaced by a message renders no Jinja.
-  _validateProcessJinjaFields(): boolean {
+  override _validateProcessJinjaFields(): boolean {
     return super._validateProcessJinjaFields() && !this.#message.isShown;
   }
 
@@ -227,21 +228,22 @@ class HABase extends HACore {
   }
 
   // As Tile: a missing entity replaces the card, unavailable/unknown still draw
-  // it. Badges keep drawing it: HA's own badge has no warning card.
+  // it. A badge keeps drawing whichever entity is missing: HA's own has no
+  // warning card, only an error stops it.
   #blockingMessage(): Message | null {
     const view = this._cardView.entityView;
     if (!view) return null;
-    const isNotFound = view.status.isNotFound && !this._isBadge;
-    if (view.status.isMissing && !this._isBadge) return this.#message.entityNotFound();
-    if (!view.msg) return null;
+    const { status, msg } = view;
+    if (status.isMissing && !this._isBadge) return this.#message.entityNotFound();
+    if (!msg || (this._isBadge && msg.sev === SEV.warning)) return null;
     const isBlocking =
-      is.nullish(this._cardView.entity) || isNotFound || (view.status.isAvailable && !view.hasValidatedConfig);
-    return isBlocking ? view.msg : null;
+      is.nullish(this._cardView.entity) || status.isNotFound || (status.isAvailable && !view.hasValidatedConfig);
+    return isBlocking ? msg : null;
   }
 
   // ─── CARD BUILDING ────────────────────────────────────────────────────────
 
-  get _structureOptions(): StructureOptions {
+  override get _structureOptions(): StructureOptions {
     return {
       ...super._structureOptions,
       layout: this._cardView.config.layout,
@@ -262,14 +264,14 @@ class HABase extends HACore {
     };
   }
 
-  _buildStyle() {
+  override _buildStyle() {
     super._buildStyle(); // base classes, watermark and peak marks, bar effect
     this._addBaseParameter();
     this._applyConditionalClasses();
     this._handleHiddenComponents();
   }
 
-  get _baseClassStyle(): Map<string, boolean> {
+  override get _baseClassStyle(): Map<string, boolean> {
     const config = this._cardView.config;
     return new Map([
       ...super._baseClassStyle,
@@ -327,7 +329,7 @@ class HABase extends HACore {
 
   // bar_ring: the arc left after the gap, as a ratio of the circle (styles.ts);
   // an unset ring removes its vars. Under center_zero, `start` places the zero.
-  #applyRingGeometry(cardKey: string) {
+  #applyRingGeometry(cardKey: DomKey) {
     const { start = 0, gap = 0, softness } = this._cardView.config.bar_ring ?? {};
     const openArc = Math.min(Math.max(gap, 0), RING_MAX_GAP);
     const { isRing, isSegmented, isCenterZero, config } = this._cardView;
@@ -443,22 +445,36 @@ class HABase extends HACore {
 
   // ─── DYNAMIC ELEMENTS UPDATE ──────────────────────────────────────────────
 
-  _updateDynamicElements() {
+  override _updateDynamicElements() {
+    this._sampleTrend();
+    this.#paintState();
+    this._jinjaSubscriptions.process();
+    this._processStandardFields();
+  }
+
+  // All that follows the value or its state, texts aside: a full update and a
+  // Jinja range push must paint the same things.
+  #paintState() {
     this._showIcon();
     this._showBadge();
     this._manageShape();
-    this._sampleTrend();
     this._updateCSS();
     this._repaintStatusLabel();
     this._applyStateClasses();
-    this._jinjaSubscriptions.process();
+  }
+
+  // A min_value/max_value push, or its failure. Not refresh(): it re-runs the
+  // whole Jinja scan on every push.
+  _repaintRange() {
+    this._cardView.refresh(this.hass as HomeAssistant);
+    this.#paintState();
     this._processStandardFields();
   }
 
   // ─── Update Trend ─────────────────────────────────────────────────────────
   // The tick moves a running timer with no new state: what reads the value
   // follows the bar. Every write below is value-cached.
-  _onAutoRefreshTick() {
+  override _onAutoRefreshTick() {
     super._onAutoRefreshTick();
     this._applyAlertClasses();
     this._repaintStatusLabel();
@@ -546,7 +562,7 @@ class HABase extends HACore {
   }
 
   // ─── STD FIELDS PROCESSING ────────────────────────────────────────────────
-  static _getStandardFields(_cardView?: ViewCore): { className: string; value: string | null }[] {
+  static _getStandardFields(_cardView?: ViewCore): StandardField[] {
     return [];
   }
 
@@ -629,7 +645,7 @@ class HABase extends HACore {
     };
   }
 
-  _onJinjaFailure(key: string, message: string) {
+  override _onJinjaFailure(key: string, message: string) {
     if (!Object.values(JINJA_NUMBER_KEY).includes(key)) {
       super._onJinjaFailure(key, message);
       return;
@@ -637,11 +653,7 @@ class HABase extends HACore {
     this._cardView.jinjaState.setFailure(key, message);
     if (key.startsWith('alert_when')) this._applyAlertClasses();
     else if (key.startsWith('watermark')) this._updateCSS();
-    else {
-      this._cardView.refresh(this.hass as HomeAssistant);
-      this._updateCSS();
-      this._processStandardFields();
-    }
+    else this._repaintRange();
   }
 
   // Also run on every refresh and template color push: status_label may never

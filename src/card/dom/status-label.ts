@@ -6,10 +6,10 @@ import { is } from '../../utils/common-checks.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { statusLabelObj } from '../config/schema.js';
 import type { ViewCore } from '../view/core.js';
-import type { DOMHelper } from './dom-helpers.js';
+import type { CardDom } from './dom-keys.js';
 
 export class StatusLabel {
-  readonly #dom: () => DOMHelper;
+  readonly #dom: () => CardDom;
   readonly #view: () => ViewCore;
   // Null text = no push landed yet. Cached so the pill's bar color can refresh
   // on every pass: status_label may never push again after percent settles.
@@ -21,7 +21,7 @@ export class StatusLabel {
   // Skips paint's forced reflow when neither text nor color changed.
   #painted: { text: string; color: string } | null = null;
 
-  constructor(dom: () => DOMHelper, view: () => ViewCore) {
+  constructor(dom: () => CardDom, view: () => ViewCore) {
     this.#dom = dom;
     this.#view = view;
   }

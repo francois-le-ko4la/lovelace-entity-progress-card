@@ -4,14 +4,14 @@ import { CARD } from '../../utils/parameters.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { contrastTextColor, fillEndColor } from '../color/text-contrast.js';
 import type { ViewCore } from '../view/core.js';
-import type { DOMHelper } from './dom-helpers.js';
+import type { CardDom } from './dom-keys.js';
 
 export class TextContrast {
-  readonly #dom: () => DOMHelper;
+  readonly #dom: () => CardDom;
   readonly #view: () => ViewCore;
   #resolved: { fill: string; themeKey: string; color: string } | null = null;
 
-  constructor(dom: () => DOMHelper, view: () => ViewCore) {
+  constructor(dom: () => CardDom, view: () => ViewCore) {
     this.#dom = dom;
     this.#view = view;
   }

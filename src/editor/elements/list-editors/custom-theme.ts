@@ -25,9 +25,9 @@ const isZoneFilled = (item: Record<string, unknown>): boolean =>
  */
 class EntityProgressCustomThemeEditor extends ListEditorBase {
   static ELEMENT_NAME = suffixedName('entity-progress-custom-theme-editor');
-  _addLabel = 'Add zone';
+  override _addLabel = 'Add zone';
   _styleText = CUSTOM_THEME_EDITOR_STYLE;
-  _isFilled = isZoneFilled;
+  override _isFilled = isZoneFilled;
 
   #numberField(item: CustomThemeZone, index: number, key: 'min' | 'max'): HaSelectorElement {
     return this._buildSelectorField({

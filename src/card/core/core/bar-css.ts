@@ -1,9 +1,10 @@
 import { CARD } from '../../../utils/parameters.js';
 import { type ViewCore } from '../../view/core.js';
-import { type DOMHelper, type CacheValue } from '../../dom/dom-helpers.js';
+import { type CacheValue } from '../../dom/dom-helpers.js';
+import { type CardDom, type DomKey } from '../../dom/dom-keys.js';
 import { type DivergingGradients } from '../../color/diverging-gradient.js';
 
-type BarCssHost = { view: ViewCore; dom: DOMHelper };
+type BarCssHost = { view: ViewCore; dom: CardDom };
 
 type ProgressCssOptions = {
   barColor?: string | null;
@@ -55,7 +56,7 @@ const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowR
 
 // bar_stack + center_zero: per-arm gradients/sizes (divergingGradient),
 // removed when not applicable - setStyle() never unsets on its own.
-const applyDivergingBarStackCSS = (dom: DOMHelper, cardKey: string, diverging: DivergingGradients | null) => {
+const applyDivergingBarStackCSS = (dom: CardDom, cardKey: DomKey, diverging: DivergingGradients | null) => {
   const pb = CARD.style.dynamic.progressBar;
   // Nullish (no bar_stack, or one arm with no gradient) removes; a size of 0
   // is a real value and must still be written.

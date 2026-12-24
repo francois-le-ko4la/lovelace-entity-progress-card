@@ -14,10 +14,10 @@ import type { HomeAssistant } from '../../utils/hass-provider.js';
 
 class EntityProgressFeatures extends HACore {
   // Always a FeatureView: narrows HACore's ViewCore.
-  _cardView: ViewBase = new FeatureView();
-  static _baseClass: string = META.types.feature.typeName;
+  override _cardView: ViewBase = new FeatureView();
+  static override _baseClass: string = META.types.feature.typeName;
   static configHelper = FeatureConfigHelper;
-  static _cardElement = 'div';
+  static override _cardElement = 'div';
 
   // ─── STATIC ───────────────────────────────────────────────────────────────
 
@@ -50,7 +50,7 @@ class EntityProgressFeatures extends HACore {
     if (this.hass) this._handleHassUpdate();
   }
 
-  setConfig(config: LovelaceConfig) {
+  override setConfig(config: LovelaceConfig) {
     this.#rawConfig = config;
     super.setConfig(config.entity ? config : { ...config, entity: this.#contextEntityId });
   }
@@ -103,7 +103,7 @@ class EntityProgressFeatures extends HACore {
 
   // ─── HANDLE UPDATE ────────────────────────────────────────────────────────
 
-  _handleHassUpdate() {
+  override _handleHassUpdate() {
     this.#fixCardStyles();
     this.refresh();
     this._manageAutoRefresh();
@@ -112,7 +112,7 @@ class EntityProgressFeatures extends HACore {
 
   // ─── JINJA TEMPLATE RENDERING - CUSTOMIZATION ─────────────────────────────
 
-  _getJinjaHandlers(content: unknown): Record<string, () => void> {
+  override _getJinjaHandlers(content: unknown): Record<string, () => void> {
     // min/max feed the view's progress, which the bar's CSS derives from. Not
     // refresh(): it re-runs the whole Jinja scan on every push.
     const repaintRange = () => {

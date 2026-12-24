@@ -63,7 +63,7 @@ const MULTI_CSS = `
 `;
 
 class EntityProgressMultiBase extends HACore {
-  static _baseClass: string = META.types.multiFeature.typeName; // per-subclass below
+  static override _baseClass: string = META.types.multiFeature.typeName; // per-subclass below
   #config: LovelaceConfig | null = null;
   // Protected (not #-private): MultiCard's _applySizing/_wrapFrame overrides
   // read/append to these directly.
@@ -77,7 +77,7 @@ class EntityProgressMultiBase extends HACore {
   // ─── LIFECYCLE ────────────────────────────────────────────────────────────
   // Overrides HACore's connectedCallback: no _updateDynamicElements /
   // _handleHassUpdate / WebSocket watching (all single-bar pipeline).
-  connectedCallback() {
+  override connectedCallback() {
     this._ensureResourceManager();
     this.render();
     // setConfig (and its sizing pass) usually runs before insertion, where
@@ -88,7 +88,7 @@ class EntityProgressMultiBase extends HACore {
   // ─── CONFIG ───────────────────────────────────────────────────────────────
   // Negotiated through the aggregator's own schema; every row inherits part of
   // the result (inheritedOf).
-  setConfig(config: LovelaceConfig) {
+  override setConfig(config: LovelaceConfig) {
     if (!config) throw new Error('setConfig: invalid config');
     this._givenConfig = config;
     this._configHelper.config = config;
@@ -118,7 +118,7 @@ class EntityProgressMultiBase extends HACore {
   }
 
   // ─── RENDER ───────────────────────────────────────────────────────────────
-  render() {
+  override render() {
     if (this.#rendered) return;
     this.#rendered = true;
     const style = adoptStyle(this._shadow, MULTI_CSS);
@@ -218,27 +218,27 @@ class EntityProgressMultiBase extends HACore {
   }
 
   // ─── HASS PASSTHROUGH (no ChangeTracker, no bar pipeline) ─────────────────
-  set hass(hass: HomeAssistant) {
+  override set hass(hass: HomeAssistant) {
     if (!hass) return;
     this._hassProvider.hass = hass;
     for (const child of this._children) child.hass = hass;
   }
 
-  get hass(): HomeAssistant | null {
+  override get hass(): HomeAssistant | null {
     return this._hassProvider.hass;
   }
 
   // HACore hooks that assume a single-bar DOM - neutralized here (defensive: no
   // multi path calls them, but the base versions throw / hit _updateCSS).
-  _handleHassUpdate() {
+  override _handleHassUpdate() {
     this._log?.debug('multi: hass is forwarded to children, no bar pipeline');
   }
 
-  _updateDynamicElements() {
+  override _updateDynamicElements() {
     this._log?.debug('multi: no single-bar DOM to update');
   }
 
-  reset() {
+  override reset() {
     this.#rendered = false;
     this._resourceManager?.remove('multiDivideHeight');
     this._children = [];
@@ -276,9 +276,9 @@ class EntityProgressMultiBase extends HACore {
 }
 
 class EntityProgressMultiCard extends EntityProgressMultiBase {
-  static _baseClass: string = META.types.multiCard.typeName;
+  static override _baseClass: string = META.types.multiCard.typeName;
   static configHelper = MultiCardConfigHelper;
-  _configHelper = new MultiCardConfigHelper();
+  override _configHelper = new MultiCardConfigHelper();
 
   // Snap to the Sections grid: one grid item, `_rows` tall. TODO(live): tune
   // columns / min_rows against real section layouts.
@@ -286,7 +286,7 @@ class EntityProgressMultiCard extends EntityProgressMultiBase {
     return { rows: this._rows, min_rows: 1, columns: 12 };
   }
 
-  _wrapFrame(container: HTMLElement): HTMLElement {
+  override _wrapFrame(container: HTMLElement): HTMLElement {
     this._log?.debug('multi: wrapping in ha-card (Card frame)');
     const card = document.createElement('ha-card');
     card.className = 'multi-card';
@@ -296,7 +296,7 @@ class EntityProgressMultiCard extends EntityProgressMultiBase {
 
   // The Sections grid imposes our height: equal px slices of the measured
   // container (% fails on a flex item), recomputed on resize.
-  _applySizing() {
+  override _applySizing() {
     const container = this._container;
     if (!container || this._children.length === 0) return;
     // clientHeight counts the padding the columns' frame adds.
@@ -322,13 +322,13 @@ class EntityProgressMultiCard extends EntityProgressMultiBase {
 // feature or several native ones stacked. Nothing to fight; this class only
 // needs the base's defaults (bare render, fixed compact per-child height).
 class EntityProgressMultiFeature extends EntityProgressMultiBase {
-  static _baseClass: string = META.types.multiFeature.typeName;
+  static override _baseClass: string = META.types.multiFeature.typeName;
   static configHelper = MultiFeatureConfigHelper;
   // A few px of icon can't carry a circular background - the schema drops the
   // option (YamlSchemaFactory.multiFeature), this drops the shape itself.
-  static _forcedHide: string[] = ['shape'];
-  static _iconSize = bareIconSize;
-  _configHelper = new MultiFeatureConfigHelper();
+  static override _forcedHide: string[] = ['shape'];
+  static override _iconSize = bareIconSize;
+  override _configHelper = new MultiFeatureConfigHelper();
 }
 
 export { EntityProgressMultiCard, EntityProgressMultiFeature };

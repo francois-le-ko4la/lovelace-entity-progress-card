@@ -5,12 +5,12 @@
 import { CARD, HA_CONTEXT } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
 import { ThemeManager } from '../color/theme-manager.js';
-import type { DOMHelper } from './dom-helpers.js';
+import type { CardDom } from './dom-keys.js';
 
 export type BadgeInfo = { icon: string; color: string; backgroundColor: string };
 
 export class BadgeIcon {
-  readonly #dom: () => DOMHelper;
+  readonly #dom: () => CardDom;
   // One cache per independent source: every push recomputes and repaints from
   // all three, never a one-off snapshot from whichever field last pushed.
   #icon: string | null = null;
@@ -21,7 +21,7 @@ export class BadgeIcon {
   #hasIcon = false;
   #hasColor = false;
 
-  constructor(dom: () => DOMHelper) {
+  constructor(dom: () => CardDom) {
     this.#dom = dom;
   }
 

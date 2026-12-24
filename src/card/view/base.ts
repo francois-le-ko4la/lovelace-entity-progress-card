@@ -37,7 +37,7 @@ class ViewBase extends ViewCore<ViewBase> {
   #theme = new ThemeManager();
   readonly #range = new RangeBounds({ config: () => this.config, jinjaState: this.jinjaState });
   #entityCollection = new EntityCollectionHelper();
-  readonly entityView: ViewBase = this;
+  override readonly entityView: ViewBase = this;
   readonly progress = new ProgressView({
     config: () => this.config,
     reading: () => this._currentValue,
@@ -65,7 +65,7 @@ class ViewBase extends ViewCore<ViewBase> {
     return this._configHelper.msg;
   }
 
-  set config(config: LovelaceConfig) {
+  override set config(config: LovelaceConfig) {
     super.config = config;
     const cfg = this.config;
     this.#entityCollection.configure(cfg);
@@ -80,7 +80,7 @@ class ViewBase extends ViewCore<ViewBase> {
     this.alert.apply();
   }
 
-  get config(): Config {
+  override get config(): Config {
     return this._configHelper.config;
   }
 
@@ -191,11 +191,11 @@ class ViewBase extends ViewCore<ViewBase> {
     return null;
   }
 
-  get hasVisibleShape(): boolean {
+  override get hasVisibleShape(): boolean {
     return this._hassProvider.hasNewShapeStrategy ? super.hasVisibleShape : true;
   }
 
-  _markToPos(): (value: number | null, side: WatermarkSide) => number {
+  override _markToPos(): (value: number | null, side: WatermarkSide) => number {
     const watermark = this.config.watermark as WatermarkConfig | undefined;
     // A timer's `max` is the running instance's duration, so a raw value would
     // mean a different position every run: timers read it as a percentage.
@@ -214,7 +214,7 @@ class ViewBase extends ViewCore<ViewBase> {
 
   // ─── PUBLIC API METHODS ───────────────────────────────────────────────────
 
-  refresh(hass: HomeAssistant) {
+  override refresh(hass: HomeAssistant) {
     super.refresh(hass); // _hassProvider, _currentValue, the watermark's bounds
     this.#range.refresh(this._durationUnit);
     this.alert.refresh(this._durationUnit);
@@ -228,7 +228,7 @@ class ViewBase extends ViewCore<ViewBase> {
     this.#deriveFromCurrentValue();
   }
 
-  refreshClock() {
+  override refreshClock() {
     super.refreshClock();
     if (this.status.isAvailable) this.#deriveFromCurrentValue();
   }
@@ -242,7 +242,7 @@ class ViewBase extends ViewCore<ViewBase> {
 
   // ─── PRIVATE METHODS ──────────────────────────────────────────────────────
 
-  nextTickAt(now: number): number | null {
+  override nextTickAt(now: number): number | null {
     return nextTickAt(now, {
       isActiveTimer: this._currentValue.isActiveTimer,
       reading: this._currentValue.reading,
@@ -273,39 +273,39 @@ class ViewBase extends ViewCore<ViewBase> {
 }
 
 class CardView extends ViewBase {
-  _configHelper = new CardConfigHelper();
+  override _configHelper = new CardConfigHelper();
 }
 
 // As HA's entity badge (hui-entity-badge): a missing entity is a red alert
 // named by its id, with no bar.
 class BadgeView extends ViewBase {
-  _configHelper = new BadgeConfigHelper();
+  override _configHelper = new BadgeConfigHelper();
 
-  get icon(): string | null {
+  override get icon(): string | null {
     return this._currentValue.isMissing ? HA_CONTEXT.icons.alertCircle : super.icon;
   }
 
-  get iconColor(): string | null {
+  override get iconColor(): string | null {
     return this._currentValue.isMissing ? CARD.style.color.error : super.iconColor;
   }
 
-  get name(): string | null {
+  override get name(): string | null {
     return this._currentValue.isMissing ? (this.config.entity ?? null) : super.name;
   }
 
-  get secondaryInfoMain(): string | null {
+  override get secondaryInfoMain(): string | null {
     const localize = this._currentValue.isMissing ? HassProviderSingleton.getInstance().hass?.localize : undefined;
     return localize?.(HA_CONTEXT.localizeKeys.badgeEntityNotFound) || super.secondaryInfoMain;
   }
 
-  hasComponentHiddenFlag(component: string): boolean {
+  override hasComponentHiddenFlag(component: string): boolean {
     const isBar = component === CARD.style.dynamic.hiddenComponent.progress_bar.label;
     return (isBar && this._currentValue.isMissing) || super.hasComponentHiddenFlag(component);
   }
 }
 
 class FeatureView extends ViewBase {
-  _configHelper = new FeatureConfigHelper();
+  override _configHelper = new FeatureConfigHelper();
 }
 
 export { ViewBase, CardView, BadgeView, FeatureView };

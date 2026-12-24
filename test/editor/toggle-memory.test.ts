@@ -97,7 +97,7 @@ const roundTrip = (field: ToggleField, config: LovelaceConfig) => {
 
 // The key a toggle writes to: what it changed against a config with the
 // feature untouched.
-const ownedKey = (field: Field, turnedOn: LovelaceConfig) =>
+const ownedKey = (turnedOn: LovelaceConfig) =>
   Object.keys(turnedOn).find(
     (key) =>
       !key.startsWith('_') &&
@@ -118,7 +118,7 @@ describe('the editor gives back what a toggle put away', () => {
 
   for (const [name, field] of toggles()) {
     const turnedOn = field.onVirtualChange(on(field), BASE);
-    const key = ownedKey(field, turnedOn);
+    const key = ownedKey(turnedOn);
     const setting = key ? A_USER_SETTING[key] : undefined;
     const held = turnedOn[key ?? ''];
     // A boolean shorthand has nowhere to carry a setting - the test above
@@ -138,7 +138,7 @@ describe('the editor gives back what a toggle put away', () => {
     const missing = new Set<string>();
     for (const [, field] of toggles()) {
       const turnedOn = field.onVirtualChange(on(field), BASE);
-      const key = ownedKey(field, turnedOn);
+      const key = ownedKey(turnedOn);
       if (!key || typeof turnedOn[key] === 'boolean') continue;
       if (A_USER_SETTING[key] === undefined) missing.add(key);
     }

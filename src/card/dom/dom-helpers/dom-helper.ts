@@ -56,7 +56,7 @@ const applyText = (el: HTMLElement, value: CacheValue): void => {
 // (src/editor/dom-helper.ts) registers custom elements accessed through it
 // with dynamic, editor-specific properties (hass, value, selector, context,
 // _fieldDef, updateConfig) that don't exist on the base DOM type.
-class DOMHelper {
+class DOMHelper<Key extends string = string> {
   #debug = CARD_CONTEXT.debug.ressourceManager;
   #log: LoggerInstance | null = null;
   // skipcq: JS-0323 -- elements carry ad-hoc props (_fieldDef, updateConfig)
@@ -75,12 +75,12 @@ class DOMHelper {
 
   // ─── Element registration ─────────────────────────────────────────────────
 
-  register(key: string, element: HTMLElement) {
+  register(key: Key, element: HTMLElement) {
     this.#log?.debug('DOMHelper.register(key, element):', { key, element });
     this._domElements.set(key, element);
   }
 
-  get(key: string): HTMLElement | undefined {
+  get(key: Key): HTMLElement | undefined {
     return this._domElements.get(key);
   }
 
@@ -88,7 +88,7 @@ class DOMHelper {
 
   // Keyed by key+prop: enqueuing the same one twice overwrites, not queues -
   // only the latest function for that pair ever runs, in a single RAF flush.
-  enqueue(key: string, prop: string, updateFn: UpdateFn) {
+  enqueue(key: Key, prop: string, updateFn: UpdateFn) {
     this._pendingUpdates.set(joinKey(key, prop), updateFn);
 
     if (!this._rafScheduled) {
@@ -109,7 +109,7 @@ class DOMHelper {
 
   // `_`-prefixed so EditorDOMHelper (src/editor/dom-helper.ts) can reuse it.
   // skipcq: JS-0323 -- el is whatever _domElements stores (see its own comment)
-  _cachedUpdate(key: string, cacheSuffix: string, value: CacheValue, apply: (el: any, value: CacheValue) => void) {
+  _cachedUpdate(key: Key, cacheSuffix: string, value: CacheValue, apply: (el: any, value: CacheValue) => void) {
     if (is.nullish(value)) return;
     const cacheKey = joinKey(key, cacheSuffix);
     if (this._appliedValues.get(cacheKey) === value) {
@@ -131,7 +131,7 @@ class DOMHelper {
   // write still queued for the same key is older: dropped, or the next frame
   // would put it back.
   #applyNow(
-    key: string,
+    key: Key,
     cacheSuffix: string,
     value: CacheValue,
     apply: (el: HTMLElement, value: CacheValue) => void,
@@ -151,7 +151,7 @@ class DOMHelper {
    * Sets a CSS custom property on the element registered under the given key.
    * Skipped if the value matches the cache — no DOM read required.
    */
-  setStyle(key: string, prop: string, value: CacheValue) {
+  setStyle(key: Key, prop: string, value: CacheValue) {
     this._cachedUpdate(key, joinKey('style', prop), value, applyStyle(prop));
   }
 
@@ -162,7 +162,7 @@ class DOMHelper {
    * gradient) needs this to go away once the condition no longer applies -
    * otherwise it stays stuck from a stale render.
    */
-  removeStyle(key: string, prop: string) {
+  removeStyle(key: Key, prop: string) {
     const suffix = joinKey('style', prop);
     const cacheKey = joinKey(key, suffix);
     if (!this._appliedValues.has(cacheKey)) return;
@@ -180,7 +180,7 @@ class DOMHelper {
    * setStyle, or removeStyle when the value is empty (nullish or '') - for a
    * property that must not outlive the render that set it.
    */
-  setOrRemoveStyle(key: string, prop: string, value: CacheValue) {
+  setOrRemoveStyle(key: Key, prop: string, value: CacheValue) {
     if (is.nullish(value) || value === '') this.removeStyle(key, prop);
     else this.setStyle(key, prop, value);
   }
@@ -191,7 +191,7 @@ class DOMHelper {
    * writes on Home Assistant's own elements, which HA restyles behind the
    * cache.
    */
-  setStyleNow(key: string, prop: string, value: CacheValue) {
+  setStyleNow(key: Key, prop: string, value: CacheValue) {
     this.#applyNow(key, joinKey('style', prop), value, applyStyle(prop), false);
   }
 
@@ -199,7 +199,7 @@ class DOMHelper {
    * Sets the text content of the element registered under the given key.
    * Skipped if the value matches the cache.
    */
-  setText(key: string, value: CacheValue) {
+  setText(key: Key, value: CacheValue) {
     this._cachedUpdate(key, 'text', value, applyText);
   }
 
@@ -207,7 +207,7 @@ class DOMHelper {
    * Sets the text content synchronously — no RAF, no queue. Skipped if the
    * value matches the cache, like setText.
    */
-  setTextNow(key: string, value: CacheValue) {
+  setTextNow(key: Key, value: CacheValue) {
     this.#applyNow(key, 'text', value, applyText, true);
   }
 
@@ -277,7 +277,7 @@ class DOMHelper {
    * Content is sanitized (tag/attribute allowlist) before injection.
    * Skipped if the value matches the cache.
    */
-  setHTML(key: string, value: CacheValue) {
+  setHTML(key: Key, value: CacheValue) {
     this._cachedUpdate(key, 'html', value, (el, v) => {
       el.innerHTML = DOMHelper.#sanitizeHTML(v);
     });
@@ -287,7 +287,7 @@ class DOMHelper {
    * Toggles a CSS class on the element registered under the given key.
    * Skipped if the state matches the cache.
    */
-  toggleClass(key: string, className: string | undefined, force: boolean) {
+  toggleClass(key: Key, className: string | undefined, force: boolean) {
     if (!className) return;
     this._cachedUpdate(key, joinKey('class', className), force, toggleClassOf(className));
   }
@@ -296,7 +296,7 @@ class DOMHelper {
    * Adds one or more CSS classes to the element registered under the given key.
    * Batched via the RAF queue.
    */
-  addClass(key: string, ...classes: (string | false | null | undefined)[]) {
+  addClass(key: Key, ...classes: (string | false | null | undefined)[]) {
     const el = this._domElements.get(key);
     if (!el) return;
 
@@ -312,7 +312,7 @@ class DOMHelper {
    * Sets an attribute on the element registered under the given key.
    * Skipped if the value matches the cache.
    */
-  setAttribute(key: string, attr: string, value: CacheValue) {
+  setAttribute(key: Key, attr: string, value: CacheValue) {
     this._cachedUpdate(key, joinKey('attr', attr), value, (el, v) => el.setAttribute(attr, String(v)));
   }
   // ─── Walkthrough ──────────────────────────────────────────────────────────

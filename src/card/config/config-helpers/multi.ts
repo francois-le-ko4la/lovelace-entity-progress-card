@@ -15,14 +15,14 @@ import { type DeprecationScope } from '../deprecations.js';
  * @extends BaseConfigHelper
  */
 class MultiConfigHelper extends BaseConfigHelper {
-  static _deprecationScope: DeprecationScope = 'multi';
+  static override _deprecationScope: DeprecationScope = 'multi';
   // What one of its entities may carry, for the audit's unknown options.
   static _rowSchema: {
     unknownKeys: (data: Record<string, unknown>) => string[];
     parse: (data: Record<string, unknown>) => { errors: unknown[] };
   } = YamlSchemaFactory.multiRow;
 
-  static _customizeConfig(config: LovelaceConfig): LovelaceConfig {
+  static override _customizeConfig(config: LovelaceConfig): LovelaceConfig {
     return MultiConfigHelper._migrateLegacyOptions(MultiConfigHelper._migrateSharedRowIdentity(config));
   }
 
@@ -55,9 +55,9 @@ class MultiConfigHelper extends BaseConfigHelper {
  * @extends MultiConfigHelper
  */
 class MultiRowConfigHelper extends MultiConfigHelper {
-  _yamlSchema: Schema = YamlSchemaFactory.multiRow;
+  override _yamlSchema: Schema = YamlSchemaFactory.multiRow;
 
-  static _applyDefaults(config: LovelaceConfig): LovelaceConfig {
+  static override _applyDefaults(config: LovelaceConfig): LovelaceConfig {
     return CardConfigHelper._applyDefaults(config);
   }
 }
@@ -69,7 +69,7 @@ class MultiRowConfigHelper extends MultiConfigHelper {
  * @extends MultiRowConfigHelper
  */
 class MultiFeatureRowConfigHelper extends MultiRowConfigHelper {
-  _yamlSchema = YamlSchemaFactory.multiFeatureRow;
+  override _yamlSchema = YamlSchemaFactory.multiFeatureRow;
 }
 
 /**
@@ -79,7 +79,7 @@ class MultiFeatureRowConfigHelper extends MultiRowConfigHelper {
  * @extends MultiConfigHelper
  */
 class MultiCardConfigHelper extends MultiConfigHelper {
-  _yamlSchema = YamlSchemaFactory.multiCard;
+  override _yamlSchema = YamlSchemaFactory.multiCard;
 }
 
 /**
@@ -89,8 +89,8 @@ class MultiCardConfigHelper extends MultiConfigHelper {
  * @extends MultiConfigHelper
  */
 class MultiFeatureConfigHelper extends MultiConfigHelper {
-  _yamlSchema = YamlSchemaFactory.multiFeature;
-  static _rowSchema = YamlSchemaFactory.multiFeatureRow;
+  override _yamlSchema = YamlSchemaFactory.multiFeature;
+  static override _rowSchema = YamlSchemaFactory.multiFeatureRow;
 }
 
 export { MultiRowConfigHelper, MultiFeatureRowConfigHelper, MultiCardConfigHelper, MultiFeatureConfigHelper };

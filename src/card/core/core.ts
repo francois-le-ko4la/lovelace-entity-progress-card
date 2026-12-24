@@ -19,6 +19,7 @@ import {
   barSharesTextRow,
 } from '../config/schema.js';
 import { ResourceManager, DOMHelper, ActionHelper } from '../dom/dom-helpers.js';
+import { DOM_KEYS, type CardDom, type DomKey } from '../dom/dom-keys.js';
 import { JinjaSubscriptions } from './core/jinja-subscriptions.js';
 import { HistorySeeding } from '../history/history-seeding.js';
 import type { HistoryPoint } from '../history/sample-ring.js';
@@ -75,7 +76,7 @@ class HACore extends HTMLElement {
   static _baseClass: string = META.types.feature.typeName;
   static _structureType = 'feature';
   static _cardStyle = CARD_CSS;
-  static _cardElement = CARD.htmlStructure.card.element;
+  static _cardElement: string = CARD.htmlStructure.card.element;
   _debug = CARD_CONTEXT.debug.card;
   _log: LoggerInstance | null = null;
   // Always assigned first thing in the constructor, before anything else in
@@ -96,7 +97,7 @@ class HACore extends HTMLElement {
   // is the widest type accurate for all of them. `declare`: HACore itself
   // is never instantiated, only its subclasses.
   declare _cardView: ViewCore<ViewBase>;
-  _dom = new DOMHelper();
+  _dom: CardDom = new DOMHelper<DomKey>();
   _marks = new Marks({ view: () => this._cardView, dom: () => this._dom });
   _textContrast = new TextContrast(
     () => this._dom,
@@ -474,31 +475,8 @@ class HACore extends HTMLElement {
   // its first CSS class: silent collisions were possible and the map carried
   // dead weight. Only the elements actually driven through the DOMHelper are
   // registered now.
-  static _domKeys: string[] = [
-    CARD.htmlStructure.elements.progressBar.container.class,
-    CARD.htmlStructure.elements.icon.class,
-    CARD.htmlStructure.elements.badge.icon.class,
-    CARD.htmlStructure.elements.trendIndicator.icon.class,
-    CARD.htmlStructure.elements.label.class,
-    CARD.htmlStructure.elements.nameMain.class,
-    CARD.htmlStructure.elements.nameExtra.class,
-    CARD.htmlStructure.elements.secondaryInfoMain.class,
-    CARD.htmlStructure.elements.secondaryInfoState.class,
-    CARD.htmlStructure.elements.secondaryInfoExtra.class,
-    CARD.htmlStructure.elements.secondaryInfoExtra2.class,
-    CARD.htmlStructure.elements.progressBar.lowWatermark.class,
-    CARD.htmlStructure.elements.progressBar.highWatermark.class,
-    CARD.htmlStructure.elements.progressBar.rangeMarker.class,
-    CARD.htmlStructure.elements.progressBar.minMarker.class,
-    CARD.htmlStructure.elements.progressBar.maxMarker.class,
-    CARD.htmlStructure.elements.progressBar.averageMarker.class,
-    ...Object.values(CARD.htmlStructure.elements.ringMarks).map((mark) => mark.class),
-    CARD.htmlStructure.elements.ringProgress.class,
-    CARD.htmlStructure.elements.shape.class,
-  ];
-
   _storeDOM() {
-    for (const key of (this.constructor as typeof HACore)._domKeys) {
+    for (const key of DOM_KEYS) {
       const el = this._shadow.querySelector(`.${CSS.escape(key)}`);
       if (el) this._dom.register(key, el as HTMLElement);
     }

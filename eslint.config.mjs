@@ -6,6 +6,19 @@ import importX, { createNodeResolver } from 'eslint-plugin-import-x';
 import tsParser from '@typescript-eslint/parser';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 
+const RESTRICTED_SYNTAX = [
+  {
+    selector: ':matches(CallExpression, NewExpression) > Identifier.arguments[name="undefined"]',
+    message: 'No literal undefined as an argument (JS-W1042): omit it, or read the absent value off an object.',
+  },
+  // DeepSource JS-C1002 flags one-letter variables, not parameters, loop
+  // counters or i/j/k.
+  {
+    selector: ':not(ForStatement) > VariableDeclaration > VariableDeclarator > Identifier.id[name=/^[^ijk]$/]',
+    message: 'Variable name too short (JS-C1002): rename it.',
+  },
+];
+
 // Shared between the JS and TS blocks below so the two don't drift apart -
 // only the identifier-resolution rules differ (no-unused-vars/no-undef have
 // TypeScript-aware equivalents that understand type-only constructs).
@@ -64,19 +77,7 @@ const sharedRules = {
   'prefer-promise-reject-errors': 'error',
   // DeepSource JS-W1042, caught before the push rather than after it: at any
   // argument position, where eslint-plugin-unicorn only sees the last one.
-  'no-restricted-syntax': [
-    'error',
-    {
-      selector: ':matches(CallExpression, NewExpression) > Identifier.arguments[name="undefined"]',
-      message: 'No literal undefined as an argument (JS-W1042): omit it, or read the absent value off an object.',
-    },
-    // DeepSource JS-C1002 flags one-letter variables, not parameters, loop
-    // counters or i/j/k.
-    {
-      selector: ':not(ForStatement) > VariableDeclaration > VariableDeclarator > Identifier.id[name=/^[^ijk]$/]',
-      message: 'Variable name too short (JS-C1002): rename it.',
-    },
-  ],
+  'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],
   // console.log is banned (the usual accidental-debug-leftover offender);
   // everything else here has a deliberate, structured use (Logger,
   // EPB_DIAG, the startup banner, warnings/errors) - see one inline
@@ -188,6 +189,35 @@ export default [
     },
     rules: {
       'import-x/no-restricted-paths': ['error', { zones: LAYER_ZONES }],
+    },
+  },
+
+  // Two browser traps, each with one home: no other file may reach for them.
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/utils/styles/**', 'src/utils/browser-support.ts', 'src/card/color/mix-colors.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...RESTRICTED_SYNTAX,
+        {
+          selector: ':matches(Literal[value=/color-mix\\(/], TemplateElement[value.raw=/color-mix\\(/])',
+          message: 'Use mixColors() (card/color/mix-colors.ts): an unguarded color-mix() blanks the bar before Chrome 111.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/card/dom/offset-in-host.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...['offsetLeft', 'offsetTop', 'offsetParent'].map((property) => ({
+          property,
+          message: 'Use offsetInHost() (card/dom/offset-in-host.ts): before Chrome 109 it is measured past the shadow host.',
+        })),
+      ],
     },
   },
 

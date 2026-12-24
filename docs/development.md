@@ -231,7 +231,7 @@ the editor file.
 Each concrete class carries **static** metadata consumed by the shared pipeline:
 `_structureType` (the key `cardStructure` hands to `ObjStructure.forType`),
 `_cardStyle` (CSS text), `_baseClass` (CSS class / type name),
-`_hiddenComponents`, `_hasInnerBadge`, `_cardElement`, `_domKeys`, …
+`_hiddenComponents`, `_hasInnerBadge`, `_cardElement`, …
 
 A variant extending `HACore` must implement `_handleHassUpdate()` and
 `_getJinjaHandlers()`; the hooks it may override are `_updateCSS`,
@@ -415,7 +415,7 @@ render
  │   ├─ create card element, register it in DOMHelper
  │   └─ card.replaceChildren(clone)  # <template> cache keyed by structure options
  ├─ shadowRoot.replaceChildren(…)
- ├─ _storeDOM()                      # register the few dynamic elements (_domKeys)
+ ├─ _storeDOM()                      # register the few dynamic elements (DOM_KEYS)
  ├─ _buildStyle()                    # base classes, watermark, bar effect; after
  │                                   # _storeDOM: marks need their elements registered
  ├─ buildSegmentCells()              # bar_segments

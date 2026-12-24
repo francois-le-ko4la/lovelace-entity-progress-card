@@ -14,7 +14,7 @@ import { buildIconButton, buildDeleteButton, EDIT_ICON_PATH } from './buttons.js
  */
 class EntityProgressMultiRowEditor extends ListEditorBase {
   static ELEMENT_NAME = suffixedName('entity-progress-multi-row-editor');
-  _addLabel = 'Add entity';
+  override _addLabel = 'Add entity';
   _styleText = MULTI_ROW_EDITOR_STYLE;
   _rowClass = 'row-card';
 

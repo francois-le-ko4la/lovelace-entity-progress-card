@@ -20,8 +20,8 @@ class CardConfigHelper extends BaseConfigHelper {
   // FeatureConfigHelper below narrow this to their own schema, which now
   // that each YamlSchemaFactory getter has its own precise Infer<> shape,
   // needs the wider declared type to narrow from.
-  _yamlSchema: Schema = YamlSchemaFactory.card;
-  static _deprecationScope: DeprecationScope = 'card';
+  override _yamlSchema: Schema = YamlSchemaFactory.card;
+  static override _deprecationScope: DeprecationScope = 'card';
 
   // center_zero with no explicit min_value would otherwise default to 0,
   // making the negative half meaningless. Default it to the symmetric
@@ -41,7 +41,7 @@ class CardConfigHelper extends BaseConfigHelper {
     return { ...config, min_value: -maxForSymmetry };
   }
 
-  static _applyDefaults(config: LovelaceConfig): LovelaceConfig {
+  static override _applyDefaults(config: LovelaceConfig): LovelaceConfig {
     const normalized = CardConfigHelper._applyCenterZeroMinDefault(config);
     const maxEntity = entityOf(normalized?.max_value as ValueConfig);
     return {
@@ -63,7 +63,7 @@ class CardConfigHelper extends BaseConfigHelper {
  * @extends CardConfigHelper
  */
 class BadgeConfigHelper extends CardConfigHelper {
-  _yamlSchema = YamlSchemaFactory.badge;
+  override _yamlSchema = YamlSchemaFactory.badge;
 }
 
 /**
@@ -73,7 +73,7 @@ class BadgeConfigHelper extends CardConfigHelper {
  * @extends CardConfigHelper
  */
 class FeatureConfigHelper extends CardConfigHelper {
-  _yamlSchema = YamlSchemaFactory.feature;
+  override _yamlSchema = YamlSchemaFactory.feature;
 }
 
 /**
@@ -83,7 +83,7 @@ class FeatureConfigHelper extends CardConfigHelper {
  * @extends BaseConfigHelper
  */
 class TemplateConfigHelper extends BaseConfigHelper {
-  _yamlSchema = YamlSchemaFactory.template;
+  override _yamlSchema = YamlSchemaFactory.template;
 }
 
 /**
@@ -93,7 +93,7 @@ class TemplateConfigHelper extends BaseConfigHelper {
  * @extends BaseConfigHelper
  */
 class BadgeTemplateConfigHelper extends BaseConfigHelper {
-  _yamlSchema = YamlSchemaFactory.badgeTemplate;
+  override _yamlSchema = YamlSchemaFactory.badgeTemplate;
 }
 
 export { CardConfigHelper, BadgeConfigHelper, FeatureConfigHelper, TemplateConfigHelper, BadgeTemplateConfigHelper };

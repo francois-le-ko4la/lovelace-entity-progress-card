@@ -6,8 +6,8 @@
 import { CARD, CARD_CONTEXT, HA_CONTEXT, THEME } from '../../utils/parameters.js';
 import { cssColorVar } from '../../utils/ha-context.js';
 import { assertDefined, has, is } from '../../utils/common-checks.js';
-import { HAS_COLOR_MIX } from '../../utils/browser-support.js';
 import { traceInstance } from '../../utils/log.js';
+import { mixColors } from './mix-colors.js';
 import { isFullScaleColorMode } from '../config/schema/enums.js';
 
 // Theme "zones" come from either the built-in THEME table (parameters.ts) or
@@ -229,9 +229,7 @@ class ThemeManager {
 
   static #interpolateColor(from: string | null, to: string | null, ratio: number): string | null {
     if (!from || !to) return null;
-    if (!HAS_COLOR_MIX) return from; // the value's own zone, as without interpolate
-    const pct = Math.round(ratio * 100);
-    return `color-mix(in srgb, ${to} ${pct}%, ${from})`; // from/to already adapted
+    return mixColors(from, to, Math.round(ratio * 100)); // from/to already adapted
   }
 
   // ─── COLORS AND GRADIENTS ─────────────────────────────────────────────────

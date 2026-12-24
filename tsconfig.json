@@ -4,10 +4,15 @@
     "checkJs": false,
     "noEmit": true,
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
     "target": "es2022",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "lib": ["es2022", "dom", "dom.iterable"],
+    "lib": ["es2021", "dom", "dom.iterable"],
     "skipLibCheck": true
   },
   "include": ["src/**/*.js", "src/**/*.ts"]
