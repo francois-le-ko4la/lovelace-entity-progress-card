@@ -149,6 +149,15 @@ overall. Details: [performance report].
   editor.  
   ➡️ Update Serbian translations (Latin & Cyrillic) #162 (@cpmarexel2f)
 
+#### End of support in 1.6.7
+
+- **Themes `battery`, `cpu` and `memory`**, deprecated since 1.1.7: open the
+  card's editor and click **Migrate config** before then, or write
+  `optimal_when_high` (battery) or `optimal_when_low` (cpu, memory). In 1.6.7, a
+  card not migrated loses its theme colors ([Deprecated Options]).
+- **`navigate_to` and `show_more_info`**, without effect since 1.2.0: the same
+  button removes them. In 1.6.7, the card stops mentioning them.
+
 ### 🐛 Fixes
 
 - **[`bar_position: background`][bar_position]** with an icon action: the icon
@@ -198,6 +207,12 @@ overall. Details: [performance report].
   with [`density: compact`][density] (or `bar_position: top`): they take the
   bottom corner instead of covering the bar.  
   ➡️ [Enhancement]: Status label overlaps with the progress bar #161 (@FoxP)
+- **No more invisible bars on older browsers**: with
+  [`interpolate`][interpolate], or a [`bar_stack`][bar_stack] whose entities
+  have no `color`, the bar shows again on a browser older than spring 2023, in
+  plain colors.
+- **[`bar_stack`][bar_stack] on a number helper or a counter**: the bar and the
+  value count every entity, not the main one alone.
 
 ### 📚 Documentation
 
@@ -214,10 +229,15 @@ overall. Details: [performance report].
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
 - Theme: `--epb-alert-animation-speed`, and each `ping`'s default reach.
-- Graphic effects compatibility page matches today's animations, with the new
-  effects added.
+- New [Browser Compatibility] page: which browsers are supported, what an older
+  one draws differently, and every effect photographed in real browsers. It
+  replaces the graphic effects comparison.
 - Configuration: where each [`bar_effect`][bar_effect] applies, and an appendix
   summing up every option constraint.
+- Troubleshooting: new screenshots of the messages, and the message table and
+  the `not found` / `unavailable` / `unknown` section corrected.
+- README: what each message on a card means, a shorter manual installation, and
+  the browser support levels.
 
 ### 🧹 Under the hood
 
@@ -255,6 +275,9 @@ overall. Details: [performance report].
   config_ (both), in every language; it also removes dropped
   [`bar_effect`][bar_effect] values (never a Jinja template). The issue report
   prints `migrate config`, `cleanup config` and `editor button` apart.
+- **End of support in 1.6.7** for `theme: battery` / `cpu` / `memory`,
+  `navigate_to` and `show_more_info`: announced in the console warning and the
+  [Deprecated Options].
 
 #### bar_position: background icon disc
 
@@ -286,14 +309,29 @@ overall. Details: [performance report].
   cut off by the section title.
 - **`EPB.doctor`** on a Multi: `cards()` always said `ok` and `copy()` gave an
   empty YAML.
+- **[`interpolate`][interpolate]** and [`bar_stack`][bar_stack] entities without
+  a `color`: the bar is visible again below Chrome 111, Firefox 113 and Safari
+  16.2 (no `color-mix()`). `interpolate` keeps the color of the value's zone,
+  the stack's entities take the main one.
+- **[`bar_stack`][bar_stack]** with an `input_number`, `number` or `counter` as
+  main entity: value and percent use the stack's total, in every mode.
+- **[`alert_when`][alert_when]** `blink` on the border and `ping` in a stack or
+  a grid: drawn on their own card again on older Chromium (seen on 92 and 98),
+  instead of on the next one (since rc8).
 
 ### 📚 Documentation
 
 - Theme: the three new variables, and how the disc behaves on a background bar.
-- Graphic effects compatibility page: the background-bar disc is iso with an
-  icon action, and `ping` is drawn on `.icon-ping`.
+- New [Browser Compatibility] page, replacing
+  `graphic-effects-compatibility.html`: three support levels (Best effort,
+  Supported, Full visuals), captures from Chromium 92, 98 and a recent one,
+  animations included.
 - Configuration: where each [`bar_effect`][bar_effect] applies, as a list, and
   an appendix summing up every option constraint.
+- Troubleshooting: new screenshots of the messages, and the message table and
+  the `not found` / `unavailable` / `unknown` section corrected.
+- README: what each message on a card means, a shorter manual installation, and
+  the browser support levels.
 
 ### 🧹 Under the hood
 
@@ -8792,7 +8830,7 @@ experience:
 [Deprecated Options]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/troubleshooting.md#deprecated-options
 [graphic-effects-compatibility.html]:
-  https://htmlpreview.github.io/?https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/graphic-effects-compatibility.html
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/browser-compatibility.md
 [bar_stack]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#bar_stack
 [Option map]:
@@ -8935,6 +8973,8 @@ experience:
 [README.md]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card#-prerequisites
 [Discord]: https://discord.gg/tyMQ2SfyNG
+[Browser Compatibility]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/browser-compatibility.md
 [performance report]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/performance.md
 [GitHub issue]:

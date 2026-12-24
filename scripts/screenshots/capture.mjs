@@ -1,6 +1,8 @@
 // Screenshots or records cards of a Home Assistant dashboard. Reads url/token from ha.md, never prints the token.
 // node capture.mjs --view <path> (--match <text>... | --inject <json>) --out <dir> [options].
-// PNG: --type --scheme --scale --wait --style --bg --nth --name. Injected card: --width --height --pad.
+// PNG: --type --scheme --scale --wait --style --bg --nth --name. Injected card: --width --height --pad,
+// --preview 1 as in the card editor (an error card then shows its detail), --freeze <ms> stops every animation there.
+// --browser <path>: another Chromium, to photograph an old release.
 // Animation: --gif <seconds>|auto --fps 25, or --tick <s,s> for a countdown; --format apng for full alpha.
 // --whole: the whole view (header, badges, sections) on a transparent page, PNG or animation.
 import fs from 'node:fs';
@@ -46,7 +48,7 @@ let extraPad = Number(opts.pad || 0);
 // --jobs runs several injected cards on one page load: each job overrides these per-card options.
 const baseType = opts.type;
 const applyJob = (job) => {
-  Object.assign(opts, { inject: JSON.stringify(job.config), name: job.name, pad: job.pad ?? 0, tick: job.tick, gif: job.gif, type: job.type ?? baseType });
+  Object.assign(opts, { inject: JSON.stringify(job.config), name: job.name, pad: job.pad ?? 0, tick: job.tick, gif: job.gif, preview: job.preview, freeze: job.freeze, type: job.type ?? baseType });
   type = opts.type || DEFAULT_TYPE;
   gifAuto = opts.gif === 'auto';
   gifSeconds = gifAuto ? 1 : Number(opts.gif || 0);
@@ -72,7 +74,7 @@ const origin = new URL(base).origin;
 const { chromium } = createRequire(`${PW_DIR}/`)('playwright');
 fs.mkdirSync(opts.out, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(opts.browser ? { executablePath: opts.browser, args: ['--no-sandbox'] } : {});
 const viewport = { width: 1400, height: 1000 };
 const page = await browser.newPage({ colorScheme: scheme, deviceScaleFactor: scale, viewport });
 await page.addInitScript(([o, t]) => {
@@ -93,7 +95,8 @@ page.on('response', (res) => /\/static\/mdi\//.test(res.url()) && (lastIcon = Da
 let holdWs = false;
 const heldWs = [];
 let releaseWs = () => {};
-await page.routeWebSocket(/\/api\/websocket$/, (ws) => {
+// Not in an old browser (--browser): Playwright's own page script needs URL.parse, and only animations hold messages.
+if (!opts.browser) await page.routeWebSocket(/\/api\/websocket$/, (ws) => {
   const server = ws.connectToServer();
   ws.onMessage((message) => server.send(message));
   server.onMessage((message) => (holdWs ? heldWs.push(message) : ws.send(message)));
@@ -304,6 +307,19 @@ const named = (file) => {
   return target;
 };
 
+// Every animation under el stopped at the same time, shadow roots included.
+const freezeAnimations = (el, ms) => {
+  const walk = (root) => {
+    root.getAnimations({ subtree: true }).forEach((a) => {
+      a.pause();
+      a.currentTime = ms;
+    });
+    if (root.shadowRoot) walk(root.shadowRoot);
+    root.querySelectorAll('*').forEach((e) => e.shadowRoot && walk(e.shadowRoot));
+  };
+  walk(el);
+};
+
 // First ha-card inside an element, shadow roots included: the radius a stack or tile is clipped to.
 const innerCardRadius = (el) => {
   const find = (root) => root.querySelector('ha-card') ?? [...root.querySelectorAll('*')].map((e) => e.shadowRoot && find(e.shadowRoot)).find(Boolean);
@@ -318,9 +334,19 @@ const injectCard = async () => {
   const group = Array.isArray(input);
   const configs = (group ? input : [input]).map((c) => ({ type: `custom:${type}`, ...c }));
   await page.evaluate((cardType) => Promise.all([customElements.whenDefined(cardType), customElements.whenDefined('hui-card')]), type);
-  const handle = await page.evaluateHandle(async ([cardType, cardConfigs, asGroup, forcedWidth, forcedHeight, sectionGrid, keepFeeding]) => {
+  const handle = await page.evaluateHandle(async ([cardType, cardConfigs, asGroup, forcedWidth, forcedHeight, sectionGrid, keepFeeding, preview]) => {
     const { column, gap, row } = sectionGrid;
-    window.__epbHA ??= document.querySelector('home-assistant');
+    if (!window.__epbHA) {
+      window.__epbHA = document.querySelector('home-assistant');
+      // HA's own elements (hui-error-card) ask <home-assistant> for their translations through a Lit context:
+      // it leaves the page below, so their requests are handed to it.
+      document.body.addEventListener('context-request', (event) => {
+        event.stopPropagation();
+        const { context, contextTarget, callback, subscribe } = event;
+        const target = contextTarget ?? event.composedPath()[0];
+        window.__epbHA.dispatchEvent(Object.assign(new Event('context-request'), { context, contextTarget: target, callback, subscribe }));
+      });
+    }
     const ha = window.__epbHA;
     const make = (config) => {
       const isOwn = config.type === `custom:${cardType}`;
@@ -328,6 +354,8 @@ const injectCard = async () => {
       const el = document.createElement(isOwn ? cardType : 'hui-card');
       if (isOwn) el.setConfig(config);
       else el.config = config;
+      // As in the card editor: a config error then shows its detail.
+      if (preview) el.preview = true;
       return { el, config };
     };
     // Cell the card gets in the Sections grid: grid_options, else the card's own default ('full' = 12).
@@ -373,7 +401,7 @@ const injectCard = async () => {
       else if (rows !== undefined) {
         wrap.style.setProperty('--row-size', String(rows));
         wrap.style.height = `calc(var(--row-size) * ${row + gap}px - ${gap}px)`;
-      }
+      } else if (preview) wrap.style.height = 'auto'; // an error card grows with its detail
     };
     layout();
     document.body.replaceChildren(wrap);
@@ -393,7 +421,7 @@ const injectCard = async () => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     layout();
     return asGroup ? wrap : cells[0].el;
-  }, [type, configs, group, Number(opts.width || 0), Number(opts.height || 0), SECTION_GRID, Boolean(opts.tick)]);
+  }, [type, configs, group, Number(opts.width || 0), Number(opts.height || 0), SECTION_GRID, Boolean(opts.tick), Boolean(opts.preview)]);
   lastIcon = Date.now();
   await page.waitForTimeout(3000);
   // Icons are lazy chunks: until they land the card shows a placeholder glyph.
@@ -434,8 +462,12 @@ const injectCard = async () => {
     const gridOfCards = group || input.type === 'grid' || input.card?.type === 'grid';
     const radius = gridOfCards ? '0px' : await haCard.evaluate(innerCardRadius);
     // Between the cards of a group the page shows through: transparent, so the image sits on any background.
-    if (gridOfCards) await page.evaluate(() => { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; });
-    await composeCard(await page.screenshot({ clip: box, omitBackground: gridOfCards }), box, radius, file);
+    const seeThrough = gridOfCards || extraPad > 0;
+    if (seeThrough) await page.evaluate(() => { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; });
+    if (opts.freeze !== undefined) await card.evaluate(freezeAnimations, Number(opts.freeze));
+    // --pad on a still: what spreads past the card (an alert ping), on a see-through page.
+    const frame = { x: box.x - extraPad, y: box.y - extraPad, width: box.width + 2 * extraPad, height: box.height + 2 * extraPad };
+    await composeCard(await page.screenshot({ clip: frame, omitBackground: seeThrough }), frame, extraPad ? '0px' : radius, file);
   }
   return named(file);
 };

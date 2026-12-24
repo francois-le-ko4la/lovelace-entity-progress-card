@@ -63,6 +63,7 @@ nav:
   - Cookbook: cookbook.md
   - Theme Guide: theme.md
   - Troubleshooting: troubleshooting.md
+  - Browsers: browser-compatibility.md
   - Testing an RC: rc-testing.md
   - Contributing: contributing.md
   - Changelog: changelog.md

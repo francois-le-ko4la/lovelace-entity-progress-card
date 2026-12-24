@@ -88,30 +88,22 @@ browser work; for an older tablet or wall panel, check the table below.
 <details>
 <summary><strong>Browser compatibility (click to expand)</strong></summary>
 
-|                     | ![HA][ha-logo]<br>**Home Assistant** | ![Chrome][chrome-logo]<br>**Chrome** | ![Edge][edge-logo]<br>**Edge** | ![Firefox][firefox-logo]<br>**Firefox** | ![Safari][safari-logo]<br>**Safari** | ![Opera][opera-logo]<br>**Opera** |
-| ------------------- | :----------------------------------: | :----------------------------------: | :----------------------------: | :-------------------------------------: | :----------------------------------: | :-------------------------------: |
-| Works               |              `2024.0+`               |                `98+`                 |             `98+`              |                  `94+`                  |               `15.4+`                |               `84+`               |
-| Full visual effects |                                      |                `111+`                |             `111+`             |                 `113+`                  |               `16.2+`                |               `97+`               |
+| **Support level** | ![Chrome][chrome-logo]<br>**Chrome** | ![Edge][edge-logo]<br>**Edge** | ![Firefox][firefox-logo]<br>**Firefox** | ![Safari][safari-logo]<br>**Safari** | ![Opera][opera-logo]<br>**Opera** |
+| ----------------- | :----------------------------------: | :----------------------------: | :-------------------------------------: | :----------------------------------: | :-------------------------------: |
+| **Best effort**   |                `92+`                 |                                |                                         |                                      |                                   |
+| **Supported**     |                `98+`                 |             `98+`              |                  `94+`                  |               `15.4+`                |               `84+`               |
+| **Full visuals**  |                `125+`                |             `125+`             |                  `147+`                 |                `26+`                 |               `111+`              |
 
-> Ensure your Home Assistant instance is up to date to support this custom card.
->
-> The first row is the functional minimum — the card loads and works. A handful
-> of purely decorative touches (a soft tint behind icons, the pulsing alert/ping
-> animations, the bar's gradient sheen) need the newer "Full visual effects"
-> versions and gracefully degrade below that: same information, just a little
-> less vivid. See the
-> [live degraded-mode comparison](https://htmlpreview.github.io/?https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/graphic-effects-compatibility.html)
-> for exactly what's affected.
->
-> I'm aware upgrading an embedded/kiosk device (a wall-mounted control panel in
-> particular, e.g. an older Chromium like Chrome 92 — see
-> [issue #128](https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/128))
-> isn't always simple, so this is a deliberate, pragmatic trade-off rather than
-> an oversight: full functionality first, full polish where the browser allows
-> it.
->
-> That the card runs there is no reason to stay: a browser its vendor no longer
-> updates gets no security fixes. Update it wherever the device allows.
+- **Best effort**: it works today, thanks to extra checks on our side and
+  simpler visual effects. We do it for devices that can't be updated
+  ([issue #128](https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/128));
+  if yours can, update it.
+- **Supported**: the card is built to be compatible from these versions on; some
+  effects are drawn more simply.
+- **Full visuals**: everything as designed.
+
+To see how the card looks depending on the browser, see the
+[Browser Compatibility guide].
 
 </details>
 
@@ -146,18 +138,12 @@ then declare it as a resource:
 - Save, then reload the page (**`CTRL`** + **`F5`** on a computer; on a tablet,
   close and reopen the app)
 
-</details>
+For the visual editor, also copy `entity-progress-card-editor.js` and your
+language's `entity-progress-card-<lang>.json` into the same folder. No extra
+resource is needed; without them, you get Home Assistant's YAML editor, or the
+visual editor in English.
 
-> [!NOTE]
->
-> The release also carries the visual editor, `entity-progress-card-editor.js`,
-> and one `entity-progress-card-<lang>.json` file per language. Copy the editor
-> and the language file you need — or all of them — next to the `.js` file:
-> without the editor, Home Assistant offers its YAML editor instead; without the
-> language file, the visual editor falls back to English. The cards themselves
-> work and stay translated either way, and HACS (or the Marketplace) brings
-> these files down for you. No extra resource is needed: the card loads them
-> from its own folder.
+</details>
 
 ## 📝 Usage
 
@@ -252,11 +238,15 @@ on GitHub and pick its tag.
 
 ## 🚨 Errors, Deprecations & Troubleshooting
 
-A card showing a message is not broken, and nothing in your Home Assistant has
-changed: often, an entity is just offline.
+A message on a card tells you what to check; nothing in your Home Assistant has
+changed.
 
-- The card says `Unavailable`, `Unknown` or `not found`? See [what it means and
-  what to do][unavailable-entities].
+- `Unavailable` or `Unknown`: the entity is offline or has no value yet. The
+  card is fine: check the device or its integration.
+- `Entity not found`: the entity was renamed or removed, or its ID has a typo.
+- `Configuration error`: an option needs fixing. Edit the dashboard to read
+  which one.
+- Each message in detail: [what it means and what to do][unavailable-entities].
 - Anything else: the [Errors, Deprecations & Troubleshooting Guide].
 - Still stuck? Ask on [Discord] or open a [GitHub issue][GitHub Issues]: a
   screenshot is enough.
@@ -276,9 +266,9 @@ The card is designed to work well for everyone, out of the box.
   shape) are hidden from assistive technologies, so the card is announced once,
   with the right value — not as a pile of divs.
 - **Reduce Motion**: the card respects the system-level "Reduce Motion" setting
-  (iOS/macOS, Android, Windows). When enabled, bar transitions and shimmer
-  animations are disabled automatically to prevent dizziness, migraines or
-  distraction.
+  (iOS/macOS, Android, Windows). When enabled, every animation and transition of
+  the card stops, to prevent dizziness, migraines or distraction; colors and
+  values stay.
 - **Manual control**: animations can also be tuned or disabled per card or per
   theme through the CSS API — e.g. `--epb-progress-transition: none` (see the
   [Theme Guide]).
@@ -517,11 +507,11 @@ This project is licensed under the [GPL-3.0 license].
 [Errors, Deprecations & Troubleshooting Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/troubleshooting/
 [unavailable-entities]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/troubleshooting/#what-you-see-and-what-to-do
 [Contributing Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/contributing/
+[Browser Compatibility guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/browser-compatibility/
 [Theme Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/theme/
 [custom theme]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/theme/#custom-theme
 [cookbook]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/cookbook/
 [Option map]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/option-map/
-[ha-logo]: https://avatars.githubusercontent.com/u/13844975?s=64&v=4
 [chrome-logo]:
   https://raw.githubusercontent.com/alrra/browser-logos/main/src/chrome/chrome_64x64.png
 [edge-logo]:

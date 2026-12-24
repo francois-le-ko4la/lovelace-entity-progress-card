@@ -11,8 +11,8 @@ Start with what you see:
   [What you see, and what to do](#what-you-see-and-what-to-do).
 - **The card looks flat, grey or empty**: check the same list, then
   [Browser Compatibility](#browser-compatibility).
-- **A card changed after an update**, or the editor shows **Migrate config**:
-  see [Deprecated Options](#deprecated-options).
+- **A card changed after an update**, or the editor shows **Migrate config** or
+  **Clean up config**: see [Deprecated Options](#deprecated-options).
 - **Something else looks wrong**: see [Other problems](#other-problems).
 - **You want to report a problem**: see
   [Copy the issue report from the card editor](#copy-the-issue-report-from-the-card-editor).
@@ -29,18 +29,22 @@ your configuration or in an entity's state, and says so on the card itself.
 
 <!-- markdownlint-disable MD013 -->
 
-| Case                                                                                         | What you see                                                | Detail                                                   | Browser console |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------- | --------------- |
-| The card's entity is not found                                                               | Home Assistant's warning card: `Entity not found`           | —                                                        | warning         |
-| An entity in `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` is not found | Orange warning card: `Entity not found`                     | Card editor: `max_value.entity · Entity not found`       | warning         |
-| An option is invalid (`decimal: -1`, no `entity`)                                            | Red card: `Configuration error`                             | Card editor: `decimal · Expected type: positive integer` | error           |
-| An attribute holds text (`heating`)                                                          | Red card: `Configuration error`                             | Card editor: `attribute · Expected type: number`         | error           |
-| A deprecated option                                                                          | The card, unchanged                                         | Editor: **Migrate config** button                        | warning         |
-| A value replaced by its default                                                              | The card, unchanged                                         | —                                                        | info            |
-| The entity is `unavailable` or `unknown`                                                     | The card, the state in place of the value, empty bar        | —                                                        | —               |
-| The attribute is missing or reads `unknown` (device off)                                     | The card, the entity's state (`Off`), empty bar             | —                                                        | —               |
-| `min_value` or `max_value` is down (entity or attribute)                                     | The card, orange badge, `<name> · Unavailable` as the value | —                                                        | —               |
-| `watermark` or `alert_when` is down                                                          | The card, unchanged: that mark or threshold is skipped      | —                                                        | —               |
+| Case                                                                                                                         | What you see                                                                             | Detail                                                 | Browser console                        |
+| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| The card's entity is not found                                                                                               | `Entity not found`                                                                       | —                                                      | warning                                |
+| A well-formed entity ID in `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` is not found (`sensor.nope`)   | `Entity not found`                                                                       | Edit mode: `max_value.entity · Entity not found`       | warning                                |
+| An option is invalid (`decimal: -1`, no `entity`)                                                                            | `Configuration error`                                                                    | Edit mode: `decimal · Expected type: positive integer` | error                                  |
+| An attribute holds text (`heating`)                                                                                          | `Configuration error`                                                                    | Edit mode: `attribute · Expected type: number`         | error                                  |
+| The entity is `unavailable` or `unknown`                                                                                     | The card, the state in place of the value, empty bar (orange badge if `unavailable`)     | —                                                      | —                                      |
+| The attribute is missing or reads `unknown` (device off)                                                                     | The card, the entity's state (`Off`), empty bar                                          | —                                                      | —                                      |
+| The entity or attribute in `min_value` or `max_value` is `unavailable` or `unknown`                                          | The card, `<name> · Unavailable` as the value, empty bar (orange badge if `unavailable`) | —                                                      | —                                      |
+| A Jinja template in `min_value` or `max_value` fails                                                                         | The card, `max_value · JINJA unavailable` as the value, empty bar                        | See [Jinja templates](#jinja-templates)                | warning if Home Assistant refuses it   |
+| `min_value` and `max_value` are equal                                                                                        | The card, `Div0` as the value                                                            | —                                                      | —                                      |
+| An entity in `watermark`, `alert_when` or `bar_stack` is `unavailable` or `unknown`                                          | The card without that mark or threshold, or with that entity left out of the total       | —                                                      | —                                      |
+| `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` can't be read (`{ entity: nope }`, `min_value: sensor.x`) | The card, that option ignored or at its default                                          | —                                                      | info or warning (none for `watermark`) |
+| A value the option doesn't know (`bar_size: huge`)                                                                           | The card, the option's default used instead                                              | —                                                      | warning                                |
+| A deprecated option                                                                                                          | The card, unchanged                                                                      | Editor: **Migrate config** button                      | warning                                |
+| An option without effect where it is set                                                                                     | The card, unchanged                                                                      | Editor: **Clean up config** button                     | —                                      |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -49,17 +53,19 @@ your configuration or in an entity's state, and says so on the card itself.
 <!-- markdownlint-disable MD013 -->
 
 A configuration error replaces the card with Home Assistant's own
-**`Configuration error`** card, as a broken card does; open the card editor to
-read the detail below it.
+**`Configuration error`** card, as a broken card does. To read the full message,
+edit the dashboard or the card.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-configuration-dark-9d237e.png"><img src="images/error-configuration-light-86ecab.png" alt="Error card showing: Configuration error" width="308"/></picture>
 
 **`entity · Required property is missing`**  
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-missing-entity-dark-8abb8f.png"><img src="images/error-missing-entity-light-9964f1.png" alt="Card showing: entity: Required property is missing." width="500"/></picture>  
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-missing-entity-dark-30a6de.png"><img src="images/error-missing-entity-light-285c29.png" alt="In edit mode, card showing: Configuration error, entity · Required property is missing" width="308"/></picture>  
 The card has no entity. Pick one in the editor, or add `entity:` to the YAML.
 
 **`decimal · Expected type: positive integer`**  
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-invalid-value-dark-ba82c3.png"><img src="images/error-invalid-value-light-121be3.png" alt="Card showing: decimal: Expected type: positive integer." width="500"/></picture>  
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-invalid-value-dark-b32467.png"><img src="images/error-invalid-value-light-9babfa.png" alt="In edit mode, card showing: Configuration error, decimal · Expected type: positive integer" width="308"/></picture>  
 An option has a value it can't use (here, a negative `decimal`). Fix the option
-named before the colon.
+named before the `·`.
 
 **`attribute · Expected type: number`**  
 The attribute exists but holds text (`heating`), or a number with a decimal
@@ -69,25 +75,25 @@ the integration's `value_template`. A missing attribute, or one reading
 `unknown`, is not an error: the card shows the entity's state.
 
 **`Entity not found`**, in a warning card instead of the card  
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-not-found-dark-32a40f.png"><img src="images/error-not-found-light-501298.png" alt="Card showing: Not found in HA: entity." width="500"/></picture>  
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-not-found-dark-c06e88.png"><img src="images/error-not-found-light-a9269e.png" alt="Warning card showing: Entity not found" width="308"/></picture>  
 No entity has this ID: a typo, or a removed entity. Check the ID in **Settings**
 ➡️ **Devices & services** ➡️ **Entities**. Home Assistant's own Tile card shows
-the same warning. For an entity in `min_value` or `max_value`, the warning reads
-`Entity not found` too, and the card editor names it:
+the same warning. An entity in `min_value`, `max_value`, `watermark`,
+`alert_when` or `bar_stack` gives the same warning, and edit mode names it:
 `max_value.entity · Entity not found`.
 
 **`Unavailable`**  
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-unavailable-dark-4c2fc0.png"><img src="images/error-unavailable-light-43c131.png" alt="Card showing: Unavailable" width="500"/></picture>  
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-unavailable-dark-dfc83a.png"><img src="images/error-unavailable-light-157b17.png" alt="Card showing: Unavailable" width="308"/></picture>  
 The device or integration behind the entity is offline. The card shows what Home
 Assistant reports: check the device or the integration, not the card.
 
 **`Unknown`**  
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-unknown-dark-362114.png"><img src="images/error-unknown-light-84c894.png" alt="Card showing: Unknown" width="500"/></picture>  
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-unknown-dark-db4528.png"><img src="images/error-unknown-light-13a921.png" alt="Card showing: Unknown" width="308"/></picture>  
 The entity exists but has no value yet. Wait for its first value, or check the
 integration.
 
-**`<entity name> unavailable · Unavailable`**  
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-max-entity-dark-792d61.png"><img src="images/error-max-entity-light-ca8306.png" alt="Card showing: Battery, EPB Demo unavailable · Unavailable" width="500"/></picture>  
+**`<entity name> · Unavailable`**  
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/error-max-entity-dark-19488a.png"><img src="images/error-max-entity-light-60e617.png" alt="Card showing: Battery, Limit · Unavailable" width="308"/></picture>  
 An entity in `min_value` or `max_value` is down: the line names it. Fix that
 entity, or use a fixed value.
 
@@ -112,41 +118,28 @@ skip this. A Jinja `min_value` or `max_value` that fails reads
 
 A card can depend on several entities (its own `entity`, an entity in
 `min_value`, `max_value`, `watermark`, `alert_when`, `bar_stack`) and on Jinja
-templates. When one of them cannot give a value, the card does not guess: it
-stops drawing what depends on it, and says which one is at fault.
+templates. When one of them cannot give a value, the card does not guess.
 
-The three states have the same effect:
-
+- `not found`: no entity has this ID in Home Assistant (a typo, or a removed
+  entity). Whichever option names it, `Entity not found` replaces the whole
+  card. A badge stays, and names the entity, when the missing one is its own or
+  the one in `min_value` or `max_value`.
 - `unavailable`: the integration behind the entity is offline.
 - `unknown`: the entity exists but has no value yet.
-- `not found`: no entity has this ID in Home Assistant (a typo, or a removed
-  entity).
+
+With `unavailable` or `unknown`, the entity is **down**: the card stays, and
+stops drawing what depends on it.
 
 A missing `attribute` is not an error: a device turned off often drops some (a
 TV its `volume_level`). The card's own then shows the entity's state (`Off`);
 one in `min_value` or `max_value` counts as `unavailable`.
 
-#### Required and extra entities
-
-What the bar is drawn from is **required**: without it, any percentage would be
-made up. The rest only **adds information** and is dropped on its own.
-
-| Entity                                               | Role     | When it is down                                        |
-| ---------------------------------------------------- | -------- | ------------------------------------------------------ |
-| The card's `entity`                                  | Required | The bar stops, the state replaces the value            |
-| An entity in `min_value` or `max_value`              | Required | The bar stops, the line names the entity               |
-| A Jinja template in `min_value` or `max_value`       | Required | The bar stops, the line names the field (see below)    |
-| An entity or template in `watermark.low`/`.high`     | Extra    | That mark is not drawn, the bar is unchanged           |
-| An entity or template in `alert_when.above`/`.below` | Extra    | That threshold is ignored, it cannot trigger the alert |
-| An entity in `bar_stack.entities`                    | Extra    | Left out of the total                                  |
-
 #### What the card shows
 
-When a required entity is down, the bar stops: 0 %, in the disabled color (the
-default color for `unknown`), and the value is replaced by a line naming the
-cause. The icon and the badge show the matching error look. A required entity
-that is `not found` replaces the whole card with a warning, as Tile does; a
-badge keeps drawing it.
+When the card's entity, `min_value` or `max_value` is down, the bar is empty (0
+%, grayed out unless the state is `unknown`), and a message naming the cause
+replaces the value. The icon shows the matching look, with an orange badge for
+an `unavailable` entity.
 
 - The card's own entity: its state, as Home Assistant words it (`Unavailable`).
 - An entity in `min_value` or `max_value`: its name and state, for example
@@ -154,9 +147,8 @@ badge keeps drawing it.
 - A Jinja template in `min_value` or `max_value`: the field and `JINJA`, for
   example `max_value · JINJA unavailable`.
 
-When several required entities are down at once, the card names the first of
-`entity`, `max_value`, `min_value`. Fix it, and the next one shows up if it is
-still down.
+When several of them are down at once, the card names the first of `entity`,
+`max_value`, `min_value`. Fix it, and the next one shows up if it is still down.
 
 #### Jinja templates
 
@@ -170,9 +162,9 @@ A Jinja `min_value` or `max_value` can fail in four ways, all shown alike:
   (what `states('sensor.x')` returns for an entity that is down).
 
 The line then reads `max_value · JINJA unavailable`, followed by Home
-Assistant's own message instead of `unavailable` when it gives one. The card
-also writes a notice in the browser console, once per template, and again when
-the template changes.
+Assistant's own message instead of `unavailable` when it gives one. For a
+refused or unclosed template, the card also writes a notice in the browser
+console, once per template, and again when the template changes.
 
 Until Home Assistant has answered for the first time, a Jinja range is
 **waiting**: the bar is grayed and no value is shown. This is not an error, and
@@ -208,49 +200,46 @@ rewritten (see [How migration works](#how-migration-works)).
 
 ### What's removed or deprecated
 
-Over time, some configuration options have been deprecated in favor of more
-flexible or clearer alternatives. While the card tries to maintain backward
-compatibility, these options may stop working in future releases.
+Some options were replaced by clearer ones over time. We avoid breaking changes
+as much as possible, and guide you through the ones we can't avoid. An old
+option has one of two statuses:
 
-In the development of this card, we strive to avoid breaking changes as much as
-possible. When such changes are unavoidable, we do our best to support and guide
-users through the transition.
-
-In this context, we have two types of deprecated options:
-
-- **Removed**: These were removed to prevent duplication and potential conflicts
-  with the new system. It was important to remove them for stability reasons.
-- **Deprecated** but still active options: These options may have been used in
-  many different cards, and migrating them requires reviewing the configurations
-  of all those cards. Therefore, we allow time before disabling them, provide a
-  system to detect if you are affected, and will remove them later.
+- **Removed**: it has no effect any more.
+- **Deprecated**: it still works, to leave you time to migrate, until the
+  version in the **End of support** column (`—`: not planned yet).
 
 A deprecated option keeps working and writes a warning in the browser console;
 most are migrated for the session. A `max_value` repeating its attribute's own
 scale migrates without a warning. A removed option is ignored, with a console
 warning.
 
-| Option / Value                                                                             | Status         | Replacement / Recommended Action                                     | Since version |
-| ------------------------------------------------------------------------------------------ | -------------- | -------------------------------------------------------------------- | ------------- |
-| `navigate_to`                                                                              | **Removed**    | Use `tap_action: navigate`                                           | `v1.2.0`      |
-| `show_more_info`                                                                           | **Removed**    | Use `tap_action: more-info`                                          | `v1.2.0`      |
-| `theme: 'battery'`                                                                         | **Deprecated** | Use `optimal_when_high`                                              | `v1.1.7`      |
-| `theme: 'cpu'`                                                                             | **Deprecated** | Use `optimal_when_low`                                               | `v1.1.7`      |
-| `theme: 'memory'`                                                                          | **Deprecated** | Use `optimal_when_low`                                               | `v1.1.7`      |
-| `max_value: <entity id>`                                                                   | **Deprecated** | Use `max_value: { entity: <id>, attribute: <optional> }`             | `v1.6.0`      |
-| `max_value_attribute`                                                                      | **Deprecated** | Fold into `max_value: { entity, attribute }`                         | `v1.6.0`      |
-| `disable_unit`                                                                             | **Deprecated** | Use `hide: ['unit', ...]`                                            | `v1.6.0`      |
-| `icon_animation: none`                                                                     | **Deprecated** | Omit the option — unset already means no animation                   | `v1.6.2`      |
-| `max_value` = the attribute's own scale (`255` for a light's brightness, `1` for a volume) | **Deprecated** | Omit it — the card already rescales to 0-100                         | `v1.6.3`      |
-| `show_value` (Multi-Card / Multi-Feature)                                                  | **Deprecated** | Use `hide: [...]` — `false` adds `secondary_info`                    | `v1.6.3`      |
-| `value_position` (Multi-Card / Multi-Feature)                                              | **Deprecated** | Use `reverse_secondary_info_row` (`right` → `true`)                  | `v1.6.3`      |
-| `additions`                                                                                | **Deprecated** | Use `bar_stack: { mode: 'proportional', entities: [...] }`           | `v1.6.0`      |
-| `watermark.low: <entity id>`                                                               | **Deprecated** | Use `watermark.low: { entity: <id>, attribute: <optional> }`         | `v1.6.0`      |
-| `watermark.high: <entity id>`                                                              | **Deprecated** | Use `watermark.high: { entity: <id>, attribute: <optional> }`        | `v1.6.0`      |
-| `watermark.low_attribute`                                                                  | **Deprecated** | Fold into `watermark.low: { entity, attribute }`                     | `v1.6.0`      |
-| `watermark.high_attribute`                                                                 | **Deprecated** | Fold into `watermark.high: { entity, attribute }`                    | `v1.6.0`      |
-| `watermark.low_as`, `low_color`, `disable_low` (and `high_*`)                              | **Deprecated** | Use `watermark.low: { value, as, color }`, or `false` to hide a side | `v1.6.2`      |
-| `text_shadow`                                                                              | **Deprecated** | Use `text_effect: shadow`                                            | `v1.6.4`      |
+**End of support** means the card no longer handles the option at all: no
+replacement, no deprecation warning, no **Migrate config** button. From `1.6.7`,
+a card still set to `theme: battery`, `cpu` or `memory` is drawn without a
+theme; `navigate_to` and `show_more_info` stay in your YAML with no effect.
+Migrate before updating.
+
+| Option / Value                                                                             | Status         | Replacement / Recommended Action                                     | Since version | End of support |
+| ------------------------------------------------------------------------------------------ | -------------- | -------------------------------------------------------------------- | ------------- | -------------- |
+| `navigate_to`                                                                              | **Removed**    | Use `tap_action: navigate`                                           | `v1.2.0`      | `v1.6.7`       |
+| `show_more_info`                                                                           | **Removed**    | Use `tap_action: more-info`                                          | `v1.2.0`      | `v1.6.7`       |
+| `theme: 'battery'`                                                                         | **Deprecated** | Use `optimal_when_high`                                              | `v1.1.7`      | `v1.6.7`       |
+| `theme: 'cpu'`                                                                             | **Deprecated** | Use `optimal_when_low`                                               | `v1.1.7`      | `v1.6.7`       |
+| `theme: 'memory'`                                                                          | **Deprecated** | Use `optimal_when_low`                                               | `v1.1.7`      | `v1.6.7`       |
+| `max_value: <entity id>`                                                                   | **Deprecated** | Use `max_value: { entity: <id>, attribute: <optional> }`             | `v1.6.0`      | —              |
+| `max_value_attribute`                                                                      | **Deprecated** | Fold into `max_value: { entity, attribute }`                         | `v1.6.0`      | —              |
+| `disable_unit`                                                                             | **Deprecated** | Use `hide: ['unit', ...]`                                            | `v1.6.0`      | —              |
+| `icon_animation: none`                                                                     | **Deprecated** | Omit the option — unset already means no animation                   | `v1.6.2`      | —              |
+| `max_value` = the attribute's own scale (`255` for a light's brightness, `1` for a volume) | **Deprecated** | Omit it — the card already rescales to 0-100                         | `v1.6.3`      | —              |
+| `show_value` (Multi-Card / Multi-Feature)                                                  | **Deprecated** | Use `hide: [...]` — `false` adds `secondary_info`                    | `v1.6.3`      | —              |
+| `value_position` (Multi-Card / Multi-Feature)                                              | **Deprecated** | Use `reverse_secondary_info_row` (`right` → `true`)                  | `v1.6.3`      | —              |
+| `additions`                                                                                | **Deprecated** | Use `bar_stack: { mode: 'proportional', entities: [...] }`           | `v1.6.0`      | —              |
+| `watermark.low: <entity id>`                                                               | **Deprecated** | Use `watermark.low: { entity: <id>, attribute: <optional> }`         | `v1.6.0`      | —              |
+| `watermark.high: <entity id>`                                                              | **Deprecated** | Use `watermark.high: { entity: <id>, attribute: <optional> }`        | `v1.6.0`      | —              |
+| `watermark.low_attribute`                                                                  | **Deprecated** | Fold into `watermark.low: { entity, attribute }`                     | `v1.6.0`      | —              |
+| `watermark.high_attribute`                                                                 | **Deprecated** | Fold into `watermark.high: { entity, attribute }`                    | `v1.6.0`      | —              |
+| `watermark.low_as`, `low_color`, `disable_low` (and `high_*`)                              | **Deprecated** | Use `watermark.low: { value, as, color }`, or `false` to hide a side | `v1.6.2`      | —              |
+| `text_shadow`                                                                              | **Deprecated** | Use `text_effect: shadow`                                            | `v1.6.4`      | —              |
 
 <details>
 <summary><strong>Show the console warnings (click to expand)</strong></summary>
@@ -262,9 +251,9 @@ warning.
 
 You don't have to rewrite anything by hand:
 
-- **Deprecated** options (table above) keep working exactly as before — the card
-  understands them internally and applies the modern equivalent automatically,
-  whether or not you ever open the editor.
+- **Deprecated** options (table above) keep working exactly as before, until
+  their end of support — the card understands them internally and applies the
+  modern equivalent automatically, whether or not you ever open the editor.
 - **Removed** options (`navigate_to`, `show_more_info`) have had no effect for a
   long time already; migrating just cleans them up rather than guessing a
   replacement for something that hasn't run in years.
@@ -304,11 +293,9 @@ displays match what you expect, before saving the dashboard.
 Some issues aren't a bug — the browser is simply below the supported version.
 
 The card needs Home Assistant 2024.0 or newer, and Chrome or Edge 98+, Firefox
-94+, Safari 15.4+ or Opera 84+. A few decorative touches (icon tint, alert/ping
-pulse, bar gradient sheen) need newer versions; on older browsers they are
-simply not shown, and the values stay the same. Is your browser too old? See the
-[compatibility table](../README.md#prerequisites) and the [graphic effects
-compatibility overview].
+94+, Safari 15.4+ or Opera 84+. The oldest of these draw some visual effects
+more simply: the [Browser Compatibility guide] shows which ones. Is your browser
+too old? See the [compatibility table](../README.md#prerequisites).
 
 - **Older Chromium (e.g. Chrome 92, common on wall-mounted tablets)**: the card
   loads and works (see [issue #128]). We do our best to keep it compatible,
@@ -340,7 +327,7 @@ compatibility overview].
   Home Assistant.
 - **The Marketplace not detecting the card?**  
   **Fix:** try clearing your browser cache or restarting Home Assistant.
-- **Card missing gradients/pulse animations, or looks a bit flat?**  
+- **Card looks a bit flat?**  
   **Fix:** likely just an older browser — see
   [Browser Compatibility](#browser-compatibility) above.
 - **Card not rendering, a `Cannot use 'import.meta' outside a module` error, or
@@ -376,7 +363,8 @@ _Advanced_. Press **`F12`** (Mac: **`⌘`** + **`⌥`** + **`I`**), then open th
 
 - Keyboard: **`F12`** or **`Ctrl`** + **`Shift`** + **`K`** (Mac: **`⌘`** +
   **`⌥`** + **`K`**)
-- Menu: the **`≡`** menu (top-right) ➡️ **Web Developer** ➡️ **Web Console**
+- Menu: the **`≡`** menu (top-right) ➡️ **More tools** ➡️ **Web Developer
+  Tools**, then the **Console** tab
 
 **Chrome / Chromium**
 
@@ -388,9 +376,10 @@ _Advanced_. Press **`F12`** (Mac: **`⌘`** + **`⌥`** + **`I`**), then open th
 **Safari**
 
 - Keyboard: **`⌘`** + **`⌥`** + **`C`**
-- Menu: enable the Develop menu first, in **Safari** ➡️ **Preferences** ➡️
-  **Advanced** ➡️ **Show Develop menu in menu bar**; then **Develop** ➡️ **Show
-  JavaScript Console**
+- Menu: enable the Develop menu first, in **Safari** ➡️ **Settings** ➡️
+  **Advanced** ➡️ **Show features for web developers** (**Show Develop menu in
+  menu bar** on older versions); then **Develop** ➡️ **Show Web Inspector**, and
+  the **Console** tab
 
 **Opera**
 
@@ -559,5 +548,4 @@ Your dashboards stay intact.
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/108
 [issue #128]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/128
-[graphic effects compatibility overview]:
-  https://htmlpreview.github.io/?https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/graphic-effects-compatibility.html
+[Browser Compatibility guide]: browser-compatibility.md

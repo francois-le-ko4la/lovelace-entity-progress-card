@@ -4,6 +4,7 @@
  */
 
 import { CARD_CONTEXT } from '../../utils/parameters.js';
+import { HAS_COLOR_MIX } from '../../utils/browser-support.js';
 import { traceInstance } from '../../utils/log.js';
 import { ThemeManager } from './theme-manager.js';
 import { EntityHelper } from '../values/entity-helper.js';
@@ -88,6 +89,7 @@ class EntityCollectionHelper {
   static #entityColor(helper: EntityHelper, index: number, total: number, curColor: string): string {
     if (helper.isMain) return curColor;
     if (helper.color) return ThemeManager.adaptColor(helper.color) ?? curColor;
+    if (!HAS_COLOR_MIX) return curColor;
     const whitePercent = Math.round((1 - index / (total - 1 || 1)) * 50); // 50 → 0
     return `color-mix(in srgb, ${curColor} ${100 - whitePercent}%, black ${whitePercent}%)`;
   }

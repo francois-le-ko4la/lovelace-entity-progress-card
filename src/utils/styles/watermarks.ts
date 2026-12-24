@@ -85,8 +85,7 @@ const WATERMARKS_CSS = css`
 /* Feature-gated via @supports rather than the usual "declare the consuming
    property twice": one custom property resolved once reads cleaner than
    duplicating every declaration touching --wm-half-tri. round() is CSS Values 4
-   (Chrome/Edge 114+, Firefox 118+, Safari 16.4+), past the documented 94+
-   floor. */
+   (Chrome/Edge 125+, Firefox 118+, Safari 15.4+), past the documented floor. */
 @supports (top: round(down, 1px, 1px)) {
   .watermark {
     --wm-half-tri-base-modern: round(down, calc(var(--wm-tri-size) / 2), 1px);

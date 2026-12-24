@@ -26,11 +26,16 @@ type Deprecation = {
 // place, so a reword can't drift.
 const WILL_GO = 'deprecated and will be removed in a future release.';
 const MIGRATED = ' Your configuration was automatically migrated for this session.';
-const deprecated = (what: string, advice: string, { migrated = true, plural = false } = {}): string =>
-  `${what} ${plural ? 'are' : 'is'} ${WILL_GO} ${advice}${migrated ? MIGRATED : ''}`;
+const deprecated = (what: string, advice: string, { plural = false } = {}): string =>
+  `${what} ${plural ? 'are' : 'is'} ${WILL_GO} ${advice}${MIGRATED}`;
+
+// Purged in that version: their row here, and THEME_ALIASES.
+const END_OF_SUPPORT = "End of support in 1.6.7: use the editor's Migrate config button before then.";
 
 // navigate_to/show_more_info: gone for good, nothing to migrate to.
-const removed = (what: string): string => `${what} is deprecated and has been removed.`;
+const removed = (what: string): string => `${what} is deprecated and has been removed. ${END_OF_SUPPORT}`;
+const oldTheme = (theme: string): string =>
+  `theme: ${theme} is deprecated. Please migrate to theme: ${THEME_ALIASES[theme]}. ${END_OF_SUPPORT}`;
 
 const WATERMARK_SIDES = ['low', 'high'] as const;
 
@@ -268,9 +273,7 @@ const DEPRECATIONS: Readonly<Record<string, Deprecation>> = {
     scope: 'all',
     detect: (config) => Boolean(THEME_ALIASES[config?.theme]),
     editorOnly: (config) => ({ ...config, theme: THEME_ALIASES[config.theme] }),
-    notice: (config) => [
-      deprecated(`theme: ${config.theme}`, 'Please migrate to the recommended alternative...', { migrated: false }),
-    ],
+    notice: (config) => [oldTheme(config.theme)],
   },
 };
 

@@ -1,0 +1,612 @@
+[
+  {
+    "name": "compat-gradient",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "gradient",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_effect": [
+        "gradient"
+      ]
+    }
+  },
+  {
+    "name": "compat-plate",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "plate",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_position": "overlay",
+      "text_effect": "plate"
+    }
+  },
+  {
+    "name": "compat-interpolate",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "interpolate",
+      "grid_options": {
+        "columns": 6
+      },
+      "custom_theme": [
+        {
+          "min": 0,
+          "max": 30,
+          "color": "red"
+        },
+        {
+          "min": 30,
+          "max": 60,
+          "color": "orange"
+        },
+        {
+          "min": 60,
+          "max": 100,
+          "color": "green"
+        }
+      ],
+      "interpolate": true
+    }
+  },
+  {
+    "name": "compat-stack",
+    "config": {
+      "entity": "sensor.epb_demo_battery_30",
+      "name": "bar_stack",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_color": "blue",
+      "bar_stack": {
+        "entities": [
+          {
+            "entity": "input_number.epb_demo_theme_25"
+          },
+          {
+            "entity": "input_number.epb_demo_theme_25"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "compat-segments",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "bar_segments",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_segments": 5
+    }
+  },
+  {
+    "name": "compat-segments-marks",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "segments + mark",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_segments": 5,
+      "bar_size": "medium",
+      "watermark": {
+        "low": 20,
+        "high": 70,
+        "type": "line"
+      }
+    }
+  },
+  {
+    "name": "compat-triangle",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "triangle",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_size": "medium",
+      "watermark": {
+        "low": 20,
+        "high": 80,
+        "type": "triangle"
+      }
+    }
+  },
+  {
+    "name": "compat-pill-ping",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "ping",
+      "grid_options": {
+        "columns": 6
+      },
+      "alert_when": {
+        "above": 10,
+        "color": "red",
+        "highlight": "label",
+        "label": "High",
+        "animation": "ping"
+      }
+    },
+    "gif": "auto",
+    "pad": 7
+  },
+  {
+    "name": "compat-layout",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "default",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "default"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "top",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "top"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "bottom",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "bottom"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "overlay",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "overlay"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "background",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "background"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "icon",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "icon"
+      }
+    ]
+  },
+  {
+    "name": "compat-colors",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "bar_color",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_color": "purple"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "theme",
+        "grid_options": {
+          "columns": 6
+        },
+        "theme": "optimal_when_high"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "segment",
+        "grid_options": {
+          "columns": 6
+        },
+        "theme": "optimal_when_high",
+        "bar_color_mode": "segment"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "rainbow",
+        "grid_options": {
+          "columns": 6
+        },
+        "theme": "optimal_when_high",
+        "bar_color_mode": "rainbow"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "rainbow_full",
+        "grid_options": {
+          "columns": 6
+        },
+        "theme": "optimal_when_high",
+        "bar_color_mode": "rainbow_full"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "segment_full",
+        "grid_options": {
+          "columns": 6
+        },
+        "theme": "optimal_when_high",
+        "bar_color_mode": "segment_full"
+      }
+    ]
+  },
+  {
+    "name": "compat-effects",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "radius",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_effect": [
+          "radius"
+        ]
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "glass",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_effect": [
+          "glass"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "compat-marks",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "line",
+        "grid_options": {
+          "columns": 6
+        },
+        "watermark": {
+          "low": 20,
+          "high": 80,
+          "type": "line"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "round",
+        "grid_options": {
+          "columns": 6
+        },
+        "watermark": {
+          "low": 20,
+          "high": 80,
+          "type": "round"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "area",
+        "grid_options": {
+          "columns": 6
+        },
+        "watermark": {
+          "low": 20,
+          "high": 80,
+          "type": "area"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "striped",
+        "grid_options": {
+          "columns": 6
+        },
+        "watermark": {
+          "low": 20,
+          "high": 80,
+          "type": "striped"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "blended",
+        "grid_options": {
+          "columns": 6
+        },
+        "watermark": {
+          "low": 20,
+          "high": 80,
+          "type": "blended"
+        }
+      }
+    ]
+  },
+  {
+    "name": "compat-text",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "shadow",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "overlay",
+        "text_effect": "shadow"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "halo",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "overlay",
+        "text_effect": "halo"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "outline",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "overlay",
+        "text_effect": "outline"
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "contrast",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_position": "overlay",
+        "text_effect": "contrast"
+      }
+    ]
+  },
+  {
+    "name": "compat-alerts",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "border, blink",
+        "grid_options": {
+          "columns": 6
+        },
+        "alert_when": {
+          "above": 10,
+          "color": "red",
+          "highlight": "border",
+          "animation": "blink"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "border, ping",
+        "grid_options": {
+          "columns": 6
+        },
+        "alert_when": {
+          "above": 10,
+          "color": "red",
+          "highlight": "border",
+          "animation": "ping"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "background, blink",
+        "grid_options": {
+          "columns": 6
+        },
+        "alert_when": {
+          "above": 10,
+          "color": "red",
+          "highlight": "background",
+          "animation": "blink"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "background, ping",
+        "grid_options": {
+          "columns": 6
+        },
+        "alert_when": {
+          "above": 10,
+          "color": "red",
+          "highlight": "background",
+          "animation": "ping"
+        }
+      }
+    ],
+    "gif": "auto"
+  },
+  {
+    "name": "compat-shimmer",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "shimmer",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_effect": [
+          "shimmer"
+        ]
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "shimmer_reverse",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_effect": [
+          "shimmer_reverse"
+        ]
+      }
+    ],
+    "gif": "auto"
+  },
+  {
+    "name": "compat-wave",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "wave",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_position": "background",
+      "bar_orientation": "up",
+      "bar_effect": [
+        "wave"
+      ]
+    },
+    "gif": "9",
+    "pad": -59
+  },
+  {
+    "name": "compat-boil",
+    "config": {
+      "entity": "input_number.epb_demo_battery",
+      "name": "boil",
+      "grid_options": {
+        "columns": 6
+      },
+      "bar_position": "background",
+      "bar_orientation": "up",
+      "bar_effect": [
+        "boil"
+      ]
+    },
+    "gif": "9",
+    "pad": -59
+  },
+  {
+    "name": "compat-icons-2s",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "spin",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:fan",
+        "icon_animation": {
+          "effect": "spin",
+          "jinja": "{{ true }}"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "ping",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:fan",
+        "icon_animation": {
+          "effect": "ping",
+          "jinja": "{{ true }}"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "reveal",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:fan",
+        "icon_animation": {
+          "effect": "reveal",
+          "jinja": "{{ true }}"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "washing_machine",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:washing-machine",
+        "icon_animation": {
+          "effect": "washing_machine",
+          "jinja": "{{ true }}"
+        }
+      }
+    ],
+    "gif": "auto"
+  },
+  {
+    "name": "compat-icons-3s",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "bounce",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:fan",
+        "icon_animation": {
+          "effect": "bounce",
+          "jinja": "{{ true }}"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "battery_charging",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:battery-50",
+        "icon_animation": {
+          "effect": "battery_charging",
+          "jinja": "{{ true }}"
+        }
+      }
+    ],
+    "gif": "auto"
+  },
+  {
+    "name": "compat-icons-fast",
+    "config": [
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "pulse",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:fan",
+        "icon_animation": {
+          "effect": "pulse",
+          "jinja": "{{ true }}"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "shake",
+        "grid_options": {
+          "columns": 6
+        },
+        "icon": "mdi:fan",
+        "icon_animation": {
+          "effect": "shake",
+          "jinja": "{{ true }}"
+        }
+      }
+    ],
+    "gif": "auto"
+  }
+]

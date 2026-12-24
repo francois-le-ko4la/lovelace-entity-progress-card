@@ -28,6 +28,16 @@ type LayerRuns = { ping: boolean; blink: boolean; pill: boolean };
 const pillOf = (card: HTMLElement | undefined) =>
   card?.querySelector<HTMLElement>(`.${CARD.htmlStructure.elements.labelContainer.class}`) ?? null;
 
+// Chrome 92 and 98 measure a shadow child from past its host (a stack, a grid):
+// the host's own offset comes off.
+const offsetInHost = (card: HTMLElement, host: HTMLElement): { x: number; y: number } => {
+  const isPastHost = card.offsetParent !== host;
+  return {
+    x: card.offsetLeft - (isPastHost ? host.offsetLeft : 0),
+    y: card.offsetTop - (isPastHost ? host.offsetTop : 0),
+  };
+};
+
 // Sized from what it copies: the layer is display: none until it runs.
 const scalePing = (el: HTMLElement, size: HTMLElement, reach: number, wanted: () => boolean) => {
   const { offsetWidth: width, offsetHeight: height } = size;
@@ -45,7 +55,7 @@ const scalePing = (el: HTMLElement, size: HTMLElement, reach: number, wanted: ()
   requestAnimationFrame(() => classList.toggle(PING_RUN, wanted()));
 };
 
-export class Alert {
+class Alert {
   readonly #deps: AlertDeps;
 
   constructor(deps: AlertDeps) {
@@ -126,7 +136,8 @@ export class Alert {
     const { ping, blink, pill } = this.#runs;
     if ((ping || blink) && card.offsetWidth && card.offsetHeight) {
       for (const name of LAYER_VARS) layer.style.setProperty(name, style.getPropertyValue(name).trim());
-      const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = card;
+      const { offsetWidth: w, offsetHeight: h } = card;
+      const { x, y } = offsetInHost(card, (layer.getRootNode() as ShadowRoot).host as HTMLElement);
       // Placed on ha-card itself: the host is inline, it gives inset nothing.
       Object.assign(layer.style, {
         left: `${x}px`,
@@ -158,3 +169,5 @@ export class Alert {
     statusLabel.claim(alert.label.trim(), ThemeManager.adaptColor(alert.color) ?? CARD.style.color.default);
   }
 }
+
+export { Alert, offsetInHost };

@@ -41,10 +41,10 @@ const NOTICES: Record<string, string> = {
     "ENTITY-PROGRESS-CARD - additions is deprecated and will be removed in a future release. Please migrate to bar_stack: { mode: 'proportional', entities: [...] }. Your configuration was automatically migrated for this session.",
   icon_animation_none:
     'ENTITY-PROGRESS-CARD - icon_animation: none is deprecated and will be removed in a future release. Simply omit the option — an unset icon_animation already means no animation. Your configuration was automatically migrated for this session.',
-  navigate_to_option: 'ENTITY-PROGRESS-CARD - navigate_to option is deprecated and has been removed.',
-  show_more_info_option: 'ENTITY-PROGRESS-CARD - show_more_info option is deprecated and has been removed.',
+  navigate_to_option: "ENTITY-PROGRESS-CARD - navigate_to option is deprecated and has been removed. End of support in 1.6.7: use the editor's Migrate config button before then.",
+  show_more_info_option: "ENTITY-PROGRESS-CARD - show_more_info option is deprecated and has been removed. End of support in 1.6.7: use the editor's Migrate config button before then.",
   theme_battery:
-    'ENTITY-PROGRESS-CARD - theme: battery is deprecated and will be removed in a future release. Please migrate to the recommended alternative...',
+    "ENTITY-PROGRESS-CARD - theme: battery is deprecated. Please migrate to theme: optimal_when_high. End of support in 1.6.7: use the editor's Migrate config button before then.",
   value_position:
     'ENTITY-PROGRESS-CARD - value_position is deprecated and will be removed in a future release. A Multi row is a whole card now and uses its own reverse_secondary_info_row. Your configuration was automatically migrated for this session.',
   show_value:

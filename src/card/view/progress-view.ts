@@ -137,7 +137,7 @@ export class ProgressView {
     const { range, wasSetByUser } = this.#deps;
     const max = wasSetByUser('max_value') ? range.max : reading.max;
     return {
-      current: reading.current,
+      current: this.#deps.current(),
       min: wasSetByUser('min_value')
         ? range.min
         : ProgressMath.ownRangeMin(reading.min, max, this.#deps.config().centerZero),

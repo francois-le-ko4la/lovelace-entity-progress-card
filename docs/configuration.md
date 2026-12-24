@@ -3503,9 +3503,9 @@ For your own limits (a battery red under 20 %), use
 
 > [!WARNING]
 >
-> The theme values `battery`, `cpu` and `memory` are deprecated (since `1.1.7`).
-> They still work: replace `battery` with `optimal_when_high`, and `cpu` or
-> `memory` with `optimal_when_low`. See
+> The theme values `battery`, `cpu` and `memory` are deprecated (since `1.1.7`),
+> with end of support in `1.6.7`. They still work until then: replace `battery`
+> with `optimal_when_high`, and `cpu` or `memory` with `optimal_when_low`. See
 > [Deprecated options](troubleshooting.md#deprecated-options).
 
 > [!NOTE]

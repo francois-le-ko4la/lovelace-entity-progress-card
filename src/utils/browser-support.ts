@@ -48,6 +48,10 @@ function cloneValue<T>(value: T): T {
   return IN_SUPPORTED_MATRIX ? structuredClone(value) : manualClone(value);
 }
 
+// Chrome/Edge 111, Firefox 113, Safari 16.2: below, one color-mix() voids the
+// whole background, so callers pick a plain color.
+const HAS_COLOR_MIX = globalThis.CSS?.supports?.('color', 'color-mix(in srgb, red, blue)') ?? true;
+
 // Private windows and blocked site data throw on access.
 const safeLocalStorage = (): Storage | null => {
   try {
@@ -57,4 +61,4 @@ const safeLocalStorage = (): Storage | null => {
   }
 };
 
-export { IN_SUPPORTED_MATRIX, cloneValue, safeLocalStorage };
+export { HAS_COLOR_MIX, IN_SUPPORTED_MATRIX, cloneValue, safeLocalStorage };

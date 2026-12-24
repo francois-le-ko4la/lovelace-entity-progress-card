@@ -703,21 +703,25 @@ Techniques used to keep N cards cheap on a dashboard that updates constantly:
 
 The card ships to a wide range of Home Assistant setups — including
 embedded/kiosk panels running an old, unupdatable browser — so compatibility is
-handled as two distinct floors, not one:
+handled as two distinct floors, not one, plus a best-effort tier with no
+promise. All of them need Home Assistant `2024.0+`:
 
-| Tier                | Home Assistant | Chrome/Edge | Firefox | Safari  | Opera |
-| ------------------- | -------------- | ----------- | ------- | ------- | ----- |
-| Functional minimum  | `2024.0+`      | `98+`       | `94+`   | `15.4+` | `84+` |
-| Full visual effects | —              | `111+`      | `113+`  | `16.2+` | `97+` |
+| Support level                  | Chrome | Edge   | Firefox | Safari  | Opera  |
+| ------------------------------ | ------ | ------ | ------- | ------- | ------ |
+| Best effort                    | `92+`  | —      | —       | —       | —      |
+| Supported (functional minimum) | `98+`  | `98+`  | `94+`   | `15.4+` | `84+`  |
+| Full visuals                   | `125+` | `125+` | `147+`  | `26+`   | `111+` |
 
 (kept in sync with the table in the [README](../README.md#prerequisites) —
-update both when either floor changes.) Below the functional-minimum row, the
-card may not load at all. Between the two rows, it loads and works completely —
-every option, every interaction — but a handful of purely decorative touches (a
-soft tint behind icons, the pulsing alert/ping animations, the bar's gradient
-sheen) fall back to a plainer look instead of the modern one. This is a
-deliberate trade-off, not an oversight: full functionality first, full polish
-where the browser allows it.
+update both when either floor changes.) Full visuals is the highest version any
+visual feature needs: `color-mix()` (Chrome 111, Firefox 113, Safari 16.2),
+`round()` (125, 118, 15.4) and CSS anchor positioning (125, 147, 26). Below the
+best-effort row, the card may not load at all. Between the supported and
+full-visuals rows, it loads and works completely — every option, every
+interaction — but some visual effects fall back to a plainer look instead of the
+modern one ([Browser Compatibility](browser-compatibility.md) lists them). This
+is a deliberate trade-off, not an oversight: full functionality first, full
+polish where the browser allows it.
 
 ### How the two floors are enforced
 
@@ -772,11 +776,12 @@ where the browser allows it.
   around the feature-detection itself, for JS APIs like Constructable
   Stylesheets), and a **modern tier** for browsers that support the real thing.
   Both tiers render the same underlying state, just with a plainer technique on
-  the fallback side — never a missing feature.
-  `docs/graphic-effects-compatibility.html` is the living side-by-side
-  reference: every animation/gradient/effect in the card, fallback tier next to
-  modern tier, with a note on exactly what technique change makes each one safe.
-  Read it before adding a new visual effect, and add the new effect to it.
+  the fallback side — never a missing feature. A color computed in JS has no
+  `@supports`: it checks `HAS_COLOR_MIX` (`browser-support.ts`), since one
+  `color-mix()` an engine doesn't know voids the whole background.
+  [Browser Compatibility](browser-compatibility.md) shows every effect as real
+  browsers draw it. Read it before adding a visual effect, and add the new one
+  to it.
 
 ### When adding something that needs a newer CSS/JS feature
 
@@ -789,8 +794,10 @@ where the browser allows it.
 2. Write the fallback tier first (the one that works at the functional- minimum
    floor), confirm it looks reasonable on its own, then add the modern tier
    behind `@supports` (or equivalent feature detection).
-3. Add the pair to `docs/graphic-effects-compatibility.html` so it's visible in
-   the living comparison, not just correct in isolation.
+3. Add the card to `scripts/screenshots/compat-jobs.json`, photograph it with
+   `capture.mjs --jobs` in an old Chromium (`--browser <path>`) and in a recent
+   one, and add it to [Browser Compatibility](browser-compatibility.md): a pair
+   if it changes, one picture if it doesn't.
 
 ### Pushing the floor lower where it's cheap
 

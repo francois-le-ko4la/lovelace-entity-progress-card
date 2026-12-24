@@ -1,0 +1,88 @@
+/*
+ * bar_stack on an entity that brings its own range (a number, a counter): the
+ * bar is drawn from the stack's total, as with a sensor, not from the main
+ * entity alone.
+ */
+
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { flushFrames } from '../../dom-setup.js';
+import { makeHass } from '../../ha-stubs.js';
+import '../../../src/index.js';
+
+type CardEl = HTMLElement & {
+  setConfig?: (c: unknown) => void;
+  hass?: unknown;
+  _cardView?: { drawnFrom: { value: number; min: number; max: number }; percent: number };
+};
+
+const MAIN = ['sensor.main', 'input_number.main', 'number.main', 'counter.main'];
+
+const stateOf = (entityId: string, state: number, range = {}) => ({
+  entity_id: entityId,
+  state: String(state),
+  attributes: { friendly_name: entityId, ...range },
+});
+
+const drawn = async (entity: string, option: Record<string, unknown>, main = 800) => {
+  const el = document.createElement('entity-progress-card') as CardEl;
+  el.setConfig?.({ type: 'custom:entity-progress-card', entity, ...option });
+  document.body.appendChild(el);
+  const own = entity.startsWith('counter.') ? { minimum: 0, maximum: 2000 } : { min: 0, max: 2000 };
+  el.hass = makeHass({
+    states: {
+      [entity]: stateOf(entity, main, entity.startsWith('sensor.') ? {} : own),
+      'sensor.b': stateOf('sensor.b', 600),
+      'sensor.c': stateOf('sensor.c', 400),
+    },
+  });
+  await flushFrames();
+  const { value, min, max } = el._cardView?.drawnFrom ?? {};
+  return { value, min, max, percent: Math.round(el._cardView?.percent ?? NaN) };
+};
+
+const both = [{ entity: 'sensor.b' }, { entity: 'sensor.c' }];
+const minus = [{ entity: 'sensor.b', subtract: true }, { entity: 'sensor.c', subtract: true }];
+
+for (const entity of MAIN) {
+  describe(`bar_stack on ${entity}`, () => {
+    for (const mode of ['stacked', 'proportional', 'net']) {
+      test(`${mode}: the total, on max_value`, async () => {
+        assert.deepEqual(await drawn(entity, { max_value: 3000, bar_stack: { mode, entities: both } }), {
+          value: 1800,
+          min: 0,
+          max: 3000,
+          percent: 60,
+        });
+      });
+    }
+
+    test('net: subtracted entities leave the total', async () => {
+      const option = { max_value: 1000, bar_stack: { mode: 'net', entities: minus } };
+      assert.deepEqual(await drawn(entity, option, 1500), { value: 500, min: 0, max: 1000, percent: 50 });
+    });
+
+    for (const mode of ['stacked', 'net']) {
+      test(`${mode} with center_zero: the balance, below zero`, async () => {
+        const option = { min_value: -1000, max_value: 1000, center_zero: true, bar_stack: { mode, entities: minus } };
+        assert.deepEqual(await drawn(entity, option, 500), { value: -500, min: -1000, max: 1000, percent: -50 });
+      });
+    }
+  });
+}
+
+describe('without max_value', () => {
+  test("the main entity's own range stays the scale", async () => {
+    assert.deepEqual(await drawn('input_number.main', { bar_stack: { entities: both } }), {
+      value: 1800,
+      min: 0,
+      max: 2000,
+      percent: 90,
+    });
+  });
+
+  test('without a stack, the entity alone is drawn', async () => {
+    assert.deepEqual(await drawn('input_number.main', {}), { value: 800, min: 0, max: 2000, percent: 40 });
+  });
+});
