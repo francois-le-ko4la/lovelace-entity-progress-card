@@ -134,7 +134,7 @@ overall. Details: [performance report].
 - **Smarter diagnostics**: catch a typo or an outdated option before it bites.
   [`EPB.doctor`][diagnostic] and the editor's issue report say when the config
   needs cleaning up, and flag options, values, templates or effects the card
-  ignores.
+  ignores. The report also marks every error on the key at fault.
 - **Effects that clash are left out**: a [`bar_effect`][bar_effect] written in
   YAML or Jinja that the editor would not offer (over a rainbow or segment color
   mode, a [`bar_stack`][bar_stack] or [`bar_segments`][bar_segments], on the
@@ -224,6 +224,9 @@ overall. Details: [performance report].
   [`status_label`][status_label] or alert pill and the
   [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
   any other bar.
+- **Jinja templates**: an error in a [`min_value`][min_value] or
+  [`max_value`][max_value] template shows on the card, with Home Assistant's
+  message, instead of a bar waiting forever.
 
 ### 📚 Documentation
 
@@ -279,6 +282,10 @@ overall. Details: [performance report].
   [`bar_effect`][bar_effect] values the card drops (`dropped: glass`), on each
   Multi row too; `cards()` shows them as `no effect`. A Multi's report names the
   rows to clean up.
+- **Issue report** and `EPB.doctor.copy()`: every error the card finds is marked
+  in the YAML, on the key at fault: an entity not found, an
+  [`attribute`][attribute] missing or holding text, a failed Jinja template. In
+  English, whatever the user's language.
 - **[`alert_when`][alert_when] `ping`** with `highlight: label`: the ring
   spreads past the card's edge in browsers with CSS anchor positioning.
 - **Migrate config button**: labelled _Migrate config_ (deprecated options),
@@ -354,6 +361,10 @@ overall. Details: [performance report].
   [`status_label`][status_label] or alert pill and the
   [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
   any other bar.
+- **Jinja templates**: an error in a [`min_value`][min_value] or
+  [`max_value`][max_value] template shows on the card, with Home Assistant's
+  message, instead of a bar waiting forever. An error in any other template is
+  written once in the browser console, as these are.
 
 ### 📚 Documentation
 

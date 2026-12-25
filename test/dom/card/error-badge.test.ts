@@ -41,9 +41,15 @@ const defineStub = (tag: string) =>
     tag,
     class extends HTMLElement {
       config?: unknown;
+      preview = false;
 
       setConfig(config: unknown) {
         this.config = config;
+      }
+
+      // As hui-error-card: one row, or as many as its detail in edit mode.
+      getGridOptions() {
+        return { rows: this.preview ? 'auto' : 1 };
       }
     },
   );
@@ -64,6 +70,14 @@ describe('a config error', () => {
     assert.equal(missing.shown.localName, ERROR_BADGE);
     assert.match(String(missing.shown.config?.error), /^watermark\.high\.entity/);
     assert.equal((await mount('entity-progress-card')).shown.localName, 'hui-error-card');
+  });
+
+  test('the card gives its edit mode size as soon as Home Assistant turns it on', async () => {
+    const { el } = await mount('entity-progress-card');
+    const sized = el as CardEl & { preview?: boolean; getGridOptions: () => { rows: unknown } };
+    assert.equal(sized.getGridOptions().rows, 1);
+    sized.preview = true;
+    assert.equal(sized.getGridOptions().rows, 'auto');
   });
 
   test('a missing or malformed entity: named on ha-badge, hui-warning on the card', async () => {

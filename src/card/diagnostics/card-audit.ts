@@ -3,11 +3,12 @@
 
 import { is } from '../../utils/common-checks.js';
 import { HA_CONTEXT, SEV } from '../../utils/parameters.js';
-import { currentHass, HassProviderSingleton, type HomeAssistant } from '../../utils/hass-provider.js';
+import { currentHass, type HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { deprecatedOptionsOf } from '../config/config-helpers.js';
 import type { DeprecationScope } from '../config/deprecations.js';
 import { OPTIONS_WITHOUT_EFFECT, droppedBarEffects } from '../config/schema.js';
+import { errorNote } from './error-notes.js';
 
 type Node = Record<string, unknown>;
 type Finding = { where: string; notes: string[] };
@@ -127,17 +128,14 @@ const presentPathOf = (card: Node, segments: string[]): string[] => {
   return segments.slice(0, depth);
 };
 
-const describeErrors = (card: Node, errors: ParseError[], prefix: string[]): Invalid[] => {
-  const provider = HassProviderSingleton.getInstance();
-  return errors.map(({ path, errorCode, severity }) => {
+const describeErrors = (card: Node, errors: ParseError[], prefix: string[]): Invalid[] =>
+  errors.map(({ path, errorCode, severity }) => {
     const segments = [...prefix, ...(is.array(path) ? path.map(String) : [])];
     const present = presentPathOf(card, segments);
-    const message = provider.getMessage(errorCode);
     const isError = severity !== SEV.warning;
-    const where = present.length === segments.length ? '' : `${segments.join('.')} · `;
-    return { path: present.join('.'), note: `${isError ? 'invalid' : 'warning'}: ${where}${message}`, isError };
+    const unwritten = present.length === segments.length ? null : segments.join('.');
+    return { path: present.join('.'), note: errorNote({ code: errorCode, isError, unwritten }), isError };
   });
-};
 
 // The card's own pipeline minus its console notices: migrations, defaults,
 // then every error the schema finds. A Multi leaves its rows' values to each
@@ -226,6 +224,13 @@ const isSetOn = (level: unknown, key: string): boolean => is.plainObject(level) 
 
 type AddNote = (path: string, note: string) => void;
 
+// Where a row sets this (dotted) key itself; a bare string row is its entity.
+const rowPathOf = (row: unknown, key: string): string[] | null => {
+  if (is.string(row)) return key === 'entity' ? [] : null;
+  const segments = key.split('.');
+  return isSetOn(row, segments[0]) ? segments : null;
+};
+
 // One finding per row, at the row's own key when it sets one; the rows that
 // inherit it share one note at the shared key, numbered unless it is all of
 // them.
@@ -233,8 +238,9 @@ const addRowNotes = (entities: unknown[], findings: { key: string; note: string 
   const inherited = new Map<string, { key: string; note: string; rows: number[] }>();
   findings.forEach((found, index) => {
     for (const { key, note } of found) {
-      if (isSetOn(entities[index], key)) {
-        add(`entities.${index}.${key}`, note);
+      const ownPath = rowPathOf(entities[index], key);
+      if (ownPath !== null) {
+        add(['entities', `${index}`, ...ownPath].join('.'), note);
         continue;
       }
       const id = `${key} ${note}`;
@@ -358,4 +364,5 @@ const audit = async (): Promise<string> => {
   return report;
 };
 
-export { auditDashboard, audit, notesByPath, cleanupOf, notesOf };
+export { auditDashboard, audit, notesByPath, cleanupOf, notesOf, addRowNotes, helperOfType, presentPathOf, rowsOf };
+export type { AddNote };

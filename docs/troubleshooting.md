@@ -38,7 +38,7 @@ your configuration or in an entity's state, and says so on the card itself.
 | The entity is `unavailable` or `unknown`                                                                                     | The card, the state in place of the value, empty bar (orange badge if `unavailable`)     | —                                                      | —                                      |
 | The card's `attribute` is missing or reads `unknown` (device off)                                                            | The card, the entity's state (`Off`), empty bar                                          | —                                                      | —                                      |
 | The entity or attribute in `min_value` or `max_value` is `unavailable` or `unknown`                                          | The card, `<name> · Unavailable` as the value, empty bar (orange badge if `unavailable`) | —                                                      | —                                      |
-| A Jinja template in `min_value` or `max_value` fails                                                                         | The card, `max_value · JINJA unavailable` as the value, empty bar, orange badge          | See [Jinja templates](#jinja-templates)                | warning if Home Assistant refuses it   |
+| A Jinja template in `min_value` or `max_value` fails                                                                         | The card, `max_value · JINJA unavailable` as the value, empty bar, orange badge          | See [Jinja templates](#jinja-templates)                | warning                                |
 | `min_value` and `max_value` are equal                                                                                        | The card, `Div0` as the value                                                            | —                                                      | —                                      |
 | An entity in `watermark`, `alert_when` or `bar_stack` is `unavailable` or `unknown`, or its attribute is missing             | The card without that mark or threshold, or with that entity left out of the total       | —                                                      | —                                      |
 | `min_value`, `max_value`, `watermark`, `alert_when` or `bar_stack` can't be read (`{ entity: nope }`, `min_value: sensor.x`) | The card, that option ignored or at its default                                          | —                                                      | info or warning (none for `watermark`) |
@@ -174,9 +174,9 @@ A Jinja `min_value` or `max_value` can fail in four ways, all shown alike:
   (what `states('sensor.x')` returns for an entity that is down).
 
 The line then reads `max_value · JINJA unavailable`, followed by Home
-Assistant's own message instead of `unavailable` when it gives one. For a
-refused or unclosed template, the card also writes a notice in the browser
-console, once per template, and again when the template changes.
+Assistant's own message instead of `unavailable` when it gives one. The card
+also writes a refused, failed or unclosed template in the browser console, once
+per template, and again when the template changes.
 
 Until Home Assistant has answered for the first time, a Jinja range is
 **waiting**: the bar is grayed and no value is shown. This is not an error, and
@@ -413,11 +413,14 @@ _Advanced_. Press **`F12`** (Mac: **`⌘`** + **`⌥`** + **`I`**), then open th
 
 The quickest way: open the card in the visual editor and click the bug icon in
 its top-left corner. It copies a report ready to paste into your issue — the
-diagnostic below, then the card's YAML with its deprecated options and options
-without effect marked, and a `# drawn from:` comment with the range and value
-the bar is drawn from. On a Multi card, use the icon on the card itself, not on
-one of its rows. The issue will be public: read the report before posting it. If
-the browser refuses the copy, a notification says so: use the
+diagnostic below, then the card's YAML. Beside each key, a comment marks a
+deprecated option, an option without effect, and every error the card finds: a
+value it can't use, an entity not found, an `attribute` missing right now (a
+typo, or a device turned off) or holding text, a failed Jinja template. These
+errors are yours to fix: no button does it. A `# drawn from:` comment gives the
+range and value the bar is drawn from. On a Multi card, use the icon on the card
+itself, not on one of its rows. The issue will be public: read the report before
+posting it. If the browser refuses the copy, a notification says so: use the
 [built-in diagnostic](#run-the-built-in-diagnostic) instead.
 
 #### Run the built-in diagnostic

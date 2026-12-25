@@ -7,7 +7,7 @@ import type { ViewBase } from '../../view/base.js';
 import type { ResourceManager } from '../../dom/dom-helpers.js';
 import { markInner, type WatermarkMark } from '../../config/schema.js';
 
-type JinjaMessage = { result?: unknown; error?: unknown };
+type JinjaMessage = { result?: unknown; error?: unknown; level?: string };
 
 // Still rendered while the entity is unknown/unavailable: they can read another
 // entity (a pump that is off) to say why the reading is missing (#154).
@@ -39,6 +39,7 @@ class JinjaSubscriptions {
   // the signature and retries by construction.
   #failedSignatures = new Map<string, string>();
   // What HA last answered per field, for EPB.doctor.jinja().
+  #reported = new Map<string, string>();
   #lastAnswers = new Map<string, { result?: unknown; error?: string; at: number }>();
   #fields: { config: unknown; templates: Record<string, string> } | null = null;
 
@@ -138,9 +139,18 @@ class JinjaSubscriptions {
     if (is.nullish(msg.error)) {
       this.#lastAnswers.set(key, { result: msg.result, at: Date.now() });
       this.#render(key, msg.result);
-    } else {
-      this.#fail(key, textOf(msg.error));
+      return;
     }
+    // A WARNING (an undefined variable) comes beside a result; an ERROR comes
+    // twice.
+    const error = textOf(msg.error);
+    if (msg.level === 'WARNING' || this.#lastAnswers.get(key)?.error === error) return;
+    this.#fail(key, error);
+    // Once per template: an entity going up and down would repeat it.
+    const template = this.validFields[key];
+    if (this.#reported.get(key) === template) return;
+    this.#reported.set(key, template);
+    this.#host.report(`${key}: the Jinja template failed in Home Assistant: ${error}`, template);
   }
 
   #fail(key: string, error: string) {
@@ -286,6 +296,8 @@ class JinjaSubscriptions {
           type: HA_CONTEXT.ws.renderTemplate,
           template,
           variables: this.#context,
+          // Left out, HA answers nothing at all to a faulty template.
+          report_errors: true,
         },
       );
       this.#hold(subscriptionKey, signature, unsub);

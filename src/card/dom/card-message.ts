@@ -47,7 +47,11 @@ class CardMessage {
   // As hui-card: a config error takes hui-error-card's own size.
   get gridOptions(): GridOptions | null {
     const shown = this.#shadow().firstElementChild as ErrorCard | null;
-    return shown?.localName === HA_CONTEXT.elements.errorCard ? (shown.getGridOptions?.() ?? null) : null;
+    if (shown?.localName !== HA_CONTEXT.elements.errorCard) return null;
+    // HA asks right after it switches preview: the error card, whose size
+    // depends on it, must know first.
+    shown.preview = this.#isPreview();
+    return shown.getGridOptions?.() ?? null;
   }
 
   // As Tile (createEntityNotFoundWarning): "starting" while HA loads. On a

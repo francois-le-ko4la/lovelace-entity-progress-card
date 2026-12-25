@@ -57,7 +57,10 @@ type ActionBag = { tap: string | null; doubleTap: string | null; hold: string | 
 type HAError = { path: string; errorCode: string | null; severity: string } | null;
 // One { entity, attribute } pair the config points at; entityPath null: the
 // entity's existence is not checked here.
-type EnvProbe = { entity: unknown; attribute: unknown; entityPath: string | null; attributePath: string };
+type EnvProbe = { entity: unknown; attribute: unknown; entityPath: string; attributePath: string };
+// errorCode null: an attribute not there now, a state for the card, no error.
+type EnvIssue = { path: string; errorCode: string | null; severity: string };
+const OWN_ENTITY_PATH = 'entity';
 
 // The shape schema.ts's struct(...).parse() actually returns (see schema.ts)
 // - written out explicitly rather than via ReturnType<Schema['parse']>: an
@@ -309,7 +312,7 @@ class BaseConfigHelper {
       {
         entity: config.entity,
         attribute: isTimerEntity(config.entity) ? null : config.attribute,
-        entityPath: null,
+        entityPath: OWN_ENTITY_PATH,
         attributePath: 'attribute',
       },
       probe(config.max_value, MAX_VALUE_ENTITY_PATH, 'max_value.attribute'),
@@ -332,31 +335,40 @@ class BaseConfigHelper {
         probe(item, `bar_stack.entities.${index}.entity`, `bar_stack.entities.${index}.attribute`),
       ),
     ];
-    return probes.filter(
-      ({ entity, attribute, entityPath }) =>
-        is.nonEmptyString(attribute) || (entityPath !== null && is.nonEmptyString(entity)),
-    );
+    return probes.filter(({ entity, attribute }) => is.nonEmptyString(attribute) || is.nonEmptyString(entity));
   }
 
-  _checkHAEnvironment() {
-    const resolve = (id: unknown) => (is.nonEmptyString(id) ? this._hassProvider.getEntityStateObj(id) : null);
-    let failed: { path: string; errorCode: string } | null = null;
-    for (const { entity, attribute, entityPath, attributePath } of this.#envProbes) {
-      if (entityPath !== null && is.nonEmptyString(entity) && !resolve(entity)) {
-        failed = { path: entityPath, errorCode: CARD.config.entityNotFoundCode };
-        // Only real text is an error (attributeStateOf): a missing attribute is
-        // a state.
-      } else if (
-        is.nonEmptyString(attribute) &&
-        attributeStateOf(resolve(entity)?.attributes?.[attribute]) === 'invalid'
-      ) {
-        failed = { path: attributePath, errorCode: ERROR_CODES.invalidTypeNumber.code };
+  // All that Home Assistant contradicts in a config, in error priority order:
+  // the card stops at the first error, the issue report reads them all.
+  static *#issuesOf(probes: EnvProbe[]): Generator<EnvIssue> {
+    const provider = HassProviderSingleton.getInstance();
+    for (const { entity, attribute, entityPath, attributePath } of probes) {
+      const state = is.nonEmptyString(entity) ? provider.getEntityStateObj(entity) : null;
+      if (is.nonEmptyString(entity) && !state) {
+        // A missing entity is a warning, as Tile shows it.
+        yield { path: entityPath, errorCode: CARD.config.entityNotFoundCode, severity: SEV.warning };
+      } else if (state && is.nonEmptyString(attribute)) {
+        const value = state.attributes?.[attribute];
+        // Only real text is an error (attributeStateOf).
+        if (attributeStateOf(value) === 'invalid')
+          yield { path: attributePath, errorCode: ERROR_CODES.invalidTypeNumber.code, severity: SEV.error };
+        else if (is.nullish(value)) yield { path: attributePath, errorCode: null, severity: SEV.info };
       }
-      if (failed) break;
     }
-    // A missing entity is a warning, as Tile shows it.
-    const severity = failed?.errorCode === CARD.config.entityNotFoundCode ? SEV.warning : SEV.error;
-    this.#HAError = failed ? { ...failed, severity } : null;
+  }
+
+  static environmentIssuesOf(config: Config): EnvIssue[] {
+    return [...BaseConfigHelper.#issuesOf(BaseConfigHelper.#envProbesOf(config))];
+  }
+
+  // The card's own missing entity is no config error: HABase replaces the card.
+  _checkHAEnvironment() {
+    this.#HAError = null;
+    for (const { path, errorCode, severity } of BaseConfigHelper.#issuesOf(this.#envProbes)) {
+      if (errorCode === null || path === OWN_ENTITY_PATH) continue;
+      this.#HAError = { path, errorCode, severity };
+      return;
+    }
   }
 
   get _hassProvider(): HassProviderSingleton {

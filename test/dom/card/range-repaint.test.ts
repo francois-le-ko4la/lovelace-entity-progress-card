@@ -14,7 +14,7 @@ import { CARD } from '../../../src/utils/parameters.js';
 import '../../../src/index.js';
 
 type CardEl = HTMLElement & { setConfig?: (c: unknown) => void; hass?: unknown };
-type Push = (message: { result?: unknown; error?: string }) => void;
+type Push = (message: { result?: unknown; error?: string; level?: string }) => void;
 type Hass = Record<string, unknown> & { connection: Record<string, unknown> };
 
 const RENDER_MS = 120;
@@ -26,7 +26,8 @@ const mount = async () => {
   const hass = makeHass() as Hass;
   hass.connection.connected = true;
   (hass.states as Record<string, { state: string }>)[TEST_ENTITY].state = '42';
-  hass.connection.subscribeMessage = (callback: Push) => {
+  hass.connection.subscribeMessage = (callback: Push, message: { report_errors?: boolean }) => {
+    assert.equal(message.report_errors, true, 'or Home Assistant never says a template failed');
     send = callback;
     return Promise.resolve(() => undefined);
   };
@@ -59,6 +60,23 @@ describe('a Jinja max_value repaints all that follows the value', () => {
     await push({ error: 'UndefinedError' });
     assert.equal(classes().contains(BADGE_SHOWN), true);
     assert.equal(classes().contains(CARD.style.dynamic.secondaryInfoError), true);
+  });
+
+  test('refused: one console warning per template, naming the option', async (t) => {
+    const warn = t.mock.method(console, 'warn', () => undefined);
+    const { push } = await mount();
+    await push({ error: 'UndefinedError' });
+    await push({ result: 100 });
+    await push({ error: 'UndefinedError' });
+    const texts = warn.mock.calls.map((call) => call.arguments.map(String).join(' '));
+    assert.equal(texts.filter((text) => /max_value.*UndefinedError/.test(text)).length, 1, texts.join(' | '));
+  });
+
+  test('a mere warning beside a result is no failure', async () => {
+    const { push, classes } = await mount();
+    await push({ error: "'foo' is undefined", level: 'WARNING' });
+    await push({ result: 100 });
+    assert.equal(classes().contains(BADGE_SHOWN), false);
   });
 
   test('no number, then a good one: they come, then go', async () => {

@@ -221,9 +221,9 @@ describe('notesByPath - keys outside the card type schema', () => {
   test('a value the schema refuses is noted at its key, on the card and in a Multi row', () => {
     // A value outside an enum only warns: the card falls back to the default.
     const template = notesByPath({ type: TEMPLATE, percent: '{{ 50 }}', bar_size: 'huge' });
-    assert.match(template.get('bar_size')?.[0] ?? '', /^warning: /);
+    assert.match(template.get('bar_size')?.[0] ?? '', /^warning · /);
     const multi = notesByPath({ type: MULTI_CARD, entities: [{ entity: 'sensor.a', decimal: -1 }] });
-    assert.match(multi.get('entities.0.decimal')?.[0] ?? '', /^invalid: /);
+    assert.match(multi.get('entities.0.decimal')?.[0] ?? '', /^invalid · /);
   });
 });
 

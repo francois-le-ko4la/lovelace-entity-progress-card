@@ -3,10 +3,11 @@
 // of its config.
 
 import { META, suffixedName } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
+import { is, textOf } from '../../utils/common-checks.js';
 import { environmentReport } from '../../utils/diagnostic.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { cleanupOf, notesByPath, notesOf } from './card-audit.js';
+import { addKeyErrors, type JinjaFailure } from './key-errors.js';
 import { toYaml } from './yaml-writer.js';
 import type { HistoryPoint } from '../history/sample-ring.js';
 
@@ -25,12 +26,14 @@ type InspectedView = {
     fault: { role: string; jinja?: string } | null;
   };
   drawnFrom?: { value: number; min: number; max: number };
+  jinjaState?: { failure: (key: string) => string | null };
   _currentValue?: { reading?: unknown; state?: unknown };
   peak?: { samples: HistoryPoint[] };
   trend?: { samples: HistoryPoint[] };
 };
 type InspectedCard = HTMLElement & {
   _givenConfig?: Node | null;
+  _cardView?: InspectedView;
   _jinjaSubscriptions?: { diagnose: () => Node[] };
 };
 
@@ -121,15 +124,27 @@ const drawnOf = (view: InspectedView): string => {
   return `min ${drawn.min} · max ${drawn.max} · value ${drawn.value} · ${oneDecimal(view.percent)}%`;
 };
 
-// What the debug button of the editor adds to its report: the preview card of
-// the dialog the editor sits in. Empty when there is no such dialog.
-const drawnOfPreview = (editor: HTMLElement): string => {
+// The live card the editor's report reads: the preview of the dialog the editor
+// sits in. None when there is no such dialog.
+const previewCardOf = (editor: HTMLElement): InspectedCard | null => {
   let root = editor.getRootNode();
   while (root instanceof ShadowRoot && root.host.localName !== 'hui-dialog-edit-card') root = root.host.getRootNode();
-  if (!(root instanceof ShadowRoot)) return '';
-  const [preview] = collect(root, []);
-  return preview ? (safely(() => drawnOf(viewOf(preview))) as string) : '';
+  return root instanceof ShadowRoot ? (collect(root, [])[0] ?? null) : null;
 };
+
+// A Multi renders no template itself, and has no view to read them from.
+const diagnosedJinja = (card: InspectedCard): Node[] =>
+  card._cardView ? (card._jinjaSubscriptions?.diagnose() ?? []) : [];
+
+// Known once rendered only: refused by Home Assistant, or no number where the
+// option needs one.
+const jinjaFailuresOf = (card: InspectedCard): JinjaFailure[] =>
+  diagnosedJinja(card).flatMap(({ field, error, result }) => {
+    const key = String(field);
+    if (error) return [{ field: key, message: textOf(error) }];
+    const isNotNumber = viewOf(card).jinjaState?.failure(key) === '';
+    return isNotNumber ? [{ field: key, message: `not a number (${textOf(result) || 'empty'})` }] : [];
+  });
 
 const rowOf = (card: HTMLElement) => {
   const view = viewOf(card);
@@ -173,7 +188,7 @@ const cleanupButtonKey = (toMigrate: boolean, toClean: boolean): CleanupButtonKe
 
 // Ready to paste into a GitHub issue: the environment dump() prints, then the
 // card's YAML with its deprecated options and options without effect marked.
-const issueReportFor = (config: LovelaceConfig, drawn: string): string => {
+const issueReportFor = (config: LovelaceConfig, card: InspectedCard | null = null): string => {
   const { deprecated, inert, effects, rows, rowEffects } = cleanupOf(config);
   const toMigrate = deprecated.length > 0;
   const toClean = inert.length > 0 || effects.length > 0;
@@ -186,6 +201,11 @@ const issueReportFor = (config: LovelaceConfig, drawn: string): string => {
     ...(key ? [CLEANUP_BUTTON_LABELS[key]] : []),
     ...(rowsToClean.length > 0 ? [`${CLEANUP_BUTTON_LABELS.clean_up_config} (row ${rowsToClean.join(', ')})`] : []),
   ];
+  const notes = notesByPath(config);
+  addKeyErrors(config, card ? jinjaFailuresOf(card) : [], (path, note) =>
+    notes.set(path, [...(notes.get(path) ?? []), note]),
+  );
+  const drawn = card ? (safely(() => drawnOf(viewOf(card))) as string) : '';
   return [
     `${FENCE}text`,
     environmentReport([
@@ -196,7 +216,7 @@ const issueReportFor = (config: LovelaceConfig, drawn: string): string => {
     FENCE,
     '',
     `${FENCE}yaml`,
-    toYaml(config, notesByPath(config)),
+    toYaml(config, notes),
     ...(drawn ? [`# drawn from: ${drawn}`] : []),
     FENCE,
     '',
@@ -212,7 +232,7 @@ const cardAt = (target: unknown): InspectedCard | null => {
 const jinja = (target: unknown): Node[] | null => {
   const card = cardAt(target);
   if (!card) return null;
-  const rows = card._jinjaSubscriptions?.diagnose() ?? [];
+  const rows = diagnosedJinja(card);
   // eslint-disable-next-line no-console -- a console command's own table
   if (rows.length > 0) console.table(rows);
   else console.info('No Jinja field in this card.');
@@ -250,7 +270,7 @@ const copy = (target: unknown): string | null => {
   if (!card) return null;
   const view = viewOf(card);
   const config = (card._givenConfig ?? view.config ?? {}) as LovelaceConfig;
-  const report = issueReportFor(config, safely(() => drawnOf(view)) as string);
+  const report = issueReportFor(config, card);
   console.info(report);
   navigator.clipboard?.writeText(report).then(
     () => console.info('Copied to the clipboard.'),
@@ -275,14 +295,4 @@ const inspect = (target: unknown): Node | null => {
   return report;
 };
 
-export {
-  cards,
-  inspect,
-  jinja,
-  history,
-  copy,
-  drawnOfPreview,
-  issueReportFor,
-  cleanupButtonKey,
-  CLEANUP_BUTTON_LABELS,
-};
+export { cards, inspect, jinja, history, copy, previewCardOf, issueReportFor, cleanupButtonKey, CLEANUP_BUTTON_LABELS };
