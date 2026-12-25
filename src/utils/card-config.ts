@@ -157,6 +157,7 @@ const htmlStructure = {
     // Places the pill and carries alert ping's ring: the pill clips itself for
     // its ellipsis (ha-tile-container's .background split).
     labelContainer: { element: 'div', class: 'status-label-container' },
+    labelPing: { element: 'div', class: 'status-label-ping', extraAttr: ARIA_HIDDEN },
     secondaryInfo: { element: 'div', class: 'secondary-info' },
     secondaryInfoWrapper: { element: 'div', class: 'secondary-info-wrapper' },
     // div, not span: a span here is forced `display: inline` by the

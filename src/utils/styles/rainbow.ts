@@ -1,5 +1,6 @@
 import { css } from './css-tag.js';
 import { CARD } from '../parameters.js';
+import { DOWN_BAR } from './shared.js';
 
 const RAINBOW_CSS = css`
 /* =============================================================================
@@ -154,9 +155,16 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
   --mark-left: 50%;
   --mark-width: calc(100% - 6px);
   --mark-height: var(--epb-rainbow-marker-size, 12px);
-  --mark-bottom: calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * 100%);
+  --rainbow-marker-along: calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * 100%);
+  --mark-bottom: var(--rainbow-marker-along);
   --rainbow-marker-border-width: 3px;
   transform: translate(-50%, 50%);
+}
+/* Down: the same distance, from the top. */
+${DOWN_BAR}.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+  --mark-top: var(--rainbow-marker-along);
+  --mark-bottom: auto;
+  transform: translate(-50%, -50%);
 }
 
 /* center_zero's arms are a fixed 50/50 split of the bar, and
@@ -174,9 +182,9 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
 }
 .vertical-bar.${CARD.style.dynamic.progressBar.centerZero}.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
   /* --mark-left stays 50%: it's the cross axis here, unrelated to center_zero,
-     which only moves the fill axis (--mark-bottom when vertical). Resetting it
+     which only moves the fill axis (--rainbow-marker-along). Resetting it
      to 0 shoved the pill half a bar-width left, off past the bar's edge. */
-  --mark-bottom: calc(50% + (var(${CARD.style.dynamic.progressBar.value.var}, 0) * 50%));
+  --rainbow-marker-along: calc(50% + (var(${CARD.style.dynamic.progressBar.value.var}, 0) * 50%));
 }
 `;
 

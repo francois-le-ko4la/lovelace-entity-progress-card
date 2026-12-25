@@ -109,29 +109,13 @@ const BAR_VARIANTS_CSS = css`
 }
 
 /* ----- gradient / gradient-reverse ----- */
-/* Fallback: a translucent white overlay (rgba, no color-mix()), same technique
-   as .glass - painted on .inner's ::before over its real color, so compositing
-   lightens it without color-mix(). Modern tier gated behind @supports below. */
+/* A white veil over the bar's own color: what color-mix(white 40%) gives, on
+   every engine. The color is part of it, since a bar_segments cell paints
+   this alone. */
 .${CARD.style.dynamic.progressBar.effect.gradient.class},
 .${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
-  --progress-effect-gradient: var(--progress-effect-gradient-modern, linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.4), transparent));
-  --progress-effect-gradient-rev: var(--progress-effect-gradient-rev-modern, linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.4), transparent));
-}
-
-@supports (background: color-mix(in srgb, red, blue)) {
-  .${CARD.style.dynamic.progressBar.effect.gradient.class},
-  .${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
-    --progress-effect-gradient-modern: linear-gradient(
-      var(--fx-dir),
-      color-mix(in srgb, white 40%, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})),
-      var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})
-    );
-    --progress-effect-gradient-rev-modern: linear-gradient(
-      var(--fx-dir-rev),
-      color-mix(in srgb, white 40%, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})),
-      var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default})
-    );
-  }
+  --progress-effect-gradient: linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.4), transparent), var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default});
+  --progress-effect-gradient-rev: linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.4), transparent), var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default});
 }
 
 .${CARD.style.dynamic.progressBar.effect.gradient.class} {

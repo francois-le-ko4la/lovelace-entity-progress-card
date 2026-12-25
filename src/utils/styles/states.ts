@@ -114,6 +114,13 @@ ${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) {
 /* === prefers-reduced-motion === */
 
 @media (prefers-reduced-motion: reduce) {
+  /* A ping at rest is a solid copy behind what it rings: hidden instead. */
+  .icon-anim-ping .${CARD.htmlStructure.elements.iconPing.class},
+  .${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class},
+  .${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun} {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {

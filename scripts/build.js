@@ -14,12 +14,13 @@
 // esbuild bundles the ES modules into one script first (import/export
 // resolved away), then a CSS-in-JS resolve pass (scripts/lib/inline-css.js -
 // esbuild's own --minify never touches CSS embedded in JS template literals)
-// runs over the bundled source, then a final esbuild pass produces the
-// shipped file. Both the CSS pass and this final pass only minify for --prod;
-// a test/dev build stays fully readable.
+// runs over the bundled source, then a final esbuild pass sets the language
+// level and, for --prod, Terser minifies the result. Everything minifies for
+// --prod only; a test/dev build stays fully readable.
 const fs = require('fs');
 const path = require('path');
 const esbuild = require('esbuild');
+const terser = require('terser');
 const { resolveCssBlocks } = require('./lib/inline-css.js');
 const { forceCleanCardContext } = require('./lib/release-flags.js');
 const { TARGET, NATIVE_CLASS_FEATURES, devBuildDefine } = require('./lib/esbuild-settings.js');
@@ -135,11 +136,15 @@ module.exports = table;`
   };
 }
 
-function finish(bundled, { cardContext }) {
+async function finish(bundled, { cardContext }) {
   const cleaned = isProd && cardContext ? forceCleanCardContext(bundled) : bundled;
   const { src, minifiedCount } = resolveCssBlocks(cleaned, isProd);
-  const { code } = esbuild.transformSync(src, { minify: isProd, target: TARGET, supported: NATIVE_CLASS_FEATURES });
-  return { code, src, minifiedCount };
+  const { code } = esbuild.transformSync(src, { target: TARGET, supported: NATIVE_CLASS_FEATURES });
+  if (!isProd) return { code, src, minifiedCount };
+  // module: the resource is a JavaScript Module, so its top-level names are its
+  // own, to shorten or drop. ecma: nothing newer than Chrome 92 reads.
+  const shipped = await terser.minify(code, { module: true, ecma: 2020, compress: { passes: 2 } });
+  return { code: shipped.code, src, minifiedCount };
 }
 
 async function main() {
@@ -154,8 +159,8 @@ async function main() {
   if (twice.length > 0) throw new Error(`bundled in both the card and the editor file: ${twice.join(', ')}`);
 
   const bundled = card.outputFiles[0].text;
-  const built = finish(bundled, { cardContext: true });
-  const builtEditor = finish(editor.outputFiles[0].text, { cardContext: false });
+  const built = await finish(bundled, { cardContext: true });
+  const builtEditor = await finish(editor.outputFiles[0].text, { cardContext: false });
 
   fs.mkdirSync(OUTDIR, { recursive: true });
   fs.writeFileSync(path.join(OUTDIR, OUTFILE), built.code);

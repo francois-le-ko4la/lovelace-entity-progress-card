@@ -101,10 +101,6 @@ ha-card.below .${CARD.htmlStructure.elements.progressBar.container.class} {
   --current-progress-container-height: var(--progress-size);
 }
 
-ha-card.vertical.xlarge.below .${CARD.htmlStructure.elements.progressBar.container.class} {
-  margin: 0;
-}
-
 .below-container {
   width: 100%;
   display: flex;

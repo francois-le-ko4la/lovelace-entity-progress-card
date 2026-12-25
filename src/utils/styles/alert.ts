@@ -54,7 +54,7 @@ const ALERT_CSS = css`
 }
 
 .${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun},
-.alert-active.alert-label.alert-anim-ping .status-label-container.${CARD.style.dynamic.alertPingRun}::after {
+.${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class}::after {
   animation: epb-ping-ring calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
@@ -111,26 +111,38 @@ const ALERT_CSS = css`
   animation: epb-alert-label-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
-/* A copy behind the pill rings outwards like the card's (see Alert); on the
+/* A copy behind the pill rings outwards like the card's (see Alert); in the
    container, since the pill clips for its ellipsis. */
-.alert-active.alert-label.alert-anim-ping .status-label-container.${CARD.style.dynamic.alertPingRun}::after {
-  content: '';
+.${CARD.htmlStructure.elements.labelPing.class} {
+  display: none;
+}
+
+.${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class} {
+  display: block;
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--epb-ping-color, var(--alert-color-final));
   pointer-events: none;
 }
 
+.${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class}::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--epb-ping-color, var(--alert-color-final));
+}
+
 /* Fixed escapes ha-card's clip; the anchor keeps it on the pill. Elsewhere,
-   the ping stays clipped at the card's edge. */
+   the ping stays clipped at the card's edge. Only ::after is animated: on the
+   anchored element itself, the browser lays it out again on every frame. */
 @supports (anchor-name: --epb-pill) {
   .status-label-container {
     anchor-name: --epb-pill;
   }
 
-  .alert-active.alert-label.alert-anim-ping .status-label-container.${CARD.style.dynamic.alertPingRun}::after {
+  .${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class} {
     position: fixed;
     position-anchor: --epb-pill;
     inset: auto;

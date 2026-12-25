@@ -52,12 +52,13 @@ const ICON_ANIMATION_CSS = css`
 
 /* porthole wipe, mid-cycle only, paired with epb-icon-shake on
    .icon-anim-washing-machine for the drum-spin look. The resting frame is the
-   same polygon with the porthole collapsed; it switches where ease did. */
+   same polygon with the porthole collapsed. Run with step-end: an easing
+   between two frames made Chromium redraw the icon on every one. */
 @keyframes epb-icon-drum {
-  0%, 14.665%, 64.666%, 100% {
+  0%, 64.666%, 100% {
     clip-path: polygon(0 0, 0 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 35% 100%, 100% 100%, 100% 0);
   }
-  14.666%, 64.665% {
+  14.666% {
     clip-path: polygon(0 0, 0 100%, 35% 100%, 34% 68%, 60% 41%, 71% 56%, 65% 74%, 47% 79%, 32% 69%, 35% 100%, 100% 100%, 100% 0);
   }
 }
@@ -66,11 +67,12 @@ const ICON_ANIMATION_CSS = css`
    bolt's edges are vars (--epb-charge-x1/x2/y1) so .icon-anim-battery-charging-
    shifted can compensate off-center glyph variants - see ViewCore
    .isBatteryIconShifted. Polygons only: Chromium composites a clip-path
-   animation whose frames are all the same shape, never inset() to polygon(). */
+   animation whose frames are all the same shape, never inset() to polygon().
+   step-end where the shape holds still: no redraw there. */
 @keyframes epb-icon-charge {
-  0%, 5% { clip-path: ${chargeClip('0%')}; }
+  0%, 5% { clip-path: ${chargeClip('0%')}; animation-timing-function: step-end; }
   5.001%, 10% { clip-path: ${chargeClip('var(--charge-drop)')}; }
-  70%, 100% { clip-path: ${chargeClip('0%')}; }
+  70%, 100% { clip-path: ${chargeClip('0%')}; animation-timing-function: step-end; }
 }
 
 /* Every duration divides by the card_mod --epb-icon-animation-speed; spin and pulse
@@ -130,7 +132,7 @@ const ICON_ANIMATION_CSS = css`
 }
 
 .icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} > ha-state-icon {
-  animation: epb-icon-drum calc(2s / var(--epb-icon-animation-speed, 1)) ease infinite;
+  animation: epb-icon-drum calc(2s / var(--epb-icon-animation-speed, 1)) step-end infinite;
 }
 
 .icon-anim-reveal .${CARD.htmlStructure.elements.icon.class} {

@@ -79,8 +79,6 @@ at the edge of the card. The card's own `ping` spreads everywhere.
 
 ### Too small to see
 
-- **`bar_effect: gradient`** and **`gradient_reverse`**: a white veil over the
-  color instead of a blend. The two look the same.
 - **`watermark` `type: triangle`**: the tip can sit half a pixel off.
 - **`bar_position: icon`**: on Firefox before 128 and Safari before 16.4, the
   ring jumps to its new value instead of gliding.
@@ -133,12 +131,12 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 
 ## What each effect needs
 
-| CSS feature              | Used by                                                        | Chrome, Edge | Firefox | Safari | Opera |
-| ------------------------ | -------------------------------------------------------------- | ------------ | ------- | ------ | ----- |
-| `color-mix()`            | `interpolate`, `bar_stack` without colors, `gradient`, `plate` | 111          | 113     | 16.2   | 97    |
-| `round()`, `mod()`       | `bar_segments`, `triangle`                                     | 125          | 118     | 15.4   | 111   |
-| Anchor positioning       | `ping` on the alert pill                                       | 125          | 147     | 26     | 111   |
-| `CSS.registerProperty()` | The ring's movement                                            | 78           | 128     | 16.4   | 65    |
+| CSS feature              | Used by                                            | Chrome, Edge | Firefox | Safari | Opera |
+| ------------------------ | -------------------------------------------------- | ------------ | ------- | ------ | ----- |
+| `color-mix()`            | `interpolate`, `bar_stack` without colors, `plate` | 111          | 113     | 16.2   | 97    |
+| `round()`, `mod()`       | `bar_segments`, `triangle`                         | 125          | 118     | 15.4   | 111   |
+| Anchor positioning       | `ping` on the alert pill                           | 125          | 147     | 26     | 111   |
+| `CSS.registerProperty()` | The ring's movement                                | 78           | 128     | 16.4   | 65    |
 
 **Full visuals** is the highest version of each column.
 

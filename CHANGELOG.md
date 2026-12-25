@@ -227,6 +227,13 @@ overall. Details: [performance report].
 - **Jinja templates**: an error in a [`min_value`][min_value] or
   [`max_value`][max_value] template shows on the card, with Home Assistant's
   message, instead of a bar waiting forever.
+- **[`bar_color_mode`][bar_color_mode] `rainbow_full`** on a bar filling
+  downward: the marker points at the right color.
+- **Segmented bar with a gradient** ([`bar_segments`][bar_segments],
+  [`bar_effect`][bar_effect] `gradient`): it keeps its color on a browser older
+  than spring 2023.
+- **[`density: compact`][density]** in a vertical layout with
+  `bar_size: xlarge`: the bar is back at the top edge of the card.
 
 ### 📚 Documentation
 
@@ -265,6 +272,7 @@ overall. Details: [performance report].
   one place; stylesheet about 3 KB smaller.
 - Editor words identical in every language (Auto, Default, Size…) stored once
   and shared by fields and dropdowns (10 keys fewer per language).
+- Card file 9 % smaller than in 1.6.4 (2 % once compressed for download).
 
 ## 1.6.5-rc9
 
@@ -309,6 +317,9 @@ overall. Details: [performance report].
 - **End of support in 1.6.7** for `theme: battery` / `cpu` / `memory`,
   `navigate_to` and `show_more_info`: announced in the console warning and the
   [Deprecated Options].
+- **[`icon_animation`][icon_animation]** `washing_machine` and
+  `battery_charging`: 46 % and 33 % less CPU for rendering while they run (20
+  icons in Chromium on a Raspberry Pi).
 
 #### bar_position: background icon disc
 
@@ -365,6 +376,17 @@ overall. Details: [performance report].
   [`max_value`][max_value] template shows on the card, with Home Assistant's
   message, instead of a bar waiting forever. An error in any other template is
   written once in the browser console, as these are.
+- **[`bar_color_mode`][bar_color_mode]** `rainbow_full` and `segment_full` with
+  [`bar_orientation: down`][bar_orientation]: the marker follows the scale from
+  the top instead of the bottom.
+- **[`bar_effect`][bar_effect]** `gradient` and `gradient_reverse` with
+  [`bar_segments`][bar_segments]: the segments keep their color below Chrome
+  111, Firefox 113 and Safari 16.2 (no `color-mix()`).
+- **[`density: compact`][density]** with `layout: vertical` and
+  `bar_size: xlarge`: the bar sits at the top edge instead of 23 px below.
+- **`ping`** ([`alert_when`][alert_when], [`icon_animation`][icon_animation])
+  when the device asks for reduced motion: no ring, instead of a still one that
+  made the alert pill hard to read.
 
 ### 📚 Documentation
 
@@ -387,6 +409,7 @@ overall. Details: [performance report].
 - Stricter TypeScript settings (`noImplicitOverride`, `lib` at ES2021), element
   names checked at compile time, and lint rules for two old-browser traps,
   unawaited async callbacks and incomplete `switch` statements.
+- Prod files minified by Terser: card file 10 % smaller than rc8 (4 % gzipped).
 
 ## 1.6.5-rc8
 

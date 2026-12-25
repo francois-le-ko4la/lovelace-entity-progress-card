@@ -59,10 +59,6 @@ const BAR_CSS = css`
   --current-progress-container-height: var(--progress-size);
 }
 
-.vertical.xlarge .bar-container {
-  margin-top: 23px;
-}
-
 /* ==== BAR === */
 .${CARD.htmlStructure.elements.progressBar.bar.class} {
   --bar-radius: var(--ha-standard-border-radius);

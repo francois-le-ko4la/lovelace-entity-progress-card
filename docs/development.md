@@ -1850,7 +1850,10 @@ reasoning survives a maintainer handoff instead of living only in chat history.
   [The editor file](#the-editor-file)). `dev` mode is baked per build
   (`__EPB_DEV_BUILD__`: on in the `_dev` file only), or forced with `?dev=true`
   on the resource URL (see [Logging & debugging](#logging--debugging)). Only
-  `build:prod` is minified and safe to ship.
+  `build:prod` is minified and safe to ship. esbuild sets the language level,
+  then Terser minifies the prod files as modules (`module: true`): any top-level
+  name can be shortened or dropped. `ecma: 2020` keeps it from writing anything
+  newer than Chrome 92 reads.
 - **Language floor**: the esbuild target is `es2021`, with class features
   declared native (`NATIVE_CLASS_FEATURES`) — private fields, `??=` and optional
   chaining are fine. esbuild lowers any other newer syntax, class `static {}`

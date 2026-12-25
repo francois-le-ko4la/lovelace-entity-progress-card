@@ -324,7 +324,9 @@ const StructureElements = {
 
   label: (options: StructureOptions) =>
     options.hasLabel
-      ? Element(CARD.htmlStructure.elements.labelContainer).html(Element(CARD.htmlStructure.elements.label).html())
+      ? Element(CARD.htmlStructure.elements.labelContainer).html(
+          Element(CARD.htmlStructure.elements.labelPing).html() + Element(CARD.htmlStructure.elements.label).html(),
+        )
       : '',
 
   wrapWithBarPosition: (content: string, options: StructureOptions) => {
