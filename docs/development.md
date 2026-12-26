@@ -71,7 +71,7 @@ Three gates, each named for when you run it. Each one contains the previous:
 
 |                | when                           | adds                                                                                                  |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `check:code`   | while you code                 | syntax, format, lint, types, i18n structure, logic tests                                              |
+| `check:code`   | while you code                 | syntax, format, lint (code and CSS), types, i18n structure, logic tests                               |
 | `check:github` | every push **and** the release | release flags, knip, full i18n sync, markdown, `test:dom`, `build:prod`, language floor on both files |
 | `check:push`   | before pushing                 | `check:chrome92`, the dev bundle (`build:test` + `node --check`) and its split guard                  |
 
@@ -634,7 +634,7 @@ history, then follow the live value.
 
 Techniques used to keep N cards cheap on a dashboard that updates constantly:
 
-1. **Shared constructed stylesheets.** The ~47 KB CSS is parsed once into a
+1. **Shared constructed stylesheets.** The ~75 KB CSS is parsed once into a
    `CSSStyleSheet` and adopted by reference by every shadow root
    (`getSharedStyleSheet`). Feature-detected; Firefox < 101 / Safari < 16.4 fall
    back to a per-instance `<style>` element.
@@ -1699,6 +1699,11 @@ Checklist for a new YAML option, in the order that avoids back-tracking:
   in the startup banner), and `lines-between-class-members` (a blank line before
   and after every method, none between two consecutive fields). `npm run lint` /
   `make lint`.
+- **Stylelint** (`stylelint.config.mjs`, `npm run lint:css`, part of
+  `check:code`): unknown properties, values, units and animations, duplicate
+  declarations, and what Chrome 92 lacks (nesting, `:has()`, `@layer`…). It
+  reads the blocks of `src/utils/styles/` with their `${...}` resolved
+  (`scripts/lint-css.js`) and reports the line of the `.ts` file.
 - **Nearly all TypeScript** (`tsconfig.json`: `allowJs`, `checkJs: false`
   project-wide, `strict: true`): `src/` is virtually 100% `.ts` — the one
   remaining `.js` file, `translations.js`, is generated and never hand-edited

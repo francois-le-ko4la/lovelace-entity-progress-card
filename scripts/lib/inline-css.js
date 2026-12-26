@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const esbuild = require('esbuild');
+const { tightenCss } = require('./tighten-css.js');
 
 const CSS_TAG_RE = /(?<![\w$])css`/g;
 
@@ -135,7 +136,8 @@ function resolveFromDeclarations(expr, before) {
 }
 
 function minifyCss(css, minify) {
-  return minify ? esbuild.transformSync(css, { loader: 'css', minify: true }).code.trim() : css.trim();
+  if (!minify) return css.trim();
+  return tightenCss(esbuild.transformSync(css, { loader: 'css', minify: true }).code.trim());
 }
 
 // Minified output is one line anyway, so a plain JSON-quoted string is fine.

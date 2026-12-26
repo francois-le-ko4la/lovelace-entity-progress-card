@@ -37,7 +37,7 @@ const RAINBOW_CSS = css`
    not a fixed px: .bar-container's height varies by more than bar_size alone,
    and --type-entities-combined-line-height lets a user pin it elsewhere again.
    Any fixed height clipped or shifted the moment one of those differed. */
-.${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+:where(.rainbow-full-bar) .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
   --mark-top: 50%;
   /* Internal, bar_size-scaled defaults - never set by JS, only the inner
      fallback of the public --epb-rainbow-marker-* var so a card_mod override
@@ -62,10 +62,8 @@ const RAINBOW_CSS = css`
      override - see ThemeManager#setStyle) rather than a flat neutral, same
      "current color" source label's own pill background already uses. */
   --mark-background: var(--epb-rainbow-marker-color, var(${CARD.style.dynamic.iconAndShape.color.var}, white));
-  box-sizing: border-box;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  border: none;
   /* "Glass pin": a spread box-shadow ring (no layout impact) plus a soft
      shadow. Blur is tied to --mark-border-width, not a fixed offset: the
      margin reserved above is sized from that same variable, so a bigger or

@@ -82,7 +82,6 @@ ha-card:is(.bottom, .top, .below) {
 ha-card.below {
   --current-card-padding: var(--spacing);
   flex-direction: column;
-  flex-wrap: nowrap;
   align-items: stretch;
   justify-content: space-between;
   gap: var(--spacing);
@@ -91,10 +90,6 @@ ha-card.below {
 ha-card.below > .container {
   flex: 1 1 auto;
   min-height: 0;
-}
-
-ha-card.vertical.xlarge.below .container {
-  --current-container-padding-top: 0;
 }
 
 ha-card.below .${CARD.htmlStructure.elements.progressBar.container.class} {

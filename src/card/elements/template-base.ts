@@ -3,6 +3,7 @@ import { is, toNumberOrNull } from '../../utils/common-checks.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { CardTemplateView, BadgeTemplateView, type TemplateView } from '../view/template.js';
 import { HABase } from '../core/base.js';
+import { barRootKey, type DomKey } from '../dom/dom-keys.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { ProgressMath } from '../view/progress-math.js';
@@ -107,12 +108,14 @@ class EntityProgressTemplateBase extends HABase {
         this._renderTemplateColor(
           content,
           (v) => this._cardView.setTemplateColorValue(v),
+          CARD.htmlStructure.card.element,
           CARD.style.dynamic.iconAndShape.color.var,
         ),
       bar_color: () =>
         this._renderTemplateColor(
           content,
           (v) => this._cardView.setTemplateBarColorValue(v),
+          barRootKey(this._cardView.isRing),
           CARD.style.dynamic.progressBar.color.var,
         ),
     };
@@ -127,10 +130,10 @@ class EntityProgressTemplateBase extends HABase {
 
   // Shared by the color/bar_color handlers above - adapt, cache on
   // _cardView, write the CSS var, repaint the status label pill.
-  _renderTemplateColor(content: unknown, cache: (v: string | null) => void, cssVar: string) {
+  _renderTemplateColor(content: unknown, cache: (v: string | null) => void, key: DomKey, cssVar: string) {
     const adapted = ThemeManager.adaptColor(content as string | null);
     cache(adapted);
-    this._dom.setStyle(CARD.htmlStructure.card.element, cssVar, adapted);
+    this._dom.setStyle(key, cssVar, adapted);
     this._repaintStatusLabel();
   }
 

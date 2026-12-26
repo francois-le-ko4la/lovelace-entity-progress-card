@@ -13,6 +13,7 @@ type IconManagerDeps = {
   hass: () => HomeAssistant | null;
   isConnected: () => boolean;
   log: () => LoggerInstance | null;
+  awaitHass: (ready: ((hass: HomeAssistant) => boolean) | null) => void;
 };
 
 class IconManager {
@@ -28,17 +29,45 @@ class IconManager {
   }
 
   // An icon override wins over entity_picture, as on Tile.
-  show(stateObj: EntityState | null, icon: string | null, picture: unknown) {
+  show(stateObj: EntityState | null, icon: string | null) {
+    this.#deps.awaitHass(null);
+    const picture = is.nonEmptyString(icon) ? '' : this.#pictureUrl(stateObj);
     this.#deps.log()?.debug('📎 IconManager.show():', { stateObj, icon, picture });
     const container = this.#deps.dom().get(CARD.htmlStructure.elements.icon.class);
     // Absent by design under a static hide: [icon] (StructureOptions.hideIcon).
     if (!container) return;
-    if (!is.nonEmptyString(icon) && is.nonEmptyString(picture)) {
+    const hasPicture = is.nonEmptyString(picture);
+    const shapeKey = CARD.htmlStructure.elements.shape.class;
+    this.#deps.dom().toggleClass(shapeKey, CARD.style.dynamic.hasPicture, hasPicture);
+    if (hasPicture) {
+      // Tile's own attribute: a picture's corners depend on the domain.
+      this.#deps.dom().setAttribute(shapeKey, 'data-domain', stateObj?.entity_id.split('.')[0] ?? '');
       this.#showPicture(container, stateObj, picture);
       return;
     }
     const stateObjIcon = this.#stateObjFor(stateObj, icon);
     if (stateObjIcon) this.#showState(container, stateObjIcon);
+  }
+
+  // hassUrl signs what Home Assistant protects (the integrations' logos). It
+  // throws on a malformed address.
+  static #signed(hass: HomeAssistant | null, picture: string): string {
+    try {
+      return hass?.hassUrl?.(picture) ?? picture;
+    } catch {
+      return picture;
+    }
+  }
+
+  // Tile's getTileImageUrl. '' until Home Assistant has its token: the icon
+  // meanwhile, since the token comes with no change of the entity.
+  #pictureUrl(stateObj: EntityState | null): string {
+    const { entityPicture, entityPictureLocal } = HA_CONTEXT.attributes;
+    const picture = stateObj?.attributes?.[entityPictureLocal] || stateObj?.attributes?.[entityPicture];
+    if (!is.nonEmptyString(picture)) return '';
+    const url = IconManager.#signed(this.#deps.hass(), picture);
+    if (!url) this.#deps.awaitHass((hass) => IconManager.#signed(hass, picture) !== '');
+    return url && stateObj?.entity_id.startsWith('camera.') ? `${url}&width=80&height=80` : url;
   }
 
   #showPicture(container: HTMLElement, stateObj: EntityState | null, src: string) {
@@ -49,10 +78,9 @@ class IconManager {
       img.decoding = 'async';
       this.#icon = img;
       container.replaceChildren(img);
-      this.#deps.dom().setStyle(CARD.htmlStructure.card.element, CARD.style.dynamic.iconAndShape.icon.size.var, '36px');
     }
     const img = this.#icon as HTMLImageElement;
-    img.src = src;
+    if (img.getAttribute('src') !== src) img.src = src;
     img.alt = (stateObj?.attributes?.friendly_name as string) || 'Entity picture';
   }
 

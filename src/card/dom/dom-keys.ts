@@ -53,5 +53,9 @@ type CardDom = DOMHelper<DomKey>;
 // A plain text slot and what it reads.
 type StandardField = { className: DomKey; value: string | null };
 
-export { DOM_KEYS };
+// Where the bar's own variables go: the root of what reads them. On ha-card, a
+// custom property restyles every element of the card at each change.
+const barRootKey = (isRing: boolean): DomKey => (isRing ? elements.shape.class : progressBar.container.class);
+
+export { DOM_KEYS, barRootKey };
 export type { CardDom, DomKey, StandardField };

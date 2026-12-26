@@ -32,11 +32,9 @@ const PARAMS_CSS = css`
      defaults. Behind --epb-*, never in front: a user override still wins. */
   --detail-height: var(--current-row-detail-height, ${px.detailLine}px);
   --entities-height: 22.4px;
-  --vertical-name-large-height: 18px;
   /* The row the bar is centred in, fixed in horizontal whatever bar_size is -
      so it needs the same --current-row-* slot as the text box above, or it
-     alone overflows a row shorter than itself. .xlarge and .overlay still
-     override it further down, unchanged. */
+     alone overflows a row shorter than itself. */
   --progress-container-height: var(--current-row-bar-box, 16px);
 
   /* === COLOR OPACITY VARIABLES === */
@@ -82,17 +80,14 @@ const PARAMS_CSS = css`
 
 .${CARD.style.bar.sizeOptions.xlarge} {
   --progress-size: var(--epb-progress-bar-size, var(--progress-size-xl));
-  --progress-container-height: var(--progress-size-xl);
 }
 
 ha-card.overlay {
   --progress-size: var(--epb-progress-bar-size, ${px.overlayBar}px);
-  --progress-container-height: var(--epb-progress-bar-size, ${px.overlayBar}px);
 }
 
 .bottom-container, .top-container {
   --progress-size: var(--epb-progress-bar-size, ${px.bar.xsmall}px);
-  --progress-container-height: ${px.bar.xsmall}px;
 }
 
 /* A Feature's row height must not shrink to the bar's thickness: HA reserves a

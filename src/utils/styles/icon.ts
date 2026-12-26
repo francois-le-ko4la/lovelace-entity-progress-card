@@ -23,10 +23,6 @@ const ICON_CSS = css`
   --current-shape-size: var(--entities-shape-size);
 }
 
-.${CARD.layout.orientations.vertical.label}.${CARD.style.dynamic.marginless} .${CARD.htmlStructure.sections.icon.class} {
-  margin-top: unset !important;
-}
-
 /* The ring is 44px across, wider than the 36px section: without the card's
    padding to spill into, ha-card's overflow: hidden cut its edge. */
 ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.marginless}:not(.progress-badge) .${CARD.htmlStructure.sections.icon.class} {
@@ -108,10 +104,6 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.shape
      circle; the gap is masked out, not painted over: a frameless card has no
      background to paint it with (#149). */
   --ring-span: calc(var(--ring-span-ratio, 1) * 360deg);
-  --ring-fill: calc(var(${CARD.style.dynamic.ringValue.var}, 0) * var(--ring-span));
-  /* The filled arc runs from --ring-from to --ring-to. */
-  --ring-from: 0deg;
-  --ring-to: var(--ring-fill);
   --ring-arc: conic-gradient(from var(--ring-start, 0deg), #000 var(--ring-span), transparent 0);
   /* The inner edge: bar_ring.softness (--ring-softness), else the theme's. */
   --ring-edge: radial-gradient(farthest-side, transparent var(--ring-cut), #000 calc(var(--ring-cut) + var(--ring-softness, var(--epb-ring-softness, 1px))));
@@ -133,6 +125,9 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringF
 /* The value on a layer of its own over the track, never under it: a translucent
    track showed the paint through, and no background is sure to be opaque. */
 ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringFill.class} {
+  /* The filled arc runs from --ring-from to --ring-to. */
+  --ring-from: 0deg;
+  --ring-to: calc(var(${CARD.style.dynamic.ringValue.var}, 0) * var(--ring-span));
   z-index: 1;
   background: var(--ring-effect, none), var(--ring-paint);
   -webkit-mask: var(--ring-mask), conic-gradient(from var(--ring-start, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
@@ -160,19 +155,19 @@ ha-card.${CARD.style.dynamic.barAroundIcon}.bar-segmented .${CARD.htmlStructure.
 }
 /* bar_effect: a white sweep along the filled arc. glass lets the track below
    show through, like the bar's transparent .inner. */
-ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.shape.class} {
+ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.ringFill.class} {
   --ring-paint: transparent;
   --ring-effect: conic-gradient(from var(--ring-start, 0deg), rgba(255, 255, 255, 0.3) var(--ring-from), rgba(255, 255, 255, 0.1) var(--ring-to), transparent 0);
 }
-ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.progressBar.effect.gradient.class} .${CARD.htmlStructure.elements.shape.class} {
+ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.progressBar.effect.gradient.class} .${CARD.htmlStructure.elements.ringFill.class} {
   --ring-effect: conic-gradient(from var(--ring-start, 0deg), rgba(255, 255, 255, 0.4) var(--ring-from), transparent var(--ring-to));
 }
-ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} .${CARD.htmlStructure.elements.shape.class} {
+ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} .${CARD.htmlStructure.elements.ringFill.class} {
   --ring-effect: conic-gradient(from var(--ring-start, 0deg), transparent var(--ring-from), rgba(255, 255, 255, 0.4) var(--ring-to));
 }
 /* center_zero: the zero sits mid-arc, the signed value grows each way from it
    by up to half the arc. */
-ha-card.${CARD.style.dynamic.barAroundIcon}.center-zero .${CARD.htmlStructure.elements.shape.class} {
+ha-card.${CARD.style.dynamic.barAroundIcon}.center-zero .${CARD.htmlStructure.elements.ringFill.class} {
   --ring-half: calc(var(--ring-span) / 2);
   --ring-from: calc(var(--ring-half) - max(var(${CARD.style.dynamic.ringValue.var}, 0) * -1, 0) * var(--ring-half));
   --ring-to: calc(var(--ring-half) + max(var(${CARD.style.dynamic.ringValue.var}, 0), 0) * var(--ring-half));
@@ -200,17 +195,16 @@ ha-card.${CARD.style.dynamic.barAroundIcon}.center-zero .${CARD.htmlStructure.el
     translateY(calc(-1 * var(--ring-radius)));
 }
 /* Held at 0 until the first paint, like the bar's .inner: transition-ready
-   then releases the value, and the ring fills from empty. On .shape, a real
-   element, where it is registered (bootstrap.ts); ::after inherits each step. */
-ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.shape.class} {
+   then releases the value, and the ring fills from empty. On what draws it, not
+   on .shape: registered (bootstrap.ts), it is inherited at every step, and the
+   icon would be restyled with it. */
+ha-card.${CARD.style.dynamic.barAroundIcon} :is(.${CARD.htmlStructure.elements.ringFill.class}, .${CARD.htmlStructure.elements.ringMark.class}) {
   ${CARD.style.dynamic.ringValue.var}: 0;
 }
-/* Same timing as the bar; .shape's own press scale kept. */
-ha-card.${CARD.style.dynamic.barAroundIcon}.transition-ready .${CARD.htmlStructure.elements.shape.class} {
+/* Same timing as the bar. */
+ha-card.${CARD.style.dynamic.barAroundIcon}.transition-ready :is(.${CARD.htmlStructure.elements.ringFill.class}, .${CARD.htmlStructure.elements.ringMark.class}) {
   ${CARD.style.dynamic.ringValue.var}: var(${CARD.style.dynamic.progressBar.value.var}, 0);
-  transition:
-    transform 180ms ease-in-out,
-    ${CARD.style.dynamic.ringValue.var} var(--progress-transition);
+  transition: ${CARD.style.dynamic.ringValue.var} var(--progress-transition);
 }
 /* rainbow_full around the icon: every zone, all the way round, and a pill at
    the value instead of a fill - the bar's own value mark, bent onto the ring. */
@@ -262,14 +256,12 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringM
   --ring-mark-opacity: var(--epb-low-watermark-opacity, var(--epb-watermark-opacity, var(--low-watermark-opacity-value, 0.8)));
   --ring-mark-line: var(--epb-watermark-line-size, var(--low-watermark-line-size, var(--watermark-line-size, 2px)));
   --ring-mark-at: var(--low-watermark-value-num, 0);
-  --ring-zone: conic-gradient(from var(--ring-start, 0deg), var(--ring-mark-color) 0 calc(var(--low-watermark-value, 0%) * var(--ring-span-ratio, 1)), transparent 0);
 }
 ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringMarks.high.class} {
   --ring-mark-color: var(--epb-high-watermark-color, var(--high-watermark-color, ${CARD.style.dynamic.watermark.high.color.default}));
   --ring-mark-opacity: var(--epb-high-watermark-opacity, var(--epb-watermark-opacity, var(--high-watermark-opacity-value, 0.8)));
   --ring-mark-line: var(--epb-watermark-line-size, var(--high-watermark-line-size, var(--watermark-line-size, 2px)));
   --ring-mark-at: var(--high-watermark-value-num, 100);
-  --ring-zone: conic-gradient(from var(--ring-start, 0deg), transparent 0 calc(var(--high-watermark-value, 100%) * var(--ring-span-ratio, 1)), var(--ring-mark-color) 0 calc(100% * var(--ring-span-ratio, 1)), transparent 0);
 }
 ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringMarks.range.class} {
   --ring-mark-color: var(--epb-peak-range-color, var(--peak-range-color, ${CARD.style.dynamic.peakMarker.range.color.default}));
@@ -306,16 +298,21 @@ ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.style.dynamic.markShown}.${C
   pointer-events: none;
   opacity: var(--ring-mark-opacity);
 }
+/* As on the bar: everything below a low, a minimum or an average, everything
+   above a high or a maximum. */
+ha-card.${CARD.style.dynamic.barAroundIcon} :is(.${CARD.htmlStructure.elements.ringMarks.low.class}, .${CARD.htmlStructure.elements.ringMarks.min.class}, .${CARD.htmlStructure.elements.ringMarks.avg.class}) {
+  --ring-zone: conic-gradient(from var(--ring-start, 0deg), var(--ring-mark-color) 0 calc(var(--ring-mark-at) * 1% * var(--ring-span-ratio, 1)), transparent 0);
+}
+ha-card.${CARD.style.dynamic.barAroundIcon} :is(.${CARD.htmlStructure.elements.ringMarks.high.class}, .${CARD.htmlStructure.elements.ringMarks.max.class}) {
+  --ring-zone: conic-gradient(from var(--ring-start, 0deg), transparent 0 calc(var(--ring-mark-at) * 1% * var(--ring-span-ratio, 1)), var(--ring-mark-color) 0 calc(100% * var(--ring-span-ratio, 1)), transparent 0);
+}
 /* A zone: the same ring, cut by the same mask, painted over its own arc. */
-ha-card.${CARD.style.dynamic.barAroundIcon} :is(.${CARD.htmlStructure.elements.ringMarks.low.class}, .${CARD.htmlStructure.elements.ringMarks.high.class}, .${CARD.htmlStructure.elements.ringMarks.range.class}):is(.wm-area, .wm-blended, .wm-striped) {
+ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.elements.ringLayer.class}:is(.wm-area, .wm-blended, .wm-striped) {
   inset: calc(-1 * var(--ring-offset));
   border-radius: 50%;
   background: var(--ring-zone);
   -webkit-mask: var(--ring-edge);
   mask: var(--ring-edge);
-}
-ha-card.${CARD.style.dynamic.barAroundIcon}
-  :is(.${CARD.htmlStructure.elements.ringMarks.low.class}, .${CARD.htmlStructure.elements.ringMarks.high.class}, .${CARD.htmlStructure.elements.ringMarks.range.class}):is(.wm-area, .wm-blended, .wm-striped) {
   transform: rotate(calc((1 - var(--ring-flip, 1)) * var(--ring-axis, 0deg))) scaleX(var(--ring-flip, 1));
 }
 /* A point: a pill across the ring at its angle - a line keeps its own width,
@@ -434,6 +431,28 @@ ha-card.${CARD.style.dynamic.backgroundShape} .${CARD.htmlStructure.elements.sha
   height: var(--current-icon-size);
 }
 
+/* An entity's picture fills the shape, with no disc behind it, as on Tile. */
+.${CARD.style.dynamic.hasPicture} :is(.${CARD.htmlStructure.elements.icon.class}, .custom-icon-img) {
+  --current-icon-size: var(--epb-icon-size, var(--current-shape-size));
+}
+.${CARD.style.dynamic.hasPicture}::before {
+  display: none;
+}
+/* Tile's corners, too: a round picture stays in a badge, inside the ring, and
+   on a Home Assistant without --ha-picture-border-radius. */
+ha-card:not(.progress-badge):not(.${CARD.style.dynamic.barAroundIcon}) .${CARD.style.dynamic.hasPicture} {
+  border-radius: var(--ha-tile-icon-border-radius, var(--ha-picture-border-radius, 50%));
+}
+ha-card:not(.progress-badge):not(.${CARD.style.dynamic.barAroundIcon}) .${CARD.style.dynamic.hasPicture}[data-domain='update'] {
+  border-radius: var(--ha-border-radius-square, 0);
+}
+ha-card:not(.progress-badge):not(.${CARD.style.dynamic.barAroundIcon}) .${CARD.style.dynamic.hasPicture}[data-domain='media_player'] {
+  border-radius: min(var(--ha-tile-icon-border-radius, var(--ha-border-radius-sm, 4px)), var(--ha-border-radius-sm, 4px));
+}
+.${CARD.style.dynamic.hasPicture} .${CARD.htmlStructure.elements.icon.class} {
+  border-radius: inherit;
+}
+
 .progress-badge .${CARD.htmlStructure.sections.icon.class},
 .progress-badge .${CARD.htmlStructure.elements.icon.class},
 .progress-badge .${CARD.htmlStructure.elements.shape.class},
@@ -457,7 +476,7 @@ ha-card.${CARD.style.dynamic.backgroundShape} .${CARD.htmlStructure.elements.sha
 }
 
 .custom-icon-img {
-  border-radius: 50%;
+  border-radius: inherit;
   object-fit: cover;
 }
 `;

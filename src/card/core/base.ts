@@ -76,6 +76,7 @@ class HABase extends HACore {
     hass: () => this.hass,
     isConnected: () => this.isConnected,
     log: () => this._log,
+    awaitHass: (ready) => this._changeTracker.awaitHass(ready),
   });
   #message = new CardMessage({
     shadow: () => this._shadow,
@@ -530,8 +531,7 @@ class HABase extends HACore {
     if (!this._cardView) return;
 
     const { entity, icon } = this._cardView;
-    const picture = this._hassProvider.getEntityProp(entity as string, HA_CONTEXT.attributes.entityPicture);
-    this.#iconManager.show(this._hassProvider.getEntityStateObj(entity as string), icon, picture);
+    this.#iconManager.show(this._hassProvider.getEntityStateObj(entity as string), icon);
   }
 
   // ─── SHAPE MANAGEMENT ─────────────────────────────────────────────────────

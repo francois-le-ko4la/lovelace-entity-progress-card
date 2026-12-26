@@ -67,14 +67,9 @@ const BAR_CSS = css`
   height: var(--bar-height, var(--progress-size, 100%));
   max-height: var(--bar-max-height, var(--progress-size, 100%));
   width: 100%;
-  flex-grow: var(--bar-flex-grow);
   overflow: hidden;
   background-color: var(${CARD.style.dynamic.progressBar.background.var}, var(--divider-color));
   border-radius: var(--epb-progress-bar-radius, var(--bar-radius));
-}
-
-.${CARD.layout.orientations.vertical.label} .${CARD.htmlStructure.elements.progressBar.bar.class} {
-  --bar-flex-grow: 0;
 }
 
 .overlay .${CARD.layout.orientations.vertical.label} .${CARD.htmlStructure.elements.progressBar.bar.class} {

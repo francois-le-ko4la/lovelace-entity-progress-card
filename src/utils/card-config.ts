@@ -336,7 +336,6 @@ const style = {
     },
     iconAndShape: {
       color: { var: '--icon-and-shape-color', default: STATE_ICON_COLOR },
-      icon: { size: { var: '--icon-size' } },
       // Internal: a card_mod --epb-icon-animation-speed wins over it.
       animationSpeed: { var: '--icon-animation-speed' },
     },
@@ -441,6 +440,8 @@ const style = {
     alignTextFloor: { var: '--current-align-text-floor' },
     // A Multi's wrapper around each row: what tells a row it is one.
     multiItem: 'multi-item',
+    // The shape holds the entity's picture instead of an icon.
+    hasPicture: 'has-picture',
     alertPingRun: 'alert-ping-run',
     alertBlinkRun: 'alert-blink-run',
     frameless: 'frameless',

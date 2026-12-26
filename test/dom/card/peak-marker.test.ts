@@ -105,7 +105,7 @@ describe('peak_marker - every configured mark reaches the DOM', () => {
 
   test('the band spans the two marks it sits between, drawn or not', async () => {
     const { root } = await mount({ window: '2h', range: true });
-    const style = (root.querySelector('ha-card') as HTMLElement).getAttribute('style') ?? '';
+    const style = (root.querySelector('.bar-container') as HTMLElement).getAttribute('style') ?? '';
     // min/max positions are published whether or not their own mark is shown -
     // the band reads them straight from there (see styles.ts, .peak-range).
     assert.match(style, /--peak-min-value:\s*12\.5%/);
@@ -120,7 +120,7 @@ describe('peak_marker - every configured mark reaches the DOM', () => {
 describe('peak_marker - a live reading moves the marks', () => {
   test('a new maximum shows at once, with no new history request', async () => {
     const { el, hass, root, requests } = await mount({ window: '2h', max: true });
-    const style = () => (root.querySelector('ha-card') as HTMLElement).getAttribute('style') ?? '';
+    const style = () => (root.querySelector('.bar-container') as HTMLElement).getAttribute('style') ?? '';
     assert.match(style(), /--peak-max-value:\s*87\.5%/);
 
     el.hass = { ...hass, states: { ...hass.states, [TEST_ENTITY]: { ...hass.states[TEST_ENTITY], state: '28' } } };

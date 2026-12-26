@@ -14,13 +14,14 @@
     "check:syntax": "find src -name '*.js' -print0 | xargs -0 -n1 node --check",
     "lint": "npm run lint:src && npm run lint:test",
     "lint:src": "eslint \"src/**/*.{js,ts}\"",
+    "lint:css": "node scripts/lint-css.js",
     "lint:test": "eslint \"test/**/*.{js,ts}\"",
     "type-check": "tsc",
     "type-check:test": "tsc -p test/tsconfig.json",
     "i18n:validate": "node scripts/translations.js validate",
     "i18n:validate:structure": "node scripts/translations.js validate --structure-only",
     "i18n:sync": "node scripts/translations.js synchronize --to-js",
-    "check:code": "npm run check:syntax && npm run format:js:check && npm run lint && npm run type-check && npm run type-check:test && npm run i18n:validate:structure && npm test",
+    "check:code": "npm run check:syntax && npm run format:js:check && npm run lint && npm run lint:css && npm run type-check && npm run type-check:test && npm run i18n:validate:structure && npm test",
     "check:github": "npm run check:release-flags && npm run check:code && npm run lint:unused && npm run i18n:validate && npm run lint:md && npm run build:prod && node --check dist/entity-progress-card.js && node --check dist/entity-progress-card-editor.js && npm run check:es-target && npm run check:i18n-split && npm run test:dom",
     "check:push": "npm run check:github && npm run check:chrome92 && npm run build:test && node --check dist/entity-progress-card_dev.js && node --check dist/entity-progress-card_dev-editor.js && node scripts/check-i18n-split.js entity-progress-card_dev",
     "check:release-flags": "node scripts/check-release-flags.js",
@@ -78,6 +79,7 @@
     "lint-staged": "^17.0.8",
     "markdownlint-cli2": "^0.23.0",
     "prettier": "^3.9.5",
+    "stylelint": "^18.3.0",
     "terser": "^5.51.4",
     "typescript": "^5.9.3"
   }

@@ -396,6 +396,7 @@ const HA_CONTEXT = {
     displayPrecision: 'display_precision',
     icon: 'icon',
     entityPicture: 'entity_picture',
+    entityPictureLocal: 'entity_picture_local',
     // a group's members
     entityId: 'entity_id',
     rgbColor: 'rgb_color',

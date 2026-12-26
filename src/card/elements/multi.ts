@@ -5,7 +5,7 @@
 
 import { CARD, HA_CONTEXT, META, suffixedName } from '../../utils/parameters.js';
 import { is, textOf } from '../../utils/common-checks.js';
-import { adoptStyle } from '../../utils/styles.js';
+import { MULTI_CSS, adoptStyle } from '../../utils/styles.js';
 import { HACore } from '../core/core.js';
 import { inheritedOf, rowConfigsOf } from '../config/multi-rows.js';
 import { MultiCardConfigHelper, MultiFeatureConfigHelper, type BaseConfigHelper } from '../config/config-helpers.js';
@@ -29,38 +29,6 @@ const VERTICAL = CARD.layout.orientations.vertical.label;
 // takes the text's box, so both read as one row.
 const shapedIconSize = (_per: number, shape: number) => Math.min(24, (shape * 2) / 3);
 const bareIconSize = (per: number) => Math.min(16, per);
-
-// Bare rules: the Feature's tile row already insets and measures. The
-// ha-card.multi-card rules apply under MultiCard's _wrapFrame only.
-const MULTI_CSS = `
-  /* An inline host leaves ha-card.multi-card's height: 100% resolving against
-     nothing: the stack sat low in its grid item. */
-  :host { display: block; height: 100%; }
-  /* overflow: hidden keeps the Feature to the one row HA reserved
-     (_applySizing): a taller child is clipped, never grows the tile. */
-  .multi-container { display: flex; flex-direction: column; gap: 0; box-sizing: border-box; overflow: hidden; }
-  /* Both variants: an equal slice per bar of the container (_applySizing). */
-  .${CARD.style.dynamic.multiItem} { flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
-  /* layout: vertical - the same equal split, across the width. */
-  .multi-container.${VERTICAL} { flex-direction: row; gap: var(--epb-spacing, 10px); }
-  /* display: block: an inline host ignores height: 100% and adds a baseline
-     gap per row, until the stack outgrows its container. */
-  .${CARD.style.dynamic.multiItem} > * { display: block; height: 100%; }
-
-  ha-card.multi-card {
-    height: 100%; box-sizing: border-box; overflow: hidden;
-    /* The card's own radius chain (styles.ts): --ha-card-border-radius is often
-       unset by the theme, and the frame would look square. */
-    border-radius: var(--epb-card-border-radius, var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px)));
-  }
-  ha-card.multi-card .multi-container {
-    height: 100%;
-    /* The feature rows have no padding: the frame supplies the side inset. */
-    padding: 0 var(--epb-spacing, 10px);
-  }
-  /* Columns are marginless cards too: their bars would touch the frame. */
-  ha-card.multi-card .multi-container.${VERTICAL} { padding: var(--epb-spacing, 10px); }
-`;
 
 class EntityProgressMultiBase extends HACore {
   static override _baseClass: string = META.types.multiFeature.typeName; // per-subclass below

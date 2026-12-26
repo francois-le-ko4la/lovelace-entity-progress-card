@@ -117,8 +117,6 @@ const ICON_ANIMATION_CSS = css`
   /* Drawn at its final reach: Chrome 92 cannot divide lengths for the start
      scale, so 0.55 matches the 36px shape and 15px spread defaults. */
   transform: scale(0.55);
-  --ping-sx: 1;
-  --ping-sy: 1;
   pointer-events: none;
   /* alert.ts' ring, from its own transform to scale 1. */
   animation: epb-ping-ring calc(2s / var(--epb-icon-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;

@@ -11,7 +11,7 @@ import {
   markValue,
 } from '../config/schema.js';
 import type { Config } from '../../utils/types.js';
-import type { CardDom, DomKey } from './dom-keys.js';
+import { barRootKey, type CardDom, type DomKey } from './dom-keys.js';
 import type { ViewBase } from '../view/base.js';
 import type { ViewCore } from '../view/core.js';
 import type { ResolvedWatermark } from '../view/watermark-view.js';
@@ -94,16 +94,17 @@ export class Marks {
   peakMarkerCSS(marker: ViewBase['peak']['resolved']) {
     if (!marker) return;
     const dom = this.#deps.dom();
-    const cardKey = CARD.htmlStructure.card.element;
+    // The average moves with time alone: never on ha-card.
+    const holder = barRootKey(this.#deps.view().isRing);
     const pm = CARD.style.dynamic.peakMarker;
-    this.#markCSS(cardKey, pm.min, marker.min);
-    this.#markCSS(cardKey, pm.max, marker.max);
-    this.#markCSS(cardKey, pm.average, marker.average);
-    dom.setStyle(cardKey, pm.lineSize.var, this.#deps.view().config.peak_marker?.line_size);
+    this.#markCSS(holder, pm.min, marker.min);
+    this.#markCSS(holder, pm.max, marker.max);
+    this.#markCSS(holder, pm.average, marker.average);
+    dom.setStyle(holder, pm.lineSize.var, this.#deps.view().config.peak_marker?.line_size);
     // Geometry excepted: the band reads --peak-min-value/--peak-max-value,
     // both set just above whether their own mark is drawn or not.
-    dom.setStyle(cardKey, pm.range.opacity.var, marker.range.opacity);
-    dom.setOrRemoveStyle(cardKey, pm.range.color.var, marker.range.color);
+    dom.setStyle(holder, pm.range.opacity.var, marker.range.opacity);
+    dom.setOrRemoveStyle(holder, pm.range.color.var, marker.range.color);
   }
 
   // The bar's mark and its ring twin: only one of them is ever built. The
@@ -129,12 +130,12 @@ export class Marks {
 
   // The bare-number `-num` companion is read by the bar_segments position
   // compensation (styles.ts), which needs a plain number, not a percentage.
-  #markCSS(cardKey: DomKey, vars: MarkVars, mark: MarkValues) {
+  #markCSS(key: DomKey, vars: MarkVars, mark: MarkValues) {
     const dom = this.#deps.dom();
-    dom.setStyle(cardKey, vars.value.var, `${mark.value}%`);
-    dom.setStyle(cardKey, `${vars.value.var}-num`, mark.value);
-    dom.setStyle(cardKey, vars.opacity.var, mark.opacity);
-    dom.setStyle(cardKey, vars.lineSize.var, mark.line_size);
-    dom.setOrRemoveStyle(cardKey, vars.color.var, mark.color);
+    dom.setStyle(key, vars.value.var, `${mark.value}%`);
+    dom.setStyle(key, `${vars.value.var}-num`, mark.value);
+    dom.setStyle(key, vars.opacity.var, mark.opacity);
+    dom.setStyle(key, vars.lineSize.var, mark.line_size);
+    dom.setOrRemoveStyle(key, vars.color.var, mark.color);
   }
 }

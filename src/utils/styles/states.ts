@@ -103,14 +103,6 @@ ${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) {
   margin-right: 7px;
 }
 
-/* =============================================================================
-   VERTICAL TRANSFORMATION - BOTTOM-TO-TOP ORIENTATION
-   ============================================================================= */
-
-.vertical.up-orientation .container {
-  height: 100%;
-}
-
 /* === prefers-reduced-motion === */
 
 @media (prefers-reduced-motion: reduce) {
@@ -127,7 +119,6 @@ ${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0ms !important;
-    scroll-behavior: auto !important;
   }
 }
 `;

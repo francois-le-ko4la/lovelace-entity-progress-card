@@ -1,7 +1,7 @@
 import { CARD } from '../../../utils/parameters.js';
 import { type ViewCore } from '../../view/core.js';
 import { type CacheValue } from '../../dom/dom-helpers.js';
-import { type CardDom, type DomKey } from '../../dom/dom-keys.js';
+import { barRootKey, type CardDom, type DomKey } from '../../dom/dom-keys.js';
 import { type DivergingGradients } from '../../color/diverging-gradient.js';
 
 type BarCssHost = { view: ViewCore; dom: CardDom };
@@ -56,7 +56,7 @@ const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowR
 
 // bar_stack + center_zero: per-arm gradients/sizes (divergingGradient),
 // removed when not applicable - setStyle() never unsets on its own.
-const applyDivergingBarStackCSS = (dom: CardDom, cardKey: DomKey, diverging: DivergingGradients | null) => {
+const applyDivergingBarStackCSS = (dom: CardDom, rootKey: DomKey, diverging: DivergingGradients | null) => {
   const pb = CARD.style.dynamic.progressBar;
   // Nullish (no bar_stack, or one arm with no gradient) removes; a size of 0
   // is a real value and must still be written.
@@ -67,7 +67,7 @@ const applyDivergingBarStackCSS = (dom: CardDom, cardKey: DomKey, diverging: Div
       [pb.stackSizePos.var, diverging?.posSize],
       [pb.stackSizeNeg.var, diverging?.negSize],
     ] as [string, CacheValue][]
-  ).forEach(([varName, value]) => dom.setOrRemoveStyle(cardKey, varName, value));
+  ).forEach(([varName, value]) => dom.setOrRemoveStyle(rootKey, varName, value));
 };
 
 const applyProgressCSS = (
@@ -76,6 +76,7 @@ const applyProgressCSS = (
   { barColor = null, iconColor = null, gradient = null, diverging = null }: ProgressCssOptions = {},
 ) => {
   const cardKey = CARD.htmlStructure.card.element;
+  const rootKey = barRootKey(view.isRing);
 
   // down: the gradients are built for up, and run the other way.
   const flip = (value: string | null): string | null =>
@@ -83,22 +84,17 @@ const applyProgressCSS = (
       ? value.replace(/to (top|bottom)/g, (way) => (way === 'to top' ? 'to bottom' : 'to top'))
       : value;
   const fillColor = flip(gradient) ?? barColor;
-  if (fillColor !== null) dom.setStyle(cardKey, CARD.style.dynamic.progressBar.color.var, fillColor);
+  if (fillColor !== null) dom.setStyle(rootKey, CARD.style.dynamic.progressBar.color.var, fillColor);
   if (iconColor !== null) dom.setStyle(cardKey, CARD.style.dynamic.iconAndShape.color.var, iconColor);
 
   applyDivergingBarStackCSS(
     dom,
-    cardKey,
+    rootKey,
     diverging && { ...diverging, posGradient: flip(diverging.posGradient), negGradient: flip(diverging.negGradient) },
   );
 
   if (progressValue !== null) {
-    // On its readers' root, not ha-card: a custom property set there restyles
-    // every element of the card on each update.
-    const holder = view.isRing
-      ? CARD.htmlStructure.elements.shape.class
-      : CARD.htmlStructure.elements.progressBar.container.class;
-    dom.setStyle(holder, CARD.style.dynamic.progressBar.value.var, progressValue);
+    dom.setStyle(rootKey, CARD.style.dynamic.progressBar.value.var, progressValue);
     // The bar's, or the ring's stand-in: only one of them is ever built.
     for (const key of [
       CARD.htmlStructure.elements.progressBar.container.class,

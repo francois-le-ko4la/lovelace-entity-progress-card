@@ -30,6 +30,7 @@ class ChangeTracker {
   #entityCache: Record<string, EntityState | null> = {};
   #registryCache: Record<string, unknown[]> = {};
   #contextCache: unknown[] = [];
+  #awaited: ((hass: HomeAssistant) => boolean) | null = null;
 
   constructor() {
     this.#log = Logger.create('ChangeTracker', CARD_CONTEXT.debug.hass ? SEV.debug : SEV.info);
@@ -56,6 +57,7 @@ class ChangeTracker {
     // CF5 - issue (perf) resolved - a card with no watched entity (Jinja-only)
     // refreshed on every hass update; its content arrives by push only.
     if (!is.nonEmptySet(this.#watchedEntities)) return false;
+    if (this.#awaited?.(newHass)) return true;
     if (CONTEXT_KEYS.some((key, index) => newHass?.[key] !== this.#contextCache[index])) return true;
 
     for (const entityId of this.#entitiesToCheck(newHass)) {
@@ -102,6 +104,12 @@ class ChangeTracker {
   // than entityId itself (washing_machine, battery_charging).
   watchSameDevice(entityId: string) {
     if (entityId) this.#sameDeviceOf.add(entityId);
+  }
+
+  // For what hass gives later without replacing anything watched here: one
+  // refresh once `ready`, null when there is nothing left to wait for.
+  awaitHass(ready: ((hass: HomeAssistant) => boolean) | null) {
+    this.#awaited = ready;
   }
 
   resetWatchedEntities() {

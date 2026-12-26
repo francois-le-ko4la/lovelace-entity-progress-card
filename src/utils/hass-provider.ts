@@ -41,6 +41,7 @@ type HomeAssistant = {
   // returns '' (their localize.ts), which is what resolveLabel above leans on.
   localize?: (key: string, ...args: unknown[]) => string;
   formatEntityState?: (stateObj: EntityState) => string;
+  hassUrl?: (path: string) => string;
   formatEntityAttributeValue?: (stateObj: EntityState | null, attribute: string) => string;
 } & Record<string, unknown>;
 

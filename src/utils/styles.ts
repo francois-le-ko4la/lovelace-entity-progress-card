@@ -2,8 +2,8 @@
  * All CSS for the card: CARD_CSS (the card/badge/feature/template
  * stylesheet, assembled from the sections in styles/) and the
  * Constructable-Stylesheet caching helpers that let every card instance share
- * one parsed sheet instead of re-parsing per instance. The editor components'
- * styles live in styles/editor.ts.
+ * one parsed sheet instead of re-parsing per instance. MULTI_CSS is the
+ * Multis' own sheet; the editor components' styles live in styles/editor.ts.
  */
 
 import { PARAMS_CSS } from './styles/params.js';
@@ -21,6 +21,7 @@ import { WATERMARKS_CSS } from './styles/watermarks.js';
 import { DOWN_PEAK_CSS } from './styles/down-peak.js';
 import { RAINBOW_CSS } from './styles/rainbow.js';
 import { STATES_CSS } from './styles/states.js';
+import { MULTI_CSS } from './styles/multi.js';
 
 const CARD_CSS = [
   PARAMS_CSS,
@@ -44,7 +45,7 @@ const CARD_CSS = [
  * Shared constructed stylesheets (Constructable Stylesheets API).
  *
  * CF5 - issue (perf) resolved - each instance used to hold its own <style>
- * element with the full ~55 KB CARD_CSS, so N cards meant N parses and N CSSOM
+ * element with the full CARD_CSS, so N cards meant N parses and N CSSOM
  * copies, redone on every editor keystroke. A constructed sheet is parsed once
  * per unique CSS text and shared by reference by every shadowRoot adopting it.
  *
@@ -102,6 +103,7 @@ const CONSTRUCTIBLE_STYLESHEETS = (() => {
 })();
 
 export { CARD_CSS };
+export { MULTI_CSS };
 export { CONSTRUCTED_SHEETS };
 export { CONSTRUCTIBLE_STYLESHEETS };
 export { adoptStyle };

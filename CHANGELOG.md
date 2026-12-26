@@ -60,6 +60,9 @@ to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
   [`color`][color] applies only while the entity is on. Off, closed, unknown or
   unavailable shows the inactive color, unknown is grey instead of blue, and
   your theme's state colors apply.
+- **Entity picture**: a person, a cover or a logo is larger and easier to
+  recognize. It fills the icon's place with the Tile card's rounded corners, and
+  integration logos show again on recent Home Assistant releases.
 
 #### Modern, faster and lighter
 
@@ -77,6 +80,8 @@ to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
 - **Lighter alerts**: a dashboard full of alerts stays fluid. The
   [`alert_when`][alert_when] ping and the border blink now cost next to nothing
   (-99 % CPU).
+- **Lighter marks**: a card with [`peak_marker`][peak_marker] does less work on
+  each update.
 - **Hidden cards wait**: views open faster. A card not shown yet (a view
   loading, a hidden conditional card) is drawn once, when it appears.
 - **Plain text stays plain**: less load on your Home Assistant server.
@@ -98,12 +103,8 @@ overall. Details: [performance report].
   animation from a theme or `card_mod`.  
   ➡️ [Enhancement]: Speed for the "spin" animation #155 (@FoxP)
 
-#### And more
+#### Alerts
 
-- **One button, the right words**: the editor's button reads _Migrate config_,
-  _Clean up config_ or _Migrate and clean up config_, after what its click will
-  do. It also removes the effects the card leaves out from
-  [`bar_effect`][bar_effect]; a Jinja template stays as written.
 - **Same alert tint everywhere**: [`alert_when`][alert_when]
   `highlight: background` looks alike on every browser, and
   [`--epb-alert-background-opacity`][theme alert] sets its strength on all of
@@ -114,12 +115,9 @@ overall. Details: [performance report].
   lights it up from inside.
 - **An alert that leaves the card**: the pill's `ping` no longer stops at the
   card's edge in recent browsers. [`alert_when`][alert_when] `highlight: label`.
-- **Small status label**: fits small cards without hiding the name.
-  [`status_label`][status_label] `size: small`, the alert pill included. The
-  editor offers it next to Color source and in the alert panel.
-- **Wider compact cards**: three cards per row on a phone.
-  [`density: compact`][density] starts at 3 columns and can now grow to 4.  
-  ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
+
+#### Icon on a background bar
+
 - **See-through icon disc on a background bar**: the bar stays whole and the
   icon readable, on every browser and glass theme. With
   [`bar_position: background`][bar_position], the bar shows through the disc
@@ -128,13 +126,9 @@ overall. Details: [performance report].
   `--epb-icon-shape-hover-opacity` sets the hover strength;
   `--epb-icon-backdrop-color` and `--epb-icon-backdrop-opacity` set the disc
   under the icon on a background bar ([theme icon]).
-- **More entities for `attribute`**: show any attribute of your counters and
-  number helpers. [`attribute`][attribute] now works on `counter`, `number` and
-  `input_number`, on the entity's own range.
-- **Smarter diagnostics**: catch a typo or an outdated option before it bites.
-  [`EPB.doctor`][diagnostic] and the editor's issue report say when the config
-  needs cleaning up, and flag options, values, templates or effects the card
-  ignores. The report also marks every error on the key at fault.
+
+#### Bar effects and colors
+
 - **Effects that clash are left out**: a [`bar_effect`][bar_effect] written in
   YAML or Jinja that the editor would not offer (over a rainbow or segment color
   mode, a [`bar_stack`][bar_stack] or [`bar_segments`][bar_segments], on the
@@ -146,6 +140,29 @@ overall. Details: [performance report].
   have no `color`, the bar now shows on a browser older than spring 2023, in
   plain colors. To tell the stacked entities apart, pick their colors in the
   editor.
+
+#### Editor and diagnostics
+
+- **One button, the right words**: the editor's button reads _Migrate config_,
+  _Clean up config_ or _Migrate and clean up config_, after what its click will
+  do. It also removes the effects the card leaves out from
+  [`bar_effect`][bar_effect]; a Jinja template stays as written.
+- **Smarter diagnostics**: catch a typo or an outdated option before it bites.
+  [`EPB.doctor`][diagnostic] and the editor's issue report say when the config
+  needs cleaning up, and flag options, values, templates or effects the card
+  ignores. The report also marks every error on the key at fault.
+
+#### And more
+
+- **Small status label**: fits small cards without hiding the name.
+  [`status_label`][status_label] `size: small`, the alert pill included. The
+  editor offers it next to Color source and in the alert panel.
+- **Wider compact cards**: three cards per row on a phone.
+  [`density: compact`][density] starts at 3 columns and can now grow to 4.  
+  ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
+- **More entities for `attribute`**: show any attribute of your counters and
+  number helpers. [`attribute`][attribute] now works on `counter`, `number` and
+  `input_number`, on the entity's own range.
 
 #### Translations
 
@@ -160,7 +177,87 @@ overall. Details: [performance report].
   editor.  
   ➡️ Update Serbian translations (Latin & Cyrillic) #162 (@cpmarexel2f)
 
-#### End of support in 1.6.7
+### 🐛 Fixes
+
+#### Bar and marks
+
+- **[`bar_color_mode`][bar_color_mode] `rainbow_full`**: an `unknown` or
+  `unavailable` entity shows an empty track instead of no bar at all.
+- **[`bar_color_mode`][bar_color_mode] `rainbow_full`** on a bar filling
+  downward: the marker points at the right color.
+- **[`center_zero`][center_zero]** with [`bar_orientation`][bar_orientation]
+  `down`: the zero mark sits at the middle of the bar instead of its top.
+- **[`bar_effect`][bar_effect] `wave`** with [`center_zero`][center_zero]: no
+  longer fills only the positive half with water; the effect is off there and
+  the editor no longer offers it.
+- **Segmented bar with a gradient** ([`bar_segments`][bar_segments],
+  [`bar_effect`][bar_effect] `gradient`): it keeps its color on a browser older
+  than spring 2023.
+- **[`bar_stack`][bar_stack] on a number helper or a counter**: the bar and the
+  value count every entity, not the main one alone.
+- **[`peak_marker`][peak_marker] around the icon**
+  ([`bar_position: icon`][bar_position]): the filled styles (`area`, `blended`,
+  `striped`) now show for the minimum, maximum and average.
+
+#### Card and layout
+
+- **[`bar_position: background`][bar_position]**: an icon with an action gets
+  its hover and its own tap again, over the card's click area; the
+  [`status_label`][status_label] or alert pill and the
+  [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
+  any other bar.
+- **[`status_label`][status_label]** and [`trend_indicator`][trend_indicator]
+  with [`density: compact`][density] (or `bar_position: top`): they take the
+  bottom corner instead of covering the bar.  
+  ➡️ [Enhancement]: Status label overlaps with the progress bar #161 (@FoxP)
+- **[`density: compact`][density]** in a vertical layout with
+  `bar_size: xlarge`: the bar is back at the top edge of the card.
+- Cards have rounded corners again on Home Assistant releases before 2025
+  (square since 1.5.2).
+- A card showing a message for a missing entity comes back by itself once the
+  entity exists, instead of waiting for a config change.
+
+#### Values and templates
+
+- **[`min_value`][min_value] / [`max_value`][max_value]** read from an
+  `input_number`, `number` or `counter` attribute (`attribute: min`) use that
+  attribute instead of the state (both bounds took the same value: `Div0`).  
+  ➡️ [Bug]: input_number attributes ignored in min_value/max_value, causing Div0
+  #150 (@timlaing)
+- **[`max_value`][max_value] / [`min_value`][min_value] from a template**: an
+  error shows on the card at once, with Home Assistant's message and the orange
+  badge, instead of a bar waiting forever.
+- **Templates** that return an object or nothing no longer show
+  `[object Object]` or `null` on the card.
+- **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
+  `threshold` applies at once, instead of waiting for an entity change.
+
+#### Animations
+
+- **`--epb-ping-color`** ([theme alert]) colors every `ping`:
+  [`icon_animation`][icon_animation] and [`alert_when`][alert_when], card and
+  label pill; it was ignored.
+- **[`icon_animation`][icon_animation] `battery_charging`**: the area emptied at
+  the start of the sweep fits the battery's inside, without biting into its
+  walls or leaving a strip of fill.
+
+#### Editor and diagnostics
+
+- Editor sections open at their full height at once, instead of clipped then
+  jumping.
+- Badge editor: the first toggle of _Layout & text_ is no longer cut off by the
+  section title.
+- [`EPB.doctor`][diagnostic] on a Multi: `cards()` reports its outdated options,
+  `copy()` includes its YAML.
+- Deprecation warnings in the browser console: Multi-Card and Multi-Feature no
+  longer log them for options left unset, and each card type only reports the
+  options it has.  
+  ➡️ Multi-card logs disable_unit / text_shadow deprecation warnings even when
+  omitted #157 (@house2001)
+- **Issue report** button of the editor: it tells you when the copy failed,
+  instead of staying silent.
+
+### ⏳ End of support in 1.6.7
 
 - **Themes `battery`, `cpu` and `memory`**, deprecated since 1.1.7: open the
   card's editor and click **Migrate config** before then, or write
@@ -169,81 +266,17 @@ overall. Details: [performance report].
 - **`navigate_to` and `show_more_info`**, without effect since 1.2.0: the same
   button removes them. In 1.6.7, the card stops mentioning them.
 
-### 🐛 Fixes
-
-- **[`bar_position: background`][bar_position]** with an icon action: the icon
-  gets its hover and its own tap again, over the card's click area.
-- Editor sections open at their full height at once, instead of clipped then
-  jumping.
-- Badge editor: the first toggle of _Layout & text_ is no longer cut off by the
-  section title.
-- [`EPB.doctor`][diagnostic] on a Multi: `cards()` reports its outdated options,
-  `copy()` includes its YAML.
-- **`--epb-ping-color`** ([theme alert]) colors every `ping`:
-  [`icon_animation`][icon_animation] and [`alert_when`][alert_when], card and
-  label pill; it was ignored.
-- A card showing a message for a missing entity comes back by itself once the
-  entity exists, instead of waiting for a config change.
-- Cards have rounded corners again on Home Assistant releases before 2025
-  (square since 1.5.2).
-- **[`bar_color_mode`][bar_color_mode] `rainbow_full`**: an `unknown` or
-  `unavailable` entity shows an empty track instead of no bar at all.
-- **[`min_value`][min_value] / [`max_value`][max_value]** read from an
-  `input_number`, `number` or `counter` attribute (`attribute: min`) use that
-  attribute instead of the state (both bounds took the same value: `Div0`).  
-  ➡️ [Bug]: input_number attributes ignored in min_value/max_value, causing Div0
-  #150 (@timlaing)
-- Deprecation warnings in the browser console: Multi-Card and Multi-Feature no
-  longer log them for options left unset, and each card type only reports the
-  options it has.  
-  ➡️ Multi-card logs disable_unit / text_shadow deprecation warnings even when
-  omitted #157 (@house2001)
-- **[`center_zero`][center_zero]** with [`bar_orientation`][bar_orientation]
-  `down`: the zero mark sits at the middle of the bar instead of its top.
-- **[`bar_effect`][bar_effect] `wave`** with [`center_zero`][center_zero]: no
-  longer fills only the positive half with water; the effect is off there and
-  the editor no longer offers it.
-- **[`trend_indicator`][trend_indicator]**: a changed `window`, `basis` or
-  `threshold` applies at once, instead of waiting for an entity change.
-- **[`icon_animation`][icon_animation] `battery_charging`**: the area emptied at
-  the start of the sweep fits the battery's inside, without biting into its
-  walls or leaving a strip of fill.
-- **[`status_label`][status_label]** and [`trend_indicator`][trend_indicator]
-  with [`density: compact`][density] (or `bar_position: top`): they take the
-  bottom corner instead of covering the bar.  
-  ➡️ [Enhancement]: Status label overlaps with the progress bar #161 (@FoxP)
-- **[`bar_stack`][bar_stack] on a number helper or a counter**: the bar and the
-  value count every entity, not the main one alone.
-- **[`max_value`][max_value] / [`min_value`][min_value] from a template**: when
-  it fails, the orange badge shows at once, not at the entity's next change.
-- **Issue report** button of the editor: it tells you when the copy failed,
-  instead of staying silent.
-- **Templates** that return an object or nothing no longer show
-  `[object Object]` or `null` on the card.
-- **[`bar_position: background`][bar_position]**: the
-  [`status_label`][status_label] or alert pill and the
-  [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
-  any other bar.
-- **Jinja templates**: an error in a [`min_value`][min_value] or
-  [`max_value`][max_value] template shows on the card, with Home Assistant's
-  message, instead of a bar waiting forever.
-- **[`bar_color_mode`][bar_color_mode] `rainbow_full`** on a bar filling
-  downward: the marker points at the right color.
-- **Segmented bar with a gradient** ([`bar_segments`][bar_segments],
-  [`bar_effect`][bar_effect] `gradient`): it keeps its color on a browser older
-  than spring 2023.
-- **[`density: compact`][density]** in a vertical layout with
-  `bar_size: xlarge`: the bar is back at the top edge of the card.
-
 ### 📚 Documentation
 
 - Configuration: what [`attribute`][attribute] does on a `timer`, `counter`,
   `number` and `input_number`; what the card shows while the entity is `unknown`
   or `unavailable`, or an attribute is missing (a device turned off), and how
   [`bar_stack`][bar_stack] treats it; an [`alert_when`][alert_when] example for
-  a reading missing while a pump is off.
-- Troubleshooting: every message type in one table, the warning card, Home
-  Assistant's `Configuration error` card, and a `value_template` for an
+  a reading missing while a pump is off; where each [`bar_effect`][bar_effect]
+  applies, and an appendix summing up every option constraint.
+- Troubleshooting: every message type in one table, with new screenshots, the
+  warning card, Home Assistant's `Configuration error` card, the `not found` /
+  `unavailable` / `unknown` section corrected, and a `value_template` for an
   attribute with a decimal comma (`12,5`).
 - Development guide checked against the code: card lifecycle, editor,
   validation, CI, and the rules a contributor needs.
@@ -253,10 +286,6 @@ overall. Details: [performance report].
 - New [Browser Compatibility] page: which browsers are supported, what an older
   one draws differently, and every effect photographed in real browsers. It
   replaces the graphic effects comparison.
-- Configuration: where each [`bar_effect`][bar_effect] applies, and an appendix
-  summing up every option constraint.
-- Troubleshooting: new screenshots of the messages, and the message table and
-  the `not found` / `unavailable` / `unknown` section corrected.
 - README: what each message on a card means, a shorter manual installation, and
   the browser support levels.
 
@@ -272,7 +301,8 @@ overall. Details: [performance report].
   one place; stylesheet about 3 KB smaller.
 - Editor words identical in every language (Auto, Default, Size…) stored once
   and shared by fields and dropdowns (10 keys fewer per language).
-- Card file 9 % smaller than in 1.6.4 (2 % once compressed for download).
+- Card file 10 % smaller than in 1.6.4 (2 % once compressed for download).
+- Stylesheets checked automatically on every push.
 
 ## 1.6.5-rc9
 
@@ -314,12 +344,23 @@ overall. Details: [performance report].
   16.2 (no `color-mix()`). `interpolate` keeps the color of the value's zone,
   the stack's entities take the main one; set each one's `color` in the editor
   to tell them apart.
-- **End of support in 1.6.7** for `theme: battery` / `cpu` / `memory`,
-  `navigate_to` and `show_more_info`: announced in the console warning and the
-  [Deprecated Options].
 - **[`icon_animation`][icon_animation]** `washing_machine` and
   `battery_charging`: 46 % and 33 % less CPU for rendering while they run (20
   icons in Chromium on a Raspberry Pi).
+- **Less style work on each update**, most of all with
+  [`peak_marker`][peak_marker], a [`bar_stack`][bar_stack] with `center_zero`
+  and the icon ring.
+
+#### Entity picture
+
+- **As on Tile**: it fills the icon's shape (36 px instead of 24), with Tile's
+  corners (`--ha-picture-border-radius`, square for `update`, 4 px at most for
+  `media_player`) and no disc behind it. Round in the ring, on a badge and on a
+  Home Assistant without that variable.
+- **`entity_picture_local`** comes before `entity_picture`; a camera's picture
+  is asked for at 80 px.
+- **Integration logos** (`update` entities) show again on Home Assistant
+  releases that protect them with a token.
 
 #### bar_position: background icon disc
 
@@ -337,45 +378,25 @@ overall. Details: [performance report].
 
 ### 🐛 Fixes
 
-- **[`icon_animation`][icon_animation] `ping`** with
-  [`bar_position: icon`][bar_position]: the ping grows behind the icon again
-  instead of fading the ring's track; it is its own element (`.icon-ping`).
-- **Tile Feature** with [`bar_position`][bar_position] `top` or `bottom`: the
-  bar shows again (invisible since rc8).
-- Badge editor: the first toggle of _Layout & text_ (`Card size`) is no longer
-  cut off by the section title.
-- **`EPB.doctor`** on a Multi: `cards()` always said `ok` and `copy()` gave an
-  empty YAML.
-- **[`bar_stack`][bar_stack]** with an `input_number`, `number` or `counter` as
-  main entity: value and percent use the stack's total, in every mode.
+#### Alerts and pings
+
 - **[`alert_when`][alert_when]** `blink` on the border and `ping` in a stack or
   a grid: drawn on their own card again on older Chromium (seen on 92 and 98),
   instead of on the next one (since rc8).
-- **Badge** with a configuration error, or a missing [`watermark`][watermark],
-  [`alert_when`][alert_when] or [`bar_stack`][bar_stack] entity: Home
-  Assistant's own error badge (`hui-error-badge`) instead of the error card; a
-  click shows the full message and the YAML.
-- **Badge** with a missing entity, or no `entity` at all: Home Assistant's own
-  `Entity not found` badge, no longer clickable.
-- A malformed entity ID (`entity: nope`) reads `Entity not found`, as on Tile,
-  instead of `Configuration error`.
-- **[`min_value`][min_value] / [`max_value`][max_value] `jinja`**: a push or a
-  failure repaints the badge, icon and error look too, not the bar and text
-  only.
-- Editor, issue report button: a failed copy shows a
-  `Could not copy to clipboard` notification, in every language.
-- **Jinja texts** ([`custom_info`][custom_info], [`name_info`][name_info],
-  [`status_label`][status_label]) and [`unit`][unit]: an object reads as JSON
-  instead of `[object Object]`, and a template returning `None` shows nothing
-  instead of `null`.
-- **[`bar_position: background`][bar_position]**: the
-  [`status_label`][status_label] or alert pill and the
-  [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
-  any other bar.
-- **Jinja templates**: an error in a [`min_value`][min_value] or
-  [`max_value`][max_value] template shows on the card, with Home Assistant's
-  message, instead of a bar waiting forever. An error in any other template is
-  written once in the browser console, as these are.
+- **`ping`** ([`alert_when`][alert_when], [`icon_animation`][icon_animation])
+  when the device asks for reduced motion: no ring, instead of a still one that
+  made the alert pill hard to read.
+- **[`icon_animation`][icon_animation] `ping`** with
+  [`bar_position: icon`][bar_position]: the ping grows behind the icon again
+  instead of fading the ring's track; it is its own element (`.icon-ping`).
+
+#### Bar and layout
+
+- **Tile Feature** with [`bar_position`][bar_position] `top` or `bottom`: the
+  bar shows again (invisible since rc8).
+- **[`peak_marker`][peak_marker]** `min`, `max` and `average` with
+  [`bar_position: icon`][bar_position]: `area`, `blended` and `striped` are
+  drawn on the ring.
 - **[`bar_color_mode`][bar_color_mode]** `rainbow_full` and `segment_full` with
   [`bar_orientation: down`][bar_orientation]: the marker follows the scale from
   the top instead of the bottom.
@@ -384,9 +405,51 @@ overall. Details: [performance report].
   111, Firefox 113 and Safari 16.2 (no `color-mix()`).
 - **[`density: compact`][density]** with `layout: vertical` and
   `bar_size: xlarge`: the bar sits at the top edge instead of 23 px below.
-- **`ping`** ([`alert_when`][alert_when], [`icon_animation`][icon_animation])
-  when the device asks for reduced motion: no ring, instead of a still one that
-  made the alert pill hard to read.
+- **[`bar_position: background`][bar_position]**: the
+  [`status_label`][status_label] or alert pill and the
+  [`trend_indicator`][trend_indicator] arrow sit in the card's corner, as with
+  any other bar.
+- **[`bar_stack`][bar_stack]** with an `input_number`, `number` or `counter` as
+  main entity: value and percent use the stack's total, in every mode.
+
+#### Badges
+
+- **Badge** with a configuration error, or a missing [`watermark`][watermark],
+  [`alert_when`][alert_when] or [`bar_stack`][bar_stack] entity: Home
+  Assistant's own error badge (`hui-error-badge`) instead of the error card; a
+  click shows the full message and the YAML.
+- **Badge** with a missing entity, or no `entity` at all: Home Assistant's own
+  `Entity not found` badge, no longer clickable.
+- A malformed entity ID (`entity: nope`) reads `Entity not found`, as on Tile,
+  instead of `Configuration error`.
+- Badge editor: the first toggle of _Layout & text_ (`Card size`) is no longer
+  cut off by the section title.
+
+#### Templates
+
+- **Jinja templates**: an error in a [`min_value`][min_value] or
+  [`max_value`][max_value] template shows on the card, with Home Assistant's
+  message, instead of a bar waiting forever. An error in any other template is
+  written once in the browser console.
+- **[`min_value`][min_value] / [`max_value`][max_value] `jinja`**: a push or a
+  failure repaints the badge, icon and error look too, not the bar and text
+  only.
+- **Jinja texts** ([`custom_info`][custom_info], [`name_info`][name_info],
+  [`status_label`][status_label]) and [`unit`][unit]: an object reads as JSON
+  instead of `[object Object]`, and a template returning `None` shows nothing
+  instead of `null`.
+
+#### Editor and diagnostics
+
+- **`EPB.doctor`** on a Multi: `cards()` reports its outdated options and
+  `copy()` includes its YAML.
+- Editor, issue report button: a failed copy shows a
+  `Could not copy to clipboard` notification, in every language.
+
+### ⏳ End of support in 1.6.7
+
+- `theme: battery` / `cpu` / `memory`, `navigate_to` and `show_more_info`:
+  announced in the console warning and the [Deprecated Options].
 
 ### 📚 Documentation
 
@@ -409,7 +472,9 @@ overall. Details: [performance report].
 - Stricter TypeScript settings (`noImplicitOverride`, `lib` at ES2021), element
   names checked at compile time, and lint rules for two old-browser traps,
   unawaited async callbacks and incomplete `switch` statements.
-- Prod files minified by Terser: card file 10 % smaller than rc8 (4 % gzipped).
+- Prod files minified by Terser, unused styles removed: card file 10 % smaller
+  than rc8 (5 % gzipped).
+- Stylesheets checked by Stylelint (`npm run lint:css`), on every push.
 
 ## 1.6.5-rc8
 

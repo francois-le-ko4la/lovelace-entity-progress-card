@@ -493,10 +493,6 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --current-secondary-info-min-width: 0;
 }
 
-.${CARD.layout.orientations.vertical.label} .${CARD.style.bar.sizeOptions.large} {
-  --name-height: var(--vertical-name-large-height);
-}
-
 .overlay :is(.${CARD.htmlStructure.elements.nameContent.class}, .${CARD.htmlStructure.elements.secondaryInfoWrapper.class}) {
   --group-margin-left: 7px;
   --group-margin-right: 10px;
@@ -515,10 +511,6 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   min-width: 0;
   line-height: 100%;
   width: 100%;
-}
-
-.ellipsis-wrapper span {
-  display: inline;
 }
 
 /* " · " between two texts of a line, a blank one skipped (:empty): name and

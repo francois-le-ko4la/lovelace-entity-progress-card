@@ -11,7 +11,7 @@ const waveCrest = (width: number) =>
   )
     .replace(/</g, '%3C')
     .replace(/>/g, '%3E')}")`;
-// Chrome < 120 and Safari only read the prefixed mask properties.
+// Chrome < 120 only reads the prefixed mask properties.
 const mask = (property: string, value: string) => `-webkit-mask-${property}: ${value}; mask-${property}: ${value};`;
 const { wave: WAVE, boil: BOIL } = CARD.style.dynamic.progressBar.effect;
 const INNER = `.${CARD.htmlStructure.elements.progressBar.inner.class}.positive`;
@@ -111,19 +111,19 @@ const BAR_VARIANTS_CSS = css`
 /* ----- gradient / gradient-reverse ----- */
 /* A white veil over the bar's own color: what color-mix(white 40%) gives, on
    every engine. The color is part of it, since a bar_segments cell paints
-   this alone. */
-.${CARD.style.dynamic.progressBar.effect.gradient.class},
-.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
+   this alone. On the bar, which the color is set for (barRootKey). */
+.${CARD.style.dynamic.progressBar.effect.gradient.class} .${CARD.htmlStructure.elements.progressBar.bar.class},
+.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} .${CARD.htmlStructure.elements.progressBar.bar.class} {
   --progress-effect-gradient: linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.4), transparent), var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default});
   --progress-effect-gradient-rev: linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.4), transparent), var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default});
 }
 
-.${CARD.style.dynamic.progressBar.effect.gradient.class} {
+.${CARD.style.dynamic.progressBar.effect.gradient.class} .${CARD.htmlStructure.elements.progressBar.bar.class} {
   --progress-effect: var(--progress-effect-gradient);
   --progress-effect-neg: var(--progress-effect-gradient-rev);
 }
 
-.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} {
+.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} .${CARD.htmlStructure.elements.progressBar.bar.class} {
   --progress-effect: var(--progress-effect-gradient-rev);
   --progress-effect-neg: var(--progress-effect-gradient);
 }
@@ -189,12 +189,6 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
 }
 
 /* ----- shimmer / shimmer-reverse ----- */
-.${CARD.style.dynamic.progressBar.effect.shimmer.class} .${CARD.htmlStructure.elements.progressBar.inner.class},
-.${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} .${CARD.htmlStructure.elements.progressBar.inner.class} {
-  overflow: hidden;
-  position: absolute;
-}
-
 .${CARD.style.dynamic.progressBar.effect.shimmer.class} .${CARD.htmlStructure.elements.progressBar.inner.class}::after,
 .${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} .${CARD.htmlStructure.elements.progressBar.inner.class}::after {
   content: '';
@@ -257,66 +251,64 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
   display: none;
 }
 
-@supports ((mask-image: none) or (-webkit-mask-image: none)) {
-  ${WAVE_INNER} {
-    background: none;
-    overflow: hidden;
-  }
+${WAVE_INNER} {
+  background: none;
+  overflow: hidden;
+}
 
-  ${WAVE_INNER}::before,
-  ${WAVE_INNER}::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    will-change: transform;
-    ${mask('repeat', 'repeat-x, no-repeat')}
-    ${mask('image', 'var(--wave-crest), linear-gradient(#000 0 0)')}
-  }
+${WAVE_INNER}::before,
+${WAVE_INNER}::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  will-change: transform;
+  ${mask('repeat', 'repeat-x, no-repeat')}
+  ${mask('image', 'var(--wave-crest), linear-gradient(#000 0 0)')}
+}
 
-  ${WAVE_INNER}::before {
-    left: -90px;
-    background: var(--inner-background);
-    opacity: 0.5;
-    --wave-crest: ${waveCrest(90)};
-    ${mask('size', '90px 14px, 100% 100%')}
-    ${mask('position', '0 0, 0 13px')}
-    animation: wave-back 4.5s linear infinite;
-  }
+${WAVE_INNER}::before {
+  left: -90px;
+  background: var(--inner-background);
+  opacity: 0.5;
+  --wave-crest: ${waveCrest(90)};
+  ${mask('size', '90px 14px, 100% 100%')}
+  ${mask('position', '0 0, 0 13px')}
+  animation: wave-back 4.5s linear infinite;
+}
 
-  ${WAVE_INNER}::after {
-    left: -120px;
-    background:
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0.28)),
-      var(--inner-background);
-    --wave-crest: ${waveCrest(120)};
-    ${mask('size', '120px 14px, 100% 100%')}
-    ${mask('position', '0 7px, 0 20px')}
-    animation: wave-front 3s linear infinite;
-  }
+${WAVE_INNER}::after {
+  left: -120px;
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0.28)),
+    var(--inner-background);
+  --wave-crest: ${waveCrest(120)};
+  ${mask('size', '120px 14px, 100% 100%')}
+  ${mask('position', '0 7px, 0 20px')}
+  animation: wave-front 3s linear infinite;
+}
 
-  /* Starts below the front crest's troughs: bubbles burst under the surface.
-     Ends at the bar's visible bottom: .inner is the bar's height, shifted down. */
-  ${WAVE_INNER} .wave-bubbles {
-    display: block;
-    position: absolute;
-    inset: 16px 0 calc(100% - ${FILL_TOP});
-    z-index: 1;
-    overflow: hidden;
-    pointer-events: none;
-  }
+/* Starts below the front crest's troughs: bubbles burst under the surface.
+   Ends at the bar's visible bottom: .inner is the bar's height, shifted down. */
+${WAVE_INNER} .wave-bubbles {
+  display: block;
+  position: absolute;
+  inset: 16px 0 calc(100% - ${FILL_TOP});
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
 
-  ${WAVE_INNER} .wave-bubble {
-    position: absolute;
-    bottom: -8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.55);
-    animation: wave-bubble var(--bubble-duration) ease-in var(--bubble-delay) infinite;
-  }
+${WAVE_INNER} .wave-bubble {
+  position: absolute;
+  bottom: -8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  animation: wave-bubble var(--bubble-duration) ease-in var(--bubble-delay) infinite;
+}
 
 ${bubbleRules('', WAVE_BUBBLES)}
-}
 
 @keyframes wave-back {
   from { transform: translateX(90px); }
@@ -335,39 +327,37 @@ ${bubbleRules('', WAVE_BUBBLES)}
 
 /* ----- boil ----- */
 /* wave, with a rolling boil under the surface and steam rising off it. */
-@supports ((mask-image: none) or (-webkit-mask-image: none)) {
-  ${BOIL_INNER}::after {
-    animation-duration: 2s;
-  }
+${BOIL_INNER}::after {
+  animation-duration: 2s;
+}
 
 ${bubbleRules(`.${BOIL.class} `, BOIL_BUBBLES)}
 
-  ${BOIL_BAR}::before,
-  ${BOIL_BAR}::after {
-    --steam-rgb: 110, 110, 110;
-    content: '';
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: calc(${FILL_TOP} - 11px);
-    height: 40px;
-    background: ${STEAM_PUFF(0.7)}, ${STEAM_PUFF(0.55)}, ${STEAM_PUFF(0.65)};
-    background-size: max(30%, 22px) 55%, max(36%, 28px) 70%, max(26%, 20px) 50%;
-    background-position: 12% 100%, 50% 100%, 88% 100%;
-    opacity: 0;
-    pointer-events: none;
-    animation: boil-steam 3.2s ease-out infinite;
-  }
+${BOIL_BAR}::before,
+${BOIL_BAR}::after {
+  --steam-rgb: 110, 110, 110;
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: calc(${FILL_TOP} - 11px);
+  height: 40px;
+  background: ${STEAM_PUFF(0.7)}, ${STEAM_PUFF(0.55)}, ${STEAM_PUFF(0.65)};
+  background-size: max(30%, 22px) 55%, max(36%, 28px) 70%, max(26%, 20px) 50%;
+  background-position: 12% 100%, 50% 100%, 88% 100%;
+  opacity: 0;
+  pointer-events: none;
+  animation: boil-steam 3.2s ease-out infinite;
+}
 
-  ${BOIL_BAR}::after {
-    background-position: 30% 100%, 70% 100%, 95% 100%;
-    animation-delay: -1.6s;
-  }
+${BOIL_BAR}::after {
+  background-position: 30% 100%, 70% 100%, 95% 100%;
+  animation-delay: -1.6s;
+}
 
-  .dark-mode${BOIL_BAR}::before,
-  .dark-mode${BOIL_BAR}::after {
-    --steam-rgb: 170, 170, 170;
-  }
+.dark-mode${BOIL_BAR}::before,
+.dark-mode${BOIL_BAR}::after {
+  --steam-rgb: 170, 170, 170;
 }
 
 @keyframes boil-steam {

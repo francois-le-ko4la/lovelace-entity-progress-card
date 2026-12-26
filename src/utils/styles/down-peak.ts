@@ -47,11 +47,9 @@ ${DOWN_BAR} {
 ${DOWN_BAR}${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before { transform-origin: center bottom; }
 ${DOWN_BAR}.${CARD.style.dynamic.progressBar.centerZero}${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before { transform-origin: center top; }
 ${DOWN_BAR}.${CARD.style.dynamic.progressBar.effect.shimmer.class} {
-  --shimmer-direction: 180deg;
   --shimmer-animation: shimmer-ttb;
 }
 ${DOWN_BAR}.${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} {
-  --shimmer-direction: 180deg;
   --shimmer-animation: shimmer-btt;
 }
 
@@ -64,7 +62,6 @@ ${DOWN_BAR} .${CARD.htmlStructure.elements.progressBar.zeroMark.class} {
 }
 ${DOWN_BAR} :is(.${CARD.htmlStructure.elements.progressBar.highWatermark.class}, .${CARD.htmlStructure.elements.progressBar.maxMarker.class}):is(.wm-area, .wm-blended, .wm-striped) {
   --mark-top: var(--wm-value);
-  --mark-height: calc(100% - var(--wm-value));
 }
 ${DOWN_BAR} .${CARD.htmlStructure.elements.progressBar.rangeMarker.class} {
   --mark-top: var(--peak-min-value, 0%);
@@ -90,26 +87,29 @@ ${DOWN_BAR} .mark.wm-triangle {
    type - only the value/color inputs live here, the shapes are shared above.
    ============================================================================= */
 
-.${CARD.htmlStructure.elements.progressBar.minMarker.class} {
+.${CARD.htmlStructure.elements.progressBar.minMarker.class}:where(.${CARD.style.dynamic.markShown}) {
+  --wm-line-size: var(--epb-peak-marker-line-size, var(--peak-min-line-size, var(--peak-marker-line-size, 1px)));
   --wm-value: var(--peak-min-value, 0%);
   --wm-value-num: var(--peak-min-value-num, 0);
   --wm-color: var(--epb-peak-min-color, var(--peak-min-color, ${CARD.style.dynamic.peakMarker.min.color.default}));
   opacity: var(--epb-peak-min-opacity, var(--peak-min-opacity-value, 0.8));
 }
-.${CARD.htmlStructure.elements.progressBar.maxMarker.class} {
+.${CARD.htmlStructure.elements.progressBar.maxMarker.class}:where(.${CARD.style.dynamic.markShown}) {
+  --wm-line-size: var(--epb-peak-marker-line-size, var(--peak-max-line-size, var(--peak-marker-line-size, 1px)));
   --wm-value: var(--peak-max-value, 100%);
   --wm-value-num: var(--peak-max-value-num, 100);
   --wm-color: var(--epb-peak-max-color, var(--peak-max-color, ${CARD.style.dynamic.peakMarker.max.color.default}));
   opacity: var(--epb-peak-max-opacity, var(--peak-max-opacity-value, 0.8));
 }
-.${CARD.htmlStructure.elements.progressBar.averageMarker.class} {
+.${CARD.htmlStructure.elements.progressBar.averageMarker.class}:where(.${CARD.style.dynamic.markShown}) {
+  --wm-line-size: var(--epb-peak-marker-line-size, var(--peak-average-line-size, var(--peak-marker-line-size, 1px)));
   --wm-value: var(--peak-average-value, 50%);
   --wm-value-num: var(--peak-average-value-num, 50);
   --wm-color: var(--epb-peak-average-color, var(--peak-average-color, ${CARD.style.dynamic.peakMarker.average.color.default}));
   opacity: var(--epb-peak-average-opacity, var(--peak-average-opacity-value, 0.8));
 }
 
-.${CARD.htmlStructure.elements.progressBar.rangeMarker.class} {
+.${CARD.htmlStructure.elements.progressBar.rangeMarker.class}:where(.${CARD.style.dynamic.markShown}) {
   --wm-color: var(--epb-peak-range-color, var(--peak-range-color, ${CARD.style.dynamic.peakMarker.range.color.default}));
   opacity: var(--epb-peak-range-opacity, var(--peak-range-opacity-value, 0.8));
 }
