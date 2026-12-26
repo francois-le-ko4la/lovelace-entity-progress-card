@@ -181,8 +181,9 @@ entity-progress-card.js                        entity-progress-card-editor.js
   card module the editor's own code imports, and fails the build if any module
   ends up in both files.
 - **Each side keeps its own job**: the bundle registers the cards and answers
-  `getConfigElement()`; the editor file defines the editors and nothing else.
-  Neither reads the other's source at runtime - only the table.
+  `getConfigElement()`; the editor file defines the editors and hands over the
+  `EPB.doctor` commands (`doctor`, its only export), nothing else. Neither reads
+  the other's source at runtime - only the table.
 
 Mechanism, key and failure modes: [The editor file](#the-editor-file) and
 [Loading the editor](#loading-the-editor).
@@ -585,7 +586,7 @@ Conventions relied upon:
   [Theme Guide](theme.md)); dark-mode switches need no JavaScript. The `--epb-*`
   prefix means exactly that: every one of them is a documented, user-settable
   hook listed in [Theme Guide](theme.md). A variable the card sets
-  programmatically as a render channel (`--stack-*`, `--mark-*`, `--current-*`)
+  programmatically as a render channel (`--stack-*`, `--peak-*`, `--current-*`)
   never takes it.
 - **`--current-*` slots** bridge a class on `ha-card` to a property on a
   descendant: the layout and position rules (`.horizontal`, `.vertical`,
@@ -634,7 +635,7 @@ history, then follow the live value.
 
 Techniques used to keep N cards cheap on a dashboard that updates constantly:
 
-1. **Shared constructed stylesheets.** The ~75 KB CSS is parsed once into a
+1. **Shared constructed stylesheets.** The ~65 KB CSS is parsed once into a
    `CSSStyleSheet` and adopted by reference by every shadow root
    (`getSharedStyleSheet`). Feature-detected; Firefox < 101 / Safari < 16.4 fall
    back to a per-instance `<style>` element.
@@ -689,16 +690,18 @@ Techniques used to keep N cards cheap on a dashboard that updates constantly:
    to `max-content`, then all reads, then all writes - so one forced layout for
    the page, never one per row, and a `hass` update that leaves the text alone
    costs nothing.
-8. **The ring is the shape's `::after`, not a bar.** `bar_position: icon` builds
-   no straight bar (`hasStraightBar` turns `center_zero`, `bar_effect`,
-   `bar_stack` and `bar_segments` inert there). A conic-gradient under a radial
-   mask draws the ring outside the shape (`--ring-offset`), inside a fixed 44 px
-   envelope, so the icon never shrinks under it. Its fill animates through
-   `--entity-progress-ring-value`, registered with `CSS.registerProperty` in
-   `bootstrap.ts` so it can transition, and held at 0 until `transition-ready`,
-   as the bar is. Colours come from `ThemeManager` with `isRing` (a conic
-   gradient over the whole track), and the marks are `.ring-*` layers driven by
-   the bar's own `shown`/`wm-*` classes: no second mark pipeline.
+8. **The ring is drawn on the shape, not by a bar.** `bar_position: icon` builds
+   no straight bar: `.shape::after` is the track, `.ring-fill` the value over
+   it. `bar_stack` and the effects that need `.inner` (`radius`, `shimmer`,
+   `wave`, `boil`) are inert there (`BAR_EFFECT_APPLIES`). A conic-gradient
+   under a radial mask draws the ring outside the shape (`--ring-offset`),
+   inside a fixed 44 px envelope, so the icon never shrinks under it. Its fill
+   animates through `--entity-progress-ring-value`, registered with
+   `CSS.registerProperty` in `bootstrap.ts` so it can transition, and held at 0
+   until `transition-ready`, as the bar is. Colours come from `ThemeManager`
+   with `isRing` (a conic gradient over the whole track), and the marks are
+   `.ring-*` layers driven by the bar's own `shown`/`wm-*` classes: no second
+   mark pipeline.
 
 ## Browser compatibility matrix
 
@@ -2021,15 +2024,17 @@ Other aids:
   and reports `ViewBase.drawnFrom` - the value and range the bar is drawn from.
   `.jinja()` lists a card's Jinja fields with HA's last answer
   (`JinjaSubscriptions.diagnose`), `.history()` the samples of its trend and
-  peak trackers. `dump()` is async: it adds a SHA-256 of both files, fetched
-  again.
+  peak trackers. All but `dump()` ship in the editor file, loaded at the first
+  call (`onDemand`, `diagnostic.ts`): every command returns a promise. `dump()`
+  stays in the bundle, to say why that file won't load; it adds a SHA-256 of
+  both files, fetched again.
 - The editor's bug icon copies an issue report (`issueReportFor`, doctor.ts):
   `environmentReport()` (what `dump()` prints, without the digests: Safari
   refuses a clipboard write after an await), then the YAML Home Assistant holds,
   written by `card/diagnostics/yaml-writer.ts` with `notesByPath` comments and a
   `# drawn from:` line read off the dialog's preview (`drawnOfPreview`). Multi
   rows don't offer it. `EPB.doctor.copy(n | $0)` builds the same report from the
-  console, hence the writer in the bundle.
+  console.
 - Logger and `?debug=instances` names are passed explicitly (`initLogger`,
   `traceInstance`), never read from `constructor.name`: the prod build minifies
   class names. An element passes its `localName` (the tag), a helper a literal;

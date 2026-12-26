@@ -59,7 +59,8 @@ const mountWithPush = async (config: Record<string, unknown>, tag = 'entity-prog
     await flushFrames();
   };
   const card = () => root.querySelector('ha-card') as HTMLElement;
-  return { root, push, reconfigure, card };
+  const bar = () => root.querySelector('.bar-container') as HTMLElement;
+  return { root, push, reconfigure, card, bar };
 };
 
 describe('pushed min_value / max_value move the bar', () => {
@@ -98,16 +99,16 @@ describe('pushed watermark.low / watermark.high move the marks', () => {
   test('both sides take the pushed numbers and a new config clears them', async () => {
     const low = '{{ low }}';
     const high = '{{ high }}';
-    const { push, reconfigure, card } = await mountWithPush({
+    const { push, reconfigure, bar } = await mountWithPush({
       watermark: { low: { jinja: low }, high: { jinja: high } },
     });
     await push(low, 30);
     await push(high, 70);
-    assert.equal(card().style.getPropertyValue('--low-watermark-value'), '30%');
-    assert.equal(card().style.getPropertyValue('--high-watermark-value'), '70%');
+    assert.equal(bar().style.getPropertyValue('--low-watermark-value'), '30');
+    assert.equal(bar().style.getPropertyValue('--high-watermark-value'), '70');
 
     await reconfigure({});
-    assert.equal(card().style.getPropertyValue('--low-watermark-value'), '');
+    assert.equal(bar().style.getPropertyValue('--low-watermark-value'), '');
   });
 });
 

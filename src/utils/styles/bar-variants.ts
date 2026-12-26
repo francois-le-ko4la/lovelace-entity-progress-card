@@ -67,7 +67,6 @@ const STEAM_PUFF = (alpha: number) =>
 
 const BAR_VARIANTS_CSS = css`
 /* === RADIUS EFFECT === */
-/* positiveInner / negativeInner */
 .entity-progress-feature
   :is(.${CARD.htmlStructure.elements.progressBar.bar.class},
     .${CARD.htmlStructure.elements.progressBar.inner.class}) {
@@ -75,7 +74,6 @@ const BAR_VARIANTS_CSS = css`
   --inner-radius: var(--feature-border-radius);
 }
 
-/* positiveInner / negativeInner */
 :is(.top-container, .bottom-container)
   :is(.${CARD.htmlStructure.elements.progressBar.bar.class},
     .${CARD.htmlStructure.elements.progressBar.inner.class}) {
@@ -83,25 +81,12 @@ const BAR_VARIANTS_CSS = css`
   --inner-radius: 0;
 }
 
-/* positiveInner / negativeInner */
 .${CARD.style.dynamic.progressBar.effect.radius.class}
   :is(.${CARD.htmlStructure.elements.progressBar.inner.class}) {
   --inner-radius: var(--ha-standard-border-radius);
 }
 
 /* === VARIANTS === */
-/* The fill's direction (down: down-peak.ts), so glass and gradient are
-   written once for every orientation. */
-.horizontal-bar {
-  --fx-dir: 90deg;
-  --fx-dir-rev: 270deg;
-}
-
-.vertical-bar {
-  --fx-dir: 0deg;
-  --fx-dir-rev: 180deg;
-}
-
 /* ----- glass ----- */
 .${CARD.style.dynamic.progressBar.effect.glass.class} {
   --progress-effect: linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
@@ -130,8 +115,7 @@ const BAR_VARIANTS_CSS = css`
 
 /* ----- gradient/glass: ::before compositor-only scale (no background-size repaint) -----
    .inner translates (GPU). ::before carries the gradient and scales via transform-origin,
-   also GPU. Both share the same --progress-transition so they stay in perfect sync.
-   .inner background is cleared to solid so the gradient doesn't double-render.          */
+   also GPU. Both share the same --progress-transition so they stay in perfect sync. */
 
 /* --- .inner background under the ::before layer ---
    gradient/gradient-reverse: opaque gradient on ::before → solid color underneath (no seams).
@@ -148,39 +132,21 @@ const BAR_VARIANTS_CSS = css`
   --inner-background: transparent;
 }
 
-/* --- The gradient layer itself: one box, four scale directions below --- */
+/* --- The gradient layer itself, scaled along the fill from the end it grows to --- */
 ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative)::before {
   content: '';
   position: absolute;
   inset: 0;
   background: var(--epb-progress-bar-color, var(--progress-effect));
+  transform-origin: calc(50% + var(--fill-x) * 50%) calc(50% + var(--fill-y) * 50%);
+  transform: scale(
+    calc(1 - var(--fill-x) * var(--fill-x) * (1 - var(--inner-size, 0))),
+    calc(1 - var(--fill-y) * var(--fill-y) * (1 - var(--inner-size, 0)))
+  );
   will-change: transform;
 }
-
-/* --- Horizontal positive: scaleX from right --- */
-.horizontal-bar${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before {
-  transform-origin: right center;
-  transform: scaleX(var(--inner-size, 0));
-}
-
-/* --- Horizontal center-zero negative: scaleX from left --- */
-.horizontal-bar.center-zero${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before {
+.center-zero${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before {
   background: var(--epb-progress-bar-color, var(--progress-effect-neg));
-  transform-origin: left center;
-  transform: scaleX(var(--inner-size, 0));
-}
-
-/* --- Vertical positive: scaleY from top --- */
-.vertical-bar${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.positive::before {
-  transform-origin: center top;
-  transform: scaleY(var(--inner-size, 0));
-}
-
-/* --- Vertical center-zero negative: scaleY from bottom --- */
-.vertical-bar.center-zero${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before {
-  background: var(--epb-progress-bar-color, var(--progress-effect-neg));
-  transform-origin: center bottom;
-  transform: scaleY(var(--inner-size, 0));
 }
 
 /* --- Transition: sync ::before scale with .inner translate (transition-ready only) --- */
@@ -197,49 +163,18 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(var(--shimmer-direction, 90deg), transparent, rgba(255, 255, 255, 0.4), transparent);
-  animation: var(--shimmer-animation) 2s infinite;
+  background: linear-gradient(var(--fx-dir), transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: shimmer 2s infinite;
   will-change: transform;
 }
 
-/* --- Horizontal --- */
-.${CARD.style.dynamic.progressBar.effect.shimmer.class} {
-  --shimmer-animation: shimmer-ltr;
-}
-
 .${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} {
-  --shimmer-animation: shimmer-rtl;
+  --shimmer-way: -1; /* animation-direction: reverse would reverse the easing too */
 }
 
-/* --- Vertical --- */
-.vertical-bar.${CARD.style.dynamic.progressBar.effect.shimmer.class} {
-  --shimmer-direction: 0deg;
-  --shimmer-animation: shimmer-btt;
-}
-
-.vertical-bar.${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} {
-  --shimmer-direction: 0deg;
-  --shimmer-animation: shimmer-ttb;
-}
-
-@keyframes shimmer-ltr {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-@keyframes shimmer-rtl {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-@keyframes shimmer-btt {
-  0% { transform: translateY(100%); }
-  100% { transform: translateY(-100%); }
-}
-
-@keyframes shimmer-ttb {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
+@keyframes shimmer {
+  0% { transform: translate(calc(var(--bar-x) * var(--shimmer-way, 1) * -100%), calc(var(--bar-y) * var(--shimmer-way, 1) * -100%)); }
+  100% { transform: translate(calc(var(--bar-x) * var(--shimmer-way, 1) * 100%), calc(var(--bar-y) * var(--shimmer-way, 1) * 100%)); }
 }
 
 /* ----- wave ----- */

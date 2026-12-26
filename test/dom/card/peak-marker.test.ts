@@ -96,11 +96,11 @@ describe('peak_marker - every configured mark reaches the DOM', () => {
     }
   });
 
-  test('a mark left out stays hidden', async () => {
+  test('a mark left out is not built', async () => {
     const { root } = await mount({ window: '2h', min: true });
     assert.ok(classesOf(root, '.peak-min').includes('shown'));
     for (const selector of [RANGE, '.peak-max', '.peak-avg'])
-      assert.equal(classesOf(root, selector).includes('shown'), false, `${selector} was never asked for`);
+      assert.equal(root.querySelector(selector), null, `${selector} was never asked for`);
   });
 
   test('the band spans the two marks it sits between, drawn or not', async () => {
@@ -108,10 +108,10 @@ describe('peak_marker - every configured mark reaches the DOM', () => {
     const style = (root.querySelector('.bar-container') as HTMLElement).getAttribute('style') ?? '';
     // min/max positions are published whether or not their own mark is shown -
     // the band reads them straight from there (see styles.ts, .peak-range).
-    assert.match(style, /--peak-min-value:\s*12\.5%/);
-    assert.match(style, /--peak-max-value:\s*87\.5%/);
+    assert.match(style, /--peak-min-value:\s*12\.5;/);
+    assert.match(style, /--peak-max-value:\s*87\.5;/);
     assert.ok(classesOf(root, RANGE).includes('shown'));
-    assert.equal(classesOf(root, '.peak-min').includes('shown'), false);
+    assert.equal(root.querySelector('.peak-min'), null);
   });
 });
 
@@ -121,11 +121,11 @@ describe('peak_marker - a live reading moves the marks', () => {
   test('a new maximum shows at once, with no new history request', async () => {
     const { el, hass, root, requests } = await mount({ window: '2h', max: true });
     const style = () => (root.querySelector('.bar-container') as HTMLElement).getAttribute('style') ?? '';
-    assert.match(style(), /--peak-max-value:\s*87\.5%/);
+    assert.match(style(), /--peak-max-value:\s*87\.5;/);
 
     el.hass = { ...hass, states: { ...hass.states, [TEST_ENTITY]: { ...hass.states[TEST_ENTITY], state: '28' } } };
     await flushFrames();
-    assert.match(style(), /--peak-max-value:\s*100%/);
+    assert.match(style(), /--peak-max-value:\s*100;/);
     assert.equal(requests(), 1, 'a live reading fetched the history again');
   });
 });

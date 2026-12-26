@@ -315,6 +315,29 @@ const style = {
     card: {
       minWidth: { var: '--card-min-width' },
       height: { var: '--card-height' },
+      minGridRows: { var: '--min-grid-rows' },
+      infoRowReverse: { var: '--secondary-info-row-reverse' },
+    },
+    // A Multi row's imposed height, cut into its parts (multi.ts rowMetrics).
+    row: {
+      shapeSize: { var: '--current-row-shape-size' },
+      iconSize: { var: '--current-row-icon-size' },
+      detailHeight: { var: '--current-row-detail-height' },
+      barBox: { var: '--current-row-bar-box' },
+      lineHeight: { var: '--current-row-line-height' },
+      detailFontSize: { var: '--current-row-detail-font-size' },
+    },
+    alert: {
+      color: { var: '--alert-color' },
+      pingScaleX: { var: '--ping-sx' },
+      pingScaleY: { var: '--ping-sy' },
+    },
+    ring: {
+      segments: { var: '--ring-segments' },
+      start: { var: '--ring-start' },
+      axis: { var: '--ring-axis' },
+      spanRatio: { var: '--ring-span-ratio' },
+      softness: { var: '--ring-softness' },
     },
     badge: {
       color: { var: '--badge-color', default: haColor('orange') },
@@ -349,6 +372,8 @@ const style = {
       color: { var: '--progress-bar-color', default: STATE_ICON_COLOR },
       value: { var: '--progress-bar-value' },
       maxWidth: { var: '--progress-bar-max-width', default: 'unset' },
+      segments: { var: '--bar-segments' },
+      segmentIndex: { var: '--segment-index' },
       background: { var: '--epb-progress-bar-background-color' },
       // bar_stack 'stacked'/'proportional' + center_zero only: independent
       // per-arm fill size/gradient, layered above the normal single-value

@@ -42,7 +42,7 @@ describe('browserOf - the exact browser and OS behind a frozen User-Agent', () =
       platform: 'Windows',
       platformVersion: '10.0',
     };
-    assert.equal(browserOf(hints, true), 'Chromium 92.0.4496.0 — Windows 10 or older (10.0)');
+    assert.equal(browserOf(hints, true), 'Chromium 92.0.4496.0 — Windows 10 or 11 (10.0)');
   });
 
   test('no hints: the user agent line, and why over http', () => {

@@ -74,7 +74,7 @@ class CardMessage {
     icon.slot = 'icon';
     icon.setAttribute('icon', HA_CONTEXT.icons.alertCircle);
     badge.label = msg.label;
-    badge.style.setProperty('--badge-color', CARD.style.color.error);
+    badge.style.setProperty(CARD.style.dynamic.badge.color.var, CARD.style.color.error);
     badge.replaceChildren(icon, msg.content);
   }
 

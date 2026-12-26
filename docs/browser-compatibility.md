@@ -33,9 +33,9 @@ The blend between two theme zones needs `color-mix()`. Without it, the bar and
 the icon keep the color of the zone the value is in, as if `interpolate` was
 off.
 
-| Chrome 92 to 98                                                                                                                                                                                                               | Recent browser (Chrome 111+)                                                                                                                                                                                                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-interpolate-old-dark-5197f8.png"><img src="images/compat-interpolate-old-light-be767d.png" alt="Plain orange bar at 42 %" width="308"/></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-interpolate-new-dark-d64cb8.png"><img src="images/compat-interpolate-new-light-508c55.png" alt="Yellow-green bar at 42 %, between orange and green" width="308"/></picture> |
+| Chrome 92 to 98                                                                                                                                                                                                               | Recent browser (Chrome 111+)                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-interpolate-old-dark-5197f8.png"><img src="images/compat-interpolate-old-light-be767d.png" alt="Plain orange bar at 42 %" width="308"/></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-interpolate-new-dark-d64cb8.png"><img src="images/compat-interpolate-new-light-508c55.png" alt="Olive bar at 42 %, between orange and green" width="308"/></picture> |
 
 ### `bar_stack` without colors
 
@@ -51,7 +51,8 @@ Give each entity its own `color` and every browser draws the same bar.
 
 The exact gap needs `round()` and `mod()`. Without them, the gaps are narrower,
 and a mark stays at its plain percentage instead of following the gaps, so it
-can fall a few pixels off.
+can fall a few pixels off. The zones (`area`, `blended`, `striped`) are cut by
+the gaps on every browser.
 
 | Chrome 92 to 98                                                                                                                                                                                                                                             | Recent browser (Chrome 125+)                                                                                                                                                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,7 +100,7 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 
 **`bar_effect`**
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-effects-dark-3cc4c2.png"><img src="images/compat-effects-light-c63d1c.png" alt="Cards showing radius and glass" width="625"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-effects-dark-88e9e0.png"><img src="images/compat-effects-light-0f37ed.png" alt="Cards showing radius, glass, gradient and gradient_reverse" width="625"/></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-shimmer-dark-8e9604.png"><img src="images/compat-shimmer-light-97f101.png" alt="Cards showing shimmer and shimmer_reverse" width="625"/></picture>
 
@@ -108,7 +109,7 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 
 **`watermark`**
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-marks-dark-0fe262.png"><img src="images/compat-marks-light-b71a48.png" alt="Cards showing line, round, area, striped and blended" width="625"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/compat-marks-dark-0f22b2.png"><img src="images/compat-marks-light-fa0b10.png" alt="Cards showing line, round, area, striped, blended and triangle" width="625"/></picture>
 
 **`text_effect`**
 
@@ -141,12 +142,13 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 
 ## How we check
 
-| Browser      | What we looked at                                                 |
-| ------------ | ----------------------------------------------------------------- |
-| Chromium 92  | 49 cards on a test page, and the pictures above in Home Assistant |
-| Chromium 98  | The same, plus a dashboard of browser tests in Home Assistant     |
-| Firefox 94   | 49 cards on a test page: no error, colors read by script          |
-| Chromium 160 | The reference                                                     |
+| Browser      | What we looked at                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| Chromium 92  | 49 cards on a test page, the pictures above and a dashboard of browser tests in Home Assistant |
+| Chromium 98  | The same                                                                                       |
+| Firefox 94   | 49 cards on a test page: no error, colors read by script                                       |
+| Firefox 162  | The dashboard of browser tests, animations aside                                               |
+| Chromium 160 | The reference                                                                                  |
 
 Safari has not been photographed: its versions come from the published
 compatibility data. If something looks wrong on yours, [open an issue][issues]

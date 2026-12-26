@@ -20,7 +20,6 @@ const CONTAINER_CSS = css`
      by an intermediate element redeclaring the same variable. */
   padding-top: var(--current-specific-padding-top, var(--current-container-padding-top, 0));
   box-sizing: var(--current-container-box-sizing, content-box);
-  flex-wrap: var(--current-container-flex-wrap, nowrap);
   /* Transparent to clicks by default (ha-tile-container's .content does the
      same): anything not explicitly re-enabled falls through to .ripple-zone
      underneath instead of being captured here. Inherited by descendants. */
@@ -33,7 +32,6 @@ const CONTAINER_CSS = css`
   --current-container-overflow: visible;
   --current-container-gap: var(--spacing);
   --current-container-box-sizing: content-box;
-  --current-container-flex-wrap: wrap;
 }
 
 .vertical {
@@ -41,7 +39,6 @@ const CONTAINER_CSS = css`
   --current-container-overflow: hidden;
   --current-container-gap: var(--spacing);
   --current-container-box-sizing: border-box;
-  --current-container-flex-wrap: nowrap;
 }
 
 .vertical.default {
@@ -106,9 +103,8 @@ ha-card.below .${CARD.htmlStructure.elements.progressBar.container.class} {
   height: var(--current-specific-progress-container-height, var(--progress-size));
   flex-shrink: 0;
 }
-
-.horizontal.xlarge .container {
-  align-content: center;
+.${CARD.style.dynamic.hiddenComponent.progress_bar.class} .below-container {
+  display: none;
 }
 
 .bottom-container, .top-container {

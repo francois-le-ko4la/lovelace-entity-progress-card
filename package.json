@@ -25,7 +25,7 @@
     "check:github": "npm run check:release-flags && npm run check:code && npm run lint:unused && npm run i18n:validate && npm run lint:md && npm run build:prod && node --check dist/entity-progress-card.js && node --check dist/entity-progress-card-editor.js && npm run check:es-target && npm run check:i18n-split && npm run test:dom",
     "check:push": "npm run check:github && npm run check:chrome92 && npm run build:test && node --check dist/entity-progress-card_dev.js && node --check dist/entity-progress-card_dev-editor.js && node scripts/check-i18n-split.js entity-progress-card_dev",
     "check:release-flags": "node scripts/check-release-flags.js",
-    "check:es-target": "es-check es2022 dist/entity-progress-card.js dist/entity-progress-card-editor.js && node scripts/check-no-static-blocks.js dist/entity-progress-card.js dist/entity-progress-card-editor.js",
+    "check:es-target": "es-check es2022 dist/entity-progress-card.js && es-check --module es2022 dist/entity-progress-card-editor.js && node scripts/check-no-static-blocks.js dist/entity-progress-card.js dist/entity-progress-card-editor.js",
     "check:i18n-split": "node scripts/check-i18n-split.js",
     "check:chrome92": "eslint --config eslint.chrome92.config.mjs \"src/**/*.{js,ts}\"",
     "docs:options": "node scripts/option-map.js",

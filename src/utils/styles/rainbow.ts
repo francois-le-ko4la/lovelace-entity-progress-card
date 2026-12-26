@@ -1,6 +1,5 @@
 import { css } from './css-tag.js';
 import { CARD } from '../parameters.js';
-import { DOWN_BAR } from './shared.js';
 
 const RAINBOW_CSS = css`
 /* =============================================================================
@@ -30,21 +29,20 @@ const RAINBOW_CSS = css`
   --inner-size: 1;
 }
 
-/* A narrow pill on the fill axis rather than a disc, centered via top: 50% +
-   transform (not top: 0/height: 100%): it lives in .bar-container, which for
+/* A narrow pill on the fill axis rather than a disc, centered by the shared
+   point rule (not top: 0/height: 100%): it lives in .bar-container, which for
    the smallest bar_size is barely taller than the bar itself.
    Self-relative (100% minus 2x the ring, a box-shadow drawn outside the box),
    not a fixed px: .bar-container's height varies by more than bar_size alone,
    and --type-entities-combined-line-height lets a user pin it elsewhere again.
    Any fixed height clipped or shifted the moment one of those differed. */
 :where(.rainbow-full-bar) .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-top: 50%;
   /* Internal, bar_size-scaled defaults - never set by JS, only the inner
      fallback of the public --epb-rainbow-marker-* var so a card_mod override
      wins regardless of bar_size. xsmall/small deliberately stay at 5px/1px. */
   --mark-width: var(--epb-rainbow-marker-size, var(--rainbow-marker-width, 5px));
   /* The ring is a box-shadow, outside box-sizing, so it isn't part of
-     --mark-width - extracted here so --mark-left's clamp can account for the
+     --mark-width - extracted here so --mark-at's clamp can account for the
      footprint it adds. */
   --mark-border-width: var(--epb-rainbow-marker-border-width, var(--rainbow-marker-border-width, 1px));
   /* 2x the ring: a box-shadow outside the box, clipped by a 100% height. */
@@ -53,7 +51,7 @@ const RAINBOW_CSS = css`
      0%/100% pushed half the marker's footprint (--mark-width plus the ring)
      past the container's edge, clipped by .content-section's overflow: hidden.
      A no-op over most of the range - only the very ends freeze at the bound. */
-  --mark-left: clamp(
+  --mark-at: clamp(
     calc(var(--mark-width) / 2 + var(--mark-border-width)),
     calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * 100%),
     calc(100% - var(--mark-width) / 2 - var(--mark-border-width))
@@ -62,7 +60,6 @@ const RAINBOW_CSS = css`
      override - see ThemeManager#setStyle) rather than a flat neutral, same
      "current color" source label's own pill background already uses. */
   --mark-background: var(--epb-rainbow-marker-color, var(${CARD.style.dynamic.iconAndShape.color.var}, white));
-  transform: translate(-50%, -50%);
   border-radius: 999px;
   /* "Glass pin": a spread box-shadow ring (no layout impact) plus a soft
      shadow. Blur is tied to --mark-border-width, not a fixed offset: the
@@ -84,13 +81,13 @@ const RAINBOW_CSS = css`
 }
 
 /* vertical gives the bar row only the bar's thickness: 16px here keeps the
-   marker a pill. When: schema.ts raisesRainbowFullRow (.rainbow-full-raised);
+   marker a pill. When: raisesRainbowFullRow (schema), and a bar shown;
    .vertical/.rainbow-full-bar, implied, keep the old size selectors' specificity. */
-ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised {
+ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised:not(.${CARD.style.dynamic.hiddenComponent.progress_bar.class}) {
   --current-specific-progress-container-height: 16px;
   --current-specific-padding-top: 16px;
 }
-ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised .${CARD.htmlStructure.sections.content.class} {
+ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised:not(.${CARD.style.dynamic.hiddenComponent.progress_bar.class}) .${CARD.htmlStructure.sections.content.class} {
   --current-content-height: calc(var(--name-height) + var(--detail-height) + 16px);
 }
 
@@ -149,40 +146,26 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
    vertical bar (overlay or background) is a full-height strip at every size, so a
    smaller marker would look undersized against it. -6px matches 2x the ring. */
 .vertical-bar.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-top: auto;
-  --mark-left: 50%;
   --mark-width: calc(100% - 6px);
   --mark-height: var(--epb-rainbow-marker-size, 12px);
-  --rainbow-marker-along: calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * 100%);
-  --mark-bottom: var(--rainbow-marker-along);
+  --mark-at: calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * 100%);
   --rainbow-marker-border-width: 3px;
-  transform: translate(-50%, 50%);
 }
-/* Down: the same distance, from the top. */
-${DOWN_BAR}.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-top: var(--rainbow-marker-along);
-  --mark-bottom: auto;
-  transform: translate(-50%, -50%);
-}
-
 /* center_zero's arms are a fixed 50/50 split of the bar, and
    --progress-bar-value is signed here (-1..1), so 0 always lands the marker at
    the visual center whatever min_value/max_value/center_zero_value say. */
 .${CARD.style.dynamic.progressBar.centerZero}.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  /* Same clamp reasoning as the base rule's own --mark-left above (ring
+  /* Same clamp reasoning as the base rule's own --mark-at above (ring
      width included), just centered on 50% (signed -1..1 value) instead of
      running 0-100%. */
-  --mark-left: clamp(
+  --mark-at: clamp(
     calc(var(--mark-width) / 2 + var(--mark-border-width)),
     calc(50% + (var(${CARD.style.dynamic.progressBar.value.var}, 0) * 50%)),
     calc(100% - var(--mark-width) / 2 - var(--mark-border-width))
   );
 }
 .vertical-bar.${CARD.style.dynamic.progressBar.centerZero}.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  /* --mark-left stays 50%: it's the cross axis here, unrelated to center_zero,
-     which only moves the fill axis (--rainbow-marker-along). Resetting it
-     to 0 shoved the pill half a bar-width left, off past the bar's edge. */
-  --rainbow-marker-along: calc(50% + (var(${CARD.style.dynamic.progressBar.value.var}, 0) * 50%));
+  --mark-at: calc(50% + (var(${CARD.style.dynamic.progressBar.value.var}, 0) * 50%));
 }
 `;
 

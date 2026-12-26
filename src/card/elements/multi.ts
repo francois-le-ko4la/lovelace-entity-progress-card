@@ -172,16 +172,17 @@ class EntityProgressMultiBase extends HACore {
   // A Multi row's height is imposed: sizes follow the slice, capped at the
   // card's own defaults. An --epb-* override still wins (styles.ts).
   rowMetrics(per: number): Record<string, string> {
+    const { row } = CARD.style.dynamic;
     const shape = Math.min(36, per);
     return {
-      '--current-row-shape-size': `${shape}px`,
-      '--current-row-icon-size': `${(this.constructor as typeof EntityProgressMultiBase)._iconSize(per, shape)}px`,
-      '--current-row-detail-height': `${Math.min(16, per)}px`,
-      '--current-row-bar-box': `${Math.min(16, per)}px`,
+      [row.shapeSize.var]: `${shape}px`,
+      [row.iconSize.var]: `${(this.constructor as typeof EntityProgressMultiBase)._iconSize(per, shape)}px`,
+      [row.detailHeight.var]: `${Math.min(16, per)}px`,
+      [row.barBox.var]: `${Math.min(16, per)}px`,
       // The line box is the slice: 1.1 leading for descenders, not .info-row's
       // 1.2em floor against OS font scaling, which cannot move an imposed row.
-      '--current-row-line-height': `${per}px`,
-      '--current-row-detail-font-size': `${Math.min(12, per / 1.1)}px`,
+      [row.lineHeight.var]: `${per}px`,
+      [row.detailFontSize.var]: `${Math.min(12, per / 1.1)}px`,
     };
   }
 

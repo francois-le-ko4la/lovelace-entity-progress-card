@@ -19,7 +19,7 @@ const ALERT_CSS = css`
 }
 
 .alert-active {
-  --alert-color-final: var(--alert-color, var(--error-color, #db4437));
+  --alert-color-final: var(${CARD.style.dynamic.alert.color.var}, var(--error-color, #db4437));
   --alert-neutral-border: var(--epb-card-border-color, var(--ha-card-border-color, var(--divider-color, #e0e0e0)));
   --alert-card-bg: var(--ha-card-background, var(--card-background-color));
   border-color: var(--alert-color-final);
@@ -49,7 +49,7 @@ const ALERT_CSS = css`
 }
 
 .${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun} {
-  background: var(--epb-ping-color, var(--alert-color, var(--error-color, #db4437)));
+  background: var(--epb-ping-color, var(${CARD.style.dynamic.alert.color.var}, var(--error-color, #db4437)));
   opacity: 0.7;
 }
 
@@ -60,13 +60,13 @@ const ALERT_CSS = css`
 
 /* Also the icon ping's (icon-animation.ts), at scale 1. */
 @keyframes epb-ping-ring {
-  75%, 100% { transform: scale(var(--ping-sx, 1), var(--ping-sy, 1)); opacity: 0; }
+  75%, 100% { transform: scale(var(${CARD.style.dynamic.alert.pingScaleX.var}, 1), var(${CARD.style.dynamic.alert.pingScaleY.var}, 1)); opacity: 0; }
 }
 
 .${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertBlinkRun} {
   z-index: 1;
   border-style: solid;
-  border-color: var(--alert-color, var(--error-color, #db4437));
+  border-color: var(${CARD.style.dynamic.alert.color.var}, var(--error-color, #db4437));
   animation: epb-alert-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 

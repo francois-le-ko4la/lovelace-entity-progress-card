@@ -23,7 +23,7 @@ import { DOM_KEYS, type CardDom, type DomKey } from '../dom/dom-keys.js';
 import { JinjaSubscriptions } from './core/jinja-subscriptions.js';
 import { HistorySeeding } from '../history/history-seeding.js';
 import type { HistoryPoint } from '../history/sample-ring.js';
-import { Marks } from '../dom/marks.js';
+import { askedMarks, Marks } from '../dom/marks.js';
 import { TextContrast } from '../dom/text-contrast.js';
 import { buildSegmentCells, applyProgressCSS, type ProgressCssOptions } from './core/bar-css.js';
 import { AutoRefresh } from './core/auto-refresh.js';
@@ -370,14 +370,10 @@ class HACore extends HTMLElement {
     if (this.#isRendered) return;
     this.#isRendered = true;
     const element = this._createCardElements();
-    const { alertLayer } = CARD.htmlStructure.sections;
-    const layer = document.createElement(alertLayer.element);
-    layer.className = alertLayer.class;
-    layer.setAttribute('aria-hidden', 'true');
-    this._dom.register(alertLayer.class, layer);
+    const layer = this._cardView.alert.parts.layer ? [this.#createAlertLayer()] : [];
     // Before ha-card: painted under it. element.style is null when the shared
     // constructed sheet is adopted.
-    this._shadow.replaceChildren(...(element.style ? [element.style] : []), layer, element.card);
+    this._shadow.replaceChildren(...(element.style ? [element.style] : []), ...layer, element.card);
     this._storeDOM();
     // After _storeDOM(): Marks sets the shape class on the mark elements, which
     // must be registered by then.
@@ -389,10 +385,24 @@ class HACore extends HTMLElement {
     });
   }
 
+  #createAlertLayer(): HTMLElement {
+    const { alertLayer } = CARD.htmlStructure.sections;
+    const layer = document.createElement(alertLayer.element);
+    layer.className = alertLayer.class;
+    layer.setAttribute('aria-hidden', 'true');
+    this._dom.register(alertLayer.class, layer);
+    return layer;
+  }
+
   get _structureOptions(): StructureOptions {
+    const { tint, pillPing } = this._cardView.alert.parts;
     return {
       barType: this._cardView.isCenterZero ? 'centerZero' : 'default',
       barPosition: this._cardView.config.bar_position,
+      marks: askedMarks(this._cardView.config),
+      hasAlertTint: tint,
+      hasPillPing: pillPing,
+      hasValueMarker: isFullScaleColorMode(this._cardView.config.bar_color_mode),
     };
   }
 
@@ -507,7 +517,7 @@ class HACore extends HTMLElement {
       [this.baseClass, true],
       ...Object.values(CARD.layout.orientations).map((o): [string, boolean] => [o.label, config.layout === o.label]),
       ...BAR_SIZES.map((size): [string, boolean] => [size, config.bar_size === size]),
-      // down is up mirrored (styles.ts): it keeps every .up-orientation rule.
+      // down carries .up-orientation too: no rule reads it, a card_mod may.
       ...Object.values(orientationClasses).map((cls): [string, boolean] => [
         cls,
         orientationClasses[config.bar_orientation as string] === cls ||

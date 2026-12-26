@@ -93,10 +93,10 @@ class EntityCollectionHelper {
     return mixColors(curColor, 'black', blackPercent);
   }
 
-  getEntitiesColor(curColor: string | null, progressRatio = 1, range = 0, isVertical = false): string | null {
+  getEntitiesColor(curColor: string | null, progressRatio = 1, range = 0): string | null {
     const available = this.#available();
     if (!available.length || !curColor) return null;
-    return this.#builder()(available, curColor, progressRatio, range, isVertical);
+    return this.#builder()(available, curColor, progressRatio, range);
   }
 
   #builder() {
@@ -107,20 +107,20 @@ class EntityCollectionHelper {
 
   // center_zero, not 'net' (one flat segment, BarColors.barColor): each arm
   // runs the mode's own layout on its half-range.
-  getDivergingGradients(curColor: string | null, { min, max, zeroValue }: Record<string, number>, isVertical = false) {
+  getDivergingGradients(curColor: string | null, { min, max, zeroValue }: Record<string, number>) {
     const available = this.#available();
     if (!available.length || !curColor) return null;
 
     const build = this.#builder();
-    const arm = (entities: EntityHelper[], range: number) => {
+    const arm = (entities: EntityHelper[], range: number, reversed = false) => {
       if (!entities.length || range <= 0) return { gradient: null, size: 0 };
       const size = Math.min(1, Math.max(0, EntityCollectionHelper.#magnitudeSum(entities) / range));
-      return { gradient: build(entities, curColor, size, range, isVertical), size };
+      return { gradient: build(entities, curColor, size, range, reversed), size };
     };
 
     const { positive, negative } = EntityCollectionHelper.#splitByNegative(available);
     const pos = arm(positive, max - zeroValue);
-    const neg = arm(negative, zeroValue - min);
+    const neg = arm(negative, zeroValue - min, true);
     return { posGradient: pos.gradient, negGradient: neg.gradient, posSize: pos.size, negSize: neg.size };
   }
 
@@ -161,7 +161,7 @@ class EntityCollectionHelper {
     curColor: string,
     progressRatio: number,
     _range: number,
-    isVertical = false,
+    reversed = false,
   ): string | null {
     const total = EntityCollectionHelper.#magnitudeSum(available);
     if (total === 0) return null;
@@ -173,7 +173,7 @@ class EntityCollectionHelper {
       (helper) => (EntityCollectionHelper.#magnitude(helper) / total) * 100 * progressRatio,
     );
 
-    return `linear-gradient(${ThemeManager.gradientDirection(isVertical)}, ${gradientStops.join(', ')})`;
+    return `linear-gradient(${ThemeManager.gradientDirection(reversed)}, ${gradientStops.join(', ')})`;
   }
 
   // 'stacked': each entity's own width on the min/max scale; past 100% is
@@ -183,7 +183,7 @@ class EntityCollectionHelper {
     curColor: string,
     progressRatio: number,
     range: number,
-    isVertical = false,
+    reversed = false,
   ): string | null {
     if (!range) return null;
 
@@ -195,7 +195,7 @@ class EntityCollectionHelper {
     );
 
     return gradientStops.length
-      ? `linear-gradient(${ThemeManager.gradientDirection(isVertical)}, ${gradientStops.join(', ')})`
+      ? `linear-gradient(${ThemeManager.gradientDirection(reversed)}, ${gradientStops.join(', ')})`
       : null;
   }
 

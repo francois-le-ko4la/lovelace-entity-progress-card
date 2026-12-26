@@ -29,11 +29,11 @@ describe('fillEndColor', () => {
   });
 
   test('a gradient: its last stop, position removed', () => {
-    assert.equal(fillEndColor('linear-gradient(to right, red 0%, #ffeb3b 100%)', 'blue'), '#ffeb3b');
+    assert.equal(fillEndColor('linear-gradient(var(--fx-dir), red 0%, #ffeb3b 100%)', 'blue'), '#ffeb3b');
   });
 
   test('a nested color-mix stop keeps its commas', () => {
     const stop = 'color-mix(in srgb, var(--a) 40%, var(--b))';
-    assert.equal(fillEndColor(`linear-gradient(to right, red 0%, ${stop} 100%)`, null), stop);
+    assert.equal(fillEndColor(`linear-gradient(var(--fx-dir), red 0%, ${stop} 100%)`, null), stop);
   });
 });

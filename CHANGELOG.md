@@ -10,7 +10,7 @@ Your cards now feel like part of Home Assistant. Errors, missing entities and
 unavailable devices look just like on the Tile card, in every theme, glass
 included. Animations are modernized, bolder (a boiling kettle, a crisper alert
 ping) and lighter: idle cards leave the browser alone, and each update does up
-to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
+to half less work. Worth it on any dashboard, a must on a wall tablet.
 
 ### ✨ New
 
@@ -69,10 +69,10 @@ to 44 % less work. Worth it on any dashboard, a must on a wall tablet.
 - **Modernized animations**: pings and alerts look like today's apps, without
   weighing on your device. Every `ping` grows and fades like a modern web ping,
   and [`alert_when`][alert_when] blinks and pings beat at one pace.
-- **Up to 44 % less work** on each update: smoother dashboards, less strain on a
-  wall tablet. -29 to -44 % per card, badge or template, -16 to -24 % for a view
-  of 50. Cards build faster and use less memory (-10 % and -30 % for a view of
-  50).
+- **Up to half less work** on each update: smoother dashboards, less strain on a
+  wall tablet. -36 to -54 % for most cards, badges and templates, at least -28 %
+  for a view of 50. Such a view opens about 40 % faster, and each card uses 37 %
+  less memory.
 - **Idle animations cost nothing**: animate wherever you like.
   [`icon_animation`][icon_animation] `ping`, `reveal`, `washing_machine`,
   `battery_charging` and [`bar_effect`][bar_effect] `wave` and `boil` no longer
@@ -198,6 +198,11 @@ overall. Details: [performance report].
 - **[`peak_marker`][peak_marker] around the icon**
   ([`bar_position: icon`][bar_position]): the filled styles (`area`, `blended`,
   `striped`) now show for the minimum, maximum and average.
+- **[`watermark`][watermark] and [`peak_marker`][peak_marker] zones** on a
+  segmented bar ([`bar_segments`][bar_segments]): the gaps between segments stay
+  visible, on the icon ring too.
+- **[`bar_stack`][bar_stack]**: no entity's color goes missing any more on a bar
+  filling downward, or below zero with [`center_zero`][center_zero].
 
 #### Card and layout
 
@@ -214,6 +219,13 @@ overall. Details: [performance report].
   `bar_size: xlarge`: the bar is back at the top edge of the card.
 - Cards have rounded corners again on Home Assistant releases before 2025
   (square since 1.5.2).
+- **A bigger icon** (`--epb-shape-size`, [theme icon]): the text stays beside it
+  instead of moving under it.
+- **[`hide: progress_bar`][hide]**: the hidden bar no longer leaves an empty
+  space with `bar_position: below`, or `rainbow_full` in a vertical layout.
+- **Upright `rainbow_full` bar** in a vertical layout: no more empty space above
+  the icon.
+- **A very small `height`**: the bar is no longer cut off.
 - A card showing a message for a missing entity comes back by itself once the
   entity exists, instead of waiting for a config change.
 
@@ -256,6 +268,8 @@ overall. Details: [performance report].
   omitted #157 (@house2001)
 - **Issue report** button of the editor: it tells you when the copy failed,
   instead of staying silent.
+- [`EPB.doctor.dump()`][diagnostic] and the issue report name Windows on Chrome
+  92 instead of `unknown OS`.
 
 ### ⏳ End of support in 1.6.7
 
@@ -283,6 +297,8 @@ overall. Details: [performance report].
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
 - Theme: `--epb-alert-animation-speed`, and each `ping`'s default reach.
+- Theme: `--epb-bar-segment-gap` and `--epb-rainbow-marker-border-width` need a
+  unit, even for none (`0px`).
 - New [Browser Compatibility] page: which browsers are supported, what an older
   one draws differently, and every effect photographed in real browsers. It
   replaces the graphic effects comparison.
@@ -293,16 +309,62 @@ overall. Details: [performance report].
 
 - View, editor, stylesheet and config migration code reorganised and
   de-duplicated; no visible change.
+- Bar direction declared in one place for every bar style and effect.
 - One benchmark script, `scripts/benchmark.js`, replaces the two compare
   scripts; every run is kept in `docs/metrics/`.
 - `node scripts/translations.js ha-check <url>` lists, per language, the labels
   borrowed from Home Assistant that it leaves in English.
 - Effect and layout rules read by the editor, the card and its stylesheet from
-  one place; stylesheet about 3 KB smaller.
+  one place; smaller stylesheet.
 - Editor words identical in every language (Auto, Default, Size…) stored once
   and shared by fields and dropdowns (10 keys fewer per language).
-- Card file 10 % smaller than in 1.6.4 (2 % once compressed for download).
+- `EPB.doctor` loads at the first command: `await` it to reuse a result.
+- Marks and alert elements built only when the config uses them.
+- Card file 15 % smaller than in 1.6.4 (7 % once compressed for download).
 - Stylesheets checked automatically on every push.
+
+## 1.6.5-rc10
+
+### 🔧 Improvements
+
+- **[`EPB.doctor`][diagnostic]** loads with the editor's file at the first
+  command, `dump()` excepted: each command now returns a promise
+  (`await EPB.doctor.cards()`).
+
+### 🐛 Fixes
+
+- **[`watermark`][watermark] and [`peak_marker`][peak_marker]** `area`,
+  `blended` and `striped` with [`bar_segments`][bar_segments]: the gaps between
+  segments cut the zone too, on the bar and on the icon ring.
+- **[`bar_stack`][bar_stack]**: every entity shows its color with
+  [`bar_orientation: down`][bar_orientation], and in the negative half of a
+  [`center_zero`][center_zero] bar holding two entities or more.
+- **[`bar_color_mode`][bar_color_mode]** `rainbow_full` and `segment_full` with
+  `layout: vertical` and [`bar_orientation`][bar_orientation] `up` or `down`: no
+  more 16 px of empty space above the icon.
+- **[`hide: progress_bar`][hide]** with `bar_position: below`, or with
+  `rainbow_full` in `layout: vertical`: the bar's space goes with it.
+- **`--epb-shape-size`** ([theme icon]) above 46 px: the text stays beside the
+  icon instead of moving under it.
+- **`height`** smaller than the icon: the content is centered, the bar no longer
+  cut off.
+- **[`EPB.doctor.dump()`][diagnostic]** and the issue report on Chrome 92: the
+  `browser` line names Windows (`Windows 10 or 11`) instead of `unknown OS`.
+
+### 📚 Documentation
+
+- [Browser Compatibility]: `gradient`, `gradient_reverse` and `triangle`
+  pictured among what looks the same everywhere.
+- Theme: `--epb-bar-segment-gap` and `--epb-rainbow-marker-border-width` need a
+  unit, even for none (`0px`).
+
+### 🧹 Under the hood
+
+- Bar direction declared once in the stylesheet, for the fill, segments, marks,
+  effects and color gradients; bar and icon ring marks share their settings.
+- [`watermark`][watermark], [`peak_marker`][peak_marker] and
+  [`alert_when`][alert_when] elements are built only when the config uses them.
+- Card file 6 % smaller than in rc9 (5 % once compressed for download).
 
 ## 1.6.5-rc9
 

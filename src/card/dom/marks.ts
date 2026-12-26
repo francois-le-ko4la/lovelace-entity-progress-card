@@ -8,13 +8,16 @@ import {
   MARK_ZONE_TYPES,
   PEAK_RANGE_TYPE_DEFAULT,
   jinjaOf,
+  markShown,
   markValue,
+  peakMarkShown,
 } from '../config/schema.js';
 import type { Config } from '../../utils/types.js';
 import { barRootKey, type CardDom, type DomKey } from './dom-keys.js';
 import type { ViewBase } from '../view/base.js';
 import type { ViewCore } from '../view/core.js';
 import type { ResolvedWatermark } from '../view/watermark-view.js';
+import type { MarkKey } from './structure.js';
 
 type MarkDeps = {
   view: () => ViewCore<ViewBase>;
@@ -36,6 +39,21 @@ type MarkVars = {
 
 type MarkValues = { value: number; opacity: number; color?: string | null; line_size: string };
 
+// What the config alone settles: a mark whose entity or template has no usable
+// value yet is built, and hidden (#markClasses).
+const askedMarks = ({ watermark, peak_marker: peak }: Config): MarkKey[] => {
+  const asked: Record<MarkKey, boolean> = {
+    low: Boolean(watermark) && markShown(watermark?.low),
+    high: Boolean(watermark) && markShown(watermark?.high),
+    range: peakMarkShown(peak?.range),
+    min: peakMarkShown(peak?.min),
+    max: peakMarkShown(peak?.max),
+    avg: peakMarkShown(peak?.average),
+  };
+  return (Object.keys(asked) as MarkKey[]).filter((key) => asked[key]);
+};
+
+export { askedMarks };
 export class Marks {
   readonly #deps: MarkDeps;
   // Shape applied per mark element: a new element (DOM rebuilt on a config
@@ -83,18 +101,18 @@ export class Marks {
   watermarkCSS(watermark: ResolvedWatermark | null) {
     if (!watermark) return;
     const dom = this.#deps.dom();
-    const cardKey = CARD.htmlStructure.card.element;
+    // Never on ha-card: a value from an entity or a template would restyle it.
+    const holder = barRootKey(this.#deps.view().isRing);
     const wm = CARD.style.dynamic.watermark;
-    this.#markCSS(cardKey, wm.low, watermark.low);
-    this.#markCSS(cardKey, wm.high, watermark.high);
-    dom.setStyle(cardKey, wm.opacity.var, watermark.opacity);
-    dom.setStyle(cardKey, wm.lineSize.var, watermark.line_size);
+    this.#markCSS(holder, wm.low, watermark.low);
+    this.#markCSS(holder, wm.high, watermark.high);
+    dom.setStyle(holder, wm.opacity.var, watermark.opacity);
+    dom.setStyle(holder, wm.lineSize.var, watermark.line_size);
   }
 
   peakMarkerCSS(marker: ViewBase['peak']['resolved']) {
     if (!marker) return;
     const dom = this.#deps.dom();
-    // The average moves with time alone: never on ha-card.
     const holder = barRootKey(this.#deps.view().isRing);
     const pm = CARD.style.dynamic.peakMarker;
     this.#markCSS(holder, pm.min, marker.min);
@@ -107,7 +125,7 @@ export class Marks {
     dom.setOrRemoveStyle(holder, pm.range.color.var, marker.range.color);
   }
 
-  // The bar's mark and its ring twin: only one of them is ever built. The
+  // The bar's mark and its ring twin: at most one of them is ever built. The
   // shape class sits on the mark: one CSS rule per shape serves every family.
   #markClasses(
     markKeys: DomKey[],
@@ -128,12 +146,10 @@ export class Marks {
     }
   }
 
-  // The bare-number `-num` companion is read by the bar_segments position
-  // compensation (styles.ts), which needs a plain number, not a percentage.
+  // A bare number, 0 to 100: the stylesheet adds the % where it needs one.
   #markCSS(key: DomKey, vars: MarkVars, mark: MarkValues) {
     const dom = this.#deps.dom();
-    dom.setStyle(key, vars.value.var, `${mark.value}%`);
-    dom.setStyle(key, `${vars.value.var}-num`, mark.value);
+    dom.setStyle(key, vars.value.var, mark.value);
     dom.setStyle(key, vars.opacity.var, mark.opacity);
     dom.setStyle(key, vars.lineSize.var, mark.line_size);
     dom.setOrRemoveStyle(key, vars.color.var, mark.color);

@@ -325,7 +325,7 @@ class HABase extends HACore {
 
     (
       [
-        [this._cardView.hasReversedSecondaryInfoRow, '--secondary-info-row-reverse', 'row-reverse'],
+        [this._cardView.hasReversedSecondaryInfoRow, CARD.style.dynamic.card.infoRowReverse.var, 'row-reverse'],
         [config.min_width, CARD.style.dynamic.card.minWidth.var, minWidth],
         [config.height, CARD.style.dynamic.card.height.var, config.height],
         [config.bar_max_width, CARD.style.dynamic.progressBar.maxWidth.var, config.bar_max_width],
@@ -335,7 +335,7 @@ class HABase extends HACore {
         // same var), set unconditionally so it can't go stale without a full
         // re-render. See GridLayout.minRows, the source of truth this and
         // getGridOptions both read.
-        [!isBadge, '--min-grid-rows', this._cardView.grid.minRows],
+        [!isBadge, CARD.style.dynamic.card.minGridRows.var, this._cardView.grid.minRows],
       ] as [unknown, string, CacheValue][]
     ).forEach(([condition, prop, value]) => {
       if (condition) this._dom.setStyle(cardKey, prop, value);
@@ -351,12 +351,13 @@ class HABase extends HACore {
     const { isRing, isSegmented, isCenterZero, config } = this._cardView;
     const arcStart = isCenterZero ? start - (360 - openArc) / 2 : start;
     const segments = Math.round(config.bar_segments as number) * (isCenterZero ? 2 : 1);
+    const { ring } = CARD.style.dynamic;
     const vars: [string, CacheValue, boolean][] = [
-      ['--ring-segments', segments, isRing && isSegmented],
-      ['--ring-start', `${arcStart}deg`, arcStart !== 0],
-      ['--ring-axis', `${start}deg`, start !== 0],
-      ['--ring-span-ratio', 1 - openArc / 360, openArc > 0],
-      ['--ring-softness', `${Math.max(softness ?? 0, 0)}px`, softness !== undefined],
+      [ring.segments.var, segments, isRing && isSegmented],
+      [ring.start.var, `${arcStart}deg`, arcStart !== 0],
+      [ring.axis.var, `${start}deg`, start !== 0],
+      [ring.spanRatio.var, 1 - openArc / 360, openArc > 0],
+      [ring.softness.var, `${Math.max(softness ?? 0, 0)}px`, softness !== undefined],
     ];
     vars.forEach(([prop, value, isSet]) => this._dom.setOrRemoveStyle(cardKey, prop, isSet ? value : null));
   }
@@ -515,14 +516,13 @@ class HABase extends HACore {
       TREND_ICONS[direction] ?? TREND_ICONS.error,
     );
 
-    const cardKey = CARD.htmlStructure.card.element;
     const varName = CARD.style.dynamic.trendIndicator.color.var;
     const config = this._cardView.config.trend_indicator;
     const resolved =
       is.plainObject(config) && (direction === 'up' || direction === 'down' || direction === 'flat')
         ? ((config[`${direction}_color`] as string | undefined) ?? (config.colored ? this._cardView.iconColor : null))
         : null;
-    this._dom.setOrRemoveStyle(cardKey, varName, resolved);
+    this._dom.setOrRemoveStyle(CARD.htmlStructure.elements.trendIndicator.icon.class, varName, resolved);
   }
 
   // ─── ICON MANAGEMENT ──────────────────────────────────────────────────────

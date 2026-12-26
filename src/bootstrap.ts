@@ -4,9 +4,8 @@
 import { META, CARD_CONTEXT, CARD, suffixedName } from './utils/parameters.js';
 import { RegistrationHelper } from './utils/register.js';
 import { resolveEntitySuggestion } from './utils/entity-suggestions.js';
-import { installDiagnostic, CONSOLE_GLOBAL, consoleHelper } from './utils/diagnostic.js';
-import { audit } from './card/diagnostics/card-audit.js';
-import { cards, inspect, jinja, history, copy } from './card/diagnostics/doctor.js';
+import { loadEditor } from './utils/hass-provider.js';
+import { installDiagnostic, CONSOLE_GLOBAL, consoleHelper, type CardTools } from './utils/diagnostic.js';
 import { EntityProgressCard, EntityProgressBadge } from './card/elements/card-base.js';
 import { EntityProgressFeatures } from './card/elements/features.js';
 import { EntityProgressTemplateCard, EntityProgressTemplateBadge } from './card/elements/template-base.js';
@@ -89,7 +88,7 @@ function registerRingValue(): void {
 function bootstrap(): void {
   registerComponents();
   registerRingValue();
-  installDiagnostic({ audit, cards, inspect, jinja, history, copy });
+  installDiagnostic(async () => ((await loadEditor()) as { doctor: CardTools }).doctor);
   announce();
 
   // noRegistration renders nothing, so the EPB.doctor.dump() cue never reaches

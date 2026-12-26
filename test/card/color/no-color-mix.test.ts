@@ -42,7 +42,7 @@ describe('without color-mix()', () => {
     stack.refreshAll(null);
     assert.equal(
       stack.getEntitiesColor('#0000ff', 0.6, 100),
-      'linear-gradient(to right, #0000ff 40.00%, #0000ff 70.00%, #0000ff 70.00%, #0000ff 90.00%, #00ff00 90.00%, #00ff00 100.00%)',
+      'linear-gradient(var(--fx-dir), #0000ff 40.00%, #0000ff 70.00%, #0000ff 70.00%, #0000ff 90.00%, #00ff00 90.00%, #00ff00 100.00%)',
     );
   });
 });

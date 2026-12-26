@@ -1153,6 +1153,8 @@ card_mod: # or: uix:
 | `--epb-bar-segment-gap`               | `bar_segments` gap between cells (overrides computed value)                                    | `2px`         |
 | `--epb-ring-softness`                 | Inner edge softness of the `bar_position: icon` ring (`bar_ring.softness` wins); default `1px` | `0px`         |
 
+`--epb-bar-segment-gap` needs a unit, even for none: write `0px`, not `0`.
+
 #### Marker
 
 | Variable                            | Description                                            | Example   |
@@ -1164,6 +1166,9 @@ card_mod: # or: uix:
 | `--epb-rainbow-marker-border-width` | `bar_color_mode: rainbow_full` marker border thickness | `1px`     |
 | `--epb-zero-mark-width`             | Zero marker thickness                                  | `2px`     |
 | `--epb-zero-mark-color`             | Zero marker color                                      | `#ff0000` |
+
+`--epb-rainbow-marker-border-width` needs a unit, even for none: write `0px`,
+not `0`.
 
 #### Name
 

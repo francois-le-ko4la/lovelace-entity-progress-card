@@ -29,10 +29,15 @@ function findStaticBlock(ast) {
 
 let failed = false;
 for (const file of process.argv.slice(2)) {
-  const ast = acorn.parse(fs.readFileSync(file, 'utf8'), { ecmaVersion: 2022, sourceType: 'script', locations: true });
+  // The card may be loaded as a classic script (#108); its editor file is only
+  // ever imported.
+  const sourceType = file.endsWith('-editor.js') ? 'module' : 'script';
+  const ast = acorn.parse(fs.readFileSync(file, 'utf8'), { ecmaVersion: 2022, sourceType, locations: true });
   const block = findStaticBlock(ast);
   if (block) {
-    console.error(`✗ ${file}:${block.loc.start.line}:${block.loc.start.column} - class static block (breaks Chrome 92, #128)`);
+    console.error(
+      `✗ ${file}:${block.loc.start.line}:${block.loc.start.column} - class static block (breaks Chrome 92, #128)`,
+    );
     failed = true;
   } else {
     console.log(`✓ ${file}: no class static block`);

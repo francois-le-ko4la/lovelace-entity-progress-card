@@ -38,13 +38,13 @@ const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowR
   );
   const cellSpec = CARD.htmlStructure.elements.progressBar.segmentCell;
   bars.forEach((bar) => {
-    bar.style.setProperty('--bar-segments', String(rounded));
+    bar.style.setProperty(CARD.style.dynamic.progressBar.segments.var, String(rounded));
     const targets = isCenterZero ? Array.from(bar.querySelectorAll(`.${CSS.escape(halfSpec.class)}`)) : [bar];
     targets.forEach((target) => {
       const container = make(containerSpec);
       for (let i = 0; i < rounded; i += 1) {
         const cell = make(cellSpec);
-        cell.style.setProperty('--segment-index', String(i));
+        cell.style.setProperty(CARD.style.dynamic.progressBar.segmentIndex.var, String(i));
         container.appendChild(cell);
       }
       // Before .inner/marks: the cells paint an opaque base, so DOM order keeps
@@ -78,20 +78,11 @@ const applyProgressCSS = (
   const cardKey = CARD.htmlStructure.card.element;
   const rootKey = barRootKey(view.isRing);
 
-  // down: the gradients are built for up, and run the other way.
-  const flip = (value: string | null): string | null =>
-    value && view.isDownBar
-      ? value.replace(/to (top|bottom)/g, (way) => (way === 'to top' ? 'to bottom' : 'to top'))
-      : value;
-  const fillColor = flip(gradient) ?? barColor;
+  const fillColor = gradient ?? barColor;
   if (fillColor !== null) dom.setStyle(rootKey, CARD.style.dynamic.progressBar.color.var, fillColor);
   if (iconColor !== null) dom.setStyle(cardKey, CARD.style.dynamic.iconAndShape.color.var, iconColor);
 
-  applyDivergingBarStackCSS(
-    dom,
-    rootKey,
-    diverging && { ...diverging, posGradient: flip(diverging.posGradient), negGradient: flip(diverging.negGradient) },
-  );
+  applyDivergingBarStackCSS(dom, rootKey, diverging);
 
   if (progressValue !== null) {
     dom.setStyle(rootKey, CARD.style.dynamic.progressBar.value.var, progressValue);

@@ -297,7 +297,11 @@ async function measureBrowser(browser, harness, bundle, { iterations, groups, pr
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ path: path.resolve(bundle.file) });
     const editorFile = path.resolve(bundle.file).replace(/\.js$/, '-editor.js');
-    if (groups.includes('editor') && fs.existsSync(editorFile)) await page.addScriptTag({ path: editorFile });
+    if (groups.includes('editor') && fs.existsSync(editorFile)) {
+      // A module, as the card imports it: inline, it runs after the call returns.
+      await page.addScriptTag({ path: editorFile, type: 'module' });
+      await page.waitForFunction(() => customElements.get('entity-progress-card-editor'));
+    }
     await page.addScriptTag({ path: harness.browser });
     const pageGroups = groups.filter((group) => group !== IDLE_GROUP);
     const output = pageGroups.length

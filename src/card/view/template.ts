@@ -62,7 +62,6 @@ abstract class TemplateViewBase extends ViewCore<null> {
     if (!this.config.theme || this.isCenterZero) return null;
     const theme = this.#liveTheme();
     return theme.buildGradient(theme.value, this.config.bar_color_mode ?? 'auto', {
-      isVertical: this.isVerticalBar,
       isSegmented: this.isSegmented,
       isRing: this.isRing,
     });
@@ -80,7 +79,6 @@ abstract class TemplateViewBase extends ViewCore<null> {
       signedPercent: theme.value,
       mode,
       defaultColor: null,
-      isVertical: this.isVerticalBar,
       isSegmented: this.isSegmented,
       posWindow,
       negWindow,

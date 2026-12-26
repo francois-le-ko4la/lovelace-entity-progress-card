@@ -12,8 +12,8 @@ ${CARD.htmlStructure.card.element} {
      var() substitution happens on the declaring element, and ha-card is where users
      apply per-card styles. The :host declarations keep theme-level overrides working. */
   --spacing: var(--epb-spacing, 10px);
-  --shape-default-size: var(--epb-shape-size, var(--current-row-shape-size, 36px));
-  --icon-default-size: var(--epb-icon-size, var(--current-row-icon-size, 24px));
+  --shape-default-size: var(--epb-shape-size, var(${CARD.style.dynamic.row.shapeSize.var}, 36px));
+  --icon-default-size: var(--epb-icon-size, var(${CARD.style.dynamic.row.iconSize.var}, 24px));
   --progress-transition: var(--epb-progress-transition, 0.5s cubic-bezier(0.4, 0, 0.2, 1));
   /* --current-embed-*: fed by the .type-entities/.type-picture-elements
      input rules below (single declaration point for the terminal vars
@@ -30,7 +30,7 @@ ${CARD.htmlStructure.card.element} {
     var(
       --current-embed-height,
       calc(
-        (var(--row-size, var(--min-grid-rows, var(--min-grid-rows-fallback, 1))) * (var(--ha-section-grid-row-height, 56px) + var(--ha-section-grid-row-gap, 8px))) -
+        (var(--row-size, var(${CARD.style.dynamic.card.minGridRows.var}, var(--min-grid-rows-fallback, 1))) * (var(--ha-section-grid-row-height, 56px) + var(--ha-section-grid-row-gap, 8px))) -
           var(--ha-section-grid-row-gap, 8px)
       )
     )
@@ -162,7 +162,7 @@ ${CARD.htmlStructure.card.element} {
 .${CARD.htmlStructure.sections.rippleZone.class} {
   position: absolute;
   inset: 0;
-  /* Same var() chain ha-card's own border-radius reads (styles.ts's own
+  /* Same var() chain ha-card's own border-radius reads (its own
      ${CARD.htmlStructure.card.element} rule), not "inherit" - confirmed
      live that inherit wasn't giving this the same curve as ha-card's own
      corners, cutting into the :focus-visible border below at each corner. */

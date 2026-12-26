@@ -11,6 +11,7 @@ import { BASE_CSS } from './styles/base.js';
 import { CONTAINER_CSS } from './styles/container.js';
 import { TREND_STATUS_CSS } from './styles/trend-status.js';
 import { ICON_CSS } from './styles/icon.js';
+import { RING_CSS } from './styles/ring.js';
 import { CONTENT_CSS } from './styles/content.js';
 import { BAR_CSS } from './styles/bar.js';
 import { BAR_SEGMENTS_CSS } from './styles/bar-segments.js';
@@ -18,17 +19,20 @@ import { ICON_ANIMATION_CSS } from './styles/icon-animation.js';
 import { ALERT_CSS } from './styles/alert.js';
 import { BAR_VARIANTS_CSS } from './styles/bar-variants.js';
 import { WATERMARKS_CSS } from './styles/watermarks.js';
-import { DOWN_PEAK_CSS } from './styles/down-peak.js';
+import { PEAK_MARKER_CSS } from './styles/peak-marker.js';
 import { RAINBOW_CSS } from './styles/rainbow.js';
 import { STATES_CSS } from './styles/states.js';
 import { MULTI_CSS } from './styles/multi.js';
 
+// The order settles equal specificity: container before bar-variants (radius),
+// watermarks before peak-marker and rainbow (opacity), states last.
 const CARD_CSS = [
   PARAMS_CSS,
   BASE_CSS,
   CONTAINER_CSS,
   TREND_STATUS_CSS,
   ICON_CSS,
+  RING_CSS,
   CONTENT_CSS,
   BAR_CSS,
   BAR_SEGMENTS_CSS,
@@ -36,7 +40,7 @@ const CARD_CSS = [
   ALERT_CSS,
   BAR_VARIANTS_CSS,
   WATERMARKS_CSS,
-  DOWN_PEAK_CSS,
+  PEAK_MARKER_CSS,
   RAINBOW_CSS,
   STATES_CSS,
 ].join('\n');

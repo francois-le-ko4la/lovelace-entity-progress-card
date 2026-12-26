@@ -439,7 +439,8 @@ EPB.doctor.dump();
 > loaded with `?suffix=rc` to `EPB_RC`: each copy keeps its own. `EPB.help()`
 > lists every command; the former `EPB_DIAG.dump()` still works.
 
-To look at one card in particular:
+To look at one card in particular (the first command loads a small extra file,
+so its answer can take a moment):
 
 | Command                 | What it shows                                                                                                                                                                                                                                                                                       |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -447,7 +448,7 @@ To look at one card in particular:
 | `EPB.doctor.inspect(2)` | Card 2: the value and the range its bar is drawn from, and the config it ended up with; `EPB.doctor.inspect($0)` takes the card picked in the DevTools' Elements tab                                                                                                                                |
 | `EPB.doctor.jinja(2)`   | Card 2's Jinja fields, each with Home Assistant's last result or error                                                                                                                                                                                                                              |
 | `EPB.doctor.history(2)` | The samples behind card 2's `trend_indicator` and `peak_marker`                                                                                                                                                                                                                                     |
-| `EPB.doctor.copy(2)`    | An issue report for card 2, the same as the editor's bug icon, copied when the browser allows (otherwise run `copy($_)` right after)                                                                                                                                                                |
+| `EPB.doctor.copy(2)`    | An issue report for card 2, the same as the editor's bug icon, copied when the browser allows (otherwise run `copy(await EPB.doctor.copy(2))`)                                                                                                                                                      |
 
 `EPB.doctor.dump()` prints an anonymized report — card and Home Assistant
 versions, browser, dark mode / reduced motion status, registered card types,

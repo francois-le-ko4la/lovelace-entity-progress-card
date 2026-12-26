@@ -35,6 +35,7 @@ describe('rainbow_full raises the vertical bar row', () => {
     ['vertical medium', { ...RAINBOW, bar_size: 'medium' }, true],
     ['vertical large (16px natively)', { ...RAINBOW, bar_size: 'large' }, false],
     ['horizontal xsmall (16px cushion)', { ...RAINBOW, layout: 'horizontal', bar_size: 'xsmall' }, false],
+    ['vertical, an upright bar in the stack', { ...RAINBOW, bar_orientation: 'up' }, false],
     ['vertical xsmall, plain colors', { ...RAINBOW, bar_color_mode: 'auto', bar_size: 'xsmall' }, false],
   ];
 

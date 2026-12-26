@@ -99,6 +99,11 @@ const describeBundle = (file: string) => {
         await import(pathToFileURL(editorFile).href);
       });
 
+      test('brings the EPB.doctor commands the bundle loads on demand', async () => {
+        const { doctor } = (await import(pathToFileURL(editorFile).href)) as { doctor: Record<string, unknown> };
+        assert.deepEqual(Object.keys(doctor), ['audit', 'cards', 'inspect', 'jinja', 'history', 'copy']);
+      });
+
       for (const [key, meta] of Object.entries(META.types)) {
         const { typeName: tag, editor } = meta as { typeName: string; editor?: string };
         test(`${key} hands back its visual editor`, async () => {

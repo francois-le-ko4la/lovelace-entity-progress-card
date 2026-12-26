@@ -4,7 +4,7 @@
  * push, so it has to stay in the DOM for the class toggle to reach it.
  *
  * The class goes on the card either way: it carries the layout compensation
- * (--current-content-width, --name-height), not just the display: none. Drop
+ * (--name-height, --detail-height), not just the display: none. Drop
  * it along with the subtree and the card renders with a hole where the icon
  * used to be.
  */

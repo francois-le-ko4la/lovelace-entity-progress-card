@@ -4,7 +4,4 @@ import { CARD } from '../parameters.js';
 // by applyBarEffects (SHEEN_EFFECTS), not a 3-class :is() list.
 const BAR_EFFECT_GRADIENTS = `.${CARD.style.dynamic.progressBar.effectSheen}`;
 
-// ViewCore.isDownBar, set by HACore with the base classes.
-const DOWN_BAR = '.down-bar';
-
-export { BAR_EFFECT_GRADIENTS, DOWN_BAR };
+export { BAR_EFFECT_GRADIENTS };

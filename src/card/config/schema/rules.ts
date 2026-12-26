@@ -36,10 +36,14 @@ const hasTheme = (c: ConfigLike) => !is.nullish(c.theme) || is.nonEmptyArray(c.c
 
 const hasStack = (c: ConfigLike) => is.nonEmptyArray((c.bar_stack as { entities?: unknown } | undefined)?.entities);
 
+const isUpright = (c: ConfigLike) => UPRIGHT_ORIENTATIONS.includes(c.bar_orientation as string);
+
 // The full-scale marker pill needs a 16px bar row, vertical's only from large:
-// styles.ts grows it (.rainbow-full-raised), minGridRows reserves the row.
+// styles.ts grows it (.rainbow-full-raised), minGridRows reserves the row. An
+// upright bar in the stack takes the height left instead.
 const raisesRainbowFullRow = (c: ConfigLike) =>
   isVerticalLayout(c) &&
+  !(isUpright(c) && (c.bar_position ?? 'default') === 'default') &&
   isFullScaleColorMode(c.bar_color_mode) &&
   ['xsmall', 'small', 'medium'].includes(c.bar_size as string);
 
@@ -89,8 +93,6 @@ const isVerticalStack = (raw: ConfigLike) => {
   const config = settled(raw);
   return isVerticalLayout(config) && (config.bar_position ?? 'default') === 'default' && isStackDensity(config);
 };
-
-const isUpright = (c: ConfigLike) => UPRIGHT_ORIENTATIONS.includes(c.bar_orientation as string);
 
 // How content_order lays its lines out: stacked rows (vertical), two lines
 // (horizontal), compact_below's single line over the bar, or single_line's row

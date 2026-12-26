@@ -52,6 +52,7 @@ const mount = async (extra: Record<string, unknown>, limit = '30') => {
   await flushFrames();
   const root = el.shadowRoot as ShadowRoot;
   const card = () => root.querySelector('ha-card') as HTMLElement;
+  const bar = () => root.querySelector('.bar-container') as HTMLElement;
   const mark = (side: 'low' | 'high') => root.querySelector(`.bar-container .${side}`) as HTMLElement | null;
   const update = async (next: string) => {
     el.hass = hassWith(next);
@@ -61,15 +62,15 @@ const mount = async (extra: Record<string, unknown>, limit = '30') => {
     el.setConfig?.(full(config));
     await flushFrames();
   };
-  return { card, mark, update, reconfigure };
+  return { card, bar, mark, update, reconfigure };
 };
 
 describe('a watermark bound to an entity', () => {
   test('follows the entity on every hass update', async () => {
-    const { card, update } = await mount({ watermark: { low: { entity: LIMIT } } });
-    assert.equal(card().style.getPropertyValue(LOW_VAR), '30%');
+    const { bar, update } = await mount({ watermark: { low: { entity: LIMIT } } });
+    assert.equal(bar().style.getPropertyValue(LOW_VAR), '30');
     await update('55');
-    assert.equal(Math.round(Number.parseFloat(card().style.getPropertyValue(LOW_VAR))), 55);
+    assert.equal(Math.round(Number.parseFloat(bar().style.getPropertyValue(LOW_VAR))), 55);
   });
 
   test('an unusable state hides its own mark and leaves the other one', async () => {
@@ -90,9 +91,9 @@ describe('a watermark bound to an entity', () => {
 
 describe('a watermark on a timer', () => {
   test('takes the value as a percentage, not as a duration', async () => {
-    const { card } = await mount({ entity: TIMER, watermark: { low: 30, high: 70 } });
-    assert.equal(card().style.getPropertyValue(LOW_VAR), '30%');
-    assert.equal(card().style.getPropertyValue('--high-watermark-value'), '70%');
+    const { bar } = await mount({ entity: TIMER, watermark: { low: 30, high: 70 } });
+    assert.equal(bar().style.getPropertyValue(LOW_VAR), '30');
+    assert.equal(bar().style.getPropertyValue('--high-watermark-value'), '70');
   });
 });
 

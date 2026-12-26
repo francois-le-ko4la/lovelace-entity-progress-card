@@ -264,7 +264,7 @@ const history = (target: unknown): Node | null => {
 };
 
 // From the console, the page has no focus: the clipboard refuses, and the
-// report stays printed and returned, for DevTools' own copy($_).
+// report stays printed and returned, for DevTools' own copy().
 const copy = (target: unknown): string | null => {
   const card = cardAt(target);
   if (!card) return null;
@@ -274,7 +274,7 @@ const copy = (target: unknown): string | null => {
   console.info(report);
   navigator.clipboard?.writeText(report).then(
     () => console.info('Copied to the clipboard.'),
-    () => console.info('Not copied (the page needs focus): run copy($_) right after this command.'),
+    () => console.info('Not copied (the page needs focus): run copy(await …) around this same command.'),
   );
   return report;
 };

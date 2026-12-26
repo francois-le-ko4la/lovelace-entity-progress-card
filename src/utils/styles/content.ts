@@ -41,7 +41,7 @@ const CONTENT_CSS = css`
      second) - only the row it applies to moves up a level here. Its gating
      (horizontal + bar_position: default, see ViewCore#hasReversedSecondaryInfo
      Row) is what single_line forces anyway. */
-  flex-direction: var(--secondary-info-row-reverse, row);
+  flex-direction: var(${CARD.style.dynamic.card.infoRowReverse.var}, row);
   align-items: center;
   /* The stacked name+detail height means nothing on one row - let the row's
      own content decide, so a thin bar can shrink the card with it. */
@@ -53,11 +53,6 @@ const CONTENT_CSS = css`
    Here it is what keeps the bar off the text. */
 ha-card.horizontal .${CARD.htmlStructure.sections.content.class}.${CARD.style.dynamic.singleLineRow} {
   --current-content-gap: var(--spacing);
-  /* The 56px the horizontal rule deducts is a full-size icon column (36px
-     shape + its gaps). A row derives its shape from the height it is given
-     (see multi.ts #rowMetrics), so the column can be a third of that - and the
-     text was giving up width to an icon no longer there. */
-  --current-content-width: calc(100% - var(--shape-default-size) - var(--spacing));
 }
 
 /* On a single row the name is another info on the line, not a title above one:
@@ -66,7 +61,7 @@ ha-card.horizontal .${CARD.htmlStructure.sections.content.class}.${CARD.style.dy
    detail values are only what they now fall back to. */
 .${CARD.style.dynamic.singleLineRow} .${CARD.htmlStructure.elements.nameValue.class} {
   --text-color: var(--epb-name-color, var(--epb-detail-color, var(--primary-text-color)));
-  --text-font-size: var(--epb-name-font-size, var(--epb-detail-font-size, var(--current-row-detail-font-size, var(--ha-font-size-s))));
+  --text-font-size: var(--epb-name-font-size, var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s))));
   --text-font-weight: var(--epb-name-font-weight, var(--epb-detail-font-weight, var(--ha-font-weight-body)));
   --text-height: var(--detail-height);
   --text-line-height: max(var(--detail-height), 1.2em);
@@ -94,7 +89,7 @@ ha-card.horizontal .${CARD.htmlStructure.sections.content.class}.${CARD.style.dy
   content: var(--current-row-separator, '${CARD.config.separator}');
   white-space: pre;
   color: var(--epb-detail-color, var(--primary-text-color));
-  font-size: var(--epb-detail-font-size, var(--current-row-detail-font-size, var(--ha-font-size-s)));
+  font-size: var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s)));
 }
 
 ha-card.${CARD.style.dynamic.hiddenComponent.name.class} .${CARD.style.dynamic.singleLineRow} {
@@ -150,11 +145,11 @@ ha-card.${CARD.style.dynamic.hiddenComponent.name.class}.secondary-info-blank
      block strut is what floors the line box, so 1.2em there measured ~16px of
      inherited body text and kept the row 8px taller than its slice, whatever
      the spans inside were set to. */
-  font-size: var(--epb-detail-font-size, var(--current-row-detail-font-size, var(--ha-font-size-s)));
+  font-size: var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s)));
   /* The 1.2em floor protects a standalone card from OS font scaling (#131).
      A host that imposes the row's height owns that trade instead: it can spend
      the leading on type size, since nothing it does can grow the box anyway. */
-  line-height: var(--current-row-line-height, max(var(--detail-height), 1.2em));
+  line-height: var(${CARD.style.dynamic.row.lineHeight.var}, max(var(--detail-height), 1.2em));
 }
 
 /* bar_max_width pins the bar, so the text is everything else - one option,
@@ -177,7 +172,8 @@ ha-card.bar-max-width
 }
 
 ha-card.horizontal .${CARD.htmlStructure.sections.content.class} {
-  --current-content-width: calc(100% - 56px);
+  /* Shrinks to what the icon leaves, whatever its size. */
+  --current-content-width: 100%;
   --current-content-flex-grow: 1;
   --current-content-gap: 0;
   /* Cap the fixed name+detail height (36px) to the card so an explicit small
@@ -185,14 +181,6 @@ ha-card.horizontal .${CARD.htmlStructure.sections.content.class} {
      card's overflow:hidden and clipping the bar. justify-content:center then
      recenters the visible content (a lone bar) in the reduced box. */
   max-height: 100%;
-}
-
-/* hide: icon reclaims the 56px column .content's width otherwise always
-   deducts for it (see the base rule above) - consistent with every other
-   hide target below: hiding a field always gives its space back, nothing
-   stays reserved for something that's gone. */
-ha-card.horizontal.${CARD.style.dynamic.hiddenComponent.icon.class} .${CARD.htmlStructure.sections.content.class} {
-  --current-content-width: 100%;
 }
 
 /* --current-content-height sums --name-height + --detail-height
@@ -564,7 +552,7 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 .${CARD.htmlStructure.elements.secondaryInfoValue.class},
 .${CARD.htmlStructure.sections.contentLine.class} {
   --text-color: var(--epb-detail-color, var(--primary-text-color));
-  --text-font-size: var(--epb-detail-font-size, var(--current-row-detail-font-size, var(--ha-font-size-s)));
+  --text-font-size: var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s)));
   --text-font-weight: var(--epb-detail-font-weight, var(--ha-font-weight-body));
   --text-height: var(--detail-height);
   /* See .name-value's own --text-line-height comment (issue #131) - same
@@ -692,7 +680,7 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 }
 
 .${CARD.layout.orientations.horizontal.label} {
-  --current-secondary-info-flex-direction: var(--secondary-info-row-reverse, row);
+  --current-secondary-info-flex-direction: var(${CARD.style.dynamic.card.infoRowReverse.var}, row);
   --current-secondary-info-align-items: stretch;
   --current-secondary-info-gap: var(--spacing);
   --current-secondary-info-width: auto;

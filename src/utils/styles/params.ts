@@ -14,8 +14,8 @@ const PARAMS_CSS = css`
   --gap-entities: 16px;
 
   /* === SIZE VARIABLES === */
-  --shape-default-size: var(--epb-shape-size, var(--current-row-shape-size, 36px));
-  --icon-default-size: var(--epb-icon-size, var(--current-row-icon-size, 24px));
+  --shape-default-size: var(--epb-shape-size, var(${CARD.style.dynamic.row.shapeSize.var}, 36px));
+  --icon-default-size: var(--epb-icon-size, var(${CARD.style.dynamic.row.iconSize.var}, 24px));
   --entities-shape-size: 40px;
   --badge-size: 16px;
   --badge-icon-size: 12px;
@@ -30,14 +30,12 @@ const PARAMS_CSS = css`
      gets its whole height imposed, so the icon, its shape and the text line
      have to be derived from it rather than standing at the card's own
      defaults. Behind --epb-*, never in front: a user override still wins. */
-  --detail-height: var(--current-row-detail-height, ${px.detailLine}px);
+  --detail-height: var(${CARD.style.dynamic.row.detailHeight.var}, ${px.detailLine}px);
   --entities-height: 22.4px;
   /* The row the bar is centred in, fixed in horizontal whatever bar_size is -
      so it needs the same --current-row-* slot as the text box above, or it
      alone overflows a row shorter than itself. */
-  --progress-container-height: var(--current-row-bar-box, 16px);
-
-  /* === COLOR OPACITY VARIABLES === */
+  --progress-container-height: var(${CARD.style.dynamic.row.barBox.var}, 16px);
 
   /* === TRANSITION VARIABLES === */
   --progress-transition: var(--epb-progress-transition, 0.5s cubic-bezier(0.4, 0, 0.2, 1));
@@ -56,7 +54,7 @@ const PARAMS_CSS = css`
   /* === BORDER RADIUS === */
   --ha-standard-border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px));
   /* CF5 - issue (medium) resolved - --feature-border-radius was referenced by
-     the RADIUS EFFECT rule below but never defined, so a Feature's bar radius
+     the RADIUS EFFECT rule (bar-variants.ts) but never defined, so a Feature's bar radius
      resolved invalid and fell back to 0 (always square, whatever the theme).
      Same theme chain as the card's own bar, still overridable by card_mod. */
   --feature-border-radius: var(--ha-standard-border-radius);

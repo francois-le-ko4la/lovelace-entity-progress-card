@@ -42,7 +42,7 @@ const BAR_CSS = css`
 
 /* .bar-container is absolutely positioned, so it never contributes to
    ha-card's own auto-height - fine for ltr/rtl, where the bar lies over content
-   that already sizes the card. .vertical.up-orientation needs real vertical
+   that already sizes the card. .vertical-bar.overlay needs real vertical
    room, so it falls back to 100% instead of shrinking to content. */
 .vertical-bar.overlay {
   --current-height-fallback: 100%;
@@ -101,100 +101,116 @@ ha-card.vertical.default.vertical-bar .${CARD.htmlStructure.elements.progressBar
   --bar-max-height: 100%;
 }
 
+/* ==== DIRECTION ====
+   The one place that knows which way the bar grows: --bar-x/--bar-y is the
+   direction as a vector (y down, as on screen), --fx-dir the same as an angle.
+   Every rule but .inner's corners multiplies by it; rtl mirrors the whole container. */
+.horizontal-bar {
+  --bar-x: 1;
+  --bar-y: 0;
+  --bar-flow: row;
+  --bar-flow-rev: row-reverse;
+  --fx-dir: 90deg;
+  --fx-dir-rev: 270deg;
+}
+.vertical-bar {
+  --bar-x: 0;
+  --bar-y: -1;
+  --bar-flow: column-reverse;
+  --bar-flow-rev: column;
+  --fx-dir: 0deg;
+  --fx-dir-rev: 180deg;
+}
+.down-bar {
+  --bar-y: 1;
+  --bar-flow: column;
+  --bar-flow-rev: column-reverse;
+  --fx-dir: 180deg;
+  --fx-dir-rev: 0deg;
+}
+
+/* The fill's own direction: the bar's, reversed in center_zero's negative arm.
+   --to-*: 1 on the side it grows to, 0 on the three others. On the root, not
+   .bar-container: that one restyles on every value. */
+:is(.horizontal-bar, .vertical-bar) {
+  --fill-x: var(--bar-x);
+  --fill-y: var(--bar-y);
+  --fill-flow: var(--bar-flow);
+}
+.${CARD.htmlStructure.elements.progressBar.half.class}.negative-zone {
+  --fill-x: calc(var(--bar-x) * -1);
+  --fill-y: calc(var(--bar-y) * -1);
+  --fill-flow: var(--bar-flow-rev);
+}
+:is(.horizontal-bar, .vertical-bar),
+.${CARD.htmlStructure.elements.progressBar.half.class}.negative-zone {
+  --to-top: max(0, var(--fill-y) * -1);
+  --to-right: max(0, var(--fill-x));
+  --to-bottom: max(0, var(--fill-y));
+  --to-left: max(0, var(--fill-x) * -1);
+}
+
 /* ==== HALF ZONES (center-zero clipping containers) === */
 .${CARD.htmlStructure.elements.progressBar.half.class} {
   position: absolute;
   overflow: hidden;
+  inset: calc(var(--to-bottom) * 50%) calc(var(--to-left) * 50%) calc(var(--to-top) * 50%) calc(var(--to-right) * 50%);
 }
-.horizontal-bar .${CARD.htmlStructure.elements.progressBar.half.class} {
-  top: 0;
-  bottom: 0;
-  width: 50%;
-}
-.horizontal-bar .${CARD.htmlStructure.elements.progressBar.half.class}.negative-zone { left: 0; }
-.horizontal-bar .${CARD.htmlStructure.elements.progressBar.half.class}.positive-zone { right: 0; }
-
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.half.class} {
-  left: 0;
-  right: 0;
-  height: 50%;
-}
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.half.class}.positive-zone { top: 0; }
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.half.class}.negative-zone { bottom: 0; }
 
 /* ==== INNER === */
 
 /* --- Base ---*/
 .${CARD.htmlStructure.elements.progressBar.inner.class} {
-  --inner-radius: 0; /* radius value */
+  --inner-size: var(--fill-size);
+  --inner-radius: 0px; /* radius value */
   --_r: var(--epb-progress-inner-radius, var(--inner-radius)); /* user choice Vs system value */
-  --inner-border-radius: var(--_r); /* schema */
+  /* How far back the fill sits: all the way until .transition-ready. */
+  --inner-away: calc((var(--inner-shown, 0) - 1) * 100%);
 
   position: absolute;
   inset: 0;
 
   background: var(--inner-background);
-  border-radius: var(--inner-border-radius);
+  border-radius: var(--inner-border-radius, var(--_r));
 
-  transform: var(--inner-transform, translateX(-100%));
+  transform: translate(calc(var(--fill-x) * var(--inner-away)), calc(var(--fill-y) * var(--inner-away)));
   will-change: transform;
   backface-visibility: hidden;
   contain: layout paint;
 }
 
 /* --- Animation ---*/
-.horizontal-bar.transition-ready .${CARD.htmlStructure.elements.progressBar.inner.class} {
-  --inner-transform: translateX(calc((var(--inner-size, 0) - 1) * 100%));
-  transition: transform var(--progress-transition);
-}
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.inner.class} {
-  --inner-transform: translateY(100%);
-}
-.vertical-bar.transition-ready .${CARD.htmlStructure.elements.progressBar.inner.class} {
-  --inner-transform: translateY(calc((1 - var(--inner-size, 0)) * 100%));
+.transition-ready .${CARD.htmlStructure.elements.progressBar.inner.class} {
+  --inner-shown: var(--inner-size, 0);
   transition: transform var(--progress-transition);
 }
 
-/*  center zero - positiveInner (right half, grows from center to the right) */
-.center-zero.horizontal-bar .${CARD.htmlStructure.elements.progressBar.inner.class}.positive {
+/* Rounded at the end it grows to only. Spelled out per direction: computed from
+   --to-*, it cost 4 to 9 % of each update. */
+.center-zero .${CARD.htmlStructure.elements.progressBar.inner.class}.positive {
   --inner-border-radius: 0 var(--_r) var(--_r) 0;
 }
-
-/* center zero - negativeInner (left half, grows from center to the left) */
-.center-zero.horizontal-bar .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
-  --inner-transform: translateX(100%); /* same hiding direction as value=0 once "ready" */
+.center-zero .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
   --inner-border-radius: var(--_r) 0 0 var(--_r);
 }
-.center-zero.horizontal-bar.transition-ready .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
-  --inner-transform: translateX(calc((1 - var(--inner-size, 0)) * 100%));
-}
-
-/* --- Vertical --- */
-.vertical-bar .${CARD.htmlStructure.elements.progressBar.inner.class}.positive {
+.vertical-bar .${CARD.htmlStructure.elements.progressBar.inner.class}.positive,
+.down-bar .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
   --inner-border-radius: var(--_r) var(--_r) 0 0;
 }
-.vertical-bar.center-zero .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
-  --inner-transform: translateY(-100%); /* same hiding direction as value=0 once "ready" */
+.vertical-bar:not(.down-bar) .${CARD.htmlStructure.elements.progressBar.inner.class}.negative,
+.down-bar .${CARD.htmlStructure.elements.progressBar.inner.class}.positive {
   --inner-border-radius: 0 0 var(--_r) var(--_r);
 }
-.vertical-bar.center-zero.transition-ready .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
-  --inner-transform: translateY(calc((1 - var(--inner-size, 0)) * -100%));
-}
 
-/* --inner-background lives on .bar/.bar-half.negative-zone, not .inner
-   itself, so a sibling .segment-cell (bar_segments) can inherit it too -
-   .inner reads the same value back below, just by inheritance now. */
+/* Here, not on .inner: a .segment-cell (bar_segments) inherits both too.
+   --fill-size, 0 to 1: bar_stack's or a theme's own size, else the value. */
 .${CARD.htmlStructure.elements.progressBar.bar.class} {
+  --fill-size: var(${CARD.style.dynamic.progressBar.stackSizePos.var}, max(var(${CARD.style.dynamic.progressBar.value.var}, 0), 0));
   --inner-background: var(--epb-progress-bar-color, var(--progress-effect, var(${CARD.style.dynamic.progressBar.stackGradientPos.var}, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default}))));
 }
 .${CARD.htmlStructure.elements.progressBar.half.class}.negative-zone {
+  --fill-size: var(${CARD.style.dynamic.progressBar.stackSizeNeg.var}, max(calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * -1), 0));
   --inner-background: var(--epb-progress-bar-color, var(--progress-effect-neg, var(${CARD.style.dynamic.progressBar.stackGradientNeg.var}, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default}))));
-}
-.${CARD.htmlStructure.elements.progressBar.inner.class}.positive {
-  --inner-size: var(${CARD.style.dynamic.progressBar.stackSizePos.var}, max(var(${CARD.style.dynamic.progressBar.value.var}, 0), 0));
-}
-.center-zero .${CARD.htmlStructure.elements.progressBar.inner.class}.negative {
-  --inner-size: var(${CARD.style.dynamic.progressBar.stackSizeNeg.var}, max(calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * -1), 0));
 }
 
 /* === ORIENTATION === */

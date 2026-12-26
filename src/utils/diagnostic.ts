@@ -12,8 +12,8 @@ interface RegisteredEntry {
   version?: string;
 }
 
-type Doctor = {
-  dump: () => Promise<string>;
+// What the editor file brings (editor/entry.ts), loaded at the first call.
+type CardTools = {
   audit: () => Promise<string>;
   cards: () => HTMLElement[];
   inspect: (target: unknown) => Record<string, unknown> | null;
@@ -21,8 +21,10 @@ type Doctor = {
   history: (target: unknown) => Record<string, unknown> | null;
   copy: (target: unknown) => string | null;
 };
-// What the card side brings: it reads card code, which utils/ doesn't.
-type CardTools = Omit<Doctor, 'dump'>;
+type OnDemand<T> = {
+  [K in keyof T]: T[K] extends (...args: infer A) => infer R ? (...args: A) => Promise<Awaited<R> | null> : never;
+};
+type Doctor = { dump: () => Promise<string> } & OnDemand<CardTools>;
 type ConsoleHelper = {
   version: string;
   help: () => string;
@@ -65,7 +67,7 @@ let uaHints: UaHints | null = null;
 const requestUaHints = async (): Promise<void> => {
   const uaData = (navigator as Navigator & { userAgentData?: UaData }).userAgentData;
   if (!uaData) return;
-  const hints = await uaData.getHighEntropyValues(['fullVersionList', 'platformVersion']);
+  const hints = await uaData.getHighEntropyValues(['fullVersionList', 'platform', 'platformVersion']);
   // Chrome < 98 predates fullVersionList, and answers only the hints asked:
   // its uaFullVersion (deprecated since), brands and platform off uaData.
   const legacy = hints.fullVersionList ? {} : await uaData.getHighEntropyValues(['uaFullVersion']);
@@ -80,6 +82,8 @@ const WINDOWS_11_PLATFORM = 13;
 
 const platformOf = ({ platform = 'unknown OS', platformVersion = '' }: UaHints): string => {
   if (platform !== 'Windows') return `${platform} ${platformVersion}`.trim();
+  // Old Chrome gives the NT version, 10.0 on Windows 10 and 11 alike.
+  if (platformVersion === '10.0') return 'Windows 10 or 11 (10.0)';
   const major = Number.parseInt(platformVersion, 10);
   return `${major >= WINDOWS_11_PLATFORM ? 'Windows 11' : 'Windows 10 or older'} (${platformVersion})`;
 };
@@ -235,14 +239,38 @@ const publish = (name: string, descriptor: PropertyDescriptor): void => {
   Object.defineProperty(window, name, descriptor);
 };
 
-function installDiagnostic(cardTools: CardTools): void {
+// dump() stays in the bundle: it is what tells why the editor file won't load.
+const onDemand = (loadTools: () => Promise<CardTools>): OnDemand<CardTools> => {
+  const run = async <R>(call: (tools: CardTools) => R): Promise<Awaited<R> | null> => {
+    let tools: CardTools;
+    try {
+      tools = await loadTools();
+    } catch (error) {
+      console.warn(
+        `This command's file did not load (${(error as Error)?.message}): see ${CONSOLE_GLOBAL}.doctor.dump().`,
+      );
+      return null;
+    }
+    return await call(tools);
+  };
+  return {
+    audit: () => run((tools) => tools.audit()),
+    cards: () => run((tools) => tools.cards()),
+    inspect: (target) => run((tools) => tools.inspect(target)),
+    jinja: (target) => run((tools) => tools.jinja(target)),
+    history: (target) => run((tools) => tools.history(target)),
+    copy: (target) => run((tools) => tools.copy(target)),
+  };
+};
+
+function installDiagnostic(loadTools: () => Promise<CardTools>): void {
   if (CONSOLE_GLOBAL in window) return;
   requestUaHints().catch(() => {
     uaHints = null;
   });
   const doctor: Doctor = Object.freeze({
     dump: async () => printed(environmentReport(await digestLines())),
-    ...cardTools,
+    ...onDemand(loadTools),
   });
   const helper: ConsoleHelper = Object.freeze({ version: VERSION, help: () => printed(helpText()), debug, doctor });
   publish(CONSOLE_GLOBAL, { value: helper });
@@ -260,3 +288,4 @@ function installDiagnostic(cardTools: CardTools): void {
 const consoleHelper = (): ConsoleHelper | undefined => window[CONSOLE_GLOBAL] as ConsoleHelper | undefined;
 
 export { installDiagnostic, environmentReport, browserOf, CONSOLE_GLOBAL, consoleHelper };
+export type { CardTools };

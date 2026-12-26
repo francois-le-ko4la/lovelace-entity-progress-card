@@ -20,7 +20,7 @@ const MULTI_CSS = css`
 
   ha-card.multi-card {
     height: 100%; box-sizing: border-box; overflow: hidden;
-    /* The card's own radius chain (styles.ts): --ha-card-border-radius is often
+    /* The card's own radius chain (base.ts): --ha-card-border-radius is often
        unset by the theme, and the frame would look square. */
     border-radius: var(--epb-card-border-radius, var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px)));
   }

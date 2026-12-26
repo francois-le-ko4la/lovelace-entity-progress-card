@@ -7,6 +7,8 @@ import { isFaultState } from './bound-value.js';
 
 type AlertKey = 'color' | 'highlight' | 'label' | 'animation';
 
+type AlertRuns = { ping: boolean; blink: boolean; pill: boolean };
+
 type AlertViewDeps = {
   config: () => Config['alert_when'];
   jinjaState: JinjaState;
@@ -77,4 +79,29 @@ export class AlertView {
     if (!this.#deps.config()) return null;
     return this.#option('animation') ?? (this.highlight === 'background' ? 'static' : 'blink');
   }
+
+  // What an active alert animates outside the card's own classes: a copy of the
+  // card (ping, blink) or of the pill.
+  get runs(): AlertRuns {
+    const { animation, highlight } = this;
+    const onPill = highlight === 'label';
+    return {
+      ping: animation === 'ping' && !onPill,
+      blink: animation === 'blink' && highlight === 'border',
+      pill: animation === 'ping' && onPill,
+    };
+  }
+
+  // The elements this config can need, none without alert_when; Advanced mode
+  // may push any look.
+  get parts(): { layer: boolean; tint: boolean; pillPing: boolean } {
+    const { hasJinja, highlight, runs } = this;
+    return {
+      layer: hasJinja || runs.ping || runs.blink,
+      tint: hasJinja || highlight === 'background',
+      pillPing: hasJinja || runs.pill,
+    };
+  }
 }
+
+export type { AlertRuns };

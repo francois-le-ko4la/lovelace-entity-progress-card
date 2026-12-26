@@ -83,7 +83,7 @@ abstract class ViewCore<E = unknown> {
     return this._configHelper.config;
   }
 
-  // Vertical fill, mirrored: bar-css flips the gradients' direction.
+  // Vertical fill, from the top (.down-bar, styles/bar.ts).
   get isDownBar(): boolean {
     return this.isVerticalBar && this.config.bar_orientation === 'down';
   }

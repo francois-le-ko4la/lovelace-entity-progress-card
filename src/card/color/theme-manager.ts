@@ -234,11 +234,10 @@ class ThemeManager {
 
   // ─── COLORS AND GRADIENTS ─────────────────────────────────────────────────
 
-  // Fill direction for every gradient: a vertical bar fills upward, a
-  // horizontal one rightward; `reversed` mirrors both (center_zero's arm).
-  static gradientDirection(isVertical: boolean, reversed = false): string {
-    if (reversed) return isVertical ? 'to bottom' : 'to left';
-    return isVertical ? 'to top' : 'to right';
+  // The bar's own direction, set in styles/bar.ts; `reversed` for center_zero's
+  // negative arm.
+  static gradientDirection(reversed = false): string {
+    return reversed ? 'var(--fx-dir-rev)' : 'var(--fx-dir)';
   }
 
   static adaptColor(curColor: string | null): string | null {
@@ -314,14 +313,12 @@ class ThemeManager {
     mode: string,
     {
       defaultColor = null,
-      isVertical = false,
       window = [0, 100],
       valueRange = null,
       isSegmented = false,
       isRing = false,
     }: {
       defaultColor?: string | null;
-      isVertical?: boolean;
       window?: [number, number];
       valueRange?: { min: number; max: number } | null;
       isSegmented?: boolean;
@@ -341,13 +338,13 @@ class ThemeManager {
     // A reversed window (center_zero's negative arm) mirrors the gradient's
     // own CSS direction instead of re-deriving the stop logic per direction.
     const isReversedWindow = windowEnd < windowStart;
-    const direction = ThemeManager.gradientDirection(isVertical, isReversedWindow);
+    const direction = ThemeManager.gradientDirection(isReversedWindow);
 
     // style is already windowed to this arm's own slice, so this works
     // identically for a single-arm bar and each of center_zero's two arms.
     if (isRing && style.length > 0) {
       const stops = ThemeManager.#fullStops(mode, style, defaultColor, ThemeManager.#ringAt);
-      return `conic-gradient(from var(--ring-start, 0deg), ${stops.join(', ')})`;
+      return `conic-gradient(from var(${CARD.style.dynamic.ring.start.var}, 0deg), ${stops.join(', ')})`;
     }
     if (isFullScale) {
       if (style.length === 0) return null;
@@ -459,7 +456,9 @@ class ThemeManager {
       if (negStyle?.length) negStops = stopsOf(negStyle, at(-1)).reverse();
     }
     const stops = [...negStops, ...posStops];
-    return stops.length > 0 ? `conic-gradient(from var(--ring-start, 0deg), ${stops.join(', ')})` : null;
+    return stops.length > 0
+      ? `conic-gradient(from var(${CARD.style.dynamic.ring.start.var}, 0deg), ${stops.join(', ')})`
+      : null;
   }
 
   // center_zero's negative arm on a percent-scaled theme: below the first zone,

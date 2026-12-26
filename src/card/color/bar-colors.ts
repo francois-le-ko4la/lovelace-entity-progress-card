@@ -16,7 +16,6 @@ type BarView = {
   config: Pick<Config, 'bar_color' | 'bar_color_mode'>;
   percent: number;
   hasEntityCollection: boolean;
-  isVerticalBar: boolean;
   isSegmented: boolean;
   isRing: boolean;
   isCenterZero: boolean;
@@ -56,7 +55,7 @@ class BarColors {
     // 'net' is one flat segment; center_zero stacks go through
     // divergingBarStack. This path owns the non-centered gradient only.
     return view.hasEntityCollection && collection.mode !== 'net' && !view.isCenterZero
-      ? collection.getEntitiesColor(curColor, view.percent / 100, max - min, view.isVerticalBar)
+      ? collection.getEntitiesColor(curColor, view.percent / 100, max - min)
       : curColor;
   }
 
@@ -69,7 +68,7 @@ class BarColors {
     if (!view.status.isAvailable || !centerZero) return null;
     if (!view.hasEntityCollection || collection.mode === 'net') return null;
     const range = { min, max, zeroValue: centerZero.zeroValue };
-    return collection.getDivergingGradients(this.#curBarColor(), range, view.isVerticalBar);
+    return collection.getDivergingGradients(this.#curBarColor(), range);
   }
 
   get colorGradient(): string | null {
@@ -79,7 +78,6 @@ class BarColors {
     const { input, math } = view.progress.current;
     return this.#deps.theme().buildGradient(math.percent ?? 0, this.#mode, {
       defaultColor: this.#deps.entityColor(),
-      isVertical: view.isVerticalBar,
       valueRange: { min: input.min, max: input.max },
       isSegmented: view.isSegmented,
       isRing: view.isRing,
@@ -100,7 +98,6 @@ class BarColors {
       signedPercent: math.percent ?? 0,
       mode: this.#mode,
       defaultColor: this.#deps.entityColor(),
-      isVertical: view.isVerticalBar,
       isSegmented: view.isSegmented,
       posWindow,
       negWindow,

@@ -1,18 +1,5 @@
 [
   {
-    "name": "compat-gradient",
-    "config": {
-      "entity": "input_number.epb_demo_battery",
-      "name": "gradient",
-      "grid_options": {
-        "columns": 6
-      },
-      "bar_effect": [
-        "gradient"
-      ]
-    }
-  },
-  {
     "name": "compat-plate",
     "config": {
       "entity": "input_number.epb_demo_battery",
@@ -98,22 +85,6 @@
         "low": 20,
         "high": 70,
         "type": "line"
-      }
-    }
-  },
-  {
-    "name": "compat-triangle",
-    "config": {
-      "entity": "input_number.epb_demo_battery",
-      "name": "triangle",
-      "grid_options": {
-        "columns": 6
-      },
-      "bar_size": "medium",
-      "watermark": {
-        "low": 20,
-        "high": 80,
-        "type": "triangle"
       }
     }
   },
@@ -255,9 +226,7 @@
         "grid_options": {
           "columns": 6
         },
-        "bar_effect": [
-          "radius"
-        ]
+        "bar_effect": ["radius"]
       },
       {
         "entity": "input_number.epb_demo_battery",
@@ -265,9 +234,23 @@
         "grid_options": {
           "columns": 6
         },
-        "bar_effect": [
-          "glass"
-        ]
+        "bar_effect": ["glass"]
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "gradient",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_effect": ["gradient"]
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "gradient_reverse",
+        "grid_options": {
+          "columns": 6
+        },
+        "bar_effect": ["gradient_reverse"]
       }
     ]
   },
@@ -332,6 +315,18 @@
           "low": 20,
           "high": 80,
           "type": "blended"
+        }
+      },
+      {
+        "entity": "input_number.epb_demo_battery",
+        "name": "triangle",
+        "grid_options": {
+          "columns": 6
+        },
+        "watermark": {
+          "low": 20,
+          "high": 80,
+          "type": "triangle"
         }
       }
     ]
@@ -444,9 +439,7 @@
         "grid_options": {
           "columns": 6
         },
-        "bar_effect": [
-          "shimmer"
-        ]
+        "bar_effect": ["shimmer"]
       },
       {
         "entity": "input_number.epb_demo_battery",
@@ -454,9 +447,7 @@
         "grid_options": {
           "columns": 6
         },
-        "bar_effect": [
-          "shimmer_reverse"
-        ]
+        "bar_effect": ["shimmer_reverse"]
       }
     ],
     "gif": "auto"
@@ -471,9 +462,7 @@
       },
       "bar_position": "background",
       "bar_orientation": "up",
-      "bar_effect": [
-        "wave"
-      ]
+      "bar_effect": ["wave"]
     },
     "gif": "9",
     "pad": -59
@@ -488,9 +477,7 @@
       },
       "bar_position": "background",
       "bar_orientation": "up",
-      "bar_effect": [
-        "boil"
-      ]
+      "bar_effect": ["boil"]
     },
     "gif": "9",
     "pad": -59

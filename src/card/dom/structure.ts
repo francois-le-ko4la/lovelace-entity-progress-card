@@ -23,10 +23,20 @@ type StructureElementSpec = {
 // every call site only ever fills in a subset of these (layout, barPosition,
 // barType, trendIndicator, hasLabel, multiline, barSingleLine), never all at
 // once.
+type MarkKey = keyof typeof CARD.htmlStructure.elements.ringMarks;
+
 type StructureOptions = {
+  // The watermark and peak_marker marks the config asks for: the others are not
+  // built, a hidden one being restyled at every value like the rest of the bar.
+  marks?: MarkKey[];
+  // bar_color_mode rainbow_full/segment_full: a pill at the value.
+  hasValueMarker?: boolean;
+  // alert_when's own layers (AlertView.parts).
+  hasAlertTint?: boolean;
+  hasPillPing?: boolean;
   // Statically hidden subtrees, left out of the markup rather than built and
   // hidden. The matching hide-* class still goes on the card: it carries the
-  // layout compensation (--current-content-width, --name-height), not just the
+  // layout compensation (--name-height, --detail-height), not just the
   // display: none.
   hideIcon?: boolean;
   hideName?: boolean;
@@ -72,6 +82,26 @@ const infoLine = (extraEl: StructureElementSpec, showMain: boolean, extraClass =
     ),
   );
 
+const { progressBar: barElements } = CARD.htmlStructure.elements;
+const BAR_MARKS: Record<MarkKey, StructureElementSpec> = {
+  low: barElements.lowWatermark,
+  high: barElements.highWatermark,
+  range: barElements.rangeMarker,
+  min: barElements.minMarker,
+  max: barElements.maxMarker,
+  avg: barElements.averageMarker,
+};
+// In the table's own order, which is the painting order.
+const marksHtml = (
+  specs: Record<MarkKey, StructureElementSpec>,
+  extraClass: string,
+  { marks = [] }: StructureOptions,
+) =>
+  (Object.keys(specs) as MarkKey[])
+    .filter((key) => marks.includes(key))
+    .map((key) => Element(specs[key], extraClass).html())
+    .join('');
+
 const StructureElements = {
   ripple: () => '<ha-ripple></ha-ripple>',
   // A positional container holding nothing but the bar: the slot swap is the
@@ -82,7 +112,7 @@ const StructureElements = {
   // CARD.htmlStructure.sections.rippleZone) rather than as a bare direct
   // child of .container - see that token's own comment for why.
   container: (options: StructureOptions) =>
-    Element(CARD.htmlStructure.sections.alertTint).html() +
+    (options.hasAlertTint ? Element(CARD.htmlStructure.sections.alertTint).html() : '') +
     Element(CARD.htmlStructure.sections.rippleZone).html(StructureElements.ripple()) +
     Element(CARD.htmlStructure.sections.container, options.layout).html(CONTENT_SLOT),
   belowContainer: () => Element(CARD.htmlStructure.sections.belowContainer).html(CONTENT_SLOT),
@@ -96,7 +126,7 @@ const StructureElements = {
     Element(CARD.htmlStructure.elements.shape).html(
       (options.barPosition === 'background' ? Element(CARD.htmlStructure.elements.shapeBackdrop).html() : '') +
         Element(CARD.htmlStructure.elements.icon).html() +
-        (options.barPosition === BAR_AROUND_ICON ? StructureElements.ringLayers() : ''),
+        (options.barPosition === BAR_AROUND_ICON ? StructureElements.ringLayers(options) : ''),
     ),
   badge: () =>
     Element(CARD.htmlStructure.elements.badge.container).html(Element(CARD.htmlStructure.elements.badge.icon).html()),
@@ -139,14 +169,8 @@ const StructureElements = {
     const isCenterZero = options.barType === 'centerZero';
     // No segment cells: their count varies freely and this template is cached
     // per option set; buildSegmentCells adds them after the clone.
-    const markClass = 'watermark mark';
     const marks =
-      Element(CARD.htmlStructure.elements.progressBar.lowWatermark, markClass).html() +
-      Element(CARD.htmlStructure.elements.progressBar.highWatermark, markClass).html() +
-      Element(CARD.htmlStructure.elements.progressBar.rangeMarker, markClass).html() +
-      Element(CARD.htmlStructure.elements.progressBar.minMarker, markClass).html() +
-      Element(CARD.htmlStructure.elements.progressBar.maxMarker, markClass).html() +
-      Element(CARD.htmlStructure.elements.progressBar.averageMarker, markClass).html() +
+      marksHtml(BAR_MARKS, 'watermark mark', options) +
       (isCenterZero ? Element(CARD.htmlStructure.elements.progressBar.zeroMark, 'mark').html() : '');
 
     const innerHtml = isCenterZero
@@ -165,7 +189,8 @@ const StructureElements = {
       Element(
         CARD.htmlStructure.elements.progressBar.bar,
         isCenterZero ? CARD.style.dynamic.progressBar.centerZero : 'default',
-      ).html(innerHtml) + Element(CARD.htmlStructure.elements.progressBar.valueMarker, 'mark').html(),
+      ).html(innerHtml) +
+        (options.hasValueMarker ? Element(CARD.htmlStructure.elements.progressBar.valueMarker, 'mark').html() : ''),
       isCenterZero ? { 'aria-valuemin': '-100' } : {},
     );
   },
@@ -302,13 +327,11 @@ const StructureElements = {
   content: (options: StructureOptions, mini = false) =>
     StructureElements.createContent(options, StructureElements.createContentBody(options, mini)),
 
-  ringLayers: () =>
+  ringLayers: (options: StructureOptions) =>
     Element(CARD.htmlStructure.elements.ringFill).html() +
-    Object.values(CARD.htmlStructure.elements.ringMarks)
-      .map((mark) => Element(mark, CARD.htmlStructure.elements.ringLayer.class).html())
-      .join('') +
-    Element(CARD.htmlStructure.elements.ringMark).html() +
-    Element(CARD.htmlStructure.elements.ringZero).html(),
+    marksHtml(CARD.htmlStructure.elements.ringMarks, CARD.htmlStructure.elements.ringLayer.class, options) +
+    (options.hasValueMarker ? Element(CARD.htmlStructure.elements.ringMark).html() : '') +
+    (options.barType === 'centerZero' ? Element(CARD.htmlStructure.elements.ringZero).html() : ''),
 
   iconSection: (options: StructureOptions = {}) =>
     Element(CARD.htmlStructure.sections.icon).html(StructureElements.iconAndShape(options) + StructureElements.badge()),
@@ -325,7 +348,8 @@ const StructureElements = {
   label: (options: StructureOptions) =>
     options.hasLabel
       ? Element(CARD.htmlStructure.elements.labelContainer).html(
-          Element(CARD.htmlStructure.elements.labelPing).html() + Element(CARD.htmlStructure.elements.label).html(),
+          (options.hasPillPing ? Element(CARD.htmlStructure.elements.labelPing).html() : '') +
+            Element(CARD.htmlStructure.elements.label).html(),
         )
       : '',
 
@@ -422,9 +446,9 @@ class ObjStructure {
   clone(options: StructureOptions = {}): Node {
     // Options are small flat objects of primitives built in a fixed key order
     // by each class's _structureOptions getter -> JSON is a stable cache key.
-    // Still bounded now that hideIcon/hideName join the enums and booleans:
-    // only the subtrees a static hide can drop are encoded, not every hide
-    // member, and a dashboard uses two or three of those combinations.
+    // Still bounded: only what changes the markup is encoded (the subtrees a
+    // static hide drops, the marks asked for), and a dashboard uses a few of
+    // those combinations.
     const key = JSON.stringify(options);
     let tpl = this.#templates.get(key);
     if (!tpl) {
@@ -437,4 +461,4 @@ class ObjStructure {
 }
 
 export { ObjStructure };
-export type { StructureOptions };
+export type { MarkKey, StructureOptions };

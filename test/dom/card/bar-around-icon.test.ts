@@ -29,12 +29,26 @@ const haCard = (el: Element) => el.shadowRoot?.querySelector('ha-card') ?? null;
 
 describe('bar_position: icon', () => {
   test('a ring instead of a bar: no bar container, the layers in the shape', async () => {
-    const root = (await mount(CARD, RING)).shadowRoot;
+    const everything = {
+      watermark: { low: 20, high: 80 },
+      peak_marker: { range: true, min: true, max: true, average: true },
+      theme: 'optimal_when_high',
+      bar_color_mode: 'rainbow_full',
+    };
+    const root = (await mount(CARD, { ...RING, ...everything })).shadowRoot;
     assert.ok(haCard(root?.host as Element)?.classList.contains('bar-around-icon'));
     assert.equal(root?.querySelector('.bar-container'), null, 'a straight bar was built');
     for (const layer of ['ring-low', 'ring-high', 'ring-range', 'ring-min', 'ring-max', 'ring-avg', 'ring-mark']) {
       assert.ok(root?.querySelector(`.shape .${layer}`), `no ${layer} in the shape`);
     }
+  });
+
+  test('a layer nothing asks for is not built', async () => {
+    const root = (await mount(CARD, { ...RING, watermark: { low: 20, high: false } })).shadowRoot;
+    const layers = [...(root?.querySelectorAll('.ring-layer, .ring-mark, .ring-zero') ?? [])].map(
+      (el) => el.classList[0],
+    );
+    assert.deepEqual(layers, ['ring-low']);
   });
 
   test('a screen reader still gets a progressbar, kept at the value', async () => {
