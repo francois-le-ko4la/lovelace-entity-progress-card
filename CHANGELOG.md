@@ -82,6 +82,8 @@ to half less work. Worth it on any dashboard, a must on a wall tablet.
   (-99 % CPU).
 - **Lighter marks**: a card with [`peak_marker`][peak_marker] does less work on
   each update.
+- **Lighter ring**: the ring around the icon costs the browser at least a third
+  less styling on each update ([`bar_position: icon`][bar_position]).
 - **Hidden cards wait**: views open faster. A card not shown yet (a view
   loading, a hidden conditional card) is drawn once, when it appears.
 - **Plain text stays plain**: less load on your Home Assistant server.
@@ -331,6 +333,8 @@ overall. Details: [performance report].
 - **[`EPB.doctor`][diagnostic]** loads with the editor's file at the first
   command, `dump()` excepted: each command now returns a promise
   (`await EPB.doctor.cards()`).
+- **[`bar_position: icon`][bar_position]**: the ring takes at least a third less
+  style work than in 1.6.4 on each update, with the same look.
 
 ### 🐛 Fixes
 

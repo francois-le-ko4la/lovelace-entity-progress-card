@@ -8,6 +8,8 @@ const { shape, ringFill, ringMark, ringZero, ringLayer } = CARD.htmlStructure.el
 const HOST = `ha-card.${barAroundIcon}`;
 const SHAPE = `.${shape.class}`;
 const FILL = `.${ringFill.class}`;
+// What moves with the value, inside the fill's own fixed mask.
+const ARC = `${FILL}::before`;
 // rainbow_full's pill at the value.
 const VALUE = `.${ringMark.class}`;
 const ZERO = `.${ringZero.class}`;
@@ -71,7 +73,6 @@ ${HOST} ${FILL} {
   inset: calc(-1 * var(--ring-offset));
   border-radius: 50%;
   pointer-events: none;
-  background: var(--ring-track);
   -webkit-mask: var(--ring-mask);
   -webkit-mask-composite: source-in;
   mask: var(--ring-mask);
@@ -79,16 +80,23 @@ ${HOST} ${FILL} {
 }
 /* The value on a layer of its own over the track, never under it: a translucent
    track showed the paint through, and no background is sure to be opaque. */
+${HOST} ${SHAPE}::after {
+  background: var(--ring-track);
+}
 ${HOST} ${FILL} {
+  z-index: 1;
+}
+${HOST} ${ARC} {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
   /* The filled arc runs from --ring-from to --ring-to. */
   --ring-from: 0deg;
   --ring-to: calc(var(${DYN.ringValue.var}, 0) * var(--ring-span));
-  z-index: 1;
   background: var(--ring-effect, none), var(--ring-paint);
-  -webkit-mask: var(--ring-mask), conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
-  -webkit-mask-composite: source-in;
-  mask: var(--ring-mask), conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
-  mask-composite: intersect;
+  -webkit-mask: conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
+  mask: conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
 }
 ${FILL} {
   display: none;
@@ -110,19 +118,19 @@ ${HOST}.bar-segmented ${SHAPE} {
 }
 /* bar_effect: a white sweep along the filled arc. glass lets the track below
    show through, like the bar's transparent .inner. */
-${HOST}.${DYN.progressBar.effect.glass.class} ${FILL} {
+${HOST}.${DYN.progressBar.effect.glass.class} ${ARC} {
   --ring-paint: transparent;
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), rgba(255, 255, 255, 0.3) var(--ring-from), rgba(255, 255, 255, 0.1) var(--ring-to), transparent 0);
 }
-${HOST}.${DYN.progressBar.effect.gradient.class} ${FILL} {
+${HOST}.${DYN.progressBar.effect.gradient.class} ${ARC} {
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), rgba(255, 255, 255, 0.4) var(--ring-from), transparent var(--ring-to));
 }
-${HOST}.${DYN.progressBar.effect.gradientReverse.class} ${FILL} {
+${HOST}.${DYN.progressBar.effect.gradientReverse.class} ${ARC} {
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), rgba(255, 255, 255, 0.4) var(--ring-to));
 }
 /* center_zero: the zero sits mid-arc, the signed value grows each way from it
    by up to half the arc. */
-${HOST}.center-zero ${FILL} {
+${HOST}.center-zero ${ARC} {
   --ring-half: calc(var(--ring-span) / 2);
   --ring-from: calc(var(--ring-half) - max(var(${DYN.ringValue.var}, 0) * -1, 0) * var(--ring-half));
   --ring-to: calc(var(--ring-half) + max(var(${DYN.ringValue.var}, 0), 0) * var(--ring-half));
@@ -159,11 +167,13 @@ ${HOST}.center-zero ${ZERO} {
    then releases the value, and the ring fills from empty. On what draws it, not
    on .shape: registered (bootstrap.ts), it is inherited at every step, and the
    icon would be restyled with it. */
-${HOST} :is(${FILL}, ${VALUE}) {
+${HOST} ${ARC},
+${HOST} ${VALUE} {
   ${DYN.ringValue.var}: 0;
 }
 /* Same timing as the bar. */
-${HOST}.transition-ready :is(${FILL}, ${VALUE}) {
+${HOST}.transition-ready ${ARC},
+${HOST}.transition-ready ${VALUE} {
   ${DYN.ringValue.var}: var(${DYN.progressBar.value.var}, 0);
   transition: ${DYN.ringValue.var} var(--progress-transition);
 }
