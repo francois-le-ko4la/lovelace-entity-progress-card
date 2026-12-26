@@ -1,5 +1,5 @@
 import { css } from './css-tag.js';
-import { CARD } from '../parameters.js';
+import { DYN, EL } from './shared.js';
 
 // The bolt hidden down to y1 + drop. Vertices come from the --charge-* vars
 // set on the animated icon below; drop 0 is the whole icon.
@@ -77,41 +77,41 @@ const ICON_ANIMATION_CSS = css`
 
 /* Every duration divides by the card_mod --epb-icon-animation-speed; spin and pulse
    also by the Jinja-pushed speed (#155). */
-.icon-anim-spin .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-spin calc(2s / var(--epb-icon-animation-speed, var(${CARD.style.dynamic.iconAndShape.animationSpeed.var}, 1))) linear infinite;
+.icon-anim-spin .${EL.icon.class} {
+  animation: epb-icon-spin calc(2s / var(--epb-icon-animation-speed, var(${DYN.iconAndShape.animationSpeed.var}, 1))) linear infinite;
 }
 
-.icon-anim-pulse .${CARD.htmlStructure.elements.icon.class} {
-  animation: epb-icon-pulse calc(1.6s / var(--epb-icon-animation-speed, var(${CARD.style.dynamic.iconAndShape.animationSpeed.var}, 1))) ease-in-out infinite;
+.icon-anim-pulse .${EL.icon.class} {
+  animation: epb-icon-pulse calc(1.6s / var(--epb-icon-animation-speed, var(${DYN.iconAndShape.animationSpeed.var}, 1))) ease-in-out infinite;
 }
 
-.icon-anim-bounce .${CARD.htmlStructure.elements.icon.class} {
+.icon-anim-bounce .${EL.icon.class} {
   animation: epb-icon-bounce calc(3s / var(--epb-icon-animation-speed, 1)) ease infinite;
   transform-origin: 50% 90%;
 }
 
-.icon-anim-shake .${CARD.htmlStructure.elements.icon.class} {
+.icon-anim-shake .${EL.icon.class} {
   animation: epb-icon-shake calc(800ms / var(--epb-icon-animation-speed, 1)) ease-in-out infinite;
   transform-origin: 50% 110%;
 }
 
-.icon-anim-ping .${CARD.htmlStructure.elements.shape.class} {
+.icon-anim-ping .${EL.shape.class} {
   isolation: isolate;
 }
 
 /* transform + opacity stay on the compositor: the box-shadow ring repainted
    every frame, about 20 ms/s of main thread per icon on a Raspberry Pi. */
-.${CARD.htmlStructure.elements.iconPing.class} {
+.${EL.iconPing.class} {
   display: none;
 }
 
-.icon-anim-ping .${CARD.htmlStructure.elements.iconPing.class} {
+.icon-anim-ping .${EL.iconPing.class} {
   display: block;
   position: absolute;
   inset: calc(-1 * var(--epb-ping-spread, 15px));
   z-index: -1;
   border-radius: 50%;
-  background: var(--epb-ping-color, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default})));
+  background: var(--epb-ping-color, var(--epb-icon-and-shape-color, var(${DYN.iconAndShape.color.var}, ${DYN.iconAndShape.color.default})));
   /* A plain opacity, not a color-mix() alpha: the same ring on every engine. */
   opacity: 0.7;
   /* Drawn at its final reach: Chrome 92 cannot divide lengths for the start
@@ -124,20 +124,20 @@ const ICON_ANIMATION_CSS = css`
 
 /* One animation per element: shake and drum on one box tripled the cost of an
    own-entity update in Chromium (Pi). */
-.icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} {
+.icon-anim-washing-machine .${EL.icon.class} {
   animation: epb-icon-shake calc(400ms / var(--epb-icon-animation-speed, 1)) ease-in-out infinite;
   transform-origin: 50% 110%;
 }
 
-.icon-anim-washing-machine .${CARD.htmlStructure.elements.icon.class} > ha-state-icon {
+.icon-anim-washing-machine .${EL.icon.class} > ha-state-icon {
   animation: epb-icon-drum calc(2s / var(--epb-icon-animation-speed, 1)) step-end infinite;
 }
 
-.icon-anim-reveal .${CARD.htmlStructure.elements.icon.class} {
+.icon-anim-reveal .${EL.icon.class} {
   animation: epb-icon-reveal calc(2s / var(--epb-icon-animation-speed, 1)) steps(1) infinite;
 }
 
-.icon-anim-battery-charging .${CARD.htmlStructure.elements.icon.class} {
+.icon-anim-battery-charging .${EL.icon.class} {
   /* mdi:battery-charging's inside: x 8-16 and y 7-21 on mdi's 24-unit grid. */
   --charge-x1: var(--epb-charge-x1, 33.333%);
   --charge-x2: var(--epb-charge-x2, 66.667%);
@@ -150,7 +150,7 @@ const ICON_ANIMATION_CSS = css`
 
 /* battery-charging-N / -bluetooth glyphs (ViewCore.isBatteryIconShifted): the
    body's inside, x 4-12 and y 6-20 on mdi's 24-unit grid. */
-.icon-anim-battery-charging-shifted .${CARD.htmlStructure.elements.icon.class} {
+.icon-anim-battery-charging-shifted .${EL.icon.class} {
   --epb-charge-x1: 16.667%;
   --epb-charge-x2: 50%;
   --epb-charge-y1: 25%;

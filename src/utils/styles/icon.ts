@@ -1,12 +1,12 @@
 import { css } from './css-tag.js';
-import { CARD } from '../parameters.js';
+import { DYN, EL, SECTION } from './shared.js';
 
 const ICON_CSS = css`
 /* =============================================================================
    ICON SECTION (ICON, SHAPE, BADGE)
    ============================================================================= */
 
-.${CARD.htmlStructure.sections.icon.class} {
+.${SECTION.icon.class} {
   --current-shape-size: var(--shape-default-size);
 
   display: flex;
@@ -19,12 +19,12 @@ const ICON_CSS = css`
   flex-shrink: 0;
 }
 
-.type-entities .${CARD.htmlStructure.sections.icon.class} {
+.type-entities .${SECTION.icon.class} {
   --current-shape-size: var(--entities-shape-size);
 }
 
 /* === SHAPE & ICON === */
-.${CARD.htmlStructure.elements.shape.class} {
+.${EL.shape.class} {
   position: relative;
   display: flex;
   align-items: center;
@@ -38,9 +38,9 @@ const ICON_CSS = css`
 /* box-shadow, not border: .shape has an explicit width/height (no border-box),
    so a border would grow it on focus. Same technique and color source as
    ha-tile-icon (verified against its own source). */
-.${CARD.htmlStructure.elements.shape.class}:focus-visible {
+.${EL.shape.class}:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default}));
+  box-shadow: 0 0 0 2px var(--epb-icon-and-shape-color, var(${DYN.iconAndShape.color.var}, ${DYN.iconAndShape.color.default}));
 }
 
 /* Own layer for the tinted circle rather than background-color on .shape:
@@ -49,10 +49,10 @@ const ICON_CSS = css`
    ha-tile-icon's own technique. Plain opacity is identical to a color-mix()
    toward transparent here, and cheaper for the :hover/:active transitions. */
 /* On .shape, not :host: a card_mod value set on ha-card must reach it. */
-.${CARD.htmlStructure.elements.shape.class} {
+.${EL.shape.class} {
   --shape-opacity: var(--epb-icon-shape-opacity, 20%);
 }
-.${CARD.htmlStructure.elements.shape.class}::before {
+.${EL.shape.class}::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -60,28 +60,28 @@ const ICON_CSS = css`
   /* --shape-background-color: a project-namespaced override slot rather than a
      context redefining background-color directly - a bare property name is a
      far easier accidental collision target (a user's card_mod included). */
-  background-color: var(--shape-hover-color, var(--shape-background-color, var(--epb-icon-shape-color, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default})))));
+  background-color: var(--shape-hover-color, var(--shape-background-color, var(--epb-icon-shape-color, var(--epb-icon-and-shape-color, var(${DYN.iconAndShape.color.var}, ${DYN.iconAndShape.color.default})))));
   opacity: var(--shape-opacity);
 }
 
 /* The fill covers the whole card: the card color goes back under the icon at
    60%, its own layer since Chrome 92 has no color-mix(). */
-.${CARD.htmlStructure.elements.shapeBackdrop.class} {
+.${EL.shapeBackdrop.class} {
   display: none;
 }
-ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shape.class} {
+ha-card.background:not(.type-entities) .${EL.shape.class} {
   isolation: isolate;
 }
 /* A see-through disc is always there to protect the icon, so it signals no
    action: no tint at rest, only the hover feedback. Opaque (segments, below),
    it keeps the usual tint of an icon with its own action. */
-ha-card.background:not(.type-entities):not(.bar-segmented) .${CARD.htmlStructure.elements.shape.class} {
+ha-card.background:not(.type-entities):not(.bar-segmented) .${EL.shape.class} {
   --shape-opacity: 0%;
 }
-ha-card.background.${CARD.style.dynamic.clickable.icon}:not(.bar-segmented) .${CARD.htmlStructure.elements.shape.class}:hover {
+ha-card.background.${DYN.clickable.icon}:not(.bar-segmented) .${EL.shape.class}:hover {
   --shape-opacity: var(--epb-icon-shape-hover-opacity, var(--epb-icon-shape-opacity, 25%));
 }
-ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shapeBackdrop.class} {
+ha-card.background:not(.type-entities) .${EL.shapeBackdrop.class} {
   display: block;
   position: absolute;
   inset: 0;
@@ -93,7 +93,7 @@ ha-card.background:not(.type-entities) .${CARD.htmlStructure.elements.shapeBackd
   pointer-events: none;
 }
 /* Segment gaps would stripe the icon: opaque there. */
-ha-card.background.bar-segmented:not(.type-entities) .${CARD.htmlStructure.elements.shapeBackdrop.class} {
+ha-card.background.bar-segmented:not(.type-entities) .${EL.shapeBackdrop.class} {
   opacity: var(--epb-icon-backdrop-opacity, 1);
 }
 
@@ -102,31 +102,31 @@ ha-card.background.bar-segmented:not(.type-entities) .${CARD.htmlStructure.eleme
    pointer-events: auto opts back in from .container's blanket none - without
    it the icon would fall through to the card action like a non-interactive
    one. 20% -> 35% on hover are ha-tile-icon's numbers, inherited by ::before. */
-.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.elements.shape.class} {
+.${DYN.clickable.icon} .${EL.shape.class} {
   pointer-events: auto;
 }
 
 /* No fallback here is deliberate - unset --epb-icon-shape-hover-color makes
    --shape-hover-color invalid, so ::before's chain falls through untouched. */
-.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.elements.shape.class}:hover {
+.${DYN.clickable.icon} .${EL.shape.class}:hover {
   --shape-opacity: var(--epb-icon-shape-hover-opacity, var(--epb-icon-shape-opacity, 35%));
   --shape-hover-color: var(--epb-icon-shape-hover-color);
 }
 
-.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.elements.shape.class}:active {
+.${DYN.clickable.icon} .${EL.shape.class}:active {
   transform: scale(1.2);
 }
 
-.type-entities .${CARD.htmlStructure.elements.shape.class}::before {
+.type-entities .${EL.shape.class}::before {
   --shape-background-color: transparent;
 }
 
 /* The tint signals an icon action: none on the disc only background mode asks for. */
-ha-card.${CARD.style.dynamic.backgroundShape} .${CARD.htmlStructure.elements.shape.class}::before {
+ha-card.${DYN.backgroundShape} .${EL.shape.class}::before {
   --shape-background-color: transparent;
 }
 
-.${CARD.htmlStructure.elements.icon.class},
+.${EL.icon.class},
 .custom-icon-img {
   --current-icon-size: var(--icon-default-size);
   /* The box below only frames the glyph - what actually sizes it is HA's own
@@ -145,30 +145,30 @@ ha-card.${CARD.style.dynamic.backgroundShape} .${CARD.htmlStructure.elements.sha
 }
 
 /* An entity's picture fills the shape, with no disc behind it, as on Tile. */
-.${CARD.style.dynamic.hasPicture} :is(.${CARD.htmlStructure.elements.icon.class}, .custom-icon-img) {
+.${DYN.hasPicture} :is(.${EL.icon.class}, .custom-icon-img) {
   --current-icon-size: var(--epb-icon-size, var(--current-shape-size));
 }
-.${CARD.style.dynamic.hasPicture}::before {
+.${DYN.hasPicture}::before {
   display: none;
 }
 /* Tile's corners, too: a round picture stays in a badge, inside the ring, and
    on a Home Assistant without --ha-picture-border-radius. */
-ha-card:not(.progress-badge):not(.${CARD.style.dynamic.barAroundIcon}) .${CARD.style.dynamic.hasPicture} {
+ha-card:not(.progress-badge):not(.${DYN.barAroundIcon}) .${DYN.hasPicture} {
   border-radius: var(--ha-tile-icon-border-radius, var(--ha-picture-border-radius, 50%));
 }
-ha-card:not(.progress-badge):not(.${CARD.style.dynamic.barAroundIcon}) .${CARD.style.dynamic.hasPicture}[data-domain='update'] {
+ha-card:not(.progress-badge):not(.${DYN.barAroundIcon}) .${DYN.hasPicture}[data-domain='update'] {
   border-radius: var(--ha-border-radius-square, 0);
 }
-ha-card:not(.progress-badge):not(.${CARD.style.dynamic.barAroundIcon}) .${CARD.style.dynamic.hasPicture}[data-domain='media_player'] {
+ha-card:not(.progress-badge):not(.${DYN.barAroundIcon}) .${DYN.hasPicture}[data-domain='media_player'] {
   border-radius: min(var(--ha-tile-icon-border-radius, var(--ha-border-radius-sm, 4px)), var(--ha-border-radius-sm, 4px));
 }
-.${CARD.style.dynamic.hasPicture} .${CARD.htmlStructure.elements.icon.class} {
+.${DYN.hasPicture} .${EL.icon.class} {
   border-radius: inherit;
 }
 
-.progress-badge .${CARD.htmlStructure.sections.icon.class},
-.progress-badge .${CARD.htmlStructure.elements.icon.class},
-.progress-badge .${CARD.htmlStructure.elements.shape.class},
+.progress-badge .${SECTION.icon.class},
+.progress-badge .${EL.icon.class},
+.progress-badge .${EL.shape.class},
 .progress-badge .custom-icon-img {
   --current-icon-size: 18px;
   --current-shape-size: 18px;
@@ -184,8 +184,8 @@ ha-card:not(.progress-badge):not(.${CARD.style.dynamic.barAroundIcon}) .${CARD.s
 }
 
 
-.${CARD.htmlStructure.elements.icon.class} {
-  color: var(--epb-icon-color, var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default})));
+.${EL.icon.class} {
+  color: var(--epb-icon-color, var(--epb-icon-and-shape-color, var(${DYN.iconAndShape.color.var}, ${DYN.iconAndShape.color.default})));
 }
 
 .custom-icon-img {

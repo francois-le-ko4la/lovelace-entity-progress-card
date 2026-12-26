@@ -1,4 +1,5 @@
 import { css } from './css-tag.js';
+import { BAR, DYN, EL, HIDDEN, SECTION } from './shared.js';
 import { CARD } from '../parameters.js';
 
 const CONTENT_CSS = css`
@@ -6,7 +7,7 @@ const CONTENT_CSS = css`
    CONTENT SECTION (TEXT CONTENT)
    ============================================================================= */
 
-.${CARD.htmlStructure.sections.content.class} {
+.${SECTION.content.class} {
   --current-content-height: calc(var(--name-height) + var(--detail-height));
 
   display: flex;
@@ -36,12 +37,12 @@ const CONTENT_CSS = css`
    StructureElements.createContent), and only its own direction has to flip -
    everything else is already driven by the vars the base rules read. The bar
    is a sibling of the groups here, not nested inside secondary-info. */
-.${CARD.style.dynamic.singleLineRow} {
+.${DYN.singleLineRow} {
   /* Same var, same meaning as in .secondary-info below (bar first, text
      second) - only the row it applies to moves up a level here. Its gating
      (horizontal + bar_position: default, see ViewCore#hasReversedSecondaryInfo
      Row) is what single_line forces anyway. */
-  flex-direction: var(${CARD.style.dynamic.card.infoRowReverse.var}, row);
+  flex-direction: var(${DYN.card.infoRowReverse.var}, row);
   align-items: center;
   /* The stacked name+detail height means nothing on one row - let the row's
      own content decide, so a thin bar can shrink the card with it. */
@@ -51,7 +52,7 @@ const CONTENT_CSS = css`
 /* Weighted past ha-card.horizontal's own .content-section rule, which zeroes
    the gap: nothing sits side by side in a column, so it had nothing to space.
    Here it is what keeps the bar off the text. */
-ha-card.horizontal .${CARD.htmlStructure.sections.content.class}.${CARD.style.dynamic.singleLineRow} {
+ha-card.horizontal .${SECTION.content.class}.${DYN.singleLineRow} {
   --current-content-gap: var(--spacing);
 }
 
@@ -59,9 +60,9 @@ ha-card.horizontal .${CARD.htmlStructure.sections.content.class}.${CARD.style.dy
    it takes .secondary-info-value's scale, weight and color so the row reads as
    one sentence. Its own --epb-name-* hooks still come first (theme.md), the
    detail values are only what they now fall back to. */
-.${CARD.style.dynamic.singleLineRow} .${CARD.htmlStructure.elements.nameValue.class} {
+.${DYN.singleLineRow} .${EL.nameValue.class} {
   --text-color: var(--epb-name-color, var(--epb-detail-color, var(--primary-text-color)));
-  --text-font-size: var(--epb-name-font-size, var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s))));
+  --text-font-size: var(--epb-name-font-size, var(--epb-detail-font-size, var(${DYN.row.detailFontSize.var}, var(--ha-font-size-s))));
   --text-font-weight: var(--epb-name-font-weight, var(--epb-detail-font-weight, var(--ha-font-weight-body)));
   --text-height: var(--detail-height);
   --text-line-height: max(var(--detail-height), 1.2em);
@@ -70,7 +71,7 @@ ha-card.horizontal .${CARD.htmlStructure.sections.content.class}.${CARD.style.dy
 
 /* The group box has to follow its text: a name box still reserving
    --name-height would keep the row taller than the line it holds. */
-.${CARD.style.dynamic.singleLineRow} .${CARD.htmlStructure.elements.nameContent.class} {
+.${DYN.singleLineRow} .${EL.nameContent.class} {
   --group-height: var(--detail-height);
 }
 
@@ -80,19 +81,19 @@ ha-card.horizontal .${CARD.htmlStructure.sections.content.class}.${CARD.style.dy
    (dynamic hide) or collapsed (.secondary-info-blank) in every case where
    there is nothing to separate - except a Jinja-driven hide: name, which
    leaves .name in place as a sibling and so needs the override below. */
-.${CARD.style.dynamic.singleLineRow}
-  .${CARD.htmlStructure.elements.nameContent.class}
-  + .${CARD.htmlStructure.elements.secondaryInfo.class}
-  .${CARD.htmlStructure.elements.secondaryInfoWrapper.class}::before {
+.${DYN.singleLineRow}
+  .${EL.nameContent.class}
+  + .${EL.secondaryInfo.class}
+  .${EL.secondaryInfoWrapper.class}::before {
   /* Inline like everything else in .info-row: the row gap it used to sit next
      to is gone with the two boxes it separated. */
   content: var(--current-row-separator, '${CARD.config.separator}');
   white-space: pre;
   color: var(--epb-detail-color, var(--primary-text-color));
-  font-size: var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s)));
+  font-size: var(--epb-detail-font-size, var(${DYN.row.detailFontSize.var}, var(--ha-font-size-s)));
 }
 
-ha-card.${CARD.style.dynamic.hiddenComponent.name.class} .${CARD.style.dynamic.singleLineRow} {
+ha-card.${HIDDEN.name.class} .${DYN.singleLineRow} {
   --current-row-separator: none;
 }
 
@@ -107,12 +108,12 @@ ha-card.${CARD.style.dynamic.hiddenComponent.name.class} .${CARD.style.dynamic.s
    VISIBILITY CONTROLS further down, and .secondary-info-blank, still win their
    display: none by source order. Tightening this selector re-shows every
    hidden box. */
-.${CARD.htmlStructure.sections.infoRow.class} :is(
-    .${CARD.htmlStructure.elements.nameContent.class},
+.${SECTION.infoRow.class} :is(
+    .${EL.nameContent.class},
     .ellipsis-wrapper,
-    .${CARD.htmlStructure.elements.secondaryInfo.class},
-    .${CARD.htmlStructure.elements.secondaryInfoWrapper.class},
-    .${CARD.htmlStructure.elements.secondaryInfoValue.class}
+    .${EL.secondaryInfo.class},
+    .${EL.secondaryInfoWrapper.class},
+    .${EL.secondaryInfoValue.class}
   ) {
   display: inline;
 }
@@ -124,8 +125,8 @@ ha-card.${CARD.style.dynamic.hiddenComponent.name.class} .${CARD.style.dynamic.s
    still claims the row's gap. That gap is what reads as a margin to the left
    of a lone bar. The all-hidden case never gets here: it builds no .info-row
    at all (see StructureElements.createContentBody). */
-ha-card.${CARD.style.dynamic.hiddenComponent.name.class}.secondary-info-blank
-  .${CARD.htmlStructure.sections.infoRow.class} {
+ha-card.${HIDDEN.name.class}.secondary-info-blank
+  .${SECTION.infoRow.class} {
   display: none;
 }
 
@@ -134,22 +135,22 @@ ha-card.${CARD.style.dynamic.hiddenComponent.name.class}.secondary-info-blank
    after the bar's floor, however short it is; here it is a flex item and the
    bar takes what the text doesn't. The line-height comes back from the
    detail's, since an inline box ignores the min-height its children carry. */
-.${CARD.style.dynamic.singleLineRow} .${CARD.htmlStructure.sections.infoRow.class} {
+.${DYN.singleLineRow} .${SECTION.infoRow.class} {
   /* auto by default: the text asks for what it needs and the bar takes the
      rest, so a bar's left edge follows its own row's text. --epb-multi-value
      -width pins that column instead - the hook the Multi carried when it drew
      the value itself (1.6.1/1.6.2), kept under its own name: a stack whose
      bars are meant to be compared needs them to start at the same x. */
-  width: var(--epb-multi-value-width, var(${CARD.style.dynamic.alignWidth.var}, auto));
+  width: var(--epb-multi-value-width, var(${DYN.alignWidth.var}, auto));
   /* Its own font-size, not the document one it would otherwise inherit: the
      block strut is what floors the line box, so 1.2em there measured ~16px of
      inherited body text and kept the row 8px taller than its slice, whatever
      the spans inside were set to. */
-  font-size: var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s)));
+  font-size: var(--epb-detail-font-size, var(${DYN.row.detailFontSize.var}, var(--ha-font-size-s)));
   /* The 1.2em floor protects a standalone card from OS font scaling (#131).
      A host that imposes the row's height owns that trade instead: it can spend
      the leading on type size, since nothing it does can grow the box anyway. */
-  line-height: var(${CARD.style.dynamic.row.lineHeight.var}, max(var(--detail-height), 1.2em));
+  line-height: var(${DYN.row.lineHeight.var}, max(var(--detail-height), 1.2em));
 }
 
 /* bar_max_width pins the bar, so the text is everything else - one option,
@@ -161,17 +162,17 @@ ha-card.${CARD.style.dynamic.hiddenComponent.name.class}.secondary-info-blank
    every time the line ellipsed, which is the one thing a pinned width is asked
    to prevent. The text ellipses first, at every width.
    Nothing to do outside single_line, where the two are siblings on one row. */
-ha-card.bar-max-width .${CARD.style.dynamic.singleLineRow} .${CARD.htmlStructure.sections.infoRow.class} {
+ha-card.bar-max-width .${DYN.singleLineRow} .${SECTION.infoRow.class} {
   flex-grow: 1;
 }
 
 ha-card.bar-max-width
-  .${CARD.style.dynamic.singleLineRow}
-  .${CARD.htmlStructure.elements.progressBar.container.class} {
-  flex: 0 0 var(${CARD.style.dynamic.progressBar.maxWidth.var}, auto);
+  .${DYN.singleLineRow}
+  .${BAR.container.class} {
+  flex: 0 0 var(${DYN.progressBar.maxWidth.var}, auto);
 }
 
-ha-card.horizontal .${CARD.htmlStructure.sections.content.class} {
+ha-card.horizontal .${SECTION.content.class} {
   /* Shrinks to what the icon leaves, whatever its size. */
   --current-content-width: 100%;
   --current-content-flex-grow: 1;
@@ -185,50 +186,33 @@ ha-card.horizontal .${CARD.htmlStructure.sections.content.class} {
 
 /* --current-content-height sums --name-height + --detail-height
    unconditionally - with hide: name the row's DOM goes but its share of that
-   height didn't, leaving the survivor centered in empty space (issue #129).
-   Horizontal-only: vertical still needs the full box for overlay/background. */
-ha-card.horizontal.${CARD.style.dynamic.hiddenComponent.name.class} .${CARD.htmlStructure.sections.content.class} {
+   height didn't, leaving the survivor centered in empty space (#129, #139). */
+ha-card.${HIDDEN.name.class} .${SECTION.content.class} {
   --name-height: 0px;
 }
 
-/* Only zero --detail-height when the row actually goes empty: with
-   bar_position: default the bar renders inside that same row, so zeroing it
-   starved the row and .content's flex-shrink then ate --name-height too (a
-   regression from the #129 fix). Hence :not(.default), or the bar hidden too. */
-ha-card.horizontal.${CARD.style.dynamic.hiddenComponent.secondary_info.class}:is(:not(.default), .${CARD.style.dynamic.hiddenComponent.progress_bar.class}) .${CARD.htmlStructure.sections.content.class} {
+/* --detail-height only when the row actually goes empty: a horizontal card
+   with bar_position: default keeps its bar in that same row, and zeroing it
+   made .content's flex-shrink eat --name-height too (#129). */
+ha-card.${HIDDEN.secondary_info.class}:is(.vertical, :not(.default), .${HIDDEN.progress_bar.class}) .${SECTION.content.class} {
   --detail-height: 0px;
 }
 
-ha-card.vertical .${CARD.htmlStructure.sections.content.class} {
+ha-card.vertical .${SECTION.content.class} {
   --current-content-width: 100%;
   --current-content-flex-grow: 0;
-  --current-content-gap: var(--vertical-gap);
+  --current-content-gap: 0;
 }
 
-ha-card.vertical.default .${CARD.htmlStructure.sections.content.class} {
-  /* Includes .content's 2 x 1px flex gaps: without them this floor ran 2px
-     short (44px predicted vs 46px measured), so grid_options: rows: auto
-     never landed on a clean row multiple. */
+ha-card.vertical.default .${SECTION.content.class} {
   --current-content-height: calc(
-    var(--name-height) + var(--detail-height) + var(--progress-size) + (2 * var(--vertical-gap))
+    var(--name-height) + var(--detail-height) + var(--progress-size)
   );
-}
-
-/* Not .default-scoped (unlike --progress-size below): the base .content
-   --name-height/--detail-height sum also applies to bar_position: top/
-   bottom/background - .default-only left a hidden row reserved there too,
-   stealing space from the icon under a small explicit height (#139). */
-ha-card.vertical.${CARD.style.dynamic.hiddenComponent.name.class} .${CARD.htmlStructure.sections.content.class} {
-  --name-height: 0px;
-}
-
-ha-card.vertical.${CARD.style.dynamic.hiddenComponent.secondary_info.class} .${CARD.htmlStructure.sections.content.class} {
-  --detail-height: 0px;
 }
 
 /* .content-empty (HABase, contentHostsBar): an empty .content still biases the
    centered icon off as a flex item (#139). */
-ha-card.content-empty .${CARD.htmlStructure.sections.content.class} {
+ha-card.content-empty .${SECTION.content.class} {
   display: none;
 }
 
@@ -240,28 +224,23 @@ ha-card.vertical.content-empty {
   --current-card-padding: 9px;
 }
 
-/* Zeroing --progress-size collapses both the content-height formula's share
-   and .bar-container's own height, which would otherwise sit there empty. */
-ha-card.vertical.default.${CARD.style.dynamic.hiddenComponent.progress_bar.class} {
+/* Zeroing --progress-size collapses the content-height formula's share,
+   .bar-container's own height and the padding-top kept for it (.vertical.default,
+   container.ts), which would otherwise sit there empty. */
+ha-card.vertical.default.${HIDDEN.progress_bar.class} {
   --progress-size: 0px;
 }
 
-/* That padding-top reserves room for the bar below the icon+text block, so it
-   goes with the bar. hide: icon gets no equivalent - unrelated to the icon. */
-ha-card.vertical.default.${CARD.style.dynamic.hiddenComponent.progress_bar.class} .${CARD.htmlStructure.sections.container.class} {
-  --current-container-padding-top: 0;
-}
-
-ha-card.type-entities .${CARD.htmlStructure.sections.content.class},
-.progress-badge .${CARD.htmlStructure.sections.content.class} {
+ha-card.type-entities .${SECTION.content.class},
+.progress-badge .${SECTION.content.class} {
   --current-content-height: unset;
 }
 
-.overlay .${CARD.htmlStructure.sections.content.class} {
+.overlay .${SECTION.content.class} {
   --current-content-height: var(--progress-size);
 }
 
-.vertical-bar.overlay .${CARD.htmlStructure.sections.content.class} {
+.vertical-bar.overlay .${SECTION.content.class} {
   --current-content-flex-grow: 1;
   --current-content-width: var(--epb-progress-bar-size, 50%);
   --current-content-height: 100%;
@@ -276,8 +255,8 @@ ha-card.type-entities .${CARD.htmlStructure.sections.content.class},
 
 /* === TEXT ELEMENTS === */
 
-.${CARD.htmlStructure.elements.nameContent.class},
-.${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+.${EL.nameContent.class},
+.${EL.secondaryInfoWrapper.class} {
   /* flex layout, dimensions, overflow, alignment */
   display: flex;
   z-index: 1;
@@ -300,44 +279,44 @@ ha-card.type-entities .${CARD.htmlStructure.sections.content.class},
   margin-right: var(--group-margin-right);
 }
 
-.${CARD.htmlStructure.elements.nameContent.class} {
+.${EL.nameContent.class} {
   --group-height: var(--name-height);
 }
 
-.${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+.${EL.secondaryInfoWrapper.class} {
   --group-height: var(--detail-height);
   /* 45px, else a quarter - under the bar's 33%: text can ellipsis, a squeezed
      bar means nothing. Lifted on a bar_aligned row, whose column is measured. */
-  --group-min-width: var(${CARD.style.dynamic.alignTextFloor.var}, min(45px, 25%));
+  --group-min-width: var(${DYN.alignTextFloor.var}, min(45px, 25%));
   --group-max-width: 60%;
 }
 
 /* bar_aligned outside single_line: the value beside a default-row bar is the
    column. Scoped to that row: elsewhere the group's 100% must stand. */
 ha-card.horizontal.default:not(.xlarge)
-  .${CARD.htmlStructure.sections.content.class}:not(.${CARD.style.dynamic.singleLineRow})
-  .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
-  --group-width: var(${CARD.style.dynamic.alignWidth.var}, auto);
+  .${SECTION.content.class}:not(.${DYN.singleLineRow})
+  .${EL.secondaryInfoWrapper.class} {
+  --group-width: var(${DYN.alignWidth.var}, auto);
 }
 
-.progress-badge .${CARD.htmlStructure.elements.nameContent.class} {
+.progress-badge .${EL.nameContent.class} {
   --group-height: 10px;
   font-size: 10px;
 }
 
-.progress-badge .${CARD.htmlStructure.elements.secondaryInfoWrapper.class},
-ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+.progress-badge .${EL.secondaryInfoWrapper.class},
+ha-card.horizontal.compact_below .${EL.secondaryInfoWrapper.class} {
   --group-min-width: unset;
   --group-max-width: unset;
 }
 
 /* .bar-in-row: barSharesTextRow (schema); every other row gets the full width. */
-ha-card:not(.bar-in-row) .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+ha-card:not(.bar-in-row) .${EL.secondaryInfoWrapper.class} {
   --group-min-width: 100%;
   --group-max-width: 100%;
 }
 
-.row-reverse .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+.row-reverse .${EL.secondaryInfoWrapper.class} {
   --group-min-width: unset;
 }
 
@@ -346,12 +325,12 @@ ha-card:not(.bar-in-row) .${CARD.htmlStructure.elements.secondaryInfoWrapper.cla
    .secondary-info share a wrapper row, the bar is a sibling row below.
    Horizontal-only (schema.ts's INERT_OPTIONS) - vertical already
    stacks the three narrowly, with no shared row to switch to. */
-ha-card.horizontal.compact_below .${CARD.htmlStructure.sections.content.class} {
+ha-card.horizontal.compact_below .${SECTION.content.class} {
   --current-content-height: calc(
     max(var(--name-height), var(--detail-height)) + var(--current-progress-container-height)
   );
 }
-ha-card.horizontal.compact_below .${CARD.htmlStructure.sections.nameSecondaryRow.class} {
+ha-card.horizontal.compact_below .${SECTION.nameSecondaryRow.class} {
   display: flex;
   justify-content: space-between;
   gap: var(--spacing);
@@ -361,18 +340,18 @@ ha-card.horizontal.compact_below .${CARD.htmlStructure.sections.nameSecondaryRow
      not on a shared text baseline, leaving the glyphs visibly offset. */
   align-items: baseline;
 }
-ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.nameContent.class} {
+ha-card.horizontal.compact_below .${EL.nameContent.class} {
   --group-flex-grow: 1;
   --group-min-width: 0;
   --group-max-width: none;
 }
-ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.progressBar.container.class} {
+ha-card.horizontal.compact_below .${BAR.container.class} {
   min-width: unset;
 }
 
 /* === CONTENT_ORDER === A line sets the text (the name's first, the detail's
    after); a group of texts (createOrderedBody) carries it, as the detail did. */
-.${CARD.htmlStructure.sections.contentLine.class} {
+.${SECTION.contentLine.class} {
   display: flex;
   align-items: center;
   min-width: 0;
@@ -380,17 +359,17 @@ ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.progressBar.cont
   box-sizing: border-box;
 }
 /* Mixed font sizes on the name's line: baseline, as compact_below's row. */
-.${CARD.htmlStructure.sections.contentLine.class}.lead {
+.${SECTION.contentLine.class}.lead {
   align-items: baseline;
 }
-.${CARD.htmlStructure.sections.contentLine.class} > .${CARD.htmlStructure.elements.progressBar.container.class} {
+.${SECTION.contentLine.class} > .${BAR.container.class} {
   align-self: center;
 }
-.${CARD.htmlStructure.sections.contentLine.class} > * + * {
+.${SECTION.contentLine.class} > * + * {
   margin-inline-start: min(var(--spacing), 6%);
 }
 /* One run of text, one ellipsis at its end. */
-.${CARD.htmlStructure.sections.contentGroup.class} {
+.${SECTION.contentGroup.class} {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -403,65 +382,65 @@ ha-card.horizontal.compact_below .${CARD.htmlStructure.elements.progressBar.cont
   text-shadow: var(--text-shadow);
 }
 /* Beside a bar, the texts leave it its share, as the detail did. */
-ha-card.horizontal .${CARD.htmlStructure.sections.contentLine.class}.with-bar > .${CARD.htmlStructure.sections.contentGroup.class} {
-  min-width: var(${CARD.style.dynamic.alignTextFloor.var}, min(45px, 25%));
+ha-card.horizontal .${SECTION.contentLine.class}.with-bar > .${SECTION.contentGroup.class} {
+  min-width: var(${DYN.alignTextFloor.var}, min(45px, 25%));
   max-width: 60%;
 }
 /* bar_aligned: the text block before the bar is the measured column. */
-ha-card.horizontal .${CARD.htmlStructure.sections.contentLine.class}.with-bar > .${CARD.htmlStructure.sections.contentGroup.class}:first-child {
-  width: var(${CARD.style.dynamic.alignWidth.var}, auto);
+ha-card.horizontal .${SECTION.contentLine.class}.with-bar > .${SECTION.contentGroup.class}:first-child {
+  width: var(${DYN.alignWidth.var}, auto);
 }
 /* single_line: the row is its one line. bar_max_width pins the bar, the text
    takes the rest (as .info-row). */
-.${CARD.style.dynamic.singleLineRow} > .${CARD.htmlStructure.sections.contentLine.class} {
+.${DYN.singleLineRow} > .${SECTION.contentLine.class} {
   flex: 1 1 auto;
 }
-ha-card.bar-max-width .${CARD.style.dynamic.singleLineRow} .${CARD.htmlStructure.sections.contentLine.class} > .${CARD.htmlStructure.sections.contentGroup.class}:first-child {
+ha-card.bar-max-width .${DYN.singleLineRow} .${SECTION.contentLine.class} > .${SECTION.contentGroup.class}:first-child {
   flex-grow: 1;
   max-width: none;
 }
 /* After the bar, texts hug the right edge: no floor to leave a gap behind. */
-ha-card.horizontal .${CARD.htmlStructure.sections.contentLine.class}.with-bar > .${CARD.htmlStructure.elements.progressBar.container.class} ~ .${CARD.htmlStructure.sections.contentGroup.class} {
+ha-card.horizontal .${SECTION.contentLine.class}.with-bar > .${BAR.container.class} ~ .${SECTION.contentGroup.class} {
   min-width: 0;
   text-align: end;
 }
 /* A value closing the first line: at its right end, never cut. */
-.${CARD.htmlStructure.sections.contentGroup.class}.value-end {
+.${SECTION.contentGroup.class}.value-end {
   flex-shrink: 0;
 }
-ha-card.horizontal .${CARD.htmlStructure.sections.contentGroup.class}.value-end {
+ha-card.horizontal .${SECTION.contentGroup.class}.value-end {
   margin-inline-start: auto;
   padding-inline-start: min(var(--spacing), 6%);
 }
 /* A blank text, or a group left with none, takes no room. */
-.${CARD.htmlStructure.sections.contentLine.class} :is([data-block], .${CARD.htmlStructure.sections.contentGroup.class}):empty {
+.${SECTION.contentLine.class} :is([data-block], .${SECTION.contentGroup.class}):empty {
   display: none;
 }
-.${CARD.htmlStructure.sections.contentGroup.class} > [data-block]:not(:empty) ~ [data-block]:not(:empty)::before {
+.${SECTION.contentGroup.class} > [data-block]:not(:empty) ~ [data-block]:not(:empty)::before {
   content: '${CARD.config.separator}';
   white-space: pre;
 }
 /* Over the bar (z-index, as the groups have) and clear of its rounded ends. */
-.overlay .${CARD.htmlStructure.sections.contentLine.class} {
+.overlay .${SECTION.contentLine.class} {
   z-index: 1;
   padding-inline: 7px 10px;
 }
-.vertical-bar.overlay .${CARD.htmlStructure.sections.contentLine.class} {
+.vertical-bar.overlay .${SECTION.contentLine.class} {
   padding-inline: 0;
 }
-ha-card.vertical .${CARD.htmlStructure.sections.contentLine.class} {
+ha-card.vertical .${SECTION.contentLine.class} {
   justify-content: center;
 }
-.${CARD.htmlStructure.elements.infoLines.class} {
+.${EL.infoLines.class} {
   display: inline-flex;
   flex-direction: column;
   vertical-align: middle;
 }
-.${CARD.htmlStructure.elements.infoLines.class} > span {
+.${EL.infoLines.class} > span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
+ha-card.info-multiline .${EL.infoLines.class} > span {
   height: 10px;
   font-size: 10px;
   line-height: 0.95;
@@ -481,17 +460,17 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --current-secondary-info-min-width: 0;
 }
 
-.overlay :is(.${CARD.htmlStructure.elements.nameContent.class}, .${CARD.htmlStructure.elements.secondaryInfoWrapper.class}) {
+.overlay :is(.${EL.nameContent.class}, .${EL.secondaryInfoWrapper.class}) {
   --group-margin-left: 7px;
   --group-margin-right: 10px;
 }
-.vertical-bar.overlay :is(.${CARD.htmlStructure.elements.nameContent.class}, .${CARD.htmlStructure.elements.secondaryInfoWrapper.class}) {
+.vertical-bar.overlay :is(.${EL.nameContent.class}, .${EL.secondaryInfoWrapper.class}) {
   --group-margin-left: 0;
   --group-margin-right: 0;
 }
 
 .ellipsis-wrapper,
-.${CARD.htmlStructure.sections.infoRow.class} {
+.${SECTION.infoRow.class} {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -503,15 +482,15 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 
 /* " · " between two texts of a line, a blank one skipped (:empty): name and
    name_info, custom_info and the value. */
-.${CARD.htmlStructure.elements.nameMain.class}:not(:empty) + .${CARD.htmlStructure.elements.nameExtra.class}:not(:empty)::before,
-:is(.${CARD.htmlStructure.elements.secondaryInfoExtra.class}, .${CARD.htmlStructure.elements.secondaryInfoExtra2.class}):not(:empty)
-  + .${CARD.htmlStructure.elements.secondaryInfoMain.class}:not(:empty)::before {
+.${EL.nameMain.class}:not(:empty) + .${EL.nameExtra.class}:not(:empty)::before,
+:is(.${EL.secondaryInfoExtra.class}, .${EL.secondaryInfoExtra2.class}):not(:empty)
+  + .${EL.secondaryInfoMain.class}:not(:empty)::before {
   content: '${CARD.config.separator}';
   white-space: pre;
 }
 
-.${CARD.htmlStructure.elements.nameValue.class},
-.${CARD.htmlStructure.elements.secondaryInfoValue.class} {
+.${EL.nameValue.class},
+.${EL.secondaryInfoValue.class} {
   color: var(--text-color);
   font-size: var(--text-font-size);
   font-weight: var(--text-font-weight);
@@ -526,8 +505,8 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   text-shadow: var(--text-shadow);
 }
 
-.${CARD.htmlStructure.elements.nameValue.class},
-.${CARD.htmlStructure.sections.contentLine.class}.lead {
+.${EL.nameValue.class},
+.${SECTION.contentLine.class}.lead {
   --text-color: var(--epb-name-color, var(--primary-text-color));
   --text-font-size: var(--epb-name-font-size, var(--ha-font-size-m));
   --text-font-weight: var(--epb-name-font-weight, var(--ha-font-weight-medium));
@@ -540,8 +519,8 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --text-letter-spacing: var(--epb-name-letter-spacing, var(--name-letter-spacing));
 }
 
-.${CARD.htmlStructure.elements.secondaryInfoValue.class} {
-  /* Now a div (see CARD.htmlStructure.elements.secondaryInfoValue): it's the direct
+.${EL.secondaryInfoValue.class} {
+  /* Now a div (see EL.secondaryInfoValue): it's the direct
      block-level parent of the extra/main spans, so it - not just the outer
      .ellipsis-wrapper - needs its own single-line ellipsis truncation. */
   overflow: hidden;
@@ -549,10 +528,10 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   white-space: nowrap;
 }
 
-.${CARD.htmlStructure.elements.secondaryInfoValue.class},
-.${CARD.htmlStructure.sections.contentLine.class} {
+.${EL.secondaryInfoValue.class},
+.${SECTION.contentLine.class} {
   --text-color: var(--epb-detail-color, var(--primary-text-color));
-  --text-font-size: var(--epb-detail-font-size, var(${CARD.style.dynamic.row.detailFontSize.var}, var(--ha-font-size-s)));
+  --text-font-size: var(--epb-detail-font-size, var(${DYN.row.detailFontSize.var}, var(--ha-font-size-s)));
   --text-font-weight: var(--epb-detail-font-weight, var(--ha-font-weight-body));
   --text-height: var(--detail-height);
   /* See .name-value's own --text-line-height comment (issue #131) - same
@@ -561,7 +540,7 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --text-letter-spacing: var(--epb-detail-letter-spacing, var(--detail-letter-spacing));
 }
 
-.progress-badge .${CARD.htmlStructure.elements.nameValue.class} {
+.progress-badge .${EL.nameValue.class} {
   --text-color: var(--epb-name-color, var(--secondary-text-color));
   --text-font-size: var(--epb-name-font-size, 10px);
   --text-font-weight: var(--ha-font-weight-medium);
@@ -571,7 +550,7 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --text-letter-spacing: var(--name-letter-spacing);
 }
 
-.progress-badge .${CARD.htmlStructure.elements.secondaryInfoValue.class} {
+.progress-badge .${EL.secondaryInfoValue.class} {
   --text-color: var(--primary-text-color);
   --text-font-size: var(--ha-badge-font-size, var(--ha-font-size-s));
   --text-font-weight: var(--ha-font-weight-medium);
@@ -580,14 +559,14 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
   --text-letter-spacing: var(--name-letter-spacing);
 }
 
-.type-entities :is(.${CARD.htmlStructure.elements.nameValue.class}, 
-                    .${CARD.htmlStructure.elements.secondaryInfoValue.class}) {
+.type-entities :is(.${EL.nameValue.class}, 
+                    .${EL.secondaryInfoValue.class}) {
   --text-height: var(--entities-height);
   --text-font-weight: var(--ha-font-weight-normal);
   --text-line-height: var(--ha-line-height-normal);
 }
 
-.type-entities .${CARD.htmlStructure.elements.secondaryInfoValue.class} {
+.type-entities .${EL.secondaryInfoValue.class} {
   --text-color: var(--secondary-text-color);
   --text-font-size: var(--ha-font-size-m);
 }
@@ -596,20 +575,20 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
    has no effect, so its class alone scopes these rules.
    Hooks: --epb-text-effect-color / -size / -blur. */
 :is(.text-effect-shadow, .text-effect-halo, .text-effect-outline, .text-effect-plate)
-  :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
+  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
   --text-effect-color: var(--epb-text-effect-color, var(--card-background-color));
   --text-effect-size: var(--epb-text-effect-size, 1px);
 }
 
 .text-effect-shadow
-  :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
+  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
   --text-shadow: 1px 1px var(--epb-text-effect-blur, 2px) var(--text-effect-color);
 }
 
 /* outline is the halo with no blur: -webkit-text-stroke needs paint-order to
    stay under the glyph, which HTML text lacks before Chrome 123. */
 :is(.text-effect-halo, .text-effect-outline)
-  :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
+  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
   --halo-blur: var(--epb-text-effect-blur, 1px);
   --halo-tail: var(--halo-blur) var(--text-effect-color);
   --halo-neg: calc(var(--text-effect-size) * -1);
@@ -625,12 +604,12 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 }
 
 .text-effect-outline
-  :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
+  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
   --halo-blur: 0px;
 }
 
 .text-effect-plate
-  :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
+  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
   background: var(--text-effect-color);
   border-radius: 999px;
   box-sizing: border-box;
@@ -641,25 +620,25 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 
 @supports (background: color-mix(in srgb, red, blue)) {
   .text-effect-plate
-    :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
+    :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
     background: color-mix(in srgb, var(--text-effect-color) 70%, transparent);
   }
 }
 
 /* The pill hugs its text, so a centred layout has to centre the pill itself. */
 .${CARD.layout.orientations.vertical.label}.text-effect-plate
-  :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
+  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
   margin-inline: auto;
 }
 
 /* --text-contrast-color is written by TextContrast; unset, the text keeps its own colour. */
 .text-effect-contrast
-  :is(.${CARD.htmlStructure.elements.nameValue.class}, .${CARD.htmlStructure.elements.secondaryInfoValue.class}, .${CARD.htmlStructure.sections.contentGroup.class}) {
-  color: var(${CARD.style.dynamic.textContrast.color.var}, var(--text-color));
+  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
+  color: var(${DYN.textContrast.color.var}, var(--text-color));
 }
 
 /* === SECONDARY INFO === */
-.${CARD.htmlStructure.elements.secondaryInfo.class} {
+.${EL.secondaryInfo.class} {
   display: flex;
   flex-direction: var(--current-secondary-info-flex-direction);
   align-items: var(--current-secondary-info-align-items);
@@ -680,15 +659,11 @@ ha-card.info-multiline .${CARD.htmlStructure.elements.infoLines.class} > span {
 }
 
 .${CARD.layout.orientations.horizontal.label} {
-  --current-secondary-info-flex-direction: var(${CARD.style.dynamic.card.infoRowReverse.var}, row);
+  --current-secondary-info-flex-direction: var(${DYN.card.infoRowReverse.var}, row);
   --current-secondary-info-align-items: stretch;
   --current-secondary-info-gap: var(--spacing);
   --current-secondary-info-width: auto;
   --current-secondary-info-min-width: auto;
-}
-
-.progress-badge {
-  --current-secondary-info-gap: 5px;
 }
 
 /* === MULTILINE SECONDARY INFO ===
@@ -706,7 +681,6 @@ ha-card.info-multiline {
      reads - keeps this a one-line diff instead of a competing source. */
   --group-justify-content: center;
   --group-align-items: stretch;
-  gap: 0;
   /* Without this, mobile/Chromium font-boosting (text autosizing) bumps a small
      declared size up to whatever it judges "readable" for the container width -
      seen in the wild inflating 8px to ~10.5px, which no longer fits the budget. */
@@ -717,8 +691,6 @@ ha-card.info-multiline {
 .info-multiline .secondary-info-wrapper > .ellipsis-wrapper {
   height: 10px;
   line-height: 0.95;
-  margin: 0;
-  padding: 0;
 }
 
 .info-multiline .secondary-info-wrapper .secondary-info-value {

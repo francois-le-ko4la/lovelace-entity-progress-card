@@ -1,4 +1,5 @@
 import { css } from './css-tag.js';
+import { DYN } from './shared.js';
 import { CARD } from '../parameters.js';
 
 // Bare rules: the Feature's tile row already insets and measures. The
@@ -11,12 +12,12 @@ const MULTI_CSS = css`
      (_applySizing): a taller child is clipped, never grows the tile. */
   .multi-container { display: flex; flex-direction: column; gap: 0; box-sizing: border-box; overflow: hidden; }
   /* Both variants: an equal slice per bar of the container (_applySizing). */
-  .${CARD.style.dynamic.multiItem} { flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
+  .${DYN.multiItem} { flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
   /* layout: vertical - the same equal split, across the width. */
   .multi-container.${CARD.layout.orientations.vertical.label} { flex-direction: row; gap: var(--epb-spacing, 10px); }
   /* display: block: an inline host ignores height: 100% and adds a baseline
      gap per row, until the stack outgrows its container. */
-  .${CARD.style.dynamic.multiItem} > * { display: block; height: 100%; }
+  .${DYN.multiItem} > * { display: block; height: 100%; }
 
   ha-card.multi-card {
     height: 100%; box-sizing: border-box; overflow: hidden;

@@ -1,5 +1,5 @@
 import { css } from './css-tag.js';
-import { CARD } from '../parameters.js';
+import { DYN } from './shared.js';
 
 const TREND_STATUS_CSS = css`
 /* =============================================================================
@@ -22,7 +22,7 @@ const TREND_STATUS_CSS = css`
 }
 
 .trend-icon {
-  color: var(--epb-trend-icon-color, var(${CARD.style.dynamic.trendIndicator.color.var}, var(--state-icon-color)));
+  color: var(--epb-trend-icon-color, var(${DYN.trendIndicator.color.var}, var(--state-icon-color)));
 }
 
 /* =============================================================================
@@ -36,9 +36,9 @@ const TREND_STATUS_CSS = css`
    --epb-label-color/-background-color/-border-color override each separately. */
 .status-label {
   --label-perceived-lightness: calc(
-    ((var(${CARD.style.dynamic.label.r.var}, ${CARD.style.dynamic.label.r.default}) * 0.2126) +
-      (var(${CARD.style.dynamic.label.g.var}, ${CARD.style.dynamic.label.g.default}) * 0.7152) +
-      (var(${CARD.style.dynamic.label.b.var}, ${CARD.style.dynamic.label.b.default}) * 0.0722)) / 255
+    ((var(${DYN.label.r.var}, ${DYN.label.r.default}) * 0.2126) +
+      (var(${DYN.label.g.var}, ${DYN.label.g.default}) * 0.7152) +
+      (var(${DYN.label.b.var}, ${DYN.label.b.default}) * 0.0722)) / 255
   );
   --label-lightness-threshold: 0.6;
   --label-lightness-switch: max(
@@ -49,9 +49,9 @@ const TREND_STATUS_CSS = css`
     ((var(--label-lightness-threshold) - var(--label-perceived-lightness)) * 100) * var(--label-lightness-switch)
   );
   /* The pill's colour as hsl()/rgba() argument lists, spelled once. */
-  --lbl-hsl: var(${CARD.style.dynamic.label.h.var}, ${CARD.style.dynamic.label.h.default}), calc(var(${CARD.style.dynamic.label.s.var}, ${CARD.style.dynamic.label.s.default}) * 1%),
-    calc((var(${CARD.style.dynamic.label.l.var}, ${CARD.style.dynamic.label.l.default}) + var(--label-lighten-by)) * 1%);
-  --lbl-rgb: var(${CARD.style.dynamic.label.r.var}, ${CARD.style.dynamic.label.r.default}), var(${CARD.style.dynamic.label.g.var}, ${CARD.style.dynamic.label.g.default}), var(${CARD.style.dynamic.label.b.var}, ${CARD.style.dynamic.label.b.default});
+  --lbl-hsl: var(${DYN.label.h.var}, ${DYN.label.h.default}), calc(var(${DYN.label.s.var}, ${DYN.label.s.default}) * 1%),
+    calc((var(${DYN.label.l.var}, ${DYN.label.l.default}) + var(--label-lighten-by)) * 1%);
+  --lbl-rgb: var(${DYN.label.r.var}, ${DYN.label.r.default}), var(${DYN.label.g.var}, ${DYN.label.g.default}), var(${DYN.label.b.var}, ${DYN.label.b.default});
 
   box-sizing: border-box;
   padding: 0 4px;

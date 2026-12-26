@@ -89,7 +89,8 @@ class EntityCollectionHelper {
   static #entityColor(helper: EntityHelper, index: number, total: number, curColor: string): string {
     if (helper.isMain) return curColor;
     if (helper.color) return ThemeManager.adaptColor(helper.color) ?? curColor;
-    const blackPercent = Math.round((1 - index / (total - 1 || 1)) * 50); // 50 → 0
+    // Darker one after the other, from the main entity's own color.
+    const blackPercent = Math.round(((index + 1) / total) * 50);
     return mixColors(curColor, 'black', blackPercent);
   }
 

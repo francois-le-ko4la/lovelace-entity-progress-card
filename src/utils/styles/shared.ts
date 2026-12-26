@@ -4,4 +4,12 @@ import { CARD } from '../parameters.js';
 // by applyBarEffects (SHEEN_EFFECTS), not a 3-class :is() list.
 const BAR_EFFECT_GRADIENTS = `.${CARD.style.dynamic.progressBar.effectSheen}`;
 
-export { BAR_EFFECT_GRADIENTS };
+// The class and variable names every stylesheet builds its selectors from: a
+// typo in one is a compile error.
+const { sections: SECTION, elements: EL } = CARD.htmlStructure;
+const BAR = EL.progressBar;
+const DYN = CARD.style.dynamic;
+const HIDDEN = DYN.hiddenComponent;
+const SIZE = CARD.style.bar.sizeOptions;
+
+export { BAR, BAR_EFFECT_GRADIENTS, DYN, EL, HIDDEN, SECTION, SIZE };

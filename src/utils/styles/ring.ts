@@ -1,4 +1,5 @@
 import { css } from './css-tag.js';
+import { DYN, EL, SECTION } from './shared.js';
 import { CARD } from '../parameters.js';
 
 const { ring: RING, barAroundIcon, markShown } = CARD.style.dynamic;
@@ -32,7 +33,7 @@ ${HOST}.large { --ring-width: var(--epb-progress-bar-size, 6px); }
 ${HOST}.xlarge { --ring-width: var(--epb-progress-bar-size, 8px); }
 /* The ring is 44px across, wider than the 36px section: without the card's
    padding to spill into, ha-card's overflow: hidden cut its edge. */
-${HOST}.${CARD.style.dynamic.marginless}:not(.progress-badge) .${CARD.htmlStructure.sections.icon.class} {
+${HOST}.${DYN.marginless}:not(.progress-badge) .${SECTION.icon.class} {
   --current-shape-size: max(var(--shape-default-size), 44px);
 }
 /* A card's ring keeps one outer size whatever its width: the shape gives way
@@ -51,8 +52,8 @@ ${HOST}.progress-badge.large { --ring-width: var(--epb-progress-bar-size, 6px); 
    value) inherit it. */
 ${HOST} ${SHAPE} {
   /* A colour, or a theme's zones as a conic gradient (ThemeManager, isRing). */
-  --ring-paint: var(--epb-progress-bar-color, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default}));
-  --ring-track: var(${CARD.style.dynamic.progressBar.background.var}, var(--divider-color));
+  --ring-paint: var(--epb-progress-bar-color, var(${DYN.progressBar.color.var}, ${DYN.progressBar.color.default}));
+  --ring-track: var(${DYN.progressBar.background.var}, var(--divider-color));
   --ring-cut: calc(100% - var(--ring-width));
   /* bar_ring: the arc starts at --ring-start and spans --ring-span-ratio of the
      circle; the gap is masked out, not painted over: a frameless card has no
@@ -81,7 +82,7 @@ ${HOST} ${FILL} {
 ${HOST} ${FILL} {
   /* The filled arc runs from --ring-from to --ring-to. */
   --ring-from: 0deg;
-  --ring-to: calc(var(${CARD.style.dynamic.ringValue.var}, 0) * var(--ring-span));
+  --ring-to: calc(var(${DYN.ringValue.var}, 0) * var(--ring-span));
   z-index: 1;
   background: var(--ring-effect, none), var(--ring-paint);
   -webkit-mask: var(--ring-mask), conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
@@ -109,22 +110,22 @@ ${HOST}.bar-segmented ${SHAPE} {
 }
 /* bar_effect: a white sweep along the filled arc. glass lets the track below
    show through, like the bar's transparent .inner. */
-${HOST}.${CARD.style.dynamic.progressBar.effect.glass.class} ${FILL} {
+${HOST}.${DYN.progressBar.effect.glass.class} ${FILL} {
   --ring-paint: transparent;
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), rgba(255, 255, 255, 0.3) var(--ring-from), rgba(255, 255, 255, 0.1) var(--ring-to), transparent 0);
 }
-${HOST}.${CARD.style.dynamic.progressBar.effect.gradient.class} ${FILL} {
+${HOST}.${DYN.progressBar.effect.gradient.class} ${FILL} {
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), rgba(255, 255, 255, 0.4) var(--ring-from), transparent var(--ring-to));
 }
-${HOST}.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} ${FILL} {
+${HOST}.${DYN.progressBar.effect.gradientReverse.class} ${FILL} {
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), rgba(255, 255, 255, 0.4) var(--ring-to));
 }
 /* center_zero: the zero sits mid-arc, the signed value grows each way from it
    by up to half the arc. */
 ${HOST}.center-zero ${FILL} {
   --ring-half: calc(var(--ring-span) / 2);
-  --ring-from: calc(var(--ring-half) - max(var(${CARD.style.dynamic.ringValue.var}, 0) * -1, 0) * var(--ring-half));
-  --ring-to: calc(var(--ring-half) + max(var(${CARD.style.dynamic.ringValue.var}, 0), 0) * var(--ring-half));
+  --ring-from: calc(var(--ring-half) - max(var(${DYN.ringValue.var}, 0) * -1, 0) * var(--ring-half));
+  --ring-to: calc(var(--ring-half) + max(var(${DYN.ringValue.var}, 0), 0) * var(--ring-half));
 }
 ${HOST}.center-zero {
   --ring-center: 1;
@@ -144,7 +145,7 @@ ${HOST} :is(${ZERO}, ${VALUE}, ${LAYER}:is(.wm-line, .wm-triangle, .wm-round)) {
   height: calc(var(--ring-width) + 4px);
   pointer-events: none;
   transform: translate(-50%, -50%)
-    rotate(calc((1 - var(--ring-flip, 1)) * var(${RING.axis.var}, 0deg) + var(--ring-flip, 1) * (var(${RING.start.var}, 0deg) + var(--ring-at) * var(${RING.spanRatio.var}, 1) * 360deg)))
+    rotate(calc(var(--ring-turn) + var(--ring-flip) * (var(${RING.start.var}, 0deg) + var(--ring-at) * var(${RING.spanRatio.var}, 1) * 360deg)))
     translateY(calc(-1 * var(--ring-radius)));
 }
 /* The middle of the arc, like the bar's zero line. */
@@ -159,12 +160,12 @@ ${HOST}.center-zero ${ZERO} {
    on .shape: registered (bootstrap.ts), it is inherited at every step, and the
    icon would be restyled with it. */
 ${HOST} :is(${FILL}, ${VALUE}) {
-  ${CARD.style.dynamic.ringValue.var}: 0;
+  ${DYN.ringValue.var}: 0;
 }
 /* Same timing as the bar. */
 ${HOST}.transition-ready :is(${FILL}, ${VALUE}) {
-  ${CARD.style.dynamic.ringValue.var}: var(${CARD.style.dynamic.progressBar.value.var}, 0);
-  transition: ${CARD.style.dynamic.ringValue.var} var(--progress-transition);
+  ${DYN.ringValue.var}: var(${DYN.progressBar.value.var}, 0);
+  transition: ${DYN.ringValue.var} var(--progress-transition);
 }
 /* rainbow_full around the icon: every zone, all the way round, and a pill at
    the value instead of a fill - the bar's own value mark, bent onto the ring. */
@@ -178,24 +179,26 @@ ${VALUE} {
   display: none;
 }
 ${HOST}.rainbow-full-bar ${VALUE} {
-  --ring-at: calc(var(--ring-center, 0) * 0.5 + var(${CARD.style.dynamic.ringValue.var}, 0) * (1 - var(--ring-center, 0) * 0.5));
+  --ring-at: calc(var(--ring-center, 0) * 0.5 + var(${DYN.ringValue.var}, 0) * (1 - var(--ring-center, 0) * 0.5));
   --mark-border-width: var(--epb-rainbow-marker-border-width, 1px);
   display: block;
   width: var(--epb-rainbow-marker-size, 4px);
   box-sizing: border-box;
   border-radius: 999px;
-  background: var(--epb-rainbow-marker-color, var(${CARD.style.dynamic.iconAndShape.color.var}, white));
+  background: var(--epb-rainbow-marker-color, var(${DYN.iconAndShape.color.var}, white));
   box-shadow:
     0 0 0 var(--mark-border-width) var(--epb-rainbow-marker-border-color, rgba(255, 255, 255, 0.9)),
     0 0 var(--mark-border-width) rgba(0, 0, 0, 0.35);
   opacity: var(--epb-rainbow-marker-opacity, 1);
 }
-/* counterclockwise: the ring is mirrored about its start axis. */
+/* counterclockwise: the ring is mirrored about its start axis - a flip, then
+   the turn that brings the axis back. */
 ${HOST} {
-  --ring-flip: var(--ring-rtl, 1);
+  --ring-flip: 1;
+  --ring-turn: calc((1 - var(--ring-flip)) * var(${RING.axis.var}, 0deg));
 }
-${HOST}.${CARD.style.dynamic.progressBar.orientation.counterclockwise} {
-  --ring-rtl: -1;
+${HOST}.${DYN.progressBar.orientation.counterclockwise} {
+  --ring-flip: -1;
 }
 /* bar_position: icon - the bar's marks, a layer each round the ring, carrying
    the bar's own shown/wm-* classes (core.ts). Zones are arcs, points pills. */
@@ -208,18 +211,16 @@ ${HOST} ${SHOWN_LAYER} {
   z-index: 1;
   pointer-events: none;
   --wm-line-default: 2px;
-}
-/* As on the bar: everything below a low, a minimum or an average, everything
-   above a high or a maximum, the band between the two for the range. */
-${HOST} ${SHOWN_LAYER} {
+  /* As on the bar: everything below a low, a minimum or an average, everything
+     above a high or a maximum, the band between the two for the range. */
   --zone-from: 0%;
   --zone-to: calc(var(--wm-value-num) * 1%);
 }
-${HOST} :is(.${CARD.htmlStructure.elements.ringMarks.high.class}, .${CARD.htmlStructure.elements.ringMarks.max.class}):where(.${CARD.style.dynamic.markShown})${LAYER} {
+${HOST} :is(.${EL.ringMarks.high.class}, .${EL.ringMarks.max.class}):where(.${DYN.markShown})${LAYER} {
   --zone-from: calc(var(--wm-value-num) * 1%);
   --zone-to: 100%;
 }
-${HOST} .${CARD.htmlStructure.elements.ringMarks.range.class}:where(.${CARD.style.dynamic.markShown})${LAYER} {
+${HOST} .${EL.ringMarks.range.class}:where(.${DYN.markShown})${LAYER} {
   --zone-from: calc(var(--peak-min-value) * 1%);
   --zone-to: calc(var(--peak-max-value) * 1%);
 }
@@ -237,7 +238,6 @@ ${HOST} ${LAYER}:is(.wm-area, .wm-blended, .wm-striped) {
   -webkit-mask-composite: source-in;
   mask: var(--ring-edge), var(--ring-gaps, linear-gradient(#000 0 0));
   mask-composite: intersect;
-  transform: rotate(calc((1 - var(--ring-flip, 1)) * var(${RING.axis.var}, 0deg))) scaleX(var(--ring-flip, 1));
 }
 /* A point: a line keeps its own width, triangle and round become the
    rainbow_full marker's pin. */
@@ -254,7 +254,7 @@ ${HOST} ${LAYER}:is(.wm-triangle, .wm-round) {
     0 0 1px rgba(0, 0, 0, 0.35);
 }
 /* Read out, never seen: the ring's progressbar for a screen reader. */
-.${CARD.htmlStructure.elements.ringProgress.class} {
+.${EL.ringProgress.class} {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -263,8 +263,9 @@ ${HOST} ${LAYER}:is(.wm-triangle, .wm-round) {
   white-space: nowrap;
 }
 ${HOST} ${SHAPE}::after,
-${HOST} ${FILL} {
-  transform: rotate(calc((1 - var(--ring-flip, 1)) * var(${RING.axis.var}, 0deg))) scaleX(var(--ring-flip, 1));
+${HOST} ${FILL},
+${HOST} ${LAYER}:is(.wm-area, .wm-blended, .wm-striped) {
+  transform: rotate(var(--ring-turn)) scaleX(var(--ring-flip));
 }
 `;
 

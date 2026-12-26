@@ -1,5 +1,5 @@
 import { css } from './css-tag.js';
-import { CARD } from '../parameters.js';
+import { BAR, DYN, HIDDEN, SECTION, SIZE } from './shared.js';
 
 const RAINBOW_CSS = css`
 /* =============================================================================
@@ -12,20 +12,20 @@ const RAINBOW_CSS = css`
    instead and only the marker moves.
    ============================================================================= */
 
-.rainbow-full-bar:not(.${CARD.style.dynamic.progressBar.centerZero})
-  .${CARD.htmlStructure.elements.progressBar.inner.class} {
+.rainbow-full-bar:not(.${DYN.progressBar.centerZero})
+  .${BAR.inner.class} {
   display: none;
 }
 
 /* An unreadable entity has no gradient: it keeps the plain empty track, no marker (#154). */
-.rainbow-full-bar:not(.${CARD.style.dynamic.progressBar.centerZero}):not(.${CARD.style.dynamic.progressBar.noValue})
-  .${CARD.htmlStructure.elements.progressBar.bar.class} {
-  ${CARD.style.dynamic.progressBar.background.var}: transparent;
-  background-image: var(--epb-progress-bar-color, var(${CARD.style.dynamic.progressBar.color.var}, none));
+.rainbow-full-bar:not(.${DYN.progressBar.centerZero}):not(.${DYN.progressBar.noValue})
+  .${BAR.bar.class} {
+  ${DYN.progressBar.background.var}: transparent;
+  background-image: var(--epb-progress-bar-color, var(${DYN.progressBar.color.var}, none));
 }
 
-.${CARD.style.dynamic.progressBar.centerZero}.rainbow-full-bar
-  .${CARD.htmlStructure.elements.progressBar.inner.class} {
+.${DYN.progressBar.centerZero}.rainbow-full-bar
+  .${BAR.inner.class} {
   --inner-size: 1;
 }
 
@@ -36,7 +36,7 @@ const RAINBOW_CSS = css`
    not a fixed px: .bar-container's height varies by more than bar_size alone,
    and --type-entities-combined-line-height lets a user pin it elsewhere again.
    Any fixed height clipped or shifted the moment one of those differed. */
-:where(.rainbow-full-bar) .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+:where(.rainbow-full-bar) .${BAR.valueMarker.class} {
   /* Internal, bar_size-scaled defaults - never set by JS, only the inner
      fallback of the public --epb-rainbow-marker-* var so a card_mod override
      wins regardless of bar_size. xsmall/small deliberately stay at 5px/1px. */
@@ -53,13 +53,13 @@ const RAINBOW_CSS = css`
      A no-op over most of the range - only the very ends freeze at the bound. */
   --mark-at: clamp(
     calc(var(--mark-width) / 2 + var(--mark-border-width)),
-    calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * 100%),
+    calc(var(${DYN.progressBar.value.var}, 0) * 100%),
     calc(100% - var(--mark-width) / 2 - var(--mark-border-width))
   );
   /* Whatever color the icon currently shows (theme zone/custom_theme/color
      override - see ThemeManager#setStyle) rather than a flat neutral, same
      "current color" source label's own pill background already uses. */
-  --mark-background: var(--epb-rainbow-marker-color, var(${CARD.style.dynamic.iconAndShape.color.var}, white));
+  --mark-background: var(--epb-rainbow-marker-color, var(${DYN.iconAndShape.color.var}, white));
   border-radius: 999px;
   /* "Glass pin": a spread box-shadow ring (no layout impact) plus a soft
      shadow. Blur is tied to --mark-border-width, not a fixed offset: the
@@ -75,19 +75,19 @@ const RAINBOW_CSS = css`
   opacity: var(--epb-rainbow-marker-opacity, 1);
 }
 
-.rainbow-full-bar:not(.${CARD.style.dynamic.progressBar.noValue})
-  .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.rainbow-full-bar:not(.${DYN.progressBar.noValue})
+  .${BAR.valueMarker.class} {
   --mark-display: flex;
 }
 
 /* vertical gives the bar row only the bar's thickness: 16px here keeps the
    marker a pill. When: raisesRainbowFullRow (schema), and a bar shown;
    .vertical/.rainbow-full-bar, implied, keep the old size selectors' specificity. */
-ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised:not(.${CARD.style.dynamic.hiddenComponent.progress_bar.class}) {
+ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised:not(.${HIDDEN.progress_bar.class}) {
   --current-specific-progress-container-height: 16px;
   --current-specific-padding-top: 16px;
 }
-ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised:not(.${CARD.style.dynamic.hiddenComponent.progress_bar.class}) .${CARD.htmlStructure.sections.content.class} {
+ha-card.vertical.default.rainbow-full-bar.rainbow-full-raised:not(.${HIDDEN.progress_bar.class}) .${SECTION.content.class} {
   --current-content-height: calc(var(--name-height) + var(--detail-height) + 16px);
 }
 
@@ -102,23 +102,23 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
 
 /* top/bottom force a 6px bar (xsmall scale): a small fixed floor lets the
    marker overshoot it, readable on any gradient; the containers don't clip. */
-.rainbow-full-bar .top-container .${CARD.htmlStructure.elements.progressBar.valueMarker.class},
-.rainbow-full-bar .bottom-container .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.rainbow-full-bar .top-container .${BAR.valueMarker.class},
+.rainbow-full-bar .bottom-container .${BAR.valueMarker.class} {
   --mark-height: max(calc(100% - 2 * var(--mark-border-width)), var(--rainbow-marker-floor, 10px));
 }
 
 /* From medium up the bar gets chunkier while the marker stayed at xsmall's scale. */
-.rainbow-full-bar.${CARD.style.bar.sizeOptions.medium} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.rainbow-full-bar.${SIZE.medium} .${BAR.valueMarker.class} {
   --rainbow-marker-width: 7px;
   --rainbow-marker-border-width: 1.5px;
   --rainbow-marker-floor: 0px;
 }
-.rainbow-full-bar.${CARD.style.bar.sizeOptions.large} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.rainbow-full-bar.${SIZE.large} .${BAR.valueMarker.class} {
   --rainbow-marker-width: 9px;
   --rainbow-marker-border-width: 2px;
   --rainbow-marker-floor: 0px;
 }
-.rainbow-full-bar.${CARD.style.bar.sizeOptions.xlarge} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.rainbow-full-bar.${SIZE.xlarge} .${BAR.valueMarker.class} {
   --rainbow-marker-width: 12px;
   --rainbow-marker-border-width: 3px;
   --rainbow-marker-floor: 0px;
@@ -126,10 +126,10 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
 
 /* A Feature's row height is fixed regardless of bar_size (--feature-height):
    anchored to the per-size container height Card itself uses. */
-.entity-progress-feature.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.entity-progress-feature.rainbow-full-bar .${BAR.valueMarker.class} {
   --mark-height: calc(var(--progress-size-l) - 2 * var(--mark-border-width));
 }
-.entity-progress-feature.rainbow-full-bar.${CARD.style.bar.sizeOptions.xlarge} .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.entity-progress-feature.rainbow-full-bar.${SIZE.xlarge} .${BAR.valueMarker.class} {
   --mark-height: calc(var(--progress-size-xl) - 2 * var(--mark-border-width));
 }
 
@@ -137,35 +137,35 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
    xs regardless of bar_size (.top-container/.bottom-container above) - same
    specificity as the per-size rules just above (so source order decides),
    restoring the same row-relative floor Card's own top/bottom rule uses. */
-.entity-progress-feature.rainbow-full-bar .top-container .${CARD.htmlStructure.elements.progressBar.valueMarker.class},
-.entity-progress-feature.rainbow-full-bar .bottom-container .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.entity-progress-feature.rainbow-full-bar .top-container .${BAR.valueMarker.class},
+.entity-progress-feature.rainbow-full-bar .bottom-container .${BAR.valueMarker.class} {
   --mark-height: max(calc(100% - 2px), 10px);
 }
 
 /* Fixed at xlarge (12px, 3px ring) rather than graduated by bar_size: a
    vertical bar (overlay or background) is a full-height strip at every size, so a
    smaller marker would look undersized against it. -6px matches 2x the ring. */
-.vertical-bar.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.vertical-bar.rainbow-full-bar .${BAR.valueMarker.class} {
   --mark-width: calc(100% - 6px);
   --mark-height: var(--epb-rainbow-marker-size, 12px);
-  --mark-at: calc(var(${CARD.style.dynamic.progressBar.value.var}, 0) * 100%);
+  --mark-at: calc(var(${DYN.progressBar.value.var}, 0) * 100%);
   --rainbow-marker-border-width: 3px;
 }
 /* center_zero's arms are a fixed 50/50 split of the bar, and
    --progress-bar-value is signed here (-1..1), so 0 always lands the marker at
    the visual center whatever min_value/max_value/center_zero_value say. */
-.${CARD.style.dynamic.progressBar.centerZero}.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
+.${DYN.progressBar.centerZero}.rainbow-full-bar .${BAR.valueMarker.class} {
   /* Same clamp reasoning as the base rule's own --mark-at above (ring
      width included), just centered on 50% (signed -1..1 value) instead of
      running 0-100%. */
   --mark-at: clamp(
     calc(var(--mark-width) / 2 + var(--mark-border-width)),
-    calc(50% + (var(${CARD.style.dynamic.progressBar.value.var}, 0) * 50%)),
+    calc(50% + (var(${DYN.progressBar.value.var}, 0) * 50%)),
     calc(100% - var(--mark-width) / 2 - var(--mark-border-width))
   );
 }
-.vertical-bar.${CARD.style.dynamic.progressBar.centerZero}.rainbow-full-bar .${CARD.htmlStructure.elements.progressBar.valueMarker.class} {
-  --mark-at: calc(50% + (var(${CARD.style.dynamic.progressBar.value.var}, 0) * 50%));
+.vertical-bar.${DYN.progressBar.centerZero}.rainbow-full-bar .${BAR.valueMarker.class} {
+  --mark-at: calc(50% + (var(${DYN.progressBar.value.var}, 0) * 50%));
 }
 `;
 

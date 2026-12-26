@@ -102,11 +102,10 @@ const IDLE = {
 };
 const IDLE_CARDS = 20;
 
+const cardTag = () => ['entity-progress-card', 'entity-progress-card-dev'].find((t) => customElements.get(t));
+
 // Each element on its own device: same-device lookups find only its siblings.
-window.epbIdleMount = (name) => {
-  document.body.replaceChildren();
-  const tag = ['entity-progress-card', 'entity-progress-card-dev'].find((t) => customElements.get(t));
-  const [entity, state, attributes, options, siblings = []] = IDLE[name];
+const hassFor = ([entity, state, attributes, , siblings = []], count) => {
   const now = new Date().toISOString();
   const states = {};
   const entities = {};
@@ -122,19 +121,29 @@ window.epbIdleMount = (name) => {
     entities[entityId] = { entity_id: entityId, device_id: deviceId };
     devices[deviceId] = { id: deviceId, name: deviceId };
   };
-  const ids = Array.from({ length: IDLE_CARDS }, (_, index) => `${entity}_${index}`);
+  const ids = Array.from({ length: count }, (_, index) => `${entity}_${index}`);
   ids.forEach((entityId, index) => {
     add(entityId, `device_${index}`, state, attributes);
     for (const [siblingId, value, attrs] of siblings) add(`${siblingId}_${index}`, `device_${index}`, value, attrs);
   });
-  const hass = makeHass({ states, entities, devices });
+  return { ids, hass: makeHass({ states, entities, devices }) };
+};
+
+const mountCards = (ids, options, hass) =>
+  ids.map((entityId) => {
+    const tag = cardTag();
+    const card = document.createElement(tag);
+    card.setConfig({ type: `custom:${tag}`, entity: entityId, ...options });
+    document.body.appendChild(card);
+    card.hass = hass;
+    return card;
+  });
+
+window.epbIdleMount = (name) => {
+  document.body.replaceChildren();
+  const { ids, hass } = hassFor(IDLE[name], IDLE_CARDS);
   try {
-    for (const entityId of ids) {
-      const card = document.createElement(tag);
-      card.setConfig({ type: `custom:${tag}`, entity: entityId, ...options });
-      document.body.appendChild(card);
-      card.hass = hass;
-    }
+    mountCards(ids, IDLE[name][3], hass);
   } catch (error) {
     // An option an older release does not know: reported n/a, not a crash.
     return String(error?.message ?? error).slice(0, 120);
@@ -148,5 +157,50 @@ window.epbIdleAnimations = () =>
 
 window.epbIdleScenarios = () => Object.keys(IDLE);
 
-// An idle-only run records it too: the report drops a run without one.
+// The style group: a layout per scenario, fed and updated while benchmark.js
+// reads Chromium's own style, layout and script counters.
+const POWER = ['sensor.style', '40', { unit_of_measurement: '%' }];
+const STYLE = {
+  plain: [...POWER, {}],
+  vertical: [...POWER, { layout: 'vertical' }],
+  marks: [...POWER, { watermark: { low: 20, high: 80 }, bar_size: 'large' }],
+  center_zero: [...POWER, { center_zero: true, min_value: -100, max_value: 100 }],
+  ring: [...POWER, { bar_position: 'icon' }],
+};
+let styled = null;
+
+window.epbStyleScenarios = () => Object.keys(STYLE);
+
+// Null once painted, else why this release cannot draw it.
+window.epbStyleMount = async (name, count) => {
+  document.body.replaceChildren();
+  const options = STYLE[name][3];
+  const { ids, hass } = hassFor(STYLE[name], count);
+  try {
+    styled = { ids, hass, cards: mountCards(ids, options, hass) };
+  } catch (error) {
+    return String(error?.message ?? error).slice(0, 120);
+  }
+  await flushFrames();
+  const ring = options.bar_position === 'icon';
+  return ring && !styled.cards[0].shadowRoot.querySelector('.ring-fill') ? 'no ring in this release' : null;
+};
+
+window.epbStyleClear = async () => {
+  document.body.replaceChildren();
+  await flushFrames();
+};
+
+// Every card's own entity moves, a frame painted after each update.
+window.epbStyleUpdate = async (updates) => {
+  for (let i = 0; i < updates; i++) {
+    const states = { ...styled.hass.states };
+    for (const id of styled.ids) states[id] = { ...states[id], state: String(10 + ((i * 7) % 80)) };
+    styled.hass = { ...styled.hass, states };
+    for (const card of styled.cards) card.hass = styled.hass;
+    await flushFrames();
+  }
+};
+
+// An idle- or style-only run records it too: the report drops a run without one.
 window.epbHarnessVersion = HARNESS_VERSION;

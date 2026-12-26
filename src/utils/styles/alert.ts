@@ -1,5 +1,5 @@
 import { css } from './css-tag.js';
-import { CARD } from '../parameters.js';
+import { DYN, EL, SECTION } from './shared.js';
 
 const ALERT_CSS = css`
 /* === ALERT (alert_when: {above/below, color, highlight, animation}) ===
@@ -19,7 +19,7 @@ const ALERT_CSS = css`
 }
 
 .alert-active {
-  --alert-color-final: var(${CARD.style.dynamic.alert.color.var}, var(--error-color, #db4437));
+  --alert-color-final: var(${DYN.alert.color.var}, var(--error-color, #db4437));
   --alert-neutral-border: var(--epb-card-border-color, var(--ha-card-border-color, var(--divider-color, #e0e0e0)));
   --alert-card-bg: var(--ha-card-background, var(--card-background-color));
   border-color: var(--alert-color-final);
@@ -37,36 +37,36 @@ const ALERT_CSS = css`
   position: relative;
 }
 
-.${CARD.htmlStructure.sections.alertLayer.class} {
+.${SECTION.alertLayer.class} {
   display: none;
 }
 
-.${CARD.htmlStructure.sections.alertLayer.class}:is(.${CARD.style.dynamic.alertPingRun}, .${CARD.style.dynamic.alertBlinkRun}) {
+.${SECTION.alertLayer.class}:is(.${DYN.alertPingRun}, .${DYN.alertBlinkRun}) {
   display: block;
   position: absolute;
   box-sizing: border-box;
   pointer-events: none;
 }
 
-.${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun} {
-  background: var(--epb-ping-color, var(${CARD.style.dynamic.alert.color.var}, var(--error-color, #db4437)));
+.${SECTION.alertLayer.class}.${DYN.alertPingRun} {
+  background: var(--epb-ping-color, var(${DYN.alert.color.var}, var(--error-color, #db4437)));
   opacity: 0.7;
 }
 
-.${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun},
-.${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class}::after {
+.${SECTION.alertLayer.class}.${DYN.alertPingRun},
+.${DYN.alertPingRun} .${EL.labelPing.class}::after {
   animation: epb-ping-ring calc(1.5s / var(--epb-alert-animation-speed, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Also the icon ping's (icon-animation.ts), at scale 1. */
 @keyframes epb-ping-ring {
-  75%, 100% { transform: scale(var(${CARD.style.dynamic.alert.pingScaleX.var}, 1), var(${CARD.style.dynamic.alert.pingScaleY.var}, 1)); opacity: 0; }
+  75%, 100% { transform: scale(var(${DYN.alert.pingScaleX.var}, 1), var(${DYN.alert.pingScaleY.var}, 1)); opacity: 0; }
 }
 
-.${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertBlinkRun} {
+.${SECTION.alertLayer.class}.${DYN.alertBlinkRun} {
   z-index: 1;
   border-style: solid;
-  border-color: var(${CARD.style.dynamic.alert.color.var}, var(--error-color, #db4437));
+  border-color: var(${DYN.alert.color.var}, var(--error-color, #db4437));
   animation: epb-alert-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
@@ -77,7 +77,7 @@ const ALERT_CSS = css`
 /* The tint is its own layer, not a color-mix() background: its blink runs on
    opacity alone, the same on every engine. isolation keeps it over the card's
    background, under the content; not ::before, which glass themes decorate. */
-.${CARD.htmlStructure.sections.alertTint.class} {
+.${SECTION.alertTint.class} {
   display: none;
 }
 
@@ -86,7 +86,7 @@ const ALERT_CSS = css`
   isolation: isolate;
 }
 
-.alert-active.alert-background .${CARD.htmlStructure.sections.alertTint.class} {
+.alert-active.alert-background .${SECTION.alertTint.class} {
   display: block;
   position: absolute;
   inset: 0;
@@ -101,7 +101,7 @@ const ALERT_CSS = css`
   pointer-events: none;
 }
 
-.alert-active.alert-background.alert-anim-blink .${CARD.htmlStructure.sections.alertTint.class} {
+.alert-active.alert-background.alert-anim-blink .${SECTION.alertTint.class} {
   animation: epb-alert-blink calc(1.5s / var(--epb-alert-animation-speed, 1)) ease-in-out infinite;
 }
 
@@ -113,11 +113,11 @@ const ALERT_CSS = css`
 
 /* A copy behind the pill rings outwards like the card's (see Alert); in the
    container, since the pill clips for its ellipsis. */
-.${CARD.htmlStructure.elements.labelPing.class} {
+.${EL.labelPing.class} {
   display: none;
 }
 
-.${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class} {
+.${DYN.alertPingRun} .${EL.labelPing.class} {
   display: block;
   position: absolute;
   inset: 0;
@@ -126,7 +126,7 @@ const ALERT_CSS = css`
   pointer-events: none;
 }
 
-.${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class}::after {
+.${DYN.alertPingRun} .${EL.labelPing.class}::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -142,7 +142,7 @@ const ALERT_CSS = css`
     anchor-name: --epb-pill;
   }
 
-  .${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class} {
+  .${DYN.alertPingRun} .${EL.labelPing.class} {
     position: fixed;
     position-anchor: --epb-pill;
     inset: auto;

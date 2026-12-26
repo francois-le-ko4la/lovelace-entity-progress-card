@@ -1,14 +1,13 @@
 import { css } from './css-tag.js';
-import { CARD } from '../parameters.js';
+import { BAR, DYN, EL, HIDDEN, SECTION } from './shared.js';
 
 const CONTAINER_CSS = css`
 /* =============================================================================
    MAIN CONTAINER
    ============================================================================= */
 
-.${CARD.htmlStructure.sections.container.class} {
+.${SECTION.container.class} {
   display: flex;
-  flex-direction: var(--current-container-flex-direction, row);
   align-items: center;
   justify-content: center;
   gap: var(--current-container-gap, var(--spacing));
@@ -19,7 +18,6 @@ const CONTAINER_CSS = css`
      .rainbow-full-bar below) - a name nothing else declares can't be shadowed
      by an intermediate element redeclaring the same variable. */
   padding-top: var(--current-specific-padding-top, var(--current-container-padding-top, 0));
-  box-sizing: var(--current-container-box-sizing, content-box);
   /* Transparent to clicks by default (ha-tile-container's .content does the
      same): anything not explicitly re-enabled falls through to .ripple-zone
      underneath instead of being captured here. Inherited by descendants. */
@@ -27,18 +25,19 @@ const CONTAINER_CSS = css`
 }
 
 .horizontal {
-  --current-container-flex-direction: row;
   --current-container-padding-top: 0;
   --current-container-overflow: visible;
   --current-container-gap: var(--spacing);
-  --current-container-box-sizing: content-box;
 }
 
 .vertical {
-  --current-container-flex-direction: column;
   --current-container-overflow: hidden;
   --current-container-gap: var(--spacing);
-  --current-container-box-sizing: border-box;
+}
+
+.${SECTION.container.class}.vertical {
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
 .vertical.default {
@@ -52,29 +51,24 @@ const CONTAINER_CSS = css`
    container and not ha-card, which carries .vertical too: the container
    redeclares the variable for itself, so a card-level rule never reaches it.
    ha-card's own overflow: hidden still holds the outer edge. */
-.${CARD.style.dynamic.show}-${CARD.htmlStructure.elements.badge.container.class}
-  .${CARD.htmlStructure.sections.container.class}.vertical,
-ha-card.${CARD.style.dynamic.barAroundIcon} .${CARD.htmlStructure.sections.container.class}.vertical {
+.${DYN.show}-${EL.badge.container.class}
+  .${SECTION.container.class}.vertical,
+ha-card.${DYN.barAroundIcon} .${SECTION.container.class}.vertical {
   /* bar_position: icon's ring overhangs the icon's box the same way. */
   --current-container-overflow: visible;
 }
 
-.type-entities .${CARD.htmlStructure.sections.container.class} {
+.type-entities .${SECTION.container.class} {
   --current-container-gap: var(--gap-entities);
 }
 
-.${CARD.style.dynamic.marginless} .${CARD.htmlStructure.sections.container.class} {
+.${DYN.marginless} .${SECTION.container.class} {
   --current-container-padding-top: 0;
 }
 
 /* =============================================================================
    TOP, BELOW & BOTTOM
    ============================================================================= */
-
-ha-card:is(.bottom, .top, .below) {
-  --group-max-width: 100%;
-  --group-width: 100%;
-}
 
 ha-card.below {
   --current-card-padding: var(--spacing);
@@ -89,7 +83,7 @@ ha-card.below > .container {
   min-height: 0;
 }
 
-ha-card.below .${CARD.htmlStructure.elements.progressBar.container.class} {
+ha-card.below .${BAR.container.class} {
   --current-progress-container-height: var(--progress-size);
 }
 
@@ -103,7 +97,7 @@ ha-card.below .${CARD.htmlStructure.elements.progressBar.container.class} {
   height: var(--current-specific-progress-container-height, var(--progress-size));
   flex-shrink: 0;
 }
-.${CARD.style.dynamic.hiddenComponent.progress_bar.class} .below-container {
+.${HIDDEN.progress_bar.class} .below-container {
   display: none;
 }
 
@@ -141,7 +135,7 @@ ha-card.background {
 
 /* No position: the pill and the trend arrow would leave the card's corner for
    this box's. ha-card is a flex box, z-index needs none. */
-.background .${CARD.htmlStructure.sections.container.class} {
+.background .${SECTION.container.class} {
   z-index: 1;
 }
 
@@ -149,18 +143,18 @@ ha-card.background {
    has a z-index here, so both painted over the card ripple and swallowed the
    hover feedback. Above both, which is where every other position has it: there
    .container is unpositioned, hence below the ripple to begin with. */
-.background .${CARD.htmlStructure.sections.rippleZone.class} {
+.background .${SECTION.rippleZone.class} {
   z-index: 2;
 }
 
 /* An icon with its own action must sit over the card's click target. */
-.background.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.sections.container.class} {
+.background.${DYN.clickable.icon} .${SECTION.container.class} {
   z-index: 3;
 }
 
 :is(.background-container)
-  :is(.${CARD.htmlStructure.elements.progressBar.bar.class},
-    .${CARD.htmlStructure.elements.progressBar.inner.class}) {
+  :is(.${BAR.bar.class},
+    .${BAR.inner.class}) {
   --bar-radius: 0;
   --inner-radius: 0;
 }

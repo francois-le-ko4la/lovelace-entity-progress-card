@@ -1323,9 +1323,9 @@ available, so only the flag can be checked.
 
 **Color**: the main entity always renders in its own negotiated color, never
 auto-shaded, regardless of where it falls in that order. Only `entities` items
-without an explicit `color` are auto-shaded (darkest to full color), and that
-shading is positioned only among themselves — the main entity never takes up a
-"slot" in it.
+without an explicit `color` are auto-shaded (each one darker than the one
+before, starting from the main color), and that shading is positioned only among
+themselves — the main entity never takes up a "slot" in it.
 
 **Label**: with `center_zero`, the displayed value switches to the algebraic
 total (positive entities minus negative ones — the same number `net` mode always

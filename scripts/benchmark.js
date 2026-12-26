@@ -12,7 +12,8 @@
 //            per bundle;
 //   browser  the same in headless Chromium (Playwright, installed apart: see
 //            the report's protocol), one page per bundle, plus the main
-//            thread's time while animations run at rest (idle).
+//            thread's time while animations run at rest (idle) and its
+//            style, layout and script parts per layout (style).
 //
 //   node scripts/benchmark.js [options] bundle...
 //
@@ -21,13 +22,14 @@
 // label shaped as a version names the version the run is recorded under.
 //
 // Options:
-//   --rounds N        runtime runs per bundle, alternated (a, b, a, b...)
+//   --rounds N        runtime runs per bundle, alternated (a, b, b, a...); the
+//                     console then shows each figure's lowest and highest
 //   --iterations N    hass updates per scenario and round (default 200)
 //   --only list       comma-separated: load, runtime (every happy-dom group),
 //                     browser, or groups (update, tick, dashboard, mount,
-//                     mount-ha, memory, subscriptions, editor, idle); groups listed
-//                     with browser limit the Chromium run too, idle is
-//                     Chromium only. Default: everything. A run
+//                     mount-ha, memory, subscriptions, editor, idle, style); groups
+//                     listed with browser limit the Chromium run too, idle
+//                     and style are Chromium only. Default: everything. A run
 //                     limited this way adds its scenarios to the history; the
 //                     report takes each scenario from its latest run.
 //   --reference V     the bundle every other is set against (default: 1.6.4 when listed, else first)
@@ -36,7 +38,7 @@
 //                     model, else its CPU); the report compares a version
 //                     only with the reference measured on the same one
 //   --metrics dir     appends the run to dir/<version>.json, one per version
-//   --scenario text   idle only: the scenarios whose name holds text
+//   --scenario text   idle and style only: the scenarios whose name holds text
 //                     (alert_when), to measure one effect across versions
 //   --gpu             Chromium headed, on the hardware GPU: its scenarios are
 //                     recorded apart (chromium-gpu ·); fails on a software one
@@ -48,6 +50,9 @@
 //   node scripts/benchmark.js --rounds 3 --metrics docs/metrics \
 //     --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3
 //   node scripts/benchmark.js --update 1.6.5
+// What the noise is worth: the reference twice, the second under another label
+//   node scripts/benchmark.js --rounds 6 --only style 1.6.4 \
+//     control=test-dist/releases/1.6.4/entity-progress-card.js 1.6.5-rc10=dist/entity-progress-card.js
 // Regenerate the report alone: node scripts/benchmark.js --metrics docs/metrics
 //   --report docs/performance.md
 //
@@ -81,6 +86,14 @@ const IDLE_GROUP = 'idle';
 const IDLE_CARDS = 20;
 const IDLE_SETTLE_MS = 1500;
 const IDLE_WINDOW_MS = 5000;
+const STYLE_GROUP = 'style';
+const CDP_GROUPS = [IDLE_GROUP, STYLE_GROUP];
+const STYLE_CARDS = 50;
+const STYLE_MOUNTS = 6;
+const STYLE_UPDATES = 40;
+const STYLE_WARMUP = 10;
+// The page's own counters, in seconds since it opened.
+const STYLE_COUNTERS = { style: 'RecalcStyleDuration', layout: 'LayoutDuration', script: 'ScriptDuration' };
 const BROWSER_PREFIX = 'chromium · ';
 const GPU_PREFIX = 'chromium-gpu · ';
 // Headed: headless Chromium renders in software (SwiftShader).
@@ -138,16 +151,18 @@ function parseArgs(argv) {
 
 // What --only asks for: load, the happy-dom groups, the Chromium ones.
 function selection(only) {
-  const allBrowser = [...BROWSER_GROUPS, IDLE_GROUP];
+  const allBrowser = [...BROWSER_GROUPS, ...CDP_GROUPS];
   if (!only) return { load: true, groups: HAPPY_GROUPS, browser: true, browserGroups: allBrowser };
   const items = only.split(',').map((item) => item.trim());
-  const unknown = items.filter((item) => !['load', 'runtime', 'browser', ...HAPPY_GROUPS, IDLE_GROUP].includes(item));
+  const unknown = items.filter(
+    (item) => !['load', 'runtime', 'browser', ...HAPPY_GROUPS, ...CDP_GROUPS].includes(item),
+  );
   if (unknown.length) throw new Error(`--only: unknown ${unknown.join(', ')}`);
   const groups = items.includes('runtime') ? HAPPY_GROUPS : HAPPY_GROUPS.filter((g) => items.includes(g));
   const listed = allBrowser.filter((g) => items.includes(g));
-  // browser alone: every Chromium group; with groups: those (and idle).
+  // browser alone: every Chromium group; with groups: those (and idle, style).
   const browserGroups = items.includes('browser') && listed.length === 0 ? allBrowser : listed;
-  const browser = browserGroups.length > 0 && (items.includes('browser') || items.includes(IDLE_GROUP));
+  const browser = browserGroups.length > 0 && (items.includes('browser') || CDP_GROUPS.some((g) => items.includes(g)));
   return { load: items.includes('load'), groups, browser, browserGroups };
 }
 
@@ -272,6 +287,49 @@ async function measureIdle(page, scenarioFilter) {
   return { results, unsupported };
 }
 
+// Style, layout and script apart, as Chromium counts them: what a stylesheet
+// change is worth, which the total time of the other scenarios cannot tell.
+async function measureStyle(page, scenarioFilter) {
+  const results = {};
+  const unsupported = {};
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const counters = async () => {
+    const { metrics } = await cdp.send('Performance.getMetrics');
+    return Object.values(STYLE_COUNTERS).map((name) => metrics.find((m) => m.name === name).value);
+  };
+  const timed = async (act) => {
+    const before = await counters();
+    await act();
+    return (await counters()).map((value, index) => (value - before[index]) * 1000);
+  };
+  const mount = (name) => page.evaluate(([n, count]) => window.epbStyleMount(n, count), [name, STYLE_CARDS]);
+  const update = (count) => page.evaluate((n) => window.epbStyleUpdate(n), count);
+  const names = await page.evaluate(() => window.epbStyleScenarios());
+  for (const name of names.filter((n) => n.includes(scenarioFilter ?? ''))) {
+    const label = `style · ${STYLE_CARDS} × ${name}`;
+    const error = await mount(name);
+    if (error) {
+      unsupported[label] = error;
+      continue;
+    }
+    const mounts = [];
+    for (let i = 0; i < STYLE_MOUNTS; i++) {
+      await page.evaluate(() => window.epbStyleClear());
+      mounts.push(await timed(() => mount(name)));
+    }
+    await update(STYLE_WARMUP);
+    const updates = await timed(() => update(STYLE_UPDATES));
+    Object.keys(STYLE_COUNTERS).forEach((part, index) => {
+      results[`${label}, mount, ${part}`] = { value: median(mounts.map((m) => m[index])), unit: 'ms/view' };
+      results[`${label}, update, ${part}`] = { value: updates[index] / STYLE_UPDATES, unit: 'ms/update' };
+    });
+  }
+  await page.evaluate(() => window.epbStyleClear());
+  await cdp.detach();
+  return { results, unsupported };
+}
+
 // What WebGL renders with: a software renderer means no GPU was used.
 async function gpuRenderer(browser) {
   const page = await browser.newPage();
@@ -303,17 +361,18 @@ async function measureBrowser(browser, harness, bundle, { iterations, groups, pr
       await page.waitForFunction(() => customElements.get('entity-progress-card-editor'));
     }
     await page.addScriptTag({ path: harness.browser });
-    const pageGroups = groups.filter((group) => group !== IDLE_GROUP);
+    const pageGroups = groups.filter((group) => !CDP_GROUPS.includes(group));
     const output = pageGroups.length
       ? await page.evaluate((options) => window.epbBench(options), { iterations, groups: pageGroups })
       : { harness: await page.evaluate(() => window.epbHarnessVersion), results: {}, unsupported: {} };
     const idle = groups.includes(IDLE_GROUP) ? await measureIdle(page, scenario) : { results: {}, unsupported: {} };
+    const style = groups.includes(STYLE_GROUP) ? await measureStyle(page, scenario) : { results: {}, unsupported: {} };
     const withPrefix = (object) =>
       Object.fromEntries(Object.entries(object).map(([key, value]) => [`${prefix}${key}`, value]));
     return {
       ...output,
-      results: withPrefix({ ...output.results, ...idle.results }),
-      unsupported: withPrefix({ ...output.unsupported, ...idle.unsupported }),
+      results: withPrefix({ ...output.results, ...idle.results, ...style.results }),
+      unsupported: withPrefix({ ...output.unsupported, ...idle.unsupported, ...style.unsupported }),
     };
   } finally {
     await page.close();
@@ -387,13 +446,14 @@ function defaultPlatform(env) {
   return env.device?.replace(/ Model .*$/, '') ?? env.cpu.replace(/ × \d+$/, '');
 }
 
-// Alternated, so a slower minute of the machine lands on every bundle alike.
+// Alternated, and in reverse every other round (a, b, b, a), so a slower minute
+// of the machine or a warmer CPU lands on every bundle alike.
 async function measureRounds(options, wanted, bundles, browser) {
   if (!wanted.groups.length && !browser) return;
   const harness = await buildHarness();
   for (const bundle of bundles) bundle.rounds = [];
   for (let round = 0; round < options.rounds; round++) {
-    for (const bundle of bundles) {
+    for (const bundle of round % 2 ? [...bundles].reverse() : bundles) {
       console.log(`runtime: round ${round + 1}/${options.rounds} · ${bundle.label}…`);
       const parts = [];
       if (wanted.groups.length) parts.push(measureRuntime(harness, bundle, options.iterations, wanted.groups));
@@ -522,7 +582,13 @@ const runtimeOf = (entry) => {
   return Object.fromEntries(
     Object.entries(figures).map(([scenario, { unit, all }]) => [
       scenario,
-      { unit, value: median(all.map((c) => c.value)), p90: median(all.map((c) => c.p90)) },
+      {
+        unit,
+        value: median(all.map((c) => c.value)),
+        p90: median(all.map((c) => c.p90)),
+        min: Math.min(...all.map((c) => c.value)),
+        max: Math.max(...all.map((c) => c.value)),
+      },
     ]),
   );
 };
@@ -548,9 +614,15 @@ function format(cell) {
 
 // ---------- console ----------
 
+// Two ranges that overlap are no proven gap.
+function withRange(cell, rounds) {
+  if (cell?.value === undefined || rounds < 2) return format(cell);
+  const [low, high] = [cell.min, cell.max].map((value) => format({ ...cell, value }).split(' ')[0]);
+  return `${format(cell)} [${low}-${high}]`;
+}
+
 function printRun(entries) {
   const labels = entries.map((e) => e.bundle.label);
-  const width = Math.max(14, ...labels.map((label) => label.length + 2));
   const rows = [];
   if (entries[0].load) {
     const load = (pick) => entries.map((e) => pick(e.load));
@@ -567,9 +639,10 @@ function printRun(entries) {
   if (entries[0].runtime) {
     const figures = entries.map(runtimeOf);
     for (const scenario of [...new Set(figures.flatMap(Object.keys))]) {
-      rows.push([scenario, figures.map((f) => format(f[scenario]))]);
+      rows.push([scenario, figures.map((f) => withRange(f[scenario], entries[0].runtime.rounds.length))]);
     }
   }
+  const width = Math.max(14, ...[labels, ...rows.map(([, cells]) => cells)].flat().map((cell) => cell.length + 2));
   const labelWidth = Math.max(...rows.map(([label]) => label.length)) + 2;
   console.log(`\n  ${''.padEnd(labelWidth)}${labels.map((l) => l.padStart(width)).join('')}`);
   for (const [label, cells] of rows) {
@@ -851,6 +924,9 @@ function writeReport(file, history, metricsDir) {
     `- \`idle\` (Chromium): ${IDLE_CARDS} elements whose animation runs, left alone`,
     `  for ${IDLE_WINDOW_MS / 1000} s; main-thread time per second (style, layout, paint, script),`,
     '  absolute. n/a: the release has no such animation;',
+    `- \`style\` (Chromium): ${STYLE_CARDS} elements of one layout, mounted (${STYLE_MOUNTS} times) and`,
+    `  updated (${STYLE_UPDATES} times); style recalculation, layout and script time apart, as`,
+    '  Chromium counts them. n/a: the release has no such layout;',
     '- `chromium-gpu ·` (`--gpu`): the Chromium scenarios in a headed window on',
     '  the hardware GPU, whose name the environment gives; keep the window in',
     '  view, a hidden one slows its animations down.',

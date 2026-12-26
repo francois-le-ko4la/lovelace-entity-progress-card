@@ -1,4 +1,5 @@
 import { css } from './css-tag.js';
+import { DYN, SIZE } from './shared.js';
 import { CARD } from '../parameters.js';
 
 const px = CARD.layout.stackHeights;
@@ -14,8 +15,8 @@ const PARAMS_CSS = css`
   --gap-entities: 16px;
 
   /* === SIZE VARIABLES === */
-  --shape-default-size: var(--epb-shape-size, var(${CARD.style.dynamic.row.shapeSize.var}, 36px));
-  --icon-default-size: var(--epb-icon-size, var(${CARD.style.dynamic.row.iconSize.var}, 24px));
+  --shape-default-size: var(--epb-shape-size, var(${DYN.row.shapeSize.var}, 36px));
+  --icon-default-size: var(--epb-icon-size, var(${DYN.row.iconSize.var}, 24px));
   --entities-shape-size: 40px;
   --badge-size: 16px;
   --badge-icon-size: 12px;
@@ -30,12 +31,12 @@ const PARAMS_CSS = css`
      gets its whole height imposed, so the icon, its shape and the text line
      have to be derived from it rather than standing at the card's own
      defaults. Behind --epb-*, never in front: a user override still wins. */
-  --detail-height: var(${CARD.style.dynamic.row.detailHeight.var}, ${px.detailLine}px);
+  --detail-height: var(${DYN.row.detailHeight.var}, ${px.detailLine}px);
   --entities-height: 22.4px;
   /* The row the bar is centred in, fixed in horizontal whatever bar_size is -
      so it needs the same --current-row-* slot as the text box above, or it
      alone overflows a row shorter than itself. */
-  --progress-container-height: var(${CARD.style.dynamic.row.barBox.var}, 16px);
+  --progress-container-height: var(${DYN.row.barBox.var}, 16px);
 
   /* === TRANSITION VARIABLES === */
   --progress-transition: var(--epb-progress-transition, 0.5s cubic-bezier(0.4, 0, 0.2, 1));
@@ -43,9 +44,6 @@ const PARAMS_CSS = css`
   /* === TYPOGRAPHY VARIABLES === */
   --name-letter-spacing: 0.1px;
   --detail-letter-spacing: 0.4px;
-
-  /* === LAYOUT VARIABLES === */
-  --vertical-gap: 0px;
 
   /* === HA RIPPLE === */
   --ha-ripple-hover-opacity: 0.04;
@@ -60,23 +58,23 @@ const PARAMS_CSS = css`
   --feature-border-radius: var(--ha-standard-border-radius);
 }
 
-.${CARD.style.bar.sizeOptions.xsmall} {
+.${SIZE.xsmall} {
   --progress-size: var(--epb-progress-bar-size, ${px.bar.xsmall}px);
 }
 
-.${CARD.style.bar.sizeOptions.small} {
+.${SIZE.small} {
   --progress-size: var(--epb-progress-bar-size, ${px.bar.small}px);
 }
 
-.${CARD.style.bar.sizeOptions.medium} {
+.${SIZE.medium} {
   --progress-size: var(--epb-progress-bar-size, ${px.bar.medium}px);
 }
 
-.${CARD.style.bar.sizeOptions.large} {
+.${SIZE.large} {
   --progress-size: var(--epb-progress-bar-size, var(--progress-size-l));
 }
 
-.${CARD.style.bar.sizeOptions.xlarge} {
+.${SIZE.xlarge} {
   --progress-size: var(--epb-progress-bar-size, var(--progress-size-xl));
 }
 

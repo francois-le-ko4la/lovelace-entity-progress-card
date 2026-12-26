@@ -1,4 +1,5 @@
 import { css } from './css-tag.js';
+import { BAR, DYN, EL, HIDDEN, SECTION } from './shared.js';
 import { CARD } from '../parameters.js';
 
 const STATES_CSS = css`
@@ -6,7 +7,7 @@ const STATES_CSS = css`
    BADGE
    ============================================================================= */
 
-.${CARD.htmlStructure.elements.badge.container.class} {
+.${EL.badge.container.class} {
   display: none;
   align-items: center;
   justify-content: center;
@@ -17,31 +18,31 @@ const STATES_CSS = css`
   width: var(--badge-size);
   height: var(--badge-size);
   border-radius: 50%;
-  background-color: var(${CARD.style.dynamic.badge.backgroundColor.var}, ${CARD.style.dynamic.badge.backgroundColor.default});
+  background-color: var(${DYN.badge.backgroundColor.var}, ${DYN.badge.backgroundColor.default});
 }
 
-.${CARD.htmlStructure.elements.badge.container.class} .${CARD.htmlStructure.elements.badge.icon.class} {
+.${EL.badge.container.class} .${EL.badge.icon.class} {
   display: flex;
   align-items: center;
   justify-content: center;
   width: var(--badge-icon-size);
   height: var(--badge-icon-size);
-  color: var(${CARD.style.dynamic.badge.color.var}, ${CARD.style.dynamic.badge.color.default});
+  color: var(${DYN.badge.color.var}, ${DYN.badge.color.default});
 }
 
 /* =============================================================================
    VISIBILITY CONTROLS
    ============================================================================= */
 
-.${CARD.style.dynamic.hiddenComponent.icon.class} :is(.${CARD.htmlStructure.sections.icon.class}, .${CARD.htmlStructure.elements.shape.class}),
-.${CARD.style.dynamic.hiddenComponent.name.class} .${CARD.htmlStructure.elements.nameContent.class},
-.${CARD.style.dynamic.hiddenComponent.secondary_info.class} .${CARD.htmlStructure.elements.secondaryInfoWrapper.class},
-.${CARD.style.dynamic.hiddenComponent.progress_bar.class} .${CARD.htmlStructure.elements.progressBar.bar.class} {
+.${HIDDEN.icon.class} :is(.${SECTION.icon.class}, .${EL.shape.class}),
+.${HIDDEN.name.class} .${EL.nameContent.class},
+.${HIDDEN.secondary_info.class} .${EL.secondaryInfoWrapper.class},
+.${HIDDEN.progress_bar.class} .${BAR.bar.class} {
   display: none;
 }
 
 /* Shape transparency when hidden */
-.${CARD.style.dynamic.hiddenComponent.shape.class} .${CARD.htmlStructure.elements.shape.class}::before {
+.${HIDDEN.shape.class} .${EL.shape.class}::before {
   --shape-background-color: transparent;
 }
 
@@ -51,38 +52,38 @@ const STATES_CSS = css`
    .bar-container's height checks first, so this wins over any
    bar_position/bar_size rule. min-width/flex-grow reset alongside it so a
    shared row doesn't keep reserving width for an empty container. */
-.${CARD.style.dynamic.hiddenComponent.progress_bar.class} .${CARD.htmlStructure.elements.progressBar.container.class} {
+.${HIDDEN.progress_bar.class} .${BAR.container.class} {
   --current-specific-progress-container-height: 0px;
   min-width: 0;
   flex-grow: 0;
 }
 
 /* bar_position: icon draws the bar as a ring on the shape, not as .bar. */
-ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.hiddenComponent.progress_bar.class} .${CARD.htmlStructure.elements.shape.class}::after {
+ha-card.${DYN.barAroundIcon}.${HIDDEN.progress_bar.class} .${EL.shape.class}::after {
   content: none;
 }
-ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.hiddenComponent.progress_bar.class} .${CARD.htmlStructure.elements.ringFill.class} {
+ha-card.${DYN.barAroundIcon}.${HIDDEN.progress_bar.class} .${EL.ringFill.class} {
   display: none;
 }
-ha-card.${CARD.style.dynamic.barAroundIcon}.${CARD.style.dynamic.hiddenComponent.progress_bar.class}:not(.progress-badge) .${CARD.htmlStructure.elements.shape.class} {
+ha-card.${DYN.barAroundIcon}.${HIDDEN.progress_bar.class}:not(.progress-badge) .${EL.shape.class} {
   --current-shape-size: var(--shape-default-size);
 }
 
 /* Show elements when needed */
-.${CARD.style.dynamic.show}-${CARD.htmlStructure.elements.badge.container.class} .${CARD.htmlStructure.elements.badge.container.class} {
+.${DYN.show}-${EL.badge.container.class} .${EL.badge.container.class} {
   display: flex;
 }
 
 /* =============================================================================
    INTERACTIVE STATES
    ============================================================================= */
-.${CARD.style.dynamic.clickable.card}:hover,
-.${CARD.style.dynamic.clickable.icon} .${CARD.htmlStructure.sections.icon.class}:hover {
+.${DYN.clickable.card}:hover,
+.${DYN.clickable.icon} .${SECTION.icon.class}:hover {
   cursor: pointer;
 }
 
 /* Suppress card-level ripple when card has no action */
-${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) {
+${CARD.htmlStructure.card.element}:not(.${DYN.clickable.card}) {
   --ha-ripple-hover-opacity: 0;
   --ha-ripple-pressed-opacity: 0;
 }
@@ -98,7 +99,7 @@ ${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) {
   align-items: center;
 }
 
-.overlay.single-line .${CARD.htmlStructure.elements.secondaryInfoWrapper.class} {
+.overlay.single-line .${EL.secondaryInfoWrapper.class} {
   --group-max-width: none;
   margin-right: 7px;
 }
@@ -107,9 +108,9 @@ ${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) {
 
 @media (prefers-reduced-motion: reduce) {
   /* A ping at rest is a solid copy behind what it rings: hidden instead. */
-  .icon-anim-ping .${CARD.htmlStructure.elements.iconPing.class},
-  .${CARD.style.dynamic.alertPingRun} .${CARD.htmlStructure.elements.labelPing.class},
-  .${CARD.htmlStructure.sections.alertLayer.class}.${CARD.style.dynamic.alertPingRun} {
+  .icon-anim-ping .${EL.iconPing.class},
+  .${DYN.alertPingRun} .${EL.labelPing.class},
+  .${SECTION.alertLayer.class}.${DYN.alertPingRun} {
     display: none;
   }
 

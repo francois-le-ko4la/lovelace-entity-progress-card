@@ -1,6 +1,5 @@
 import { css } from './css-tag.js';
-import { CARD } from '../parameters.js';
-import { BAR_EFFECT_GRADIENTS } from './shared.js';
+import { BAR, BAR_EFFECT_GRADIENTS, DYN } from './shared.js';
 
 // One period of a wave crest, 14px tall, filled below the line. Inside a quoted
 // url() only < and > need escaping; full URI encoding grew it by half.
@@ -13,12 +12,12 @@ const waveCrest = (width: number) =>
     .replace(/>/g, '%3E')}")`;
 // Chrome < 120 only reads the prefixed mask properties.
 const mask = (property: string, value: string) => `-webkit-mask-${property}: ${value}; mask-${property}: ${value};`;
-const { wave: WAVE, boil: BOIL } = CARD.style.dynamic.progressBar.effect;
-const INNER = `.${CARD.htmlStructure.elements.progressBar.inner.class}.positive`;
+const { wave: WAVE, boil: BOIL } = DYN.progressBar.effect;
+const INNER = `.${BAR.inner.class}.positive`;
 // resolveBarEffects sets wave/boil on a rising fill only (hasRisingFill).
 const WAVE_INNER = `:is(.${WAVE.class}, .${BOIL.class}) ${INNER}`;
 const BOIL_INNER = `.${BOIL.class} ${INNER}`;
-const BOIL_BAR = `.${BOIL.class} .${CARD.htmlStructure.elements.progressBar.bar.class}`;
+const BOIL_BAR = `.${BOIL.class} .${BAR.bar.class}`;
 // Left offset (%), size (px), rise time and delay (s) of each .wave-bubble;
 // bar-effect.ts creates as many as boil uses, wave shows the first ones.
 const WAVE_BUBBLES = [
@@ -53,7 +52,7 @@ const bubbleRules = (scope: string, bubbles: number[][]) =>
     )
     .join('\n');
 // The fill height, read from .bar: wave/boil never meet a stack's own sizes.
-const FILL_TOP = `calc(max(var(${CARD.style.dynamic.progressBar.value.var}, 0), 0) * 100%)`;
+const FILL_TOP = `calc(max(var(${DYN.progressBar.value.var}, 0), 0) * 100%)`;
 // Soft stops, not filter: blur(): the blur cost the most main thread at rest.
 const STEAM_PUFF = (alpha: number) =>
   `radial-gradient(closest-side, ${[
@@ -68,27 +67,27 @@ const STEAM_PUFF = (alpha: number) =>
 const BAR_VARIANTS_CSS = css`
 /* === RADIUS EFFECT === */
 .entity-progress-feature
-  :is(.${CARD.htmlStructure.elements.progressBar.bar.class},
-    .${CARD.htmlStructure.elements.progressBar.inner.class}) {
+  :is(.${BAR.bar.class},
+    .${BAR.inner.class}) {
   --bar-radius: var(--feature-border-radius);
   --inner-radius: var(--feature-border-radius);
 }
 
 :is(.top-container, .bottom-container)
-  :is(.${CARD.htmlStructure.elements.progressBar.bar.class},
-    .${CARD.htmlStructure.elements.progressBar.inner.class}) {
+  :is(.${BAR.bar.class},
+    .${BAR.inner.class}) {
   --bar-radius: 0;
   --inner-radius: 0;
 }
 
-.${CARD.style.dynamic.progressBar.effect.radius.class}
-  :is(.${CARD.htmlStructure.elements.progressBar.inner.class}) {
+.${DYN.progressBar.effect.radius.class}
+  :is(.${BAR.inner.class}) {
   --inner-radius: var(--ha-standard-border-radius);
 }
 
 /* === VARIANTS === */
 /* ----- glass ----- */
-.${CARD.style.dynamic.progressBar.effect.glass.class} {
+.${DYN.progressBar.effect.glass.class} {
   --progress-effect: linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
   --progress-effect-neg: linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
 }
@@ -97,18 +96,18 @@ const BAR_VARIANTS_CSS = css`
 /* A white veil over the bar's own color: what color-mix(white 40%) gives, on
    every engine. The color is part of it, since a bar_segments cell paints
    this alone. On the bar, which the color is set for (barRootKey). */
-.${CARD.style.dynamic.progressBar.effect.gradient.class} .${CARD.htmlStructure.elements.progressBar.bar.class},
-.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} .${CARD.htmlStructure.elements.progressBar.bar.class} {
-  --progress-effect-gradient: linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.4), transparent), var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default});
-  --progress-effect-gradient-rev: linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.4), transparent), var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default});
+.${DYN.progressBar.effect.gradient.class} .${BAR.bar.class},
+.${DYN.progressBar.effect.gradientReverse.class} .${BAR.bar.class} {
+  --progress-effect-gradient: linear-gradient(var(--fx-dir), rgba(255, 255, 255, 0.4), transparent), var(${DYN.progressBar.color.var}, ${DYN.progressBar.color.default});
+  --progress-effect-gradient-rev: linear-gradient(var(--fx-dir-rev), rgba(255, 255, 255, 0.4), transparent), var(${DYN.progressBar.color.var}, ${DYN.progressBar.color.default});
 }
 
-.${CARD.style.dynamic.progressBar.effect.gradient.class} .${CARD.htmlStructure.elements.progressBar.bar.class} {
+.${DYN.progressBar.effect.gradient.class} .${BAR.bar.class} {
   --progress-effect: var(--progress-effect-gradient);
   --progress-effect-neg: var(--progress-effect-gradient-rev);
 }
 
-.${CARD.style.dynamic.progressBar.effect.gradientReverse.class} .${CARD.htmlStructure.elements.progressBar.bar.class} {
+.${DYN.progressBar.effect.gradientReverse.class} .${BAR.bar.class} {
   --progress-effect: var(--progress-effect-gradient-rev);
   --progress-effect-neg: var(--progress-effect-gradient);
 }
@@ -122,18 +121,18 @@ const BAR_VARIANTS_CSS = css`
    glass: the effect IS a translucent white gradient over the track → .inner must stay
    transparent, otherwise the solid color underneath washes the effect out entirely. */
 :is(
-  .${CARD.style.dynamic.progressBar.effect.gradient.class},
-  .${CARD.style.dynamic.progressBar.effect.gradientReverse.class}
-) .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative) {
-  --inner-background: var(--epb-progress-bar-color, var(${CARD.style.dynamic.progressBar.color.var}, ${CARD.style.dynamic.progressBar.color.default}));
+  .${DYN.progressBar.effect.gradient.class},
+  .${DYN.progressBar.effect.gradientReverse.class}
+) .${BAR.inner.class}:is(.positive, .negative) {
+  --inner-background: var(--epb-progress-bar-color, var(${DYN.progressBar.color.var}, ${DYN.progressBar.color.default}));
 }
 
-.${CARD.style.dynamic.progressBar.effect.glass.class} .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative) {
+.${DYN.progressBar.effect.glass.class} .${BAR.inner.class}:is(.positive, .negative) {
   --inner-background: transparent;
 }
 
 /* --- The gradient layer itself, scaled along the fill from the end it grows to --- */
-${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative)::before {
+${BAR_EFFECT_GRADIENTS} .${BAR.inner.class}:is(.positive, .negative)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -145,18 +144,18 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
   );
   will-change: transform;
 }
-.center-zero${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}.negative::before {
+.center-zero${BAR_EFFECT_GRADIENTS} .${BAR.inner.class}.negative::before {
   background: var(--epb-progress-bar-color, var(--progress-effect-neg));
 }
 
 /* --- Transition: sync ::before scale with .inner translate (transition-ready only) --- */
-.transition-ready${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:is(.positive, .negative)::before {
+.transition-ready${BAR_EFFECT_GRADIENTS} .${BAR.inner.class}:is(.positive, .negative)::before {
   transition: transform var(--progress-transition);
 }
 
 /* ----- shimmer / shimmer-reverse ----- */
-.${CARD.style.dynamic.progressBar.effect.shimmer.class} .${CARD.htmlStructure.elements.progressBar.inner.class}::after,
-.${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} .${CARD.htmlStructure.elements.progressBar.inner.class}::after {
+.${DYN.progressBar.effect.shimmer.class} .${BAR.inner.class}::after,
+.${DYN.progressBar.effect.shimmerReverse.class} .${BAR.inner.class}::after {
   content: '';
   position: absolute;
   top: 0;
@@ -168,7 +167,7 @@ ${BAR_EFFECT_GRADIENTS} .${CARD.htmlStructure.elements.progressBar.inner.class}:
   will-change: transform;
 }
 
-.${CARD.style.dynamic.progressBar.effect.shimmerReverse.class} {
+.${DYN.progressBar.effect.shimmerReverse.class} {
   --shimmer-way: -1; /* animation-direction: reverse would reverse the easing too */
 }
 

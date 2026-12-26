@@ -202,7 +202,8 @@ overall. Details: [performance report].
   segmented bar ([`bar_segments`][bar_segments]): the gaps between segments stay
   visible, on the icon ring too.
 - **[`bar_stack`][bar_stack]**: no entity's color goes missing any more on a bar
-  filling downward, or below zero with [`center_zero`][center_zero].
+  filling downward, or below zero with [`center_zero`][center_zero]. Entities
+  without a `color` each get their own shade, from light to dark.
 
 #### Card and layout
 
@@ -338,7 +339,9 @@ overall. Details: [performance report].
   segments cut the zone too, on the bar and on the icon ring.
 - **[`bar_stack`][bar_stack]**: every entity shows its color with
   [`bar_orientation: down`][bar_orientation], and in the negative half of a
-  [`center_zero`][center_zero] bar holding two entities or more.
+  [`center_zero`][center_zero] bar holding two entities or more. Entities
+  without a `color` go from light to dark, the last one no longer in the main
+  entity's color.
 - **[`bar_color_mode`][bar_color_mode]** `rainbow_full` and `segment_full` with
   `layout: vertical` and [`bar_orientation`][bar_orientation] `up` or `down`: no
   more 16 px of empty space above the icon.
@@ -365,6 +368,8 @@ overall. Details: [performance report].
 - [`watermark`][watermark], [`peak_marker`][peak_marker] and
   [`alert_when`][alert_when] elements are built only when the config uses them.
 - Card file 6 % smaller than in rc9 (5 % once compressed for download).
+- `scripts/benchmark.js --only style`: style, layout and script time measured
+  apart in Chromium, for five card layouts.
 
 ## 1.6.5-rc9
 

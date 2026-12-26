@@ -43,3 +43,28 @@ describe('bar_stack with center_zero', () => {
     });
   }
 });
+
+describe('bar_stack entities without a color', () => {
+  const shadesOf = (count: number) => {
+    const ids = Array.from({ length: count }, (_, i) => `sensor.e${i}`);
+    HassProviderSingleton.getInstance().hass = {
+      states: Object.fromEntries(['sensor.main', ...ids].map((id) => [id, stateOf(10)])),
+    } as unknown as HomeAssistant;
+    const stack = new EntityCollectionHelper();
+    stack.configure({
+      entity: 'sensor.main',
+      centerZero: { enabled: false },
+      bar_stack: { mode: 'stacked', entities: ids.map((entity) => ({ entity })) },
+    } as unknown as Config);
+    stack.refreshAll(null);
+    const gradient = stack.getEntitiesColor('#0000ff', 1, 100) ?? '';
+    // Two stops an entity: one shade each.
+    return [...gradient.matchAll(/black (\d+)%/g)].map(([, percent]) => Number(percent)).filter((_, i) => i % 2 === 0);
+  };
+
+  test('each takes a darker shade than the one before, none the main color', () => {
+    assert.deepEqual(shadesOf(1), [50]);
+    assert.deepEqual(shadesOf(2), [25, 50]);
+    assert.deepEqual(shadesOf(3), [17, 33, 50]);
+  });
+});

@@ -1,4 +1,5 @@
 import { css } from './css-tag.js';
+import { DYN, SECTION } from './shared.js';
 import { CARD } from '../parameters.js';
 
 const BASE_CSS = css`
@@ -12,25 +13,25 @@ ${CARD.htmlStructure.card.element} {
      var() substitution happens on the declaring element, and ha-card is where users
      apply per-card styles. The :host declarations keep theme-level overrides working. */
   --spacing: var(--epb-spacing, 10px);
-  --shape-default-size: var(--epb-shape-size, var(${CARD.style.dynamic.row.shapeSize.var}, 36px));
-  --icon-default-size: var(--epb-icon-size, var(${CARD.style.dynamic.row.iconSize.var}, 24px));
+  --shape-default-size: var(--epb-shape-size, var(${DYN.row.shapeSize.var}, 36px));
+  --icon-default-size: var(--epb-icon-size, var(${DYN.row.iconSize.var}, 24px));
   --progress-transition: var(--epb-progress-transition, 0.5s cubic-bezier(0.4, 0, 0.2, 1));
   /* --current-embed-*: fed by the .type-entities/.type-picture-elements
      input rules below (single declaration point for the terminal vars
      stays here - those rules only ever set the -embed- input, never
      -card-height/-card-min-width directly anymore). */
-  --current-card-min-width: var(${CARD.style.dynamic.card.minWidth.var}, var(--current-embed-min-width, 100%));
+  --current-card-min-width: var(${DYN.card.minWidth.var}, var(--current-embed-min-width, 100%));
   /* --min-grid-rows arrives from JS as a plain number; the row math stays here,
      on HA's own Sections formula (hui-grid-section.ts .card.fit-rows):
      N*(row+gap) - gap. --row-size is HA's inline value and wins whenever
      grid_options.rows is a number; 56px/8px are HA's defaults for views that
      set neither. --min-grid-rows-fallback covers the frame before JS runs. */
   --current-card-height: var(
-    ${CARD.style.dynamic.card.height.var},
+    ${DYN.card.height.var},
     var(
       --current-embed-height,
       calc(
-        (var(--row-size, var(${CARD.style.dynamic.card.minGridRows.var}, var(--min-grid-rows-fallback, 1))) * (var(--ha-section-grid-row-height, 56px) + var(--ha-section-grid-row-gap, 8px))) -
+        (var(--row-size, var(${DYN.card.minGridRows.var}, var(--min-grid-rows-fallback, 1))) * (var(--ha-section-grid-row-height, 56px) + var(--ha-section-grid-row-gap, 8px))) -
           var(--ha-section-grid-row-gap, 8px)
       )
     )
@@ -102,7 +103,7 @@ ${CARD.htmlStructure.card.element} {
 /* === FRAMELESS & ENTITIES STYLES === */
 .type-entities,
 .type-custom-vertical-stack-in-card,
-.${CARD.style.dynamic.frameless} {
+.${DYN.frameless} {
   --ha-card-background: transparent;
   --ha-card-border-width: 0;
   --ha-card-box-shadow: none;
@@ -119,7 +120,7 @@ ${CARD.htmlStructure.card.element} {
 
 /* No frame to round: the radius only clipped a text in a corner (a Multi
    column's last line). A real property, for border-width's reason above. */
-.${CARD.style.dynamic.frameless} {
+.${DYN.frameless} {
   border-radius: 0;
 }
 
@@ -127,8 +128,8 @@ ${CARD.htmlStructure.card.element} {
    (card_mod) decorates ha-card::before and ::after, so a nested card inherits
    chrome meant for a top-level one. !important because those rules carry it too,
    and our adopted sheet cascades after the <style> injected in this same root. */
-:is(.type-entities, .type-custom-vertical-stack-in-card, .${CARD.style.dynamic.frameless})::before,
-:is(.type-entities, .type-custom-vertical-stack-in-card, .${CARD.style.dynamic.frameless})::after {
+:is(.type-entities, .type-custom-vertical-stack-in-card, .${DYN.frameless})::before,
+:is(.type-entities, .type-custom-vertical-stack-in-card, .${DYN.frameless})::after {
   content: none !important;
 }
 
@@ -159,7 +160,7 @@ ${CARD.htmlStructure.card.element} {
    .rippleZone for why it is a sibling of .container, not a child)
    ============================================================================= */
 
-.${CARD.htmlStructure.sections.rippleZone.class} {
+.${SECTION.rippleZone.class} {
   position: absolute;
   inset: 0;
   /* Same var() chain ha-card's own border-radius reads (its own
@@ -174,7 +175,7 @@ ${CARD.htmlStructure.card.element} {
    left alone it would otherwise still intercept every click that falls
    through .container (pointer-events: none below), silently swallowing
    clicks that should have gone nowhere instead of doing nothing visibly. */
-${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) .${CARD.htmlStructure.sections.rippleZone.class} {
+${CARD.htmlStructure.card.element}:not(.${DYN.clickable.card}) .${SECTION.rippleZone.class} {
   pointer-events: none;
 }
 
@@ -183,9 +184,9 @@ ${CARD.htmlStructure.card.element}:not(.${CARD.style.dynamic.clickable.card}) .$
    clipped by this element's own overflow: hidden, a border is part of the box.
    Kept inside the inset: 0 box too - bleeding out to ha-card's own edge gets
    clipped by ha-card's overflow: hidden (confirmed live, corners cut). */
-.${CARD.htmlStructure.sections.rippleZone.class}:focus-visible {
+.${SECTION.rippleZone.class}:focus-visible {
   outline: none;
-  border: 2px solid var(--epb-icon-and-shape-color, var(${CARD.style.dynamic.iconAndShape.color.var}, ${CARD.style.dynamic.iconAndShape.color.default}));
+  border: 2px solid var(--epb-icon-and-shape-color, var(${DYN.iconAndShape.color.var}, ${DYN.iconAndShape.color.default}));
 }
 `;
 
