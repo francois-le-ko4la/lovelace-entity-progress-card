@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { flushFrames } from '../../dom-setup.js';
 import { makeHass, TEST_ENTITY } from '../../ha-stubs.js';
 import '../../../src/index.js';
+import { RING_CSS } from '../../../src/utils/styles/ring.js';
 
 type CardEl = HTMLElement & { setConfig?: (c: unknown) => void; hass?: unknown };
 
@@ -54,7 +55,9 @@ describe('bar_position: icon', () => {
   test('one arc from the start, two from the zero, each as the stroke and as the stencil', async () => {
     const arcs = async (extra: Record<string, unknown>) => {
       const root = (await mount(CARD, { ...RING, ...extra })).shadowRoot;
-      return ['.ring-stroke', '.ring-stencil'].map((copy) => root?.querySelectorAll(`g${copy} > .ring-arc`).length);
+      return ['.ring-stroke', '.ring-stencil'].map(
+        (copy) => root?.querySelectorAll(`g${copy} > .ring-arc:not(.ring-cap)`).length,
+      );
     };
     assert.deepEqual(await arcs({}), [1, 1]);
     assert.deepEqual(await arcs({ center_zero: true, min_value: -100 }), [2, 2]);
@@ -71,11 +74,28 @@ describe('bar_position: icon', () => {
     assert.equal(await isPainted({ bar_color: 'conic-gradient(red, blue)' }), true);
     assert.equal(await isPainted({ bar_position: 'default', theme, bar_color_mode: 'rainbow' }), false);
   });
+});
 
+describe('bar_position: icon, what it tells and how it sits', () => {
   test('a screen reader still gets a progressbar, kept at the value', async () => {
     const progress = (await mount(CARD, RING)).shadowRoot?.querySelector('[role="progressbar"]');
     assert.ok(progress, 'no progressbar left once the bar is a ring');
     assert.equal(progress.getAttribute('aria-valuenow'), '42');
+  });
+
+  test('it is named after the card, and signed under center_zero, as the bar is', async () => {
+    const attributes = async (extra: Record<string, unknown>) => {
+      const progress = (await mount(CARD, extra)).shadowRoot?.querySelector('[role="progressbar"]');
+      return ['aria-labelledby', 'aria-valuemin', 'aria-valuemax'].map((name) => progress?.getAttribute(name));
+    };
+    for (const extra of [{}, { center_zero: true, min_value: -100 }])
+      assert.deepEqual(await attributes({ ...RING, ...extra }), await attributes(extra));
+  });
+
+  // Firefox draws nothing for an SVG mask holding a clip-path.
+  test('no clip-path on what the stencil holds', () => {
+    const rules = RING_CSS.split('}').filter((rule) => rule.includes('clip-path:') && !rule.includes('.ring-progress'));
+    assert.deepEqual(rules, []);
   });
 
   test('never the class "icon": the icon element owns it', async () => {

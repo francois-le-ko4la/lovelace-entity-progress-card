@@ -77,6 +77,7 @@ const UPTIME = 'sensor.uptime';
 const FILTER_LEFT = 'sensor.filter_left';
 const TEMPERATURE = 'sensor.temperature';
 const INPUT_NUMBER = 'input_number.level';
+const TIMER_IDLE = 'timer.idle';
 
 // state_color.ts domainColorProperties, nested as computeCssVariable does.
 const haChain = (domain: string, state: string, deviceClass?: string) => {
@@ -108,7 +109,7 @@ describe('defaultColor - HA state colors, every candidate nested as on a Tile', 
     ['climate.auto', haChain('climate', 'auto')],
     ['climate.off', haChain('climate', 'off')],
     ['timer.active', haChain('timer', 'active')],
-    ['timer.idle', haChain('timer', 'idle')],
+    [TIMER_IDLE, haChain('timer', 'idle')],
     ['sensor.battery_low', cssVar('sensor', 'battery', 'low')],
     ['sensor.battery_medium', cssVar('sensor', 'battery', 'medium')],
     ['sensor.battery_high', cssVar('sensor', 'battery', 'high')],
@@ -131,7 +132,7 @@ describe('defaultColor - HA state colors, every candidate nested as on a Tile', 
 
 describe('valueKind - how value, min and max are read', () => {
   const cases: [string, string, string?][] = [
-    ['timer.idle', 'timer'],
+    [TIMER_IDLE, 'timer'],
     ['counter.visits', 'counter'],
     ['number.level', 'number'],
     [INPUT_NUMBER, 'number'],
@@ -148,7 +149,7 @@ describe('valueKind - how value, min and max are read', () => {
 
   test('a timer state the card does not know reads as an idle one, without throwing', () => {
     const readingOf = (entityId: string) => ({ ...helperFor(entityId).reading, state: null });
-    assert.deepEqual(readingOf('timer.unheard_of'), readingOf('timer.idle'));
+    assert.deepEqual(readingOf('timer.unheard_of'), readingOf(TIMER_IDLE));
   });
 
   test('input_number reads its own min and max', () => {

@@ -82,13 +82,20 @@ const infoLine = (extraEl: StructureElementSpec, showMain: boolean, extraClass =
     ),
   );
 
+// A signed value goes down to -100.
+const valueMinOf = (isCenterZero: boolean): Record<string, string> => (isCenterZero ? { 'aria-valuemin': '-100' } : {});
+
 // The arc twice: painted as is, and as the stencil of a painted disc. The
-// stylesheet shows one of them. center_zero: an arc each way from the zero.
+// stylesheet shows one of them. center_zero: an arc each way from the zero, and
+// the disc that rounds its far end only.
 const ringFillSvg = (isCenterZero: boolean) => {
-  const { ringSvg, ringArc, ringStroke, ringStencil, ringPaint } = CARD.htmlStructure.elements;
-  const arcs = (isCenterZero ? ['positive', 'negative'] : [''])
-    .map((arm) => `<circle class="${`${ringArc.class} ${arm}`.trim()}"></circle>`)
-    .join('');
+  const { ringSvg, ringArc, ringCap, ringStroke, ringStencil, ringPaint } = CARD.htmlStructure.elements;
+  const circle = (...classes: string[]) => `<circle class="${classes.join(' ')}"></circle>`;
+  const arcs = isCenterZero
+    ? ['positive', 'negative']
+        .map((arm) => circle(ringArc.class, arm) + circle(ringArc.class, arm, ringCap.class))
+        .join('')
+    : circle(ringArc.class);
   return (
     `<svg class="${ringSvg.class}"><g class="${ringStroke.class}">${arcs}</g>` +
     `<mask id="${ringStencil.class}" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">` +
@@ -207,7 +214,7 @@ const StructureElements = {
         isCenterZero ? CARD.style.dynamic.progressBar.centerZero : 'default',
       ).html(innerHtml) +
         (options.hasValueMarker ? Element(CARD.htmlStructure.elements.progressBar.valueMarker, 'mark').html() : ''),
-      isCenterZero ? { 'aria-valuemin': '-100' } : {},
+      valueMinOf(isCenterZero),
     );
   },
 
@@ -255,7 +262,9 @@ const StructureElements = {
         ? StructureElements.progressBar(options)
         : '';
     const ringProgress =
-      options.barPosition === BAR_AROUND_ICON ? Element(CARD.htmlStructure.elements.ringProgress).html() : '';
+      options.barPosition === BAR_AROUND_ICON
+        ? Element(CARD.htmlStructure.elements.ringProgress).html('', valueMinOf(options.barType === 'centerZero'))
+        : '';
     const content = before + rightContent + after + ringProgress;
 
     return Element(CARD.htmlStructure.sections.content, extraClass).html(content);

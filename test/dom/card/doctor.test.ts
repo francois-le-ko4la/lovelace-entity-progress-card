@@ -19,6 +19,8 @@ type CardEl = HTMLElement & { setConfig?: (c: unknown) => void; hass?: unknown }
 const CARD = 'entity-progress-card';
 const MULTI = 'entity-progress-multi-card';
 
+const CARD_TYPE = 'custom:entity-progress-card';
+const GONE_ENTITY = 'sensor.nope';
 const mount = (tag: string, config: Record<string, unknown>): CardEl => {
   const el = document.createElement(tag) as CardEl;
   el.setConfig?.({ type: `custom:${tag}`, ...config });
@@ -113,25 +115,27 @@ describe('EPB.doctor - the cards on this page', () => {
     assert.match(report, /migrate config : yes/);
     assert.match(report, /value_position: right {2}# deprecated/);
   });
+});
 
+describe('EPB.doctor - the issue report', () => {
   test('an attribute the entity lacks is said in the report, never as a cleanup', () => {
     const missing = { entity: TEST_ENTITY, attribute: 'nope' };
     const reportOf = (config: Record<string, unknown>) => issueReportFor(config as unknown as LovelaceConfig);
     const NOTE = 'attribute: nope {2}# not on the entity right now';
-    const card = reportOf({ type: 'custom:entity-progress-card', ...missing, max_value: missing });
+    const card = reportOf({ type: CARD_TYPE, ...missing, max_value: missing });
     assert.equal(card.match(new RegExp(NOTE, 'g'))?.length, 2);
     assert.match(card, /migrate config : no\ncleanup config : no\n(?!editor button)/);
     const multi = reportOf({ type: `custom:${MULTI}`, attribute: 'nope', entities: [TEST_ENTITY, missing] });
     assert.match(multi, new RegExp(`\\n${NOTE} on row 1\\n`));
     assert.match(multi, new RegExp(`\\n +${NOTE}\\n`));
-    const unknownEntity = { entity: 'sensor.nope', attribute: 'nope' };
-    assert.doesNotMatch(reportOf({ type: 'custom:entity-progress-card', ...unknownEntity }), /right now/);
+    const unknownEntity = { entity: GONE_ENTITY, attribute: 'nope' };
+    assert.doesNotMatch(reportOf({ type: CARD_TYPE, ...unknownEntity }), /right now/);
   });
 
   test('every error the card meets in Home Assistant is marked at its key, never as a cleanup', () => {
-    const gone = { entity: 'sensor.nope' };
+    const gone = { entity: GONE_ENTITY };
     const reportOf = (config: Record<string, unknown>) =>
-      issueReportFor({ type: 'custom:entity-progress-card', ...config } as unknown as LovelaceConfig);
+      issueReportFor({ type: CARD_TYPE, ...config } as unknown as LovelaceConfig);
     const NOT_FOUND = 'entity: sensor.nope {2}# entity not found';
     assert.match(reportOf(gone), new RegExp(`\\n${NOT_FOUND}`));
     const card = reportOf({
@@ -145,20 +149,20 @@ describe('EPB.doctor - the cards on this page', () => {
     assert.equal(card.match(new RegExp(NOT_FOUND, 'g'))?.length, 4);
     assert.match(card, /\nattribute: friendly_name {2}# invalid · number expected\n/);
     assert.match(card, /migrate config : no\ncleanup config : no\n(?!editor button)/);
-    const multi = reportOf({ type: `custom:${MULTI}`, max_value: gone, entities: [TEST_ENTITY, 'sensor.nope', gone] });
+    const multi = reportOf({ type: `custom:${MULTI}`, max_value: gone, entities: [TEST_ENTITY, GONE_ENTITY, gone] });
     assert.match(multi, /\n +- sensor\.nope {2}# entity not found\n/);
     assert.match(multi, new RegExp(`\\n +- ${NOT_FOUND}`));
     assert.match(multi, new RegExp(`\\n +${NOT_FOUND}`));
   });
 
   test('a refused value reads without a second colon, an absent key is named', () => {
-    const report = issueReportFor({ type: 'custom:entity-progress-card', decimal: -1 } as unknown as LovelaceConfig);
+    const report = issueReportFor({ type: CARD_TYPE, decimal: -1 } as unknown as LovelaceConfig);
     assert.match(report, /\ndecimal: -1 {2}# invalid · positive integer expected\n/);
     assert.match(report, /\n# invalid · entity is missing\n/);
   });
 
   test('a failed template is marked from the live card: its message, or what it returned', () => {
-    const config = { type: 'custom:entity-progress-card', entity: TEST_ENTITY, name_info: '{{ x }}' };
+    const config = { type: CARD_TYPE, entity: TEST_ENTITY, name_info: '{{ x }}' };
     const live = Object.assign(document.createElement('div'), {
       _cardView: { jinjaState: { failure: (key: string) => (key === 'max_value' ? '' : null) } },
       _jinjaSubscriptions: {

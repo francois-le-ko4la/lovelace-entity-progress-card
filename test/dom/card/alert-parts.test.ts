@@ -14,6 +14,8 @@ type CardEl = HTMLElement & { setConfig?: (c: unknown) => void; hass?: unknown }
 
 const PARTS = '.alert-layer, .alert-tint, .status-label-ping, .icon-ping';
 
+const LAYER = 'alert-layer';
+const TINT = 'alert-tint';
 const partsOf = async (extra: Record<string, unknown>) => {
   const el = document.createElement('entity-progress-card') as CardEl;
   el.setConfig?.({ type: 'custom:entity-progress-card', entity: TEST_ENTITY, ...extra });
@@ -27,14 +29,10 @@ describe('alert_when layers', () => {
   const CASES: [string, Record<string, unknown>, string[]][] = [
     ['no alert', {}, []],
     ['a status label alone', { status_label: '{{ "Low" }}' }, []],
-    ['border blink', { alert_when: { above: 10 } }, ['alert-layer']],
+    ['border blink', { alert_when: { above: 10 } }, [LAYER]],
     ['border static', { alert_when: { above: 10, animation: 'static' } }, []],
-    ['background static', { alert_when: { above: 10, highlight: 'background' } }, ['alert-tint']],
-    [
-      'background ping',
-      { alert_when: { above: 10, highlight: 'background', animation: 'ping' } },
-      ['alert-layer', 'alert-tint'],
-    ],
+    ['background static', { alert_when: { above: 10, highlight: 'background' } }, [TINT]],
+    ['background ping', { alert_when: { above: 10, highlight: 'background', animation: 'ping' } }, [LAYER, TINT]],
     [
       'label ping',
       { alert_when: { above: 10, highlight: 'label', label: 'High', animation: 'ping' } },
@@ -43,7 +41,7 @@ describe('alert_when layers', () => {
     [
       'a template, which may ask for any look',
       { alert_when: { jinja: '{{ x }}' } },
-      ['alert-layer', 'alert-tint', 'status-label-ping'],
+      [LAYER, TINT, 'status-label-ping'],
     ],
   ];
 

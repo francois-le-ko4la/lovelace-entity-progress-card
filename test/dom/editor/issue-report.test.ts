@@ -28,6 +28,13 @@ const mountEditor = async (tag: string, config: Record<string, unknown>) => {
 
 const bugIconOf = (el: EditorEl) => el.shadowRoot?.querySelector<HTMLElement>('.editor-header .del-btn') ?? null;
 
+const nextToast = (el: EditorEl) =>
+  new Promise<string>((resolve) => {
+    el.addEventListener('hass-notification', (event) => resolve((event as CustomEvent).detail.message), {
+      once: true,
+    });
+  });
+
 describe('the editor header copies an issue report', () => {
   test('the card: environment, then the YAML with a deprecated option marked', async () => {
     const el = await mountEditor(EDITOR_TAG, {
@@ -36,11 +43,7 @@ describe('the editor header copies an issue report', () => {
     });
     const icon = bugIconOf(el);
     assert.ok(icon, 'no bug icon in the header');
-    const toast = new Promise<unknown>((resolve) => {
-      el.addEventListener('hass-notification', (event) => resolve((event as CustomEvent).detail.message), {
-        once: true,
-      });
-    });
+    const toast = nextToast(el);
     icon.click();
     assert.ok(await toast, 'no toast after copying');
 
@@ -52,9 +55,7 @@ describe('the editor header copies an issue report', () => {
 
   test("the range the preview draws from closes the YAML, only inside the editor's dialog", async () => {
     const copy = async (el: EditorEl) => {
-      const toast = new Promise<unknown>((resolve) => {
-        el.addEventListener('hass-notification', resolve, { once: true });
-      });
+      const toast = nextToast(el);
       bugIconOf(el)?.click();
       await toast;
       return navigator.clipboard.readText();
@@ -95,11 +96,7 @@ describe('the editor header copies an issue report', () => {
       ];
       for (const fallback of fallbacks) {
         document.execCommand = fallback;
-        const toast = new Promise<string>((resolve) => {
-          el.addEventListener('hass-notification', (event) => resolve((event as CustomEvent).detail.message), {
-            once: true,
-          });
-        });
+        const toast = nextToast(el);
         bugIconOf(el)?.click();
         assert.equal(await toast, 'Could not copy to clipboard');
       }

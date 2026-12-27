@@ -3,7 +3,7 @@ import { DYN, EL, SECTION } from './shared.js';
 import { CARD } from '../parameters.js';
 
 const { ring: RING, barAroundIcon, markShown } = CARD.style.dynamic;
-const { shape, ringFill, ringArc, ringStroke, ringStencil, ringPaint, ringMark, ringZero, ringLayer } =
+const { shape, ringFill, ringArc, ringCap, ringStroke, ringStencil, ringPaint, ringMark, ringZero, ringLayer } =
   CARD.htmlStructure.elements;
 
 const HOST = `ha-card.${barAroundIcon}`;
@@ -12,6 +12,7 @@ const FILL = `.${ringFill.class}`;
 // The filled arc, an SVG stroke whose length is the value: the browser animates
 // that length by itself, no custom property to resolve at each step.
 const ARC = `.${ringArc.class}`;
+const CAP = `.${ringCap.class}`;
 const STROKE = `.${ringStroke.class}`;
 const STENCIL = `.${ringStencil.class}`;
 const PAINT = `.${ringPaint.class}`;
@@ -143,6 +144,9 @@ ${ARC} {
 }
 ${STENCIL} ${ARC} {
   stroke: white;
+}
+${CAP} {
+  display: none;
 }
 ${HOST}.transition-ready ${ARC} {
   --arc-value: max(var(${DYN.progressBar.value.var}, 0), 0);
@@ -360,13 +364,23 @@ ${HOST}.${DYN.progressBar.effect.radius.class} ${ARC} {
 ${HOST}.${DYN.progressBar.effect.radius.class}.transition-ready ${ARC} {
   transition: stroke-dasharray var(--progress-transition), stroke-dashoffset var(--progress-transition), stroke-width var(--progress-transition);
 }
-/* Only the end it grows to, as on the bar: the zero stays flat, cut by the half
-   of the circle the arc cannot reach. */
+/* Only the end it grows to, as on the bar: a flat arc from the zero, and a disc
+   over its end, a dash of no length with round caps. Not one round stroke cut at
+   the zero: Firefox draws nothing for a mask holding a clip-path. Up to its own
+   width, the arc is that disc alone. */
 ${HOST}.center-zero.${DYN.progressBar.effect.radius.class} ${ARC} {
-  --cap-width: min(var(--arc-width), 4 * var(--arc-length));
-  stroke-dasharray: max(0px, var(--arc-length) - var(--cap-width) / 2) 9999px;
+  --cap-width: min(var(--arc-width), 2 * var(--arc-length));
+  stroke-linecap: butt;
+  stroke-width: var(--arc-width);
+  stroke-dasharray: max(0px, min(var(--arc-length) - var(--arc-width) / 2, (var(--arc-length) - var(--arc-width)) * 99)) 9999px;
   stroke-dashoffset: 0;
-  clip-path: inset(50% -99px -99px -99px);
+}
+${HOST}.center-zero.${DYN.progressBar.effect.radius.class} ${CAP} {
+  display: inline;
+  stroke-linecap: round;
+  stroke-width: var(--cap-width);
+  stroke-dasharray: 0px 9999px;
+  stroke-dashoffset: calc(-1 * max(var(--cap-width) / 2, var(--arc-length) - var(--cap-width) / 2));
 }
 /* The track, and the zones over it: round where bar_ring opens the circle. */
 @supports (transform: rotate(atan2(1px, 1px))) {

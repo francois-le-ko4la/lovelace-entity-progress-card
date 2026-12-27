@@ -15,7 +15,9 @@ type CardEl = HTMLElement & { setConfig?: (c: unknown) => void; hass?: unknown }
 type ErrorEl = Element & { config?: Record<string, unknown> };
 
 const BADGE = 'entity-progress-badge';
+const CARD = 'entity-progress-card';
 const ERROR_BADGE = 'hui-error-badge';
+const ERROR_CARD = 'hui-error-card';
 
 const mount = async (tag: string, option: Record<string, unknown> = { decimal: -1 }) => {
   const el = document.createElement(tag) as CardEl;
@@ -61,7 +63,7 @@ describe('a config error', () => {
 
   test('the badge shows hui-error-badge, the card hui-error-card', async () => {
     defineStub(ERROR_BADGE);
-    defineStub('hui-error-card');
+    defineStub(ERROR_CARD);
     const badge = await mount(BADGE);
     assert.equal(badge.shown.localName, ERROR_BADGE);
     assert.match(String(badge.shown.config?.error), /^decimal/);
@@ -69,11 +71,11 @@ describe('a config error', () => {
     const missing = await mount(BADGE, { watermark: { high: { entity: 'sensor.nope' } } });
     assert.equal(missing.shown.localName, ERROR_BADGE);
     assert.match(String(missing.shown.config?.error), /^watermark\.high\.entity/);
-    assert.equal((await mount('entity-progress-card')).shown.localName, 'hui-error-card');
+    assert.equal((await mount(CARD)).shown.localName, ERROR_CARD);
   });
 
   test('the card gives its edit mode size as soon as Home Assistant turns it on', async () => {
-    const { el } = await mount('entity-progress-card');
+    const { el } = await mount(CARD);
     const sized = el as CardEl & { preview?: boolean; getGridOptions: () => { rows: unknown } };
     assert.equal(sized.getGridOptions().rows, 1);
     sized.preview = true;
@@ -88,7 +90,7 @@ describe('a config error', () => {
       assert.equal(shown.localName, 'ha-badge', entity);
       assert.equal((shown as Element & { label?: string }).label, entity);
       assert.equal(countActions(el), 0);
-      assert.equal((await mount('entity-progress-card', { entity })).shown.localName, 'hui-warning', entity);
+      assert.equal((await mount(CARD, { entity })).shown.localName, 'hui-warning', entity);
     }
   });
 
@@ -97,7 +99,7 @@ describe('a config error', () => {
       const { shown } = await mount(BADGE, { entity });
       assert.equal(shown.localName, 'ha-badge', String(entity));
       assertUndefined((shown as Element & { label?: string }).label);
-      assert.equal((await mount('entity-progress-card', { entity })).shown.localName, 'hui-error-card', String(entity));
+      assert.equal((await mount(CARD, { entity })).shown.localName, ERROR_CARD, String(entity));
     }
   });
 

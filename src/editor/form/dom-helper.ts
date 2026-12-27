@@ -226,20 +226,7 @@ class EditorDOMHelper extends DOMHelper {
       this.updateSelector(name, resolveType(def, config));
     }
 
-    // Dynamic selector
-    if (def.selectorOf) {
-      // '.value.' (WATERMARK_ENTITY_PATHS) steps through a mark wrapper that a
-      // short form ({ entity } directly) lacks: markInner unwraps both.
-      const resolved = def.selectorOf.includes('.')
-        ? (def.selectorOf as string).split('.').reduce<unknown>((obj, k) => {
-            if (k === 'value') return markInner(obj as WatermarkMark);
-            return (obj as Record<string, unknown>)?.[k];
-          }, config)
-        : config[def.selectorOf];
-      // The source can be a non-string shape (watermark.low: { jinja }); the
-      // attribute selector needs an entity-id string, so anything else is ''.
-      this.updateSelector(name, { attribute: { entity_id: is.string(resolved) ? resolved : '' } });
-    }
+    if (def.selectorOf) this._applyAttributeSource(name, def.selectorOf as string, config);
 
     if (def.context) {
       this._applyContext(name, def.context, config);
@@ -264,6 +251,19 @@ class EditorDOMHelper extends DOMHelper {
     if (el && is.func(el.updateConfig)) el.updateConfig(config);
 
     if (def.type === 'action') this._updateActionSelector(name, def, config);
+  }
+
+  // The entity whose attributes the field lists.
+  _applyAttributeSource(name: string, source: string, config: LovelaceConfig) {
+    // '.value.' (WATERMARK_ENTITY_PATHS) steps through a mark wrapper that a
+    // short form ({ entity } directly) lacks: markInner unwraps both.
+    const resolved = source.split('.').reduce<unknown>((obj, k) => {
+      if (k === 'value') return markInner(obj as WatermarkMark);
+      return (obj as Record<string, unknown>)?.[k];
+    }, config);
+    // The source can be a non-string shape (watermark.low: { jinja }); the
+    // attribute selector needs an entity-id string, so anything else is ''.
+    this.updateSelector(name, { attribute: { entity_id: is.string(resolved) ? resolved : '' } });
   }
 
   // Applied before the value: it falls back to the first chip when its own left

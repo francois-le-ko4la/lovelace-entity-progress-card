@@ -12,6 +12,8 @@ import { META, VERSION } from './meta.js';
 // Shared by every purely decorative element below (progress bar internals,
 // marks, icon/badge wrappers) - hidden from the accessibility tree.
 const ARIA_HIDDEN = { 'aria-hidden': 'true' } as const;
+// The name's element, which names the progressbar for a screen reader.
+const NAME_ID = 'entity-name';
 
 // Split out of the final CARD object (below) purely so `configDefaults`
 // can reference `layout`/`style`/`configBase` by local binding instead of
@@ -123,6 +125,7 @@ const htmlStructure = {
     ringFill: { element: 'div', class: 'ring-fill', extraAttr: ARIA_HIDDEN },
     ringSvg: { class: 'ring-svg' },
     ringArc: { class: 'ring-arc' },
+    ringCap: { class: 'ring-cap' },
     ringStroke: { class: 'ring-stroke' },
     ringStencil: { class: 'ring-stencil' },
     ringPaint: { class: 'ring-paint' },
@@ -133,7 +136,13 @@ const htmlStructure = {
     ringProgress: {
       element: 'div',
       class: 'ring-progress',
-      extraAttr: { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0 },
+      extraAttr: {
+        role: 'progressbar',
+        'aria-valuemin': 0,
+        'aria-valuemax': 100,
+        'aria-valuenow': 0,
+        'aria-labelledby': NAME_ID,
+      },
     },
     // Class every ring mark layer carries on top of its own.
     ringLayer: { class: 'ring-layer' },
@@ -149,7 +158,7 @@ const htmlStructure = {
     ellipsisWrapper: { element: 'div', class: 'ellipsis-wrapper' },
     nameContent: { element: 'div', class: 'name' },
     nameValue: { element: 'span', class: 'name-value' },
-    nameMain: { element: 'span', class: 'name-main', id: 'entity-name' },
+    nameMain: { element: 'span', class: 'name-main', id: NAME_ID },
     nameExtra: { element: 'span', class: 'name-extra' },
     trendIndicator: {
       container: { element: 'div', class: 'trend-indicator' },
@@ -190,7 +199,7 @@ const htmlStructure = {
           'aria-valuemin': 0,
           'aria-valuemax': 100,
           'aria-valuenow': 0,
-          'aria-labelledby': 'entity-name',
+          'aria-labelledby': NAME_ID,
           'aria-describedby': 'entity-value',
         },
       },

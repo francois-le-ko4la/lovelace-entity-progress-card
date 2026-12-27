@@ -209,6 +209,8 @@ overall. Details: [performance report].
 - **[`bar_stack`][bar_stack]**: no entity's color goes missing any more on a bar
   filling downward, or below zero with [`center_zero`][center_zero]. Entities
   without a `color` each get their own shade, from light to dark.
+- **Ring around the icon** ([`bar_position: icon`][bar_position]): a screen
+  reader now says which card it belongs to.
 
 #### Card and layout
 
@@ -364,6 +366,9 @@ overall. Details: [performance report].
   icon instead of moving under it.
 - **`height`** smaller than the icon: the content is centered, the bar no longer
   cut off.
+- **[`bar_position: icon`][bar_position]**: a screen reader reads the ring with
+  the card's name, and from -100 to 100 with [`center_zero`][center_zero], as it
+  does the bar.
 - **[`EPB.doctor.dump()`][diagnostic]** and the issue report on Chrome 92: the
   `browser` line names Windows (`Windows 10 or 11`) instead of `unknown OS`.
 

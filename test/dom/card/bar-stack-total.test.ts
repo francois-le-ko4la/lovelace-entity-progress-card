@@ -17,7 +17,8 @@ type CardEl = HTMLElement & {
   _cardView?: { drawnFrom: { value: number; min: number; max: number }; percent: number };
 };
 
-const MAIN = ['sensor.main', 'input_number.main', 'number.main', 'counter.main'];
+const NUMBER_HELPER = 'input_number.main';
+const MAIN = ['sensor.main', NUMBER_HELPER, 'number.main', 'counter.main'];
 
 const stateOf = (entityId: string, state: number, range = {}) => ({
   entity_id: entityId,
@@ -43,7 +44,10 @@ const drawn = async (entity: string, option: Record<string, unknown>, main = 800
 };
 
 const both = [{ entity: 'sensor.b' }, { entity: 'sensor.c' }];
-const minus = [{ entity: 'sensor.b', subtract: true }, { entity: 'sensor.c', subtract: true }];
+const minus = [
+  { entity: 'sensor.b', subtract: true },
+  { entity: 'sensor.c', subtract: true },
+];
 
 for (const entity of MAIN) {
   describe(`bar_stack on ${entity}`, () => {
@@ -74,7 +78,7 @@ for (const entity of MAIN) {
 
 describe('without max_value', () => {
   test("the main entity's own range stays the scale", async () => {
-    assert.deepEqual(await drawn('input_number.main', { bar_stack: { entities: both } }), {
+    assert.deepEqual(await drawn(NUMBER_HELPER, { bar_stack: { entities: both } }), {
       value: 1800,
       min: 0,
       max: 2000,
@@ -83,6 +87,6 @@ describe('without max_value', () => {
   });
 
   test('without a stack, the entity alone is drawn', async () => {
-    assert.deepEqual(await drawn('input_number.main', {}), { value: 800, min: 0, max: 2000, percent: 40 });
+    assert.deepEqual(await drawn(NUMBER_HELPER, {}), { value: 800, min: 0, max: 2000, percent: 40 });
   });
 });
