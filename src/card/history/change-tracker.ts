@@ -23,10 +23,10 @@ const CONTEXT_KEYS = [
 ] as const;
 
 class ChangeTracker {
-  #log: LoggerInstance;
+  readonly #log: LoggerInstance;
   #firstTime = true;
-  #watchedEntities = new Set<string>();
-  #sameDeviceOf = new Set<string>();
+  readonly #watchedEntities = new Set<string>();
+  readonly #sameDeviceOf = new Set<string>();
   #entityCache: Record<string, EntityState | null> = {};
   #registryCache: Record<string, unknown[]> = {};
   #contextCache: unknown[] = [];

@@ -7,9 +7,9 @@ import { SampleRing, type HistoryPoint } from './sample-ring.js';
 type Peaks = { min: number; max: number; average: number };
 
 class PeakTracker {
-  #windowMs: number;
+  readonly #windowMs: number;
   // Raw readings, not percents: Float64 keeps them exact.
-  #ring = new SampleRing((length) => new Float64Array(length));
+  readonly #ring = new SampleRing((length) => new Float64Array(length));
 
   constructor(windowMs: number) {
     this.#windowMs = windowMs;

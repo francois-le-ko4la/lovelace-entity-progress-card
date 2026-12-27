@@ -1,4 +1,4 @@
-import { type Config } from '../../utils/types.js';
+import type { Config } from '../../utils/types.js';
 import { TrendTracker, trendTrackerOptions } from '../history/trend-tracker.js';
 import type { HistoryPoint } from '../history/sample-ring.js';
 

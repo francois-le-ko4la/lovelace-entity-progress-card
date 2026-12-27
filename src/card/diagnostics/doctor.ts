@@ -194,7 +194,7 @@ const issueReportFor = (config: LovelaceConfig, card: InspectedCard | null = nul
   const toClean = inert.length > 0 || effects.length > 0;
   // A Multi's own button never cleans its rows: each row's editor does.
   const rowsToClean = rows.flatMap((keys, index) =>
-    keys.length > 0 || rowEffects[index].length > 0 ? [index + 1] : [],
+    keys.length > 0 || is.nonEmptyArray(rowEffects[index]) ? [index + 1] : [],
   );
   const key = cleanupButtonKey(toMigrate, toClean);
   const buttons = [
@@ -205,7 +205,7 @@ const issueReportFor = (config: LovelaceConfig, card: InspectedCard | null = nul
   addKeyErrors(config, card ? jinjaFailuresOf(card) : [], (path, note) =>
     notes.set(path, [...(notes.get(path) ?? []), note]),
   );
-  const drawn = card ? (safely(() => drawnOf(viewOf(card))) as string) : '';
+  const drawn = card ? safely(() => drawnOf(viewOf(card))) : '';
   return [
     `${FENCE}text`,
     environmentReport([

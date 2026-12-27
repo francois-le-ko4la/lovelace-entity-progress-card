@@ -25,8 +25,8 @@ const DURATION_RANGE: Record<DurationUnit, { min: number; max: number }> = {
 const DURATION_RE = /^(\d+(?:\.\d+)?)(s|min|h|d)$/;
 
 const parseDuration = (raw: unknown): ParsedDuration => {
-  const match = is.string(raw) ? raw.match(DURATION_RE) : null;
-  return match ? { value: parseFloat(match[1]), unit: match[2] as DurationUnit } : { value: 2, unit: 'h' };
+  const [, value, unit] = (is.string(raw) && raw.match(DURATION_RE)) || [];
+  return value ? { value: parseFloat(value), unit: unit as DurationUnit } : { value: 2, unit: 'h' };
 };
 
 // Always a valid string, never unset (unlike length's 0px) - peak_marker.

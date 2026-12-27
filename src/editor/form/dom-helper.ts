@@ -4,9 +4,10 @@
  */
 
 import { HA_CONTEXT } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
+import { is, textOf } from '../../utils/common-checks.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig, Config, FieldDef } from '../../utils/types.js';
+import type { EditorFieldElement } from './field-builder/field-element.js';
 import { DOMHelper } from '../../card/dom/dom-helpers.js';
 import { SCHEMA_DEFAULTS, isToggleDomainEntity, markInner, type WatermarkMark } from '../../card/config/schema.js';
 
@@ -15,14 +16,14 @@ export type HaExpansionPanel = HTMLElement & { header: string; outlined: boolean
 
 // A registered field element with the lazily-cached reference to its owning
 // panel (undefined = not yet resolved, null = flat/no panel).
-type PanelAwareField = HTMLElement & { _ownerPanel?: HaExpansionPanel | null; _anchor?: Comment };
+type PanelAwareField = EditorFieldElement & { _ownerPanel?: HaExpansionPanel | null; _anchor?: Comment };
 
 // A field's owning panel (null for flat `general`), resolved lazily: fields
 // join their panel only after registration. A hidden field asks its anchor.
 const ownerPanel = (el: PanelAwareField): HaExpansionPanel | null => {
   if (el._ownerPanel === undefined) {
     const placed = el.parentNode ? el : el._anchor?.parentElement;
-    el._ownerPanel = (placed?.closest('ha-expansion-panel') ?? null) as HaExpansionPanel | null;
+    el._ownerPanel = placed?.closest('ha-expansion-panel') ?? null;
   }
   return el._ownerPanel;
 };
@@ -45,10 +46,10 @@ type FieldUpdateContext = {
   config: LovelaceConfig;
   resolveValue: (def: FieldDef, config: LovelaceConfig) => unknown;
   negotiated: Config | null;
-  resolveType: ((def: FieldDef, config: LovelaceConfig) => unknown) | null;
+  resolveType: ((def: FieldDef, config: LovelaceConfig) => Record<string, unknown>) | null;
 };
 
-class EditorDOMHelper extends DOMHelper {
+class EditorDOMHelper extends DOMHelper<string, PanelAwareField> {
   // ─── Field registration ───────────────────────────────────────────────────
 
   /**
@@ -56,7 +57,7 @@ class EditorDOMHelper extends DOMHelper {
    * Wraps DOMHelper.register() — the def is stored on the element directly
    * so it travels with it without needing a separate Map.
    */
-  registerField(name: string, el: HTMLElement & { _fieldDef?: FieldDef }, def: FieldDef) {
+  registerField(name: string, el: EditorFieldElement, def: FieldDef) {
     el._fieldDef = def;
     this.register(name, el);
   }
@@ -118,14 +119,14 @@ class EditorDOMHelper extends DOMHelper {
   // unit).
   updatePlaceholder(name: string, placeholder: string) {
     this._cachedUpdate(name, 'placeholder', placeholder, (el, v) => {
-      el.placeholder = v;
+      el.placeholder = textOf(v);
     });
   }
 
   // Kept out of _updateField for its cognitive-complexity budget.
   _applyPlaceholder(name: string, def: FieldDef, config: LovelaceConfig, negotiated: Config | null) {
     if (!def.placeholder) return;
-    this.updatePlaceholder(name, String(def.placeholder(config, negotiated) ?? ''));
+    this.updatePlaceholder(name, textOf(def.placeholder(config, negotiated)));
   }
 
   // ─── Action selector default ──────────────────────────────────────────────
@@ -146,8 +147,7 @@ class EditorDOMHelper extends DOMHelper {
 
   // _cachedUpdate's identity check never matches a fresh object each pass and
   // re-rendered the selector; compare the serialised form.
-  // skipcq: JS-0323 -- el is whatever _domElements stores (see DOMHelper)
-  #cachedObjectUpdate(name: string, suffix: string, value: unknown, apply: (el: any, value: unknown) => void) {
+  #cachedObjectUpdate<T>(name: string, suffix: string, value: T, apply: (el: PanelAwareField, value: T) => void) {
     const cacheKey = `${name}:${suffix}`;
     const serialized = JSON.stringify(value);
     if (this._appliedValues.get(cacheKey) === serialized) return;
@@ -164,7 +164,7 @@ class EditorDOMHelper extends DOMHelper {
    * Updates the selector of a ha-selector field. Used for fields whose options
    * depend on another field (e.g. attribute → entity).
    */
-  updateSelector(name: string, selector: unknown) {
+  updateSelector(name: string, selector: Record<string, unknown>) {
     this.#cachedObjectUpdate(name, 'selector', selector, (el, value) => {
       el.selector = value;
     });
@@ -226,7 +226,7 @@ class EditorDOMHelper extends DOMHelper {
       this.updateSelector(name, resolveType(def, config));
     }
 
-    if (def.selectorOf) this._applyAttributeSource(name, def.selectorOf as string, config);
+    if (def.selectorOf) this._applyAttributeSource(name, def.selectorOf, config);
 
     if (def.context) {
       this._applyContext(name, def.context, config);
@@ -271,7 +271,7 @@ class EditorDOMHelper extends DOMHelper {
   _applyModes(name: string, def: FieldDef, config: LovelaceConfig) {
     if (!is.func(def.modes)) return;
     const chips = this._domElements.get(name);
-    if (chips) chips.modes = def.modes(config) as string[];
+    if (chips) chips.modes = def.modes(config);
   }
 
   _updateVirtualValue(name: string, def: FieldDef, config: LovelaceConfig) {

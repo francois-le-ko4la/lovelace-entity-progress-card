@@ -63,7 +63,7 @@ type Reading =
 const scalarReading = (value: number): Reading => ({ kind: 'scalar', value });
 
 class EntityHelper {
-  #hassProvider: HassProviderSingleton = HassProviderSingleton.getInstance();
+  readonly #hassProvider: HassProviderSingleton = HassProviderSingleton.getInstance();
   #isValid = false;
   #reading: Reading = scalarReading(0);
   #entityId: string | null = null;
@@ -85,7 +85,7 @@ class EntityHelper {
   #defaultColor: string | null | undefined = undefined;
   #stateContent: string[] = [];
   #nameTokens: NameToken[] | null = null;
-  static #refreshByKind: Record<ValueKind, (self: EntityHelper) => void> = {
+  static readonly #refreshByKind: Record<ValueKind, (self: EntityHelper) => void> = {
     timer: (self) => self._manageTimerEntity(),
     duration: (self) => self._manageDurationEntity(),
     counter: (self) => self._manageRangedEntity(),

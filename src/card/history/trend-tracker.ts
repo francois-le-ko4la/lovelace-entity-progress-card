@@ -22,7 +22,7 @@ class TrendTracker {
   #basis: Basis = 'average';
   #thresholdPoints = 0;
   // Percents: Float32 is all a bar position needs.
-  #ring = new SampleRing((length) => new Float32Array(length));
+  readonly #ring = new SampleRing((length) => new Float32Array(length));
 
   constructor(options: TrendTrackerOptions = {}) {
     this.configure(options);

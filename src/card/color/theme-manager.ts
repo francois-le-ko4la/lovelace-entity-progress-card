@@ -30,7 +30,7 @@ type ClippedGradient = {
   fillPercent: number;
   offset: number;
   filledEdge: string;
-  col: (level: ThemeZone) => string;
+  col: (level: ThemeZone | undefined) => string;
   toElemPos: (pos: number) => string;
 };
 
@@ -167,11 +167,12 @@ class ThemeManager {
     const percentage = Math.max(0, Math.min(this.#value, CARD.config.value.max));
     const index = Math.min(Math.floor(percentage / thresholdSize), lastStep);
     const ratio = (percentage - index * thresholdSize) / thresholdSize;
-    this.#applyColors(style[index], style[index + 1] ?? null, ratio);
+    this.#applyColors(style[index] ?? null, style[index + 1] ?? null, ratio);
   }
 
   #setStyle() {
     const style = assertDefined(this.#currentStyle, 'ThemeManager.#setStyle called with no #currentStyle');
+    const [lowest] = style;
     let themeData: ThemeZone | null = null;
     let nextThemeData: ThemeZone | null = null;
     let ratio = 0;
@@ -180,8 +181,8 @@ class ThemeManager {
     const top = style.reduce((highest, zone) => ((zone.max ?? Infinity) >= (highest.max ?? Infinity) ? zone : highest));
     if (this.#value >= (top.max ?? Infinity)) {
       themeData = top;
-    } else if (this.#value < (style[0].min ?? -Infinity)) {
-      themeData = style[0];
+    } else if (lowest && this.#value < (lowest.min ?? -Infinity)) {
+      themeData = lowest;
     } else {
       // custom_theme zones no longer have to tile perfectly (gaps are
       // tolerated), so a value can land in a gap between two of them —
@@ -191,10 +192,11 @@ class ThemeManager {
       const index = style.findIndex(
         (level) => this.#value >= (level.min ?? -Infinity) && this.#value < (level.max ?? Infinity),
       );
-      if (index !== -1) {
-        themeData = style[index];
+      const zone = style[index];
+      if (zone) {
+        themeData = zone;
         nextThemeData = style[index + 1] ?? null;
-        ratio = (this.#value - (themeData.min ?? 0)) / ((themeData.max ?? 0) - (themeData.min ?? 0));
+        ratio = (this.#value - (zone.min ?? 0)) / ((zone.max ?? 0) - (zone.min ?? 0));
       }
     }
 
@@ -252,7 +254,7 @@ class ThemeManager {
   // color-mix() stays unresolved in a computed-style readback, so
   // getImageData is what actually evaluates it to concrete bytes.
   static #probeCtx: CanvasRenderingContext2D | null = null;
-  static #UNRESOLVED_SENTINEL = '#010203'; // a color this project never produces
+  static readonly #UNRESOLVED_SENTINEL = '#010203'; // a color this project never produces
 
   static labelColorComponents(
     computedColor: string,
@@ -266,7 +268,7 @@ class ThemeManager {
     ctx.fillStyle = computedColor;
     if (ctx.fillStyle === ThemeManager.#UNRESOLVED_SENTINEL) return null;
     ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
     return { r, g, b, ...ThemeManager.#rgbToHsl(r, g, b) };
   }
 
@@ -363,7 +365,7 @@ class ThemeManager {
     // segmented has no such edge, so it needs the real position instead.
     const filledEdge = isSegmented ? `${fillPercent.toFixed(2)}%` : '100%';
 
-    const col = (level: ThemeZone) => ThemeManager.#zoneColor(level, defaultColor);
+    const col = (level: ThemeZone | undefined) => ThemeManager.#zoneColor(level, defaultColor);
     const toElemPos = (pos: number) => `${(pos + offset).toFixed(2)}%`;
     const gradient: ClippedGradient = { visible, direction, fillPercent, offset, filledEdge, col, toElemPos };
     if (mode === 'segment') return ThemeManager.#buildSegmentGradient(gradient);
@@ -477,8 +479,10 @@ class ThemeManager {
   }
 
   // A zone's own bar/color, else defaultColor, else the plain default.
-  static #zoneColor(level: ThemeZone, defaultColor: string | null): string {
-    return ThemeManager.adaptColor(level.bar_color || level.color || null) || defaultColor || CARD.style.color.default;
+  static #zoneColor(level: ThemeZone | undefined, defaultColor: string | null): string {
+    return (
+      ThemeManager.adaptColor(level?.bar_color || level?.color || null) || defaultColor || CARD.style.color.default
+    );
   }
 
   static #buildSegmentGradient({
@@ -527,7 +531,7 @@ class ThemeManager {
   }
 
   static #fullRainbowStops(style: ThemeZone[], defaultColor: string | null, at = ThemeManager.#percentAt): string[] {
-    const col = (level: ThemeZone) => ThemeManager.#zoneColor(level, defaultColor);
+    const col = (level: ThemeZone | undefined) => ThemeManager.#zoneColor(level, defaultColor);
     const stops = [`${col(style[0])} ${at(0)}`];
     style.forEach((level) => {
       const mid = ((level.min ?? 0) + (level.max ?? 100)) / 2;

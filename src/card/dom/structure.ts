@@ -42,15 +42,15 @@ type StructureOptions = {
   hideName?: boolean;
   hideSecondaryInfo?: boolean;
   singleLine?: boolean;
-  layout?: string;
-  barPosition?: string;
+  layout?: string | undefined;
+  barPosition?: string | undefined;
   barType?: string;
   trendIndicator?: boolean;
   hasLabel?: boolean;
   multiline?: boolean;
-  barSingleLine?: boolean;
+  barSingleLine?: boolean | undefined;
   // content_order as contentOrderKey reads it; absent in the default order.
-  contentOrder?: string;
+  contentOrder?: string | undefined;
   // contentShape(config), the layout the order is read in.
   contentShape?: ContentShape | null;
 };
@@ -299,7 +299,8 @@ const StructureElements = {
       name: options.hideName,
       secondary_info: options.hideSecondaryInfo,
     };
-    const texts = (token: string, html: () => string) => (groupHidden[TEXT_HIDE_GROUP[token]] ? '' : html());
+    const texts = (token: string, html: () => string) => (groupHidden[TEXT_HIDE_GROUP[token] ?? ''] ? '' : html());
+    const bar = () => StructureElements.progressBar(options);
     const leaves: Record<string, () => string> = {
       name: () => texts('name', () => leaf(elements.nameMain, 'name')),
       name_info: () => texts('name_info', () => leaf(elements.nameExtra, 'name_info')),
@@ -314,14 +315,16 @@ const StructureElements = {
         ),
       state_content: () => texts('state_content', () => leaf(elements.secondaryInfoState, 'state_content')),
       value: () => texts('value', () => leaf(elements.secondaryInfoMain, 'value')),
-      bar: () => StructureElements.progressBar(options),
+      bar,
     };
     const group = (run: string[], extraClass = '') =>
-      Element(CARD.htmlStructure.sections.contentGroup, extraClass).html(run.map((token) => leaves[token]()).join(''));
+      Element(CARD.htmlStructure.sections.contentGroup, extraClass).html(
+        run.map((token) => leaves[token]?.() ?? '').join(''),
+      );
     // Consecutive texts share a group (its width cap, its one ellipsis); the
     // bar splits them. A value closing the first horizontal line stands apart.
     const line = (tokens: string[], index: number) => {
-      if (tokens.length === 1 && tokens[0] === 'bar') return leaves.bar();
+      if (tokens.length === 1 && tokens[0] === 'bar') return bar();
       const hasBar = tokens.includes('bar');
       const valueEnd =
         options.contentShape !== 'stack' &&
@@ -329,15 +332,18 @@ const StructureElements = {
         (!hasBar || options.contentShape === 'row') &&
         tokens.length > 1 &&
         tokens[tokens.length - 1] === 'value';
-      const runs: string[][] = [[]];
+      let texted: string[] = [];
+      const runs = [texted];
       for (const token of valueEnd ? tokens.slice(0, -1) : tokens) {
-        if (token === 'bar') runs.push(['bar'], []);
-        else runs[runs.length - 1].push(token);
+        if (token === 'bar') {
+          texted = [];
+          runs.push(['bar'], texted);
+        } else texted.push(token);
       }
       const html =
         runs
           .filter((run) => run.length > 0)
-          .map((run) => (run[0] === 'bar' ? leaves.bar() : group(run)))
+          .map((run) => (run[0] === 'bar' ? bar() : group(run)))
           .join('') + (valueEnd ? group(['value'], 'value-end') : '');
       // .lead, not :first-child: overlay's bar comes first in .content. A
       // single_line row has no title line.
@@ -346,7 +352,7 @@ const StructureElements = {
       return Element(CARD.htmlStructure.sections.contentLine, classes).html(html);
     };
     const lines = contentKeyLines(options.contentOrder).filter((tokens) => tokens.length > 0);
-    return lines.map(line).join('') + (options.contentShape === 'line' ? leaves.bar() : '');
+    return lines.map(line).join('') + (options.contentShape === 'line' ? bar() : '');
   },
 
   content: (options: StructureOptions, mini = false) =>
@@ -437,13 +443,15 @@ const StructureTemplates = {
  * options (barType, barPosition, layout, ...), since the markup only depends
  * on those, not on the entity's live state.
  */
+type StructureType = keyof typeof StructureTemplates;
+
 class ObjStructure {
   // CF5 - issue (perf) resolved - innerHTML re-parsed on every render; one
   // cloned <template> per structure-option set (~5-10x faster).
-  #templates = new Map<string, HTMLTemplateElement>();
-  _cardType: string;
+  readonly #templates = new Map<string, HTMLTemplateElement>();
+  _cardType: StructureType;
 
-  constructor(cardType: string) {
+  constructor(cardType: StructureType) {
     this._cardType = cardType;
     traceInstance('ObjStructure', CARD_CONTEXT.debug.instances);
   }
@@ -453,9 +461,9 @@ class ObjStructure {
   // of which a given dashboard never instantiates. A card/badge/template
   // class only needs to say which shape it is; this resolves and caches the
   // instance that actually builds it.
-  static #instances = new Map<string, ObjStructure>();
+  static readonly #instances = new Map<string, ObjStructure>();
 
-  static forType(cardType: string): ObjStructure {
+  static forType(cardType: StructureType): ObjStructure {
     let instance = ObjStructure.#instances.get(cardType);
     if (!instance) {
       instance = new ObjStructure(cardType);
@@ -465,7 +473,7 @@ class ObjStructure {
   }
 
   render(options: StructureOptions = {}): string {
-    return (StructureTemplates as Record<string, (options: StructureOptions) => string>)[this._cardType](options);
+    return StructureTemplates[this._cardType](options);
   }
 
   clone(options: StructureOptions = {}): Node {
@@ -486,4 +494,4 @@ class ObjStructure {
 }
 
 export { ObjStructure };
-export type { MarkKey, StructureOptions };
+export type { MarkKey, StructureOptions, StructureType };

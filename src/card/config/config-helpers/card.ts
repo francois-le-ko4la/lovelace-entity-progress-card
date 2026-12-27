@@ -1,9 +1,9 @@
 import { CARD } from '../../../utils/parameters.js';
-import { is } from '../../../utils/common-checks.js';
+import { is, mapOf } from '../../../utils/common-checks.js';
 import { YamlSchemaFactory, rawThemeRange, entityOf, attributeOf, type ValueConfig } from '../schema.js';
-import { type LovelaceConfig } from '../../../utils/types.js';
+import type { LovelaceConfig } from '../../../utils/types.js';
 import { BaseConfigHelper, type Schema } from './base.js';
-import { type DeprecationScope } from '../deprecations.js';
+import type { DeprecationScope } from '../deprecations.js';
 import { percentMappingOf } from '../../values/ha-state.js';
 
 /**
@@ -50,7 +50,7 @@ class CardConfigHelper extends BaseConfigHelper {
         ? { attribute: percentMappingOf(normalized.entity)?.attribute }
         : {}),
       ...(is.nonEmptyString(maxEntity) && is.nullish(attributeOf(normalized?.max_value as ValueConfig))
-        ? { max_value: { ...normalized.max_value, attribute: percentMappingOf(maxEntity)?.attribute } }
+        ? { max_value: { ...mapOf(normalized.max_value), attribute: percentMappingOf(maxEntity)?.attribute } }
         : {}),
     };
   }

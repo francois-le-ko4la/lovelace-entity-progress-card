@@ -52,15 +52,12 @@ const applyText = (el: HTMLElement, value: CacheValue): void => {
   el.textContent = String(value);
 };
 
-// _domElements is typed `any` (not HTMLElement) because EditorDOMHelper
-// (src/editor/dom-helper.ts) registers custom elements accessed through it
-// with dynamic, editor-specific properties (hass, value, selector, context,
-// _fieldDef, updateConfig) that don't exist on the base DOM type.
-class DOMHelper<Key extends string = string> {
-  #debug = CARD_CONTEXT.debug.ressourceManager;
-  #log: LoggerInstance | null = null;
-  // skipcq: JS-0323 -- elements carry ad-hoc props (_fieldDef, updateConfig)
-  _domElements: Map<string, any>;
+// El: what is registered. EditorDOMHelper's own elements carry more than an
+// HTMLElement (hass, value, selector, _fieldDef).
+class DOMHelper<Key extends string = string, El extends HTMLElement = HTMLElement> {
+  readonly #debug = CARD_CONTEXT.debug.ressourceManager;
+  readonly #log: LoggerInstance | null = null;
+  _domElements: Map<string, El>;
   _appliedValues: Map<string, CacheValue>;
   _pendingUpdates: Map<string, UpdateFn>;
   _rafScheduled: boolean;
@@ -75,12 +72,12 @@ class DOMHelper<Key extends string = string> {
 
   // ─── Element registration ─────────────────────────────────────────────────
 
-  register(key: Key, element: HTMLElement) {
+  register(key: Key, element: El) {
     this.#log?.debug('DOMHelper.register(key, element):', { key, element });
     this._domElements.set(key, element);
   }
 
-  get(key: Key): HTMLElement | undefined {
+  get(key: Key): El | undefined {
     return this._domElements.get(key);
   }
 
@@ -108,8 +105,7 @@ class DOMHelper<Key extends string = string> {
   // ─── DOM helpers with cache ───────────────────────────────────────────────
 
   // `_`-prefixed so EditorDOMHelper (src/editor/dom-helper.ts) can reuse it.
-  // skipcq: JS-0323 -- el is whatever _domElements stores (see its own comment)
-  _cachedUpdate(key: Key, cacheSuffix: string, value: CacheValue, apply: (el: any, value: CacheValue) => void) {
+  _cachedUpdate(key: Key, cacheSuffix: string, value: CacheValue, apply: (el: El, value: CacheValue) => void) {
     if (is.nullish(value)) return;
     const cacheKey = joinKey(key, cacheSuffix);
     if (this._appliedValues.get(cacheKey) === value) {
@@ -213,10 +209,10 @@ class DOMHelper<Key extends string = string> {
 
   // CF5 - issue (security) resolved - Jinja HTML goes through innerHTML:
   // allowlist. No BR: splitAtFirstBreak eats <br>, name/name_info never wrap.
-  static #SAFE_HTML_TAGS = new Set(['B', 'I', 'U', 'SPAN', 'DIV']);
+  static readonly #SAFE_HTML_TAGS = new Set(['B', 'I', 'U', 'SPAN', 'DIV']);
   // By name only (#129): none runs code or loads url(). `position: fixed` can
   // overlay the dashboard; accepted, by request, over a value-level filter.
-  static #SAFE_STYLE_PROPS = new Set([
+  static readonly #SAFE_STYLE_PROPS = new Set([
     'color',
     'background-color',
     'font-size',
@@ -227,7 +223,15 @@ class DOMHelper<Key extends string = string> {
     'position',
     'z-index',
   ]);
-  static #DROP_CONTENT_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT']);
+  static readonly #DROP_CONTENT_TAGS = new Set([
+    'SCRIPT',
+    'STYLE',
+    'IFRAME',
+    'OBJECT',
+    'EMBED',
+    'TEMPLATE',
+    'NOSCRIPT',
+  ]);
 
   static #sanitizeHTML(value: CacheValue): string {
     const html = String(value);

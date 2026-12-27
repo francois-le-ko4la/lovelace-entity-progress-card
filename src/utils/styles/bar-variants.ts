@@ -54,15 +54,16 @@ const bubbleRules = (scope: string, bubbles: number[][]) =>
 // The fill height, read from .bar: wave/boil never meet a stack's own sizes.
 const FILL_TOP = `calc(max(var(${DYN.progressBar.value.var}, 0), 0) * 100%)`;
 // Soft stops, not filter: blur(): the blur cost the most main thread at rest.
+const STEAM_STOPS: [strength: number, at: number][] = [
+  [1, 0],
+  [0.8, 35],
+  [0.45, 60],
+  [0.15, 82],
+];
 const STEAM_PUFF = (alpha: number) =>
-  `radial-gradient(closest-side, ${[
-    [1, 0],
-    [0.8, 35],
-    [0.45, 60],
-    [0.15, 82],
-  ]
-    .map(([k, at]) => `rgba(var(--steam-rgb), ${Number((alpha * k).toFixed(3))}) ${at}%`)
-    .join(', ')}, transparent) no-repeat`;
+  `radial-gradient(closest-side, ${STEAM_STOPS.map(
+    ([k, at]) => `rgba(var(--steam-rgb), ${Number((alpha * k).toFixed(3))}) ${at}%`,
+  ).join(', ')}, transparent) no-repeat`;
 
 const BAR_VARIANTS_CSS = css`
 /* === RADIUS EFFECT === */

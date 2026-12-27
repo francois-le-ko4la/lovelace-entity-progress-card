@@ -18,9 +18,9 @@ type HistorySeedingHost = {
 export class HistorySeeding {
   readonly #host: HistorySeedingHost;
   // One entry per history-backed feature (peak_marker, trend_indicator).
-  #signatures = new Map<string, string>();
+  readonly #signatures = new Map<string, string>();
   // Shares one in-flight WS call when trend/peak_marker share a window.
-  #inFlight = new Map<number, Promise<HistoryPoint[]>>();
+  readonly #inFlight = new Map<number, Promise<HistoryPoint[]>>();
 
   constructor(host: HistorySeedingHost) {
     this.#host = host;
@@ -51,12 +51,12 @@ export class HistorySeeding {
       });
   }
 
-  async fetch(windowSeconds: number): Promise<HistoryPoint[]> {
+  fetch(windowSeconds: number): Promise<HistoryPoint[]> {
     const cached = this.#inFlight.get(windowSeconds);
-    if (cached) return await cached;
+    if (cached) return cached;
     const promise = this.#fetchUncached(windowSeconds).finally(() => this.#inFlight.delete(windowSeconds));
     this.#inFlight.set(windowSeconds, promise);
-    return await promise;
+    return promise;
   }
 
   // [] when the entity is ineligible (attribute:, timer/counter: the recorder

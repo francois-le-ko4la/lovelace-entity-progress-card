@@ -1,5 +1,5 @@
 import { HA_CONTEXT, CARD } from '../../utils/parameters.js';
-import { type LovelaceConfig, type Config, type ConfigMessage } from '../../utils/types.js';
+import type { LovelaceConfig, Config, ConfigMessage } from '../../utils/types.js';
 import { is } from '../../utils/common-checks.js';
 import { MARK_FACTORIZATION, hasBarStack } from '../config/schema.js';
 import { ProgressMath } from './progress-math.js';
@@ -8,15 +8,15 @@ import { faultColor } from './bound-value.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { EntityCollectionHelper } from '../color/entity-collection.js';
 import { PeakMarkerView } from '../history/peak-marker-view.js';
-import { type WatermarkConfig, type WatermarkSide } from './watermark-view.js';
-import { type HomeAssistant } from '../../utils/hass-provider.js';
+import type { WatermarkSide } from './watermark-view.js';
+import type { HomeAssistant } from '../../utils/hass-provider.js';
 import { CardConfigHelper, BadgeConfigHelper, FeatureConfigHelper } from '../config/config-helpers.js';
 import { ViewCore } from './core.js';
 import { ProgressView } from './progress-view.js';
 import { EntityStatus } from './entity-status.js';
 import { RangeBounds } from './range-bounds.js';
 import { BarColors } from '../color/bar-colors.js';
-import { type DivergingGradients } from '../color/diverging-gradient.js';
+import type { DivergingGradients } from '../color/diverging-gradient.js';
 import { nextTickAt } from './base/tick-schedule.js';
 
 /**
@@ -34,9 +34,9 @@ import { nextTickAt } from './base/tick-schedule.js';
  *           └── BadgeTemplateView         (BadgeTemplateConfigHelper)
  */
 class ViewBase extends ViewCore<ViewBase> {
-  #theme = new ThemeManager();
+  readonly #theme = new ThemeManager();
   readonly #range = new RangeBounds({ config: () => this.config, jinjaState: this.jinjaState });
-  #entityCollection = new EntityCollectionHelper();
+  readonly #entityCollection = new EntityCollectionHelper();
   override readonly entityView: ViewBase = this;
   readonly progress = new ProgressView({
     config: () => this.config,
@@ -196,7 +196,7 @@ class ViewBase extends ViewCore<ViewBase> {
   }
 
   override _markToPos(): (value: number | null, side: WatermarkSide) => number {
-    const watermark = this.config.watermark as WatermarkConfig | undefined;
+    const watermark = this.config.watermark;
     // A timer's `max` is the running instance's duration, so a raw value would
     // mean a different position every run: timers read it as a percentage.
     const { isTimer } = this._currentValue;

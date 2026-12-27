@@ -77,15 +77,15 @@ class MultiEditorBase extends EditorBase {
 
   override connectedCallback() {
     super.connectedCallback();
-    this.addEventListener(EDIT_ROW_EVENT, this.#onEditRow as EventListener);
+    this.addEventListener(EDIT_ROW_EVENT, this.#onEditRow);
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    this.removeEventListener(EDIT_ROW_EVENT, this.#onEditRow as EventListener);
+    this.removeEventListener(EDIT_ROW_EVENT, this.#onEditRow);
   }
 
-  #onEditRow = (event: Event) => {
+  readonly #onEditRow = (event: Event) => {
     event.stopPropagation();
     this.#openRow(((event as CustomEvent).detail as { index: number }).index);
   };
@@ -98,13 +98,13 @@ class MultiEditorBase extends EditorBase {
 
     const tag = (this.constructor as typeof MultiEditorBase)._rowEditorTag;
     const sub = document.createElement(tag) as SubEditorElement;
-    sub.hass = this.hass as HomeAssistant;
+    sub.hass = this.hass;
     // The effective config, not the overrides: shows what the row renders.
     sub.setConfig?.({ ...shared, ...row } as unknown as LovelaceConfig);
     // Composed config-changed would reach HA, which reads one row as the card.
     sub.addEventListener(HA_CONTEXT.events.configChanged, (e: Event) => {
       e.stopPropagation();
-      this.#writeRow(index, (e as CustomEvent).detail.config as LovelaceConfig);
+      this.#writeRow(index, (e as CustomEvent<{ config: LovelaceConfig }>).detail.config);
     });
 
     const back = document.createElement('div');
@@ -135,7 +135,7 @@ class MultiEditorBase extends EditorBase {
     const config = this._rawConfig;
     const rows = rowsOf(config);
     rows[index] = Object.fromEntries(Object.entries(rowConfig).filter(([key]) => isRowOption(key) || key === 'entity'));
-    const next = cascade({ ...config, entities: rows } as unknown as LovelaceConfig);
+    const next = cascade({ ...config, entities: rows });
     this._replaceConfig(next);
 
     // HA's setConfig round trip never reaches a sub-editor whose event is

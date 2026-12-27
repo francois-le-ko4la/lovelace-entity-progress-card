@@ -1,7 +1,7 @@
 import { CARD_CONTEXT, HA_CONTEXT } from '../../../utils/parameters.js';
-import { assertDefined } from '../../../utils/common-checks.js';
+import { assertDefined, mapOf } from '../../../utils/common-checks.js';
 import { initLogger, type LoggerInstance } from '../../../utils/log.js';
-import { type Config } from '../../../utils/types.js';
+import type { Config } from '../../../utils/types.js';
 
 // Centralized handler for `xyz_action` logic. Deprecated for HA 2026.3+.
 
@@ -13,15 +13,15 @@ interface ActionHandlerElement extends HTMLElement {
 }
 
 class ActionHelper {
-  #target: HTMLElement | null = null;
+  readonly #target: HTMLElement | null = null;
   readonly #isBlocked: () => boolean;
   #config: Config | null = null;
   #fromIcon = false;
   #initialized = false;
   #disableIconTap = false;
-  #iconClickSources = new Set(['shape', HA_CONTEXT.elements.svgIcon, 'img']);
-  #debug = CARD_CONTEXT.debug.interactionHandler;
-  #log: LoggerInstance | null = null;
+  readonly #iconClickSources = new Set(['shape', HA_CONTEXT.elements.svgIcon, 'img']);
+  readonly #debug = CARD_CONTEXT.debug.interactionHandler;
+  readonly #log: LoggerInstance | null = null;
 
   constructor(target: HTMLElement | null, isBlocked: () => boolean = () => false) {
     this.#target = target;
@@ -32,9 +32,9 @@ class ActionHelper {
   // CF5 - issue (major) resolved - HA creates <action-handler> lazily: null
   // before any native card has loaded.
   static #getActionHandler(): ActionHandlerElement {
-    let handler = document.body.querySelector(HA_CONTEXT.elements.actionHandler) as ActionHandlerElement | null;
+    let handler = document.body.querySelector<ActionHandlerElement>(HA_CONTEXT.elements.actionHandler);
     if (!handler) {
-      handler = document.createElement(HA_CONTEXT.elements.actionHandler) as unknown as ActionHandlerElement;
+      handler = document.createElement(HA_CONTEXT.elements.actionHandler) as ActionHandlerElement;
       document.body.appendChild(handler);
     }
     return handler;
@@ -88,11 +88,11 @@ class ActionHelper {
     // Only reachable via the 'action' listener attached in #attachListeners,
     // itself only wired up from init() once #config has already been set.
     const config = assertDefined(this.#config, 'ActionHelper.#handleAction called before init()');
-    const action = ev.detail.action;
+    const { action } = ev.detail as { action: string };
     const iconActionKey = `icon_${action}_action`;
 
     const actionConfig =
-      fromIcon && config[iconActionKey]?.action !== 'none' ? config[iconActionKey] : config[`${action}_action`];
+      fromIcon && mapOf(config[iconActionKey]).action !== 'none' ? config[iconActionKey] : config[`${action}_action`];
 
     this.#log?.debug(`action="${action}" fromIcon=${fromIcon} → resolved:`, actionConfig ?? '(none, ignored)');
     if (!actionConfig) return;

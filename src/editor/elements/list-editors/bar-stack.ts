@@ -23,7 +23,7 @@ class EntityProgressBarStackEditor extends ListEditorBase {
       value: item.attribute ?? '',
       required: false,
       fullWidth: true,
-      onChange: (value) => this._updateItem(index, { attribute: (value as string) || undefined }),
+      onChange: (value) => this._updateItem(index, { attribute: value || undefined }),
     });
   }
 

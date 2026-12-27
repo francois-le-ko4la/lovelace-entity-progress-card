@@ -30,10 +30,10 @@ const IN_SUPPORTED_MATRIX = (() => {
 // no functions, Dates, Maps, Sets or circular refs), which is the only thing
 // this card ever clones - not a general structuredClone replacement.
 function manualClone<T>(value: T): T {
-  if (Array.isArray(value)) return value.map((item) => manualClone(item)) as unknown as T;
+  if (Array.isArray(value)) return value.map((item: unknown) => manualClone(item)) as unknown as T;
   if (value !== null && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const key of Object.keys(value as Record<string, unknown>)) {
+    for (const key of Object.keys(value)) {
       out[key] = manualClone((value as Record<string, unknown>)[key]);
     }
     return out as T;

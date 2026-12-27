@@ -1,6 +1,6 @@
 import { ALERT_ABOVE_ENTITY_PATH, ALERT_BELOW_ENTITY_PATH } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig } from '../../utils/types.js';
+import { is, mapOf } from '../../utils/common-checks.js';
+import type { LovelaceConfig } from '../../utils/types.js';
 import {
   statusLabelObj,
   rewrapStatusLabel,
@@ -38,9 +38,9 @@ const alertModeField = () => {
       type: 'trigger',
       virtual: true,
       showIf: (c: LovelaceConfig) => Boolean(c.alert_when),
-      resolveVirtual: (c: LovelaceConfig) => (is.nonEmptyString(c.alert_when?.jinja) ? 'advanced' : 'simple'),
+      resolveVirtual: (c: LovelaceConfig) => (is.nonEmptyString(mapOf(c.alert_when).jinja) ? 'advanced' : 'simple'),
       onVirtualChange: (mode: 'simple' | 'advanced', config: LovelaceConfig) => {
-        const alert = config.alert_when ?? {};
+        const alert = mapOf(config.alert_when);
         const aboveDraft = alert.above !== undefined ? alert.above : config[aboveDraftKey];
         const belowDraft = alert.below !== undefined ? alert.below : config[belowDraftKey];
         const jinjaDraft = is.nonEmptyString(alert.jinja) ? alert.jinja : config[jinjaDraftKey];

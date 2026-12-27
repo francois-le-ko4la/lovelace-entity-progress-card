@@ -44,7 +44,7 @@ class EntityProgressCustomThemeEditor extends ListEditorBase {
       label: 'Icon',
       fullWidth: true,
       value: item.icon ?? '',
-      onChange: (value) => this._updateItem(index, { icon: (value as string) || undefined }),
+      onChange: (value) => this._updateItem(index, { icon: value || undefined }),
     });
   }
 

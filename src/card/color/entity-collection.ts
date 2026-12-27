@@ -8,13 +8,13 @@ import { traceInstance } from '../../utils/log.js';
 import { mixColors } from './mix-colors.js';
 import { ThemeManager } from './theme-manager.js';
 import { EntityHelper } from '../values/entity-helper.js';
-import { type Config } from '../../utils/types.js';
+import type { Config } from '../../utils/types.js';
 import { assertDefined } from '../../utils/common-checks.js';
 import { hasBarStack } from '../config/schema.js';
 
 type EntityCollectionAddEntityOptions = {
-  attribute?: string | null;
-  color?: string | null;
+  attribute?: string | null | undefined;
+  color?: string | null | undefined;
   subtract?: boolean;
   isMain?: boolean;
 };
@@ -108,7 +108,10 @@ class EntityCollectionHelper {
 
   // center_zero, not 'net' (one flat segment, BarColors.barColor): each arm
   // runs the mode's own layout on its half-range.
-  getDivergingGradients(curColor: string | null, { min, max, zeroValue }: Record<string, number>) {
+  getDivergingGradients(
+    curColor: string | null,
+    { min, max, zeroValue }: { min: number; max: number; zeroValue: number },
+  ) {
     const available = this.#available();
     if (!available.length || !curColor) return null;
 
@@ -137,8 +140,8 @@ class EntityCollectionHelper {
     const gradientStops: string[] = [];
     let currentPosition = offset;
 
-    for (let i = 0; i < available.length && currentPosition < 100; i++) {
-      const helper = available[i];
+    for (const helper of available) {
+      if (currentPosition >= 100) break;
       const color = EntityCollectionHelper.#entityColor(helper, shadeIndex, shadeTotal, curColor);
       if (!helper.isMain) shadeIndex++;
       const end = Math.min(100, currentPosition + widthOf(helper));

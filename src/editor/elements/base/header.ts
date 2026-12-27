@@ -1,9 +1,10 @@
 import { HA_CONTEXT, EDITOR_FIELD_NS } from '../../../utils/parameters.js';
-import { type HassProviderSingleton } from '../../../utils/hass-provider.js';
-import { type LovelaceConfig, type FieldDef } from '../../../utils/types.js';
+import type { HassProviderSingleton } from '../../../utils/hass-provider.js';
+import type { LovelaceConfig, FieldDef } from '../../../utils/types.js';
 import { type BaseConfigHelper, hasDeprecatedOptions } from '../../../card/config/config-helpers.js';
 import { OPTIONS_WITHOUT_EFFECT, droppedBarEffects } from '../../../card/config/schema.js';
-import { type EditorDOMHelper } from '../../form/dom-helper.js';
+import type { EditorDOMHelper } from '../../form/dom-helper.js';
+import type { EditorFieldElement } from '../../form/field-builder/field-element.js';
 import { BUG_ICON_PATH, issueReport, copyText } from '../../data/issue-report.js';
 import { CLEANUP_BUTTON_LABELS, cleanupButtonKey } from '../../../card/diagnostics/doctor.js';
 import { dropBarEffects, isInert, migrateDeprecatedConfig } from '../../data/config-flow.js';
@@ -30,7 +31,7 @@ const copyIssueReport = ({ host, shadow, hassProvider, lastConfig }: HeaderDeps)
   Promise.resolve()
     .then(() => copyText(issueReport(lastConfig(), host), shadow))
     .then((copied) => (copied ? notify(texts?.issue_report_copied ?? 'Copied to clipboard') : notifyFailed()))
-    .catch((error) => {
+    .catch((error: unknown) => {
       console.error('[Entity Progress Card] Issue report failed:', error);
       notifyFailed();
     });
@@ -40,7 +41,7 @@ const buildMigrateButton = (deps: HeaderDeps): HTMLElement => {
   const { dom, hassProvider, configHelper, parksInertOptions } = deps;
   // The field is a plain wrapper: ha-button's own Lit `value` would drop a
   // setter defined on it when the element upgrades after creation.
-  const wrapper = document.createElement('span');
+  const wrapper = document.createElement('span') as unknown as EditorFieldElement;
   const button = document.createElement('ha-button');
   const fieldName = '_migrate_config';
   wrapper.id = fieldName;

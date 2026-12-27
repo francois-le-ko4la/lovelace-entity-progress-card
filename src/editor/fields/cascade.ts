@@ -1,6 +1,6 @@
-import { textOf } from '../../utils/common-checks.js';
+import { textOf, mapOf } from '../../utils/common-checks.js';
 import { WATERMARK_ENTITY_PATHS } from '../../utils/parameters.js';
-import { type LovelaceConfig } from '../../utils/types.js';
+import type { LovelaceConfig } from '../../utils/types.js';
 import {
   SCHEMA_DEFAULTS,
   MARK_FIELDS,
@@ -9,7 +9,7 @@ import {
   type MarkFamily,
   type PeakPoint,
 } from '../../card/config/schema.js';
-import { type Factorization } from '../../card/config/factorization.js';
+import type { Factorization } from '../../card/config/factorization.js';
 import { EditorFieldsType, LABEL_COLOR, PEAK_MARKS, peakMarkerOn, PEAK_SHARED_LABEL } from './base.js';
 import { nestedValueField } from './value.js';
 
@@ -101,7 +101,7 @@ const overrideCascadeFields = <K extends string>(
     const extra = gate?.(adapter, key);
     const inherits = rulesOf(adapter, key)[field] === true;
     const unset = fallback ?? adapter.defaults[field];
-    const inherited = (c: LovelaceConfig) => (inherits ? c[adapter.parentKey]?.[field] : undefined);
+    const inherited = (c: LovelaceConfig) => (inherits ? mapOf(c[adapter.parentKey])[field] : undefined);
     return fieldDef(`${adapter.parentKey}.${key}_${field}`, {
       ...fieldOpts,
       virtual: true,
@@ -178,8 +178,8 @@ const markToggleField = <K extends string>(
       resolveVirtual: isShown,
       onVirtualChange: (value: boolean, config: LovelaceConfig) => ({
         ...config,
-        [parentKey]: { ...config[parentKey], [key]: value ? (config[draftKey] ?? shownValue) : hidden },
-        [draftKey]: value ? undefined : config[parentKey]?.[key],
+        [parentKey]: { ...mapOf(config[parentKey]), [key]: value ? (config[draftKey] ?? shownValue) : hidden },
+        [draftKey]: value ? undefined : mapOf(config[parentKey])[key],
       }),
     }),
   };

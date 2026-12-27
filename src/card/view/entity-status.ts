@@ -1,11 +1,11 @@
 import { HA_CONTEXT, CARD } from '../../utils/parameters.js';
-import { type Config } from '../../utils/types.js';
+import type { Config } from '../../utils/types.js';
 import { is } from '../../utils/common-checks.js';
 import { HassProviderSingleton } from '../../utils/hass-provider.js';
 import { jinjaOf } from '../config/schema.js';
-import { type EntityHelper } from '../values/entity-helper.js';
+import type { EntityHelper } from '../values/entity-helper.js';
 import { boundState, isEntityBound, isFaultState, type Bound } from './bound-value.js';
-import { type JinjaState } from './jinja-state.js';
+import type { JinjaState } from './jinja-state.js';
 
 type RangeRole = 'max_value' | 'min_value';
 

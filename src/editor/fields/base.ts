@@ -1,6 +1,6 @@
-import { type HideTarget } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig, type Config } from '../../utils/types.js';
+import type { HideTarget } from '../../utils/parameters.js';
+import { is, mapOf } from '../../utils/common-checks.js';
+import type { LovelaceConfig, Config } from '../../utils/types.js';
 import { type SchemaVariant, markIds, type PeakPoint } from '../../card/config/schema.js';
 import { hasUsableHistory } from '../../card/values/entity-helper.js';
 
@@ -78,8 +78,10 @@ for (const [target, fields] of Object.entries(HIDE_DEPENDENTS)) {
 // rather than listed, so a new mark option is covered the day it is written.
 const BAR_MARK_PREFIXES = ['watermark.', 'watermark_', 'peak_marker.', 'peak_marker_', 'bar_ring.'];
 
-const hidesAny = (config: LovelaceConfig, targets: string[]) =>
-  is.array(config.hide) && targets.some((target) => config.hide.includes(target));
+const hidesAny = (config: LovelaceConfig, targets: string[]) => {
+  const { hide } = config;
+  return is.array(hide) && targets.some((target) => hide.includes(target));
+};
 
 const gateOnHide = <T extends Record<string, { fields: Record<string, unknown> }>>(tree: T): T => {
   for (const section of Object.values(tree)) {
@@ -242,7 +244,7 @@ const PEAK_SHARED_LABEL: Partial<Record<PeakPoint, string>> = {
 
 // Simple mode only: Advanced (alert_when.jinja) replaces above/below as the
 // trigger.
-const isAlertSimple = (c: LovelaceConfig) => Boolean(c.alert_when) && !is.nonEmptyString(c.alert_when?.jinja);
+const isAlertSimple = (c: LovelaceConfig) => Boolean(c.alert_when) && !is.nonEmptyString(mapOf(c.alert_when).jinja);
 
 // Anything past a bare `true` is spelled out as the object.
 const writeCenterZero = (config: LovelaceConfig, zeroValue: number, growthPercent: boolean) => ({

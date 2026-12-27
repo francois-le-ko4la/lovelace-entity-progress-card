@@ -1,9 +1,9 @@
 import { CARD } from '../../../utils/parameters.js';
 import { is } from '../../../utils/common-checks.js';
-import { type ViewCore } from '../../view/core.js';
+import type { ViewCore } from '../../view/core.js';
 import { HAS_EFFECT } from '../../config/schema.js';
-import { type ResourceManager } from '../../dom/dom-helpers.js';
-import { type CardDom } from '../../dom/dom-keys.js';
+import type { ResourceManager } from '../../dom/dom-helpers.js';
+import type { CardDom } from '../../dom/dom-keys.js';
 import { joinAlignedRows } from '../../dom/aligned-bars.js';
 
 const ALIGNED_BARS_ID = 'alignedBars';

@@ -1,4 +1,4 @@
-import { type LovelaceConfig, type Config } from '../../utils/types.js';
+import type { LovelaceConfig, Config } from '../../utils/types.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { TemplateConfigHelper, BadgeTemplateConfigHelper } from '../config/config-helpers.js';
 import { ViewCore } from './core.js';
@@ -8,7 +8,7 @@ import { armWindows, buildDivergingGradient, type DivergingGradients } from '../
 // last color Jinja pushes, which cards/template-base.ts writes straight to CSS.
 abstract class TemplateViewBase extends ViewCore<null> {
   icon: string | null = null;
-  #templateTheme = new ThemeManager();
+  readonly #templateTheme = new ThemeManager();
   #templateColorValue: string | null = null;
   #templateBarColorValue: string | null = null;
 

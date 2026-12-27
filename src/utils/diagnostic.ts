@@ -35,10 +35,10 @@ type ConsoleHelper = {
 type LegacyDiagnostic = { version: string } & Doctor;
 type BrandVersion = { brand: string; version: string };
 type UaHints = {
-  brands?: BrandVersion[];
+  brands?: BrandVersion[] | undefined;
   fullVersionList?: BrandVersion[];
   uaFullVersion?: string;
-  platform?: string;
+  platform?: string | undefined;
   platformVersion?: string;
 };
 type UaData = Pick<UaHints, 'brands' | 'platform'> & { getHighEntropyValues: (hints: string[]) => Promise<UaHints> };

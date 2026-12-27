@@ -6,13 +6,13 @@ import { CARD, HA_CONTEXT, SEV } from '../../utils/parameters.js';
 import { HassProviderSingleton, type HomeAssistant } from '../../utils/hass-provider.js';
 import type { ConfigMessage } from '../../utils/types.js';
 
-type Message = ConfigMessage & { tag?: string; label?: string };
+type Message = ConfigMessage & { tag?: string; label?: string | undefined };
 type Shown = Message & { preview: boolean; badgeConfig: object | null };
 type GridOptions = Record<string, unknown>;
 type ErrorCard = Element & {
   hass?: unknown;
   preview?: boolean;
-  label?: string;
+  label?: string | undefined;
   setConfig?: (config: object) => void;
   getGridOptions?: () => GridOptions;
 };
@@ -46,7 +46,7 @@ class CardMessage {
 
   // As hui-card: a config error takes hui-error-card's own size.
   get gridOptions(): GridOptions | null {
-    const shown = this.#shadow().firstElementChild as ErrorCard | null;
+    const shown: ErrorCard | null = this.#shadow().firstElementChild;
     if (shown?.localName !== HA_CONTEXT.elements.errorCard) return null;
     // HA asks right after it switches preview: the error card, whose size
     // depends on it, must know first.

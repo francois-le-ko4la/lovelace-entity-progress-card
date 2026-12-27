@@ -32,6 +32,9 @@ const SI_PREFIXES: readonly (readonly [string, number])[] = [
   ['', 0],
   ['m', -3],
 ];
+const SI_EXPONENTS = SI_PREFIXES.map(([, exponent]) => exponent);
+const SI_LOWEST = Math.min(...SI_EXPONENTS);
+const SI_HIGHEST = Math.max(...SI_EXPONENTS);
 // An allow list, never a generic parse: prefixing is wrong for m² and m³
 // (km³ is 10⁹ m³, not 10³), meaningless for %, °C and ppm, and hPa's hecto
 // is not a power of 1000. Only units that genuinely swing across decades.
@@ -83,9 +86,7 @@ const NumberFormatter = {
     const parsed = unit ? splitPrefixedUnit(unit) : null;
     if (parsed === null || value === 0 || !Number.isFinite(value)) return null;
     const magnitude = parsed.exponent + Math.log10(Math.abs(value));
-    const lowest = SI_PREFIXES[SI_PREFIXES.length - 1][1];
-    const highest = SI_PREFIXES[0][1];
-    const step = Math.max(lowest, Math.min(highest, Math.floor(magnitude / 3) * 3));
+    const step = Math.max(SI_LOWEST, Math.min(SI_HIGHEST, Math.floor(magnitude / 3) * 3));
     const prefix = SI_PREFIXES.find(([, exponent]) => exponent === step)?.[0] ?? '';
     return { value: value * 10 ** (parsed.exponent - step), unit: `${prefix}${parsed.base}` };
   },
@@ -101,7 +102,8 @@ const NumberFormatter = {
     if (HA_CONTEXT.durationUnits.has(unit) || unit === '°') return '';
     if (unit === '%') {
       if (PERCENT_GLUED_LOCALES.has(language)) return '';
-      return PERCENT_SPACED_LANGUAGES.has(language.split('-')[0].toLowerCase()) ? CARD.config.unit.space : '';
+      const [base = ''] = language.split('-');
+      return PERCENT_SPACED_LANGUAGES.has(base.toLowerCase()) ? CARD.config.unit.space : '';
     }
     return CARD.config.unit.space;
   },
@@ -195,7 +197,7 @@ const NumberFormatter = {
 
     const pad = (value: string | number, length = 2) => String(value).padStart(length, '0');
 
-    const [intPart, decimalPart] = seconds.split('.');
+    const [intPart = '', decimalPart] = seconds.split('.');
     seconds = decimalPart !== undefined ? `${pad(intPart)}.${decimalPart}` : pad(seconds);
 
     if (flex) {
@@ -233,13 +235,11 @@ const NumberFormatter = {
     // 24h are "N day(s), H:MM:SS": the day prefix made every part NaN. Days are
     // now parsed, and any malformed remainder returns 0 instead of propagating
     // NaN.
-    const dayMatch = duration.match(/^(\d+) days?, (.*)$/);
-    const days = dayMatch ? parseInt(dayMatch[1], 10) : 0;
-    const parts: number[] = (dayMatch ? dayMatch[2] : duration).split(':').map(Number);
-    if (parts.length !== 3 || parts.some((p) => !Number.isFinite(p))) return 0;
-    const [hours, minutes, seconds] = parts;
+    const [, days = '0', clock = duration] = duration.match(/^(\d+) days?, (.*)$/) ?? [];
+    const [hours = NaN, minutes = NaN, seconds = NaN, ...extra] = clock.split(':').map(Number);
+    const total = (parseInt(days, 10) * 24 + hours) * 3600 + minutes * 60 + seconds;
 
-    return ((days * 24 + hours) * 3600 + minutes * 60 + seconds) * CARD.config.msFactor;
+    return extra.length > 0 || !Number.isFinite(total) ? 0 : total * CARD.config.msFactor;
   },
 };
 

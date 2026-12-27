@@ -18,9 +18,8 @@ const LENGTH_RE = /^\s*(-?\d*\.?\d+)\s*(px|em|rem|%)\s*$/;
 
 const parseLength = (raw: unknown): ParsedLength => {
   if (typeof raw !== 'string' || raw.trim() === '') return { custom: false, value: 0, unit: 'px' };
-  const match = raw.match(LENGTH_RE);
-  if (!match) return { custom: true, raw };
-  return { custom: false, value: parseFloat(match[1]), unit: match[2] };
+  const [, value, unit] = raw.match(LENGTH_RE) ?? [];
+  return value && unit ? { custom: false, value: parseFloat(value), unit } : { custom: true, raw };
 };
 
 // Back to a config string. Only the true default (0px) collapses to undefined

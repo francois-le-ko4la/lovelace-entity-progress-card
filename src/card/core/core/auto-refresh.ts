@@ -1,6 +1,6 @@
 import { is } from '../../../utils/common-checks.js';
-import { type ViewCore } from '../../view/core.js';
-import { type ResourceManager } from '../../dom/dom-helpers.js';
+import type { ViewCore } from '../../view/core.js';
+import type { ResourceManager } from '../../dom/dom-helpers.js';
 
 type AutoRefreshDeps = {
   view: () => ViewCore;

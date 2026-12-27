@@ -2,7 +2,7 @@ import { CARD } from '../../../utils/parameters.js';
 import { is } from '../../../utils/common-checks.js';
 import { nextOnGrid, relativeAge } from '../../../utils/clock.js';
 import { hasTimerOrFlexTimerUnit, type Progress } from '../progress-display.js';
-import { type Reading } from '../../values/entity-helper.js';
+import type { Reading } from '../../values/entity-helper.js';
 
 type TickInputs = {
   isActiveTimer: boolean;

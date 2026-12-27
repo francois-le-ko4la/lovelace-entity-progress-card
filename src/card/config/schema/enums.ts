@@ -108,14 +108,14 @@ const OWN_TRIGGER_ANIMATIONS = ['washing_machine', 'battery_charging'];
 
 // icon_animation.jinja's { speed }: a pace multiplier (#155), only for a rate
 // that reads as an intensity; the others are signals tuned to one pace.
-const ICON_ANIMATION_SPEEDS: Readonly<Record<string, number>> = { slow: 0.5, normal: 1, fast: 2 };
+const ICON_ANIMATION_SPEEDS: Readonly<Record<string, number> & { normal: number }> = { slow: 0.5, normal: 1, fast: 2 };
 const SPEED_ANIMATIONS = ['spin', 'pulse'];
 
 // A raw-value theme's own scale (temperature's -50..100°C): its lowest and
 // highest zone bounds. null for a percent theme, whose zones carry none.
 const rawThemeRange = (themeName: unknown): { min: number | null; max: number | null } | null => {
   const theme = THEME[themeName as keyof typeof THEME];
-  if (!theme || theme.percent !== false || !is.nonEmptyArray(theme.style)) return null;
+  if (!theme || theme.percent || !is.nonEmptyArray(theme.style)) return null;
   // Cast: percent === false rules out the zone-less `light` shape at runtime,
   // but TS still unions every theme's zones - the key isn't known statically.
   const zones = theme.style as { min?: unknown; max?: unknown }[];
@@ -155,8 +155,8 @@ const completeLines = (lines: readonly (readonly string[])[], tokens: readonly s
   const kept = lines.map((line) =>
     line.filter((token) => tokens.includes(token) && !seen.has(token) && Boolean(seen.add(token))),
   );
-  if (kept.length === 0) kept.push([]);
-  const last = kept[kept.length - 1];
+  const last = kept.pop() ?? [];
+  kept.push(last);
   const satellites = SATELLITES.filter(([token]) => tokens.includes(token) && !seen.has(token));
   const barMissing = tokens.includes('bar') && !seen.has('bar');
   last.push(...tokens.filter((token) => token !== 'bar' && !seen.has(token) && !satellites.some(([s]) => s === token)));

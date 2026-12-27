@@ -7,11 +7,11 @@ import {
   ALERT_ABOVE_ENTITY_PATH,
   ALERT_BELOW_ENTITY_PATH,
 } from '../../../utils/parameters.js';
-import { is, assertDefined } from '../../../utils/common-checks.js';
+import { is, assertDefined, mapOf } from '../../../utils/common-checks.js';
 import { initLogger, cardNotice, type LoggerInstance } from '../../../utils/log.js';
 import { HassProviderSingleton } from '../../../utils/hass-provider.js';
 import {
-  YamlSchemaFactory,
+  type YamlSchemaFactory,
   markValue,
   isMarkOverride,
   SCHEMA_DEFAULTS,
@@ -31,7 +31,7 @@ import {
 import { ERROR_CODES } from '../schema/errors.js';
 import { attributeStateOf } from '../../values/attribute-state.js';
 import { resolveDisplayUnit, resolveDisplayDecimal } from '../../../utils/display-defaults.js';
-import { type LovelaceConfig, type Config, type ConfigMessage } from '../../../utils/types.js';
+import type { LovelaceConfig, Config, ConfigMessage } from '../../../utils/types.js';
 
 // Each YamlSchemaFactory getter (card/badge/feature/template/badgeTemplate)
 // now returns its own precisely-typed struct(...) (see schema.ts's Infer<>)
@@ -90,10 +90,10 @@ const resolveCenterZero = (centerZero: unknown): { enabled: boolean; zeroValue: 
 };
 
 class BaseConfigHelper {
-  #hassProvider = HassProviderSingleton.getInstance();
+  readonly #hassProvider = HassProviderSingleton.getInstance();
   #HAError: HAError = null;
   #lastMsgConsole: string | null = null;
-  #log: LoggerInstance | null = null;
+  readonly #log: LoggerInstance | null = null;
   #actions: { card: ActionBag; icon: ActionBag } = {
     card: { tap: null, doubleTap: null, hold: null },
     icon: { tap: null, doubleTap: null, hold: null },
@@ -191,7 +191,7 @@ class BaseConfigHelper {
     entity.entityId = config.entity;
     entity.attribute = is.nonEmptyString(config.attribute) ? config.attribute : null;
 
-    const maxIsEntity = is.nonEmptyString(entityOf(config.max_value as ValueConfig));
+    const maxIsEntity = is.nonEmptyString(entityOf(config.max_value));
     const resolvedUnit = resolveDisplayUnit(config.unit, maxIsEntity, entity.unit);
     config.resolvedUnit = resolvedUnit;
     config.resolvedDecimal = resolveDisplayDecimal(config.decimal, {
@@ -215,7 +215,7 @@ class BaseConfigHelper {
   // Migrations only - each class's own _migrateLegacyOptions: what the user
   // wrote, in today's spelling.
   static _customizeConfig(config: LovelaceConfig): LovelaceConfig {
-    return (this as typeof BaseConfigHelper)._migrateLegacyOptions(config);
+    return this._migrateLegacyOptions(config);
   }
 
   // What the card fills in where the user wrote nothing. Applied after the
@@ -225,7 +225,7 @@ class BaseConfigHelper {
   }
 
   static _migrateLegacyOptions(config: LovelaceConfig): LovelaceConfig {
-    return migrateDeprecated(config, (this as typeof BaseConfigHelper)._deprecationScope);
+    return migrateDeprecated(config, this._deprecationScope);
   }
 
   get isValid(): boolean {
@@ -276,7 +276,8 @@ class BaseConfigHelper {
   }
 
   #getAction(action: string): string | null {
-    return this.isValid ? this.config?.[action]?.action : null;
+    const { action: kind } = mapOf(this.config?.[action]);
+    return this.isValid && is.string(kind) ? kind : null;
   }
 
   checkConfig() {

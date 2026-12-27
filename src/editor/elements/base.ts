@@ -6,12 +6,12 @@
 
 import { CARD, CARD_CONTEXT, HA_CONTEXT } from '../../utils/parameters.js';
 import { EDITOR_BASE_STYLE } from '../../utils/styles/editor.js';
-import { is } from '../../utils/common-checks.js';
+import { is, mapOf, textOf } from '../../utils/common-checks.js';
 import { initLogger, type LoggerInstance } from '../../utils/log.js';
 import { HassProviderSingleton, type HomeAssistant } from '../../utils/hass-provider.js';
-import { type BaseConfigHelper } from '../../card/config/config-helpers.js';
+import type { BaseConfigHelper } from '../../card/config/config-helpers.js';
 import { EditorDOMHelper, type FieldUpdateContext } from '../form/dom-helper.js';
-import { type LovelaceConfig, type FieldDef } from '../../utils/types.js';
+import type { LovelaceConfig, FieldDef } from '../../utils/types.js';
 import { buildEditorHeader } from './base/header.js';
 import { fire } from './fire.js';
 import {
@@ -24,7 +24,13 @@ import {
   withContextEntity,
 } from '../data/config-flow.js';
 import { CONTEXT_ENTITY_KEY } from '../factory.js';
-import { FieldBuilder, resolveValue, splitFieldName, type EditorFieldElement } from '../form/field-builder.js';
+import {
+  FieldBuilder,
+  resolveValue,
+  splitFieldName,
+  type EditorFieldElement,
+  type SectionDef,
+} from '../form/field-builder.js';
 
 /**
  * Shared base for every per-card-type visual editor. Builds the
@@ -37,8 +43,7 @@ import { FieldBuilder, resolveValue, splitFieldName, type EditorFieldElement } f
  * @extends HTMLElement
  */
 class EditorBase extends HTMLElement {
-  // skipcq: JS-0323 -- section/field definition tree, shape varies per subclass
-  static _fields: Record<string, any> = {
+  static _fields: Record<string, unknown> = {
     /* --- customize it
     general: {
       flat: true,
@@ -67,12 +72,12 @@ class EditorBase extends HTMLElement {
   // between round-trips, so it can't serve.
   #lastConfig: LovelaceConfig = {} as LovelaceConfig;
   // attachShadow()'s own return value, not the nullable `shadowRoot` getter.
-  #shadow!: ShadowRoot;
-  #hassProvider: HassProviderSingleton = HassProviderSingleton.getInstance();
-  #dom: EditorDOMHelper = new EditorDOMHelper();
+  readonly #shadow!: ShadowRoot;
+  readonly #hassProvider: HassProviderSingleton = HassProviderSingleton.getInstance();
+  readonly #dom: EditorDOMHelper = new EditorDOMHelper();
   #pendingSentConfig: LovelaceConfig | null = null;
-  #debug = CARD_CONTEXT.debug.editor;
-  #log: LoggerInstance | null = null;
+  readonly #debug = CARD_CONTEXT.debug.editor;
+  readonly #log: LoggerInstance | null = null;
   // `declare`: EditorBase is never instantiated, every subclass has its own.
   declare _configHelper: BaseConfigHelper;
   readonly #fields = new FieldBuilder({
@@ -175,7 +180,7 @@ class EditorBase extends HTMLElement {
     );
 
     for (const def of Object.values((this.constructor as typeof EditorBase)._fields)) {
-      container.appendChild(this.#fields.buildExpansionPanel(def));
+      container.appendChild(this.#fields.buildExpansionPanel(def as SectionDef));
     }
 
     this.#shadow.append(style, container);
@@ -218,7 +223,7 @@ class EditorBase extends HTMLElement {
       config: this.#config,
       resolveValue: (def, raw) => resolveValue(def, raw, negotiated),
       negotiated,
-      resolveType: (def, c) => this.#fields.getSelectorForType(def.type(c)),
+      resolveType: (def, c) => this.#fields.getSelectorForType(textOf(is.func(def.type) ? def.type(c) : def.type)),
     });
   }
 
@@ -260,24 +265,24 @@ class EditorBase extends HTMLElement {
   // The parent stays even once emptied: its presence is what turns the section
   // on - its toggle reads it, and a bare `watermark: {}` draws both marks.
   #handleNestedField(parentKey: string, childKey: string, value: unknown) {
-    this.#config = { ...this.#config, [parentKey]: assignOrUnset(this.#config[parentKey], childKey, value) };
+    this.#config = { ...this.#config, [parentKey]: assignOrUnset(mapOf(this.#config[parentKey]), childKey, value) };
     this.#sendConfig(this.#config);
   }
 
   #handleStdField(def: FieldDef | undefined, key: string, value: unknown) {
     const newConfig = assignOrUnset(this.#config, def?.target ?? key, value);
     if (is.nullishOrEmptyString(value) && def?.onClear) this.#config = def.onClear(newConfig);
-    else this.#config = def?.onChange ? def.onChange(value, newConfig, this.#config) : newConfig;
+    else this.#config = def?.onChange ? def.onChange(value, newConfig) : newConfig;
     this.#sendConfig(this.#config);
   }
 
-  #onChanged = (e: Event) => {
+  readonly #onChanged = (e: Event) => {
     const target = e.target as EditorFieldElement;
     const key = target.id;
-    const detail = (e as CustomEvent).detail;
+    const { detail } = e as CustomEvent<{ value?: unknown } | null>;
     if (!key || !detail || !('value' in detail)) return;
 
-    const def = (this.#dom.get(key) as EditorFieldElement | undefined)?._fieldDef;
+    const def = this.#dom.get(key)?._fieldDef;
     let value = detail.value;
 
     if (def?.virtual) {

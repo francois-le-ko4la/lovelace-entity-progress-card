@@ -1,5 +1,5 @@
 import { HA_CONTEXT, CARD, CARD_CONTEXT, TEXT_HIDE_GROUP } from '../../utils/parameters.js';
-import { type LovelaceConfig, type Config } from '../../utils/types.js';
+import type { LovelaceConfig, Config } from '../../utils/types.js';
 import { is } from '../../utils/common-checks.js';
 import {
   densityForcedHide,
@@ -13,17 +13,17 @@ import { traceInstance } from '../../utils/log.js';
 import { resolveDurationUnit } from '../../utils/display-defaults.js';
 import { ProgressMath } from './progress-math.js';
 import { ThemeManager } from '../color/theme-manager.js';
-import { type DivergingGradients } from '../color/diverging-gradient.js';
+import type { DivergingGradients } from '../color/diverging-gradient.js';
 import { JinjaState } from './jinja-state.js';
 import { EntityHelper } from '../values/entity-helper.js';
 import { TrendView } from './trend-view.js';
 import { GridLayout } from './core/grid-layout.js';
 import { AlertView } from './alert-view.js';
 import { IconAnimationView } from './icon-animation-view.js';
-import { WatermarkView, type WatermarkConfig, type WatermarkSide } from './watermark-view.js';
+import { WatermarkView, type WatermarkSide } from './watermark-view.js';
 import { HassProviderSingleton, type HomeAssistant } from '../../utils/hass-provider.js';
 import { nextOnGrid } from '../../utils/clock.js';
-import { BaseConfigHelper, type ActionBag } from '../config/config-helpers.js';
+import type { BaseConfigHelper, ActionBag } from '../config/config-helpers.js';
 
 // What a card shows, read off config and state. Subclasses: ViewBase (Card,
 // Badge, Feature) and the template views.
@@ -36,7 +36,7 @@ abstract class ViewCore<E = unknown> {
   // Template writes the watermark pair too.
   readonly jinjaState = new JinjaState();
   readonly watermark = new WatermarkView({
-    config: () => this.config?.watermark as WatermarkConfig | undefined,
+    config: () => this.config?.watermark,
     jinjaState: this.jinjaState,
     toPos: () => this._markToPos(),
   });
@@ -246,7 +246,7 @@ abstract class ViewCore<E = unknown> {
 
   // battery_adaptive, never seen by ThemeManager: li-ion health favors
   // mid-range while charging; once unplugged only running out matters.
-  static #BATTERY_ADAPTIVE_THEMES = { charging: 'critical_when_extreme', discharging: 'critical_when_low' };
+  static readonly #BATTERY_ADAPTIVE_THEMES = { charging: 'critical_when_extreme', discharging: 'critical_when_low' };
 
   get resolvedTheme(): string | undefined {
     const theme = this.config.theme;
@@ -283,7 +283,7 @@ abstract class ViewCore<E = unknown> {
   isTextHidden(token: string): boolean {
     return (
       this.hasComponentHiddenFlag(token) ||
-      (this.isContentOrdered && this.hasComponentHiddenFlag(TEXT_HIDE_GROUP[token]))
+      (this.isContentOrdered && this.hasComponentHiddenFlag(TEXT_HIDE_GROUP[token] ?? ''))
     );
   }
 

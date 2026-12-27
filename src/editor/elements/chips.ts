@@ -252,7 +252,7 @@ class EntityProgressModeChips extends ChipsBase {
   }
 
   set modes(list: string[]) {
-    const next = is.nonEmptyArray(list) ? (list as string[]) : [];
+    const next = is.nonEmptyArray(list) ? list : [];
     if (next.length === this.#modes.length && next.every((mode, i) => mode === this.#modes[i])) return;
     this.#modes = next;
     // The selected mode may have just left the list (single_line on a vertical
@@ -262,7 +262,7 @@ class EntityProgressModeChips extends ChipsBase {
   }
 
   _buildDOM() {
-    this.#selected ??= this.#modes[0];
+    this.#selected ??= this.#modes[0] ?? null;
     // 2-mode sets render as one fused pill (.chip-set.segmented).
     const segmented = this.#modes.length === 2;
     // toggle, not add: a rebuild after the list grew past two must drop the
@@ -279,11 +279,11 @@ class EntityProgressModeChips extends ChipsBase {
   }
 
   get value(): string {
-    return this.#selected ?? this.#modes[0];
+    return this.#selected ?? this.#modes[0] ?? '';
   }
 
   set value(val: string) {
-    this.#selected = this.#modes.includes(val) ? val : this.#modes[0];
+    this.#selected = this.#modes.includes(val) ? val : (this.#modes[0] ?? null);
     this._render();
   }
 

@@ -86,8 +86,8 @@ export class StatusLabel {
     if (!components) return;
     this.#painted = { text, color };
     const label = CARD.style.dynamic.label;
-    for (const key of ['r', 'g', 'b', 'h', 's', 'l'] as const) {
-      el.style.setProperty(label[key].var, String(components[key]));
+    for (const channel of ['r', 'g', 'b', 'h', 's', 'l'] as const) {
+      el.style.setProperty(label[channel].var, String(components[channel]));
     }
   }
 }

@@ -1,4 +1,4 @@
-import { type ThemeManager } from './theme-manager.js';
+import type { ThemeManager } from './theme-manager.js';
 
 // center_zero's two arms: a gradient and a fill size each.
 type DivergingGradients = {

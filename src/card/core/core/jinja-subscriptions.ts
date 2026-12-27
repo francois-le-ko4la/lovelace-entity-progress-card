@@ -34,13 +34,13 @@ class JinjaSubscriptions {
   readonly #host: JinjaSubscriptionsHost;
   // CF5 - issue (perf) resolved - signature (template + entity) of each live or
   // in-flight subscription: skips the unsubscribe/resubscribe on every refresh.
-  #templateSignatures = new Map<string, string>();
+  readonly #templateSignatures = new Map<string, string>();
   // Signatures HA rejected as un-renderable, one per field: any edit changes
   // the signature and retries by construction.
-  #failedSignatures = new Map<string, string>();
+  readonly #failedSignatures = new Map<string, string>();
   // What HA last answered per field, for EPB.doctor.jinja().
-  #reported = new Map<string, string>();
-  #lastAnswers = new Map<string, { result?: unknown; error?: string; at: number }>();
+  readonly #reported = new Map<string, string>();
+  readonly #lastAnswers = new Map<string, { result?: unknown; error?: string; at: number }>();
   #fields: { config: unknown; templates: Record<string, string> } | null = null;
 
   constructor(host: JinjaSubscriptionsHost) {
@@ -75,8 +75,8 @@ class JinjaSubscriptions {
     const handlers = host.handlers();
     const result = Object.fromEntries(
       Object.keys(handlers)
-        .map((key) => [key, rawValueFor(key)])
-        .filter(([, value]) => is.nonEmptyString(value)),
+        .map((key) => [key, rawValueFor(key)] as const)
+        .filter((entry): entry is readonly [string, string] => is.nonEmptyString(entry[1])),
     );
     host.log()?.debug('validJinjaFields: ', { handler: handlers, config, result });
     return result;
@@ -117,7 +117,7 @@ class JinjaSubscriptions {
     const faulty = Boolean(view.config?.entity && view.entityView?.status.fault);
     for (const [key, template] of Object.entries(templates)) {
       if (faulty && !FAULT_PROOF_FIELDS.has(key)) continue;
-      this.#subscribe(key, template, force).catch((error) => {
+      this.#subscribe(key, template, force).catch((error: unknown) => {
         console.error(`[Entity Progress Card] Jinja field '${key}' failed:`, error);
       });
     }
@@ -147,7 +147,7 @@ class JinjaSubscriptions {
     if (msg.level === 'WARNING' || this.#lastAnswers.get(key)?.error === error) return;
     this.#fail(key, error);
     // Once per template: an entity going up and down would repeat it.
-    const template = this.validFields[key];
+    const template = this.validFields[key] ?? '';
     if (this.#reported.get(key) === template) return;
     this.#reported.set(key, template);
     this.#host.report(`${key}: the Jinja template failed in Home Assistant: ${error}`, template);

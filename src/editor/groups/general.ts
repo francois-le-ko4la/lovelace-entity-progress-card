@@ -1,6 +1,6 @@
 import { HA_CONTEXT } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig, type Config } from '../../utils/types.js';
+import { is, mapOf, textOf } from '../../utils/common-checks.js';
+import type { LovelaceConfig, Config } from '../../utils/types.js';
 import { schemaOptions, hasBarStack, type SchemaVariant } from '../../card/config/schema.js';
 import { isTimerEntity } from '../../card/values/ha-state.js';
 import {
@@ -42,10 +42,10 @@ const general = (template: boolean) => ({
             type: 'bar_stack_mode',
             virtual: true,
             showIf: hasBarStack,
-            resolveVirtual: (c: LovelaceConfig) => c.bar_stack?.mode ?? 'stacked',
+            resolveVirtual: (c: LovelaceConfig) => mapOf(c.bar_stack).mode ?? 'stacked',
             onVirtualChange: (mode: 'stacked' | 'proportional' | 'net', config: LovelaceConfig) => ({
               ...config,
-              bar_stack: { ...config.bar_stack, mode },
+              bar_stack: { ...mapOf(config.bar_stack), mode },
             }),
           },
           // CF5 - issue (major) resolved - a flat 'bar_stack' name was reset to
@@ -76,8 +76,7 @@ const content = (template: boolean, badge: boolean) => ({
           }),
           decimal: EditorFieldsType.decimal('decimal', {
             width: 'half',
-            placeholder: (_c: LovelaceConfig, neg: Config) =>
-              neg?.resolvedDecimal == null ? '' : String(neg.resolvedDecimal),
+            placeholder: (_c: LovelaceConfig, neg: Config) => textOf(neg?.resolvedDecimal),
           }),
           unit: EditorFieldsType.text('unit', {
             width: 'half',
@@ -126,8 +125,10 @@ const interactions = (badge: boolean, iconActions = !badge) => {
   // isActive: negotiated action differs from 'none'. isRevealed: added via the
   // "+" picker (_visible_actions). Boolean(...): resolveVirtual only has the
   // raw config, where an absent key would read as active.
-  const isActive = (key: string) => (_: LovelaceConfig, n: Config) =>
-    Boolean(n?.[key]?.action) && n[key].action !== 'none';
+  const isActive = (key: string) => (_: LovelaceConfig, n: Config) => {
+    const { action } = mapOf(n?.[key]);
+    return Boolean(action) && action !== 'none';
+  };
   const isRevealed = (key: string) => (c: LovelaceConfig) =>
     is.array(c._visible_actions) && c._visible_actions.includes(key);
   const isShown = (key: string) => (c: LovelaceConfig, n: Config) => isRevealed(key)(c) || isActive(key)(c, n);

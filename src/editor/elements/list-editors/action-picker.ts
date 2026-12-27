@@ -16,7 +16,7 @@ class EntityProgressActionPicker extends HTMLElement {
   #hidden: string[] = [];
   #labels: Record<string, string> = {};
   #buttonLabel = 'Add interaction';
-  #boundOutsideClick = (e: Event) => {
+  readonly #boundOutsideClick = (e: Event) => {
     if (!this.contains(e.target as Node)) this.#closeMenu();
   };
 

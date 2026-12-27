@@ -110,9 +110,10 @@ function buildTranslationTree(
     const value = isEditorKey ? editorValues?.[index] : cardValues[index];
     const english = isEditorKey ? TRANSLATIONS_EDITOR_EN[index] : TRANSLATIONS_CARD.en[index];
     const segments = key.split('.');
+    const leaf = segments.pop() ?? key;
     let node = tree;
-    for (let s = 0; s < segments.length - 1; s++) node = (node[segments[s]] ??= {}) as Record<string, unknown>;
-    node[segments[segments.length - 1]] = resolveLabel(value === 0 || value === undefined ? english : value, localize);
+    for (const segment of segments) node = (node[segment] ??= {}) as Record<string, unknown>;
+    node[leaf] = resolveLabel((value === 0 ? english : (value ?? english)) ?? key, localize);
   });
   return tree;
 }
@@ -223,9 +224,9 @@ const rtfCache = new Map<string, Intl.RelativeTimeFormat>();
 // getInstance() only: every consumer shares one instance and one hass.
 class HassProviderSingleton {
   static #instance: HassProviderSingleton | null = null;
-  static #stateProps = new Set(['state', 'last_changed', 'last_updated']);
-  #debug = CARD_CONTEXT.debug.hass;
-  #log: LoggerInstance | null = null;
+  static readonly #stateProps = new Set(['state', 'last_changed', 'last_updated']);
+  readonly #debug = CARD_CONTEXT.debug.hass;
+  readonly #log: LoggerInstance | null = null;
   #hass: HomeAssistant | null = null;
   #translations: Record<string, unknown> = {};
 
@@ -270,9 +271,9 @@ class HassProviderSingleton {
     if (haText) return haText;
     const msg = this.localizeGroup('card.msg');
 
-    const typeMatch = code?.match(/^invalidType([A-Z]\w+)$/);
-    if (typeMatch) {
-      const type = this.localizeGroup('card.msg.words.types')[typeMatch[1].toLowerCase()];
+    const typeName = code?.match(/^invalidType([A-Z]\w+)$/)?.[1];
+    if (typeName) {
+      const type = this.localizeGroup('card.msg.words.types')[typeName.toLowerCase()];
       if (msg.invalidType && type) return msg.invalidType.replace('{type}', type);
     }
 
@@ -303,7 +304,8 @@ class HassProviderSingleton {
   #shapeStrategy: { version: string; isNew: boolean } | null = null;
 
   get #version(): string | null {
-    return this.#hass?.config?.version ?? null;
+    const version = this.#hass?.config?.version;
+    return is.string(version) ? version : null;
   }
 
   // Climate has no unit_of_measurement - HA's global unit setting instead.
@@ -316,7 +318,7 @@ class HassProviderSingleton {
   get hasNewShapeStrategy(): boolean {
     const version = this.#version ?? '0.0';
     if (this.#shapeStrategy?.version !== version) {
-      const [year, month] = version.split('.').map(Number);
+      const [year = 0, month = 0] = version.split('.').map(Number);
       this.#shapeStrategy = { version, isNew: year > 2025 || (year === 2025 && month >= 3) };
     }
     return this.#shapeStrategy.isNew;
@@ -326,7 +328,7 @@ class HassProviderSingleton {
   // beside it (scripts/build.js), fetched the first time an editor opens. The
   // promise is the lock - seven element types opening in a row share one
   // request, and the browser cache answers the next page load.
-  static #editorRows = new Map<string, Promise<EditorRow | null>>();
+  static readonly #editorRows = new Map<string, Promise<EditorRow | null>>();
 
   /**
    * Resolves once the active language's editor labels are available. English
@@ -464,7 +466,7 @@ class HassProviderSingleton {
   }
 
   static getEntityDomain(entityId: unknown): string | null {
-    return is.string(entityId) && entityId.includes('.') ? entityId.split('.')[0] : null;
+    return is.string(entityId) && entityId.includes('.') ? (entityId.split('.')[0] ?? null) : null;
   }
 
   isEntityAvailable(entityId: string): boolean {
@@ -474,8 +476,9 @@ class HassProviderSingleton {
   }
 
   #relativeTime(curTime: string | null): string {
-    if (!curTime) return '';
-    const { value, unit } = relativeAge(Date.now() - new Date(curTime).getTime());
+    const age = Date.now() - new Date(curTime || '').getTime();
+    if (!Number.isFinite(age)) return '';
+    const { value, unit } = relativeAge(age);
     const lang = this.language;
     const rtf = getOrCreate(rtfCache, lang, () => new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }));
     return rtf.format(-value, unit);

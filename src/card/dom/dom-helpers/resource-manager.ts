@@ -5,10 +5,10 @@ import { initLogger, type LoggerInstance } from '../../../utils/log.js';
 type CleanupFn = () => void;
 
 class ResourceManager {
-  #debug = CARD_CONTEXT.debug.ressourceManager;
-  #log: LoggerInstance | null = null;
-  #resources = new Map<string, CleanupFn>();
-  #throttles = new Map<string, { lastCall: number }>();
+  readonly #debug = CARD_CONTEXT.debug.ressourceManager;
+  readonly #log: LoggerInstance | null = null;
+  readonly #resources = new Map<string, CleanupFn>();
+  readonly #throttles = new Map<string, { lastCall: number }>();
 
   constructor() {
     this.#log = initLogger(this, 'ResourceManager', this.#debug, ['add', 'remove', 'cleanup']);

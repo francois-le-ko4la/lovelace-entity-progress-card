@@ -1,9 +1,9 @@
 // Every deprecated option, one row each: removing a deprecation is removing
 // its row. See docs/troubleshooting.md#deprecated-options.
 
-import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig } from '../../utils/types.js';
-import { isMarkOverride, THEME_ALIASES } from './schema.js';
+import { is, mapOf, textOf } from '../../utils/common-checks.js';
+import type { LovelaceConfig } from '../../utils/types.js';
+import { isMarkOverride, THEME_ALIASES, type WatermarkMark } from './schema.js';
 import { percentMappingOf } from '../values/ha-state.js';
 
 type Migration = (config: LovelaceConfig) => LovelaceConfig;
@@ -34,20 +34,22 @@ const END_OF_SUPPORT = "End of support in 1.6.7: use the editor's Migrate config
 
 // navigate_to/show_more_info: gone for good, nothing to migrate to.
 const removed = (what: string): string => `${what} is deprecated and has been removed. ${END_OF_SUPPORT}`;
-const oldTheme = (theme: string): string =>
-  `theme: ${theme} is deprecated. Please migrate to theme: ${THEME_ALIASES[theme]}. ${END_OF_SUPPORT}`;
+const themeAliasOf = ({ theme }: LovelaceConfig): string | undefined =>
+  is.string(theme) ? THEME_ALIASES[theme] : undefined;
+const oldTheme = (config: LovelaceConfig): string =>
+  `theme: ${textOf(config.theme)} is deprecated. Please migrate to theme: ${themeAliasOf(config) ?? ''}. ${END_OF_SUPPORT}`;
 
 const WATERMARK_SIDES = ['low', 'high'] as const;
 
 // The pre-1.6 bare-entity-string trap, and the low_as/low_color/disable_low
 // siblings now folded into watermark.low/.high's own shape.
 const hasLegacyWatermarkValue = (config: LovelaceConfig, side: 'low' | 'high'): boolean =>
-  is.nonEmptyString(config?.watermark?.[side]);
+  is.nonEmptyString(mapOf(config?.watermark)[side]);
 
-const hasLegacyWatermarkMarkKeys = (config: LovelaceConfig, side: 'low' | 'high'): boolean =>
-  config?.watermark?.[`${side}_as`] !== undefined ||
-  config?.watermark?.[`${side}_color`] !== undefined ||
-  config?.watermark?.[`disable_${side}`] !== undefined;
+const hasLegacyWatermarkMarkKeys = (config: LovelaceConfig, side: 'low' | 'high'): boolean => {
+  const watermark = mapOf(config?.watermark);
+  return [`${side}_as`, `${side}_color`, `disable_${side}`].some((key) => watermark[key] !== undefined);
+};
 
 // What a Multi row looked like before it was a card: a bar, and nothing the
 // aggregator's own children were able to draw.
@@ -146,9 +148,9 @@ const DEPRECATIONS: Readonly<Record<string, Deprecation>> = {
     // Per side: (1) the bare entity string with its low_attribute sibling, (2)
     // low_as/low_color/disable_low, now part of types.watermarkMark's shape.
     migrate: (config) => {
-      const wm = config.watermark;
+      const wm = mapOf(config.watermark);
       const migrateSide = (side: 'low' | 'high') => {
-        const raw = wm[side];
+        const raw = wm[side] as WatermarkMark;
         // `low: false` (the modern hidden shorthand) wins over a stale
         // low_color: wrapping it would give a shown override with value: false.
         if (raw === false) return { [side]: false };
@@ -271,18 +273,18 @@ const DEPRECATIONS: Readonly<Record<string, Deprecation>> = {
   },
   theme: {
     scope: 'all',
-    detect: (config) => Boolean(THEME_ALIASES[config?.theme]),
-    editorOnly: (config) => ({ ...config, theme: THEME_ALIASES[config.theme] }),
-    notice: (config) => [oldTheme(config.theme)],
+    detect: (config) => themeAliasOf(config) !== undefined,
+    editorOnly: (config) => ({ ...config, theme: themeAliasOf(config) }),
+    notice: (config) => [oldTheme(config)],
   },
 };
 
 const ROWS = Object.values(DEPRECATIONS);
 
 const deprecatedOptionsOf = (config: LovelaceConfig, scope: DeprecationScope): string[] =>
-  Object.keys(DEPRECATIONS).filter(
-    (key) => SCOPE_RANK[DEPRECATIONS[key].scope] <= SCOPE_RANK[scope] && DEPRECATIONS[key].detect(config),
-  );
+  Object.entries(DEPRECATIONS)
+    .filter(([, row]) => SCOPE_RANK[row.scope] <= SCOPE_RANK[scope] && row.detect(config))
+    .map(([key]) => key);
 
 // Only the rows the helper's type has: a Template has no max_value to migrate.
 const rowsOf = (scope: DeprecationScope): Deprecation[] =>

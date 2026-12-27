@@ -1,7 +1,7 @@
 import { CARD } from '../../utils/parameters.js';
-import { type Config } from '../../utils/types.js';
+import type { Config } from '../../utils/types.js';
 import { ThemeManager } from './theme-manager.js';
-import { type EntityCollectionHelper } from './entity-collection.js';
+import type { EntityCollectionHelper } from './entity-collection.js';
 import { armWindows, buildDivergingGradient, type ArmWindows } from './diverging-gradient.js';
 
 // What BarColors reads off the view; ViewBase fits it (color/ is below view/).

@@ -1,11 +1,11 @@
 import { is } from '../../../utils/common-checks.js';
-import { type HomeAssistant } from '../../../utils/hass-provider.js';
-import { type FieldDef } from '../../../utils/types.js';
+import type { HomeAssistant } from '../../../utils/hass-provider.js';
+import type { FieldDef, LovelaceConfig } from '../../../utils/types.js';
 
 // An HTMLElement plus whichever of these its family (ha-selector, chips, list
 // editors) implements; too varied to model more precisely.
 type EditorFieldElement = HTMLElement & {
-  label?: string;
+  label?: string | undefined;
   value: unknown;
   hass?: HomeAssistant | null;
   isInverted?: boolean;
@@ -20,6 +20,7 @@ type EditorFieldElement = HTMLElement & {
   setAddLabel?: (label: string) => void;
   buttonLabel?: string;
   actionLabels?: Record<string, string>;
+  updateConfig?: (config: LovelaceConfig) => void;
   _fieldDef?: FieldDef;
 };
 

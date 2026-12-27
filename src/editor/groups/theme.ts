@@ -1,6 +1,6 @@
 import { HA_CONTEXT } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig } from '../../utils/types.js';
+import type { LovelaceConfig } from '../../utils/types.js';
 import {
   HAS_EFFECT,
   hasStraightBar,

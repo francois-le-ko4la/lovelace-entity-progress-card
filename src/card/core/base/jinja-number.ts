@@ -1,6 +1,6 @@
 import { is, toNumberOrNull } from '../../../utils/common-checks.js';
-import { type Config } from '../../../utils/types.js';
-import { type ViewCore } from '../../view/core.js';
+import type { Config } from '../../../utils/types.js';
+import type { ViewCore } from '../../view/core.js';
 
 // Every Jinja-pushed numeric option, as named on the view - see
 // HACore._applyJinjaNumber.

@@ -159,6 +159,9 @@ overall. Details: [performance report].
 
 #### And more
 
+- **Ready for Home Assistant's next changes**: if a release changes the way it
+  sends its data, your card keeps showing instead of taking the dashboard down
+  with it.
 - **Small status label**: fits small cards without hiding the name.
   [`status_label`][status_label] `size: small`, the alert pill included. The
   editor offers it next to Color source and in the alert panel.
@@ -263,6 +266,8 @@ overall. Details: [performance report].
 
 #### Editor and diagnostics
 
+- Changing a field no longer writes stray keys (`0: o`, `1: o`…) in the YAML
+  when the option held a text instead of its settings.
 - Editor sections open at their full height at once, instead of clipped then
   jumping.
 - Badge editor: the first toggle of _Layout & text_ is no longer cut off by the
@@ -330,6 +335,7 @@ overall. Details: [performance report].
 - Marks and alert elements built only when the config uses them.
 - Card file 14 % smaller than in 1.6.4 (6 % once compressed for download).
 - Stylesheets checked automatically on every push.
+- Every card type tested against changes in Home Assistant's data model.
 
 ## 1.6.5-rc10
 
@@ -346,6 +352,9 @@ overall. Details: [performance report].
 - **[`bar_effect: radius`][bar_effect]** rounds the ends of the icon ring
   ([`bar_position: icon`][bar_position]), where it was ignored; before Chrome
   111, Firefox 108 and Safari 15.4, the track of an open ring keeps flat ends.
+- **Home Assistant's data model**: a change in the type of a state, of
+  `last_changed` / `last_updated` ([`state_content`][state_content]) or of the
+  version number no longer stops the card from drawing.
 
 ### 🐛 Fixes
 
@@ -369,6 +378,10 @@ overall. Details: [performance report].
 - **[`bar_position: icon`][bar_position]**: a screen reader reads the ring with
   the card's name, and from -100 to 100 with [`center_zero`][center_zero], as it
   does the bar.
+- **Template card and badge**: a `name` template returning an object or `None`
+  no longer shows `[object Object]` or `null`.
+- **Editor**: changing a field no longer writes stray keys (`0: o`, `1: o`…)
+  when the option held a text instead of its settings.
 - **[`EPB.doctor.dump()`][diagnostic]** and the issue report on Chrome 92: the
   `browser` line names Windows (`Windows 10 or 11`) instead of `unknown OS`.
 
@@ -389,6 +402,9 @@ overall. Details: [performance report].
 - Card file 4 % smaller than in rc9, compressed for download or not.
 - `scripts/benchmark.js --only style`: style, layout and script time measured
   apart in Chromium, for five card layouts.
+- Stricter TypeScript checks (`noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes`, no `any`), and every card type tested against
+  changes in Home Assistant's data model.
 
 ## 1.6.5-rc9
 

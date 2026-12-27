@@ -1,9 +1,9 @@
 import { is } from '../../../utils/common-checks.js';
 import { YamlSchemaFactory, ROW_IDENTITY_FIELDS } from '../schema.js';
-import { type LovelaceConfig } from '../../../utils/types.js';
+import type { LovelaceConfig } from '../../../utils/types.js';
 import { BaseConfigHelper, type Schema } from './base.js';
 import { CardConfigHelper } from './card.js';
-import { type DeprecationScope } from '../deprecations.js';
+import type { DeprecationScope } from '../deprecations.js';
 
 /**
  * Config helper for both Multi aggregators. No defaults of its own: an

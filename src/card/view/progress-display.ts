@@ -6,7 +6,7 @@
 import { CARD } from '../../utils/parameters.js';
 import { HassProviderSingleton } from '../../utils/hass-provider.js';
 import { NumberFormatter } from '../values/formatting.js';
-import { ProgressMath, type ProgressInput } from './progress-math.js';
+import type { ProgressMath, ProgressInput } from './progress-math.js';
 import type { UnitHelper } from '../values/unit-helper.js';
 
 type ProgressDisplay = {

@@ -1,8 +1,8 @@
 import { CARD } from '../../../utils/parameters.js';
-import { type ViewCore } from '../../view/core.js';
-import { type CacheValue } from '../../dom/dom-helpers.js';
+import type { ViewCore } from '../../view/core.js';
+import type { CacheValue } from '../../dom/dom-helpers.js';
 import { barRootKey, type CardDom, type DomKey } from '../../dom/dom-keys.js';
-import { type DivergingGradients } from '../../color/diverging-gradient.js';
+import type { DivergingGradients } from '../../color/diverging-gradient.js';
 
 type BarCssHost = { view: ViewCore; dom: CardDom };
 

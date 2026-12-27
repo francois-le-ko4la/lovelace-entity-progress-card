@@ -11,11 +11,11 @@ import {
   SHARED_LABEL_PREFIX,
   EDITOR_FIELD_HELPER_NS,
 } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
+import { is, mapOf, textOf } from '../../utils/common-checks.js';
 import { HassProviderSingleton, buildTranslationTree, type HomeAssistant } from '../../utils/hass-provider.js';
-import { BaseConfigHelper } from '../../card/config/config-helpers.js';
-import { EditorDOMHelper, setFieldShown, type HaExpansionPanel } from './dom-helper.js';
-import { type LovelaceConfig, type FieldDef } from '../../utils/types.js';
+import type { BaseConfigHelper } from '../../card/config/config-helpers.js';
+import { type EditorDOMHelper, setFieldShown, type HaExpansionPanel } from './dom-helper.js';
+import type { LovelaceConfig, FieldDef } from '../../utils/types.js';
 import { EntityProgressEffectChips, EntityProgressHideChips, EntityProgressModeChips } from '../elements/chips.js';
 import { EntityProgressBarStackEditor } from '../elements/list-editors/bar-stack.js';
 import { EntityProgressMultiRowEditor } from '../elements/list-editors/multi-row.js';
@@ -75,7 +75,7 @@ class FieldBuilder {
     // Read on every update pass: rebuilt only when the node or language
     // changes.
     const cached = this.#optionsCache;
-    if (cached && cached.source === options && cached.language === language) return cached.value;
+    if (cached?.language === language && cached.source === options) return cached.value;
     this.#optionsCache = { source: options, language, value: this.#buildLocalizedOptions(options) };
     return this.#optionsCache.value;
   }
@@ -83,19 +83,15 @@ class FieldBuilder {
   #buildLocalizedOptions(options: Record<string, string>): Record<string, Record<string, string>> {
     // CF5 - issue (minor) resolved - localize() returns the key before
     // translations load (crash on Object.entries(undefined)): use the default.
-    const tree = (is.plainObject(options)
-      ? options
-      : (buildTranslationTree(CARD.config.language).editor as Record<string, unknown>).option) as unknown as Record<
-      string,
-      Record<string, string>
-    >;
-    const reuse = (group: string) =>
-      Object.fromEntries(
-        Object.entries(REUSED_OPTION_LABELS[group]).map(([value, key]) => [value, this.#labelFor(key) ?? value]),
-      );
+    const tree = (
+      is.plainObject(options)
+        ? options
+        : (buildTranslationTree(CARD.config.language).editor as Record<string, unknown>).option
+    ) as Record<string, Record<string, string>>;
+    const reuse = (labels: Record<string, string>) =>
+      Object.fromEntries(Object.entries(labels).map(([value, key]) => [value, this.#labelFor(key) ?? value]));
     // Union, not the tree alone: a fully reused/computed group has no own
     // entry.
-    const computed = (group: string) => COMPUTED_OPTION_LABELS[group](this.#hassProvider.language);
     const groups = new Set([
       ...Object.keys(tree),
       ...Object.keys(REUSED_OPTION_LABELS),
@@ -105,8 +101,10 @@ class FieldBuilder {
       [...groups].map((group) => {
         // Stored labels win: a group reuses or computes what it lacks.
         const own = tree[group] ?? {};
-        if (group in COMPUTED_OPTION_LABELS) return [group, { ...computed(group), ...own }];
-        return [group, group in REUSED_OPTION_LABELS ? { ...reuse(group), ...own } : tree[group]];
+        const compute = COMPUTED_OPTION_LABELS[group];
+        if (compute) return [group, { ...compute(this.#hassProvider.language), ...own }];
+        const reused = REUSED_OPTION_LABELS[group];
+        return [group, reused ? { ...reuse(reused), ...own } : own];
       }),
     );
   }
@@ -146,9 +144,8 @@ class FieldBuilder {
             if (explicit !== undefined) return explicit;
             // Guard rail for any future "..._color" field shipping without its
             // own translation - beats falling back to the raw key name.
-            const colorMatch = !field.name.includes('.') && field.name.match(/^(.+)_color$/);
-            if (colorMatch) {
-              const noun = colorMatch[1].replace(/_/g, ' ');
+            const noun = field.name.match(/^([^.]+)_color$/)?.[1]?.replace(/_/g, ' ');
+            if (noun) {
               return `${noun.charAt(0).toUpperCase()}${noun.slice(1)} color`;
             }
             return undefined;
@@ -196,7 +193,7 @@ class FieldBuilder {
     const el = createFieldEl(field, tagName);
     // A field's own list answers to the config (density drops single_line when
     // vertical).
-    el.modes = is.func(field.modes) ? (field.modes(this.#deps.config() ?? {}) as string[]) : modes;
+    el.modes = is.func(field.modes) ? field.modes(this.#deps.config() ?? {}) : modes;
     // #resolveFieldMeta honors labelKey (a field may share another's label).
     const { label, value } = this.#resolveFieldMeta(field);
     el.label = label ?? field.name;
@@ -265,7 +262,7 @@ class FieldBuilder {
           field,
           tagName: EntityProgressBarStackEditor.ELEMENT_NAME,
           labelKey: 'bar_stack',
-          rows: this.#deps.config()?.bar_stack?.entities,
+          rows: mapOf(this.#deps.config()?.bar_stack).entities,
           addLabelKey: 'add_entity',
           addLabelDefault: 'Add entity',
         }),
@@ -289,7 +286,7 @@ class FieldBuilder {
         }),
       action_picker: () => this.#buildActionPickerField(field),
     };
-    return builders[field.type]?.();
+    return is.string(field.type) ? builders[field.type]?.() : undefined;
   }
 
   // Whether a field starts shown: updateAll skips collapsed panels, so one
@@ -308,14 +305,12 @@ class FieldBuilder {
     el.hass = this.#deps.hass();
     el.required = field.required ?? false;
     applyFieldWidth(el, field.width);
-    el.selector = this.getSelectorForType(
-      is.func(field.type) ? (field.type(this.#deps.config() ?? {}) as string) : field.type,
-    );
+    el.selector = this.getSelectorForType(textOf(is.func(field.type) ? field.type(this.#deps.config()) : field.type));
 
     // Greyed hint for an empty field (unit/decimal negotiated default); a
     // function of (rawConfig, negotiated), refreshed by EditorDOMHelper.
     if (field.placeholder) {
-      el.placeholder = String(field.placeholder(this.#deps.config() ?? {}, this.#deps.configHelper().config) ?? '');
+      el.placeholder = textOf(field.placeholder(this.#deps.config(), this.#deps.configHelper().config));
     }
 
     // Static text under the field: the shape a Jinja field must return. Keyed
@@ -338,9 +333,7 @@ class FieldBuilder {
     el.isInverted = isInverted;
 
     if (field.context) {
-      el.context = Object.fromEntries(
-        Object.entries(field.context).map(([k, v]) => [k, this.#deps.config()[v as string] ?? '']),
-      );
+      el.context = Object.fromEntries(Object.entries(field.context).map(([k, v]) => [k, this.#deps.config()[v] ?? '']));
     }
 
     return this.#registerFieldEl(field, el);
@@ -352,7 +345,8 @@ class FieldBuilder {
     // Detached once placed, before the panel joins the page: never rendered.
     const hideStartHidden = () =>
       fields.forEach((field, index) => {
-        if (!this.#startsShown(field)) setFieldShown(built[index], false);
+        const el = built[index];
+        if (el && !this.#startsShown(field)) setFieldShown(el, false);
       });
     if (def.flat) {
       const frag = document.createDocumentFragment();
@@ -390,4 +384,4 @@ class FieldBuilder {
 }
 
 export { FieldBuilder, resolveValue, splitFieldName };
-export type { EditorFieldElement };
+export type { EditorFieldElement, SectionDef };

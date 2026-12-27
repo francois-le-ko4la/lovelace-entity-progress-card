@@ -4,8 +4,8 @@
  */
 
 import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig } from '../../utils/types.js';
-import { BaseConfigHelper } from '../../card/config/config-helpers.js';
+import type { LovelaceConfig } from '../../utils/types.js';
+import type { BaseConfigHelper } from '../../card/config/config-helpers.js';
 import {
   ACTION_FIELDS,
   OPTIONS_WITHOUT_EFFECT,
@@ -120,7 +120,7 @@ const canonicalOrder = (config: LovelaceConfig): LovelaceConfig => {
 // actually renders.
 const withContextEntity = (config: LovelaceConfig, inherited: unknown): LovelaceConfig => {
   if (is.nonEmptyString(config.entity) || !is.nonEmptyString(inherited)) return config;
-  return { ...config, entity: inherited } as LovelaceConfig;
+  return { ...config, entity: inherited };
 };
 
 // The active helper's own migrations, so a Multi row migrates what its button

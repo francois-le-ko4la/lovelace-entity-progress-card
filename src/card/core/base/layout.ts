@@ -1,5 +1,5 @@
 import { CARD } from '../../../utils/parameters.js';
-import { type ViewCore } from '../../view/core.js';
+import type { ViewCore } from '../../view/core.js';
 
 // The 12-column grid numbers HA's getGridOptions asks for, off the same
 // cardLayoutOptions the older 4-column getLayoutOptions returns.

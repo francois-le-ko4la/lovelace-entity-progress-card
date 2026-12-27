@@ -1,24 +1,23 @@
 import { VERSION, META, CARD_CONTEXT, suffixedName, CARD } from '../../utils/parameters.js';
 import { CARD_CSS, adoptStyle } from '../../utils/styles.js';
-import { is } from '../../utils/common-checks.js';
+import { is, textOf } from '../../utils/common-checks.js';
 import { initLogger, cardNotice, type LoggerInstance } from '../../utils/log.js';
 import { ObjStructure } from '../dom/structure.js';
 import { ChangeTracker } from '../history/change-tracker.js';
 import { HassProviderSingleton, loadEditor, type HomeAssistant } from '../../utils/hass-provider.js';
-import { type ViewCore } from '../view/core.js';
-import { type ViewBase } from '../view/base.js';
+import type { ViewCore } from '../view/core.js';
+import type { ViewBase } from '../view/base.js';
 import {
   markValue,
   entityOf,
   jinjaOf,
-  type ValueConfig,
   SCHEMA_DEFAULTS,
   BAR_SIZES,
   raisesRainbowFullRow,
   isFullScaleColorMode,
   barSharesTextRow,
 } from '../config/schema.js';
-import { ResourceManager, DOMHelper, ActionHelper } from '../dom/dom-helpers.js';
+import { ResourceManager, DOMHelper, type ActionHelper } from '../dom/dom-helpers.js';
 import { DOM_KEYS, type CardDom, type DomKey } from '../dom/dom-keys.js';
 import { JinjaSubscriptions } from './core/jinja-subscriptions.js';
 import { HistorySeeding } from '../history/history-seeding.js';
@@ -30,9 +29,9 @@ import { AutoRefresh } from './core/auto-refresh.js';
 import { applyBarEffects, barEffectsOf } from './core/bar-effect.js';
 import { syncAlignedBars } from './core/aligned-bars-sync.js';
 import { watchInterference } from './core/interference.js';
-import { type LovelaceConfig, type Config } from '../../utils/types.js';
+import type { LovelaceConfig, Config } from '../../utils/types.js';
 import { applyJinjaNumber, type JinjaNumberProp } from './base/jinja-number.js';
-import { type StructureOptions } from '../dom/structure.js';
+import type { StructureOptions, StructureType } from '../dom/structure.js';
 
 /**
  * Base class for Home Assistant custom elements (cards, badges, features).
@@ -74,7 +73,7 @@ import { type StructureOptions } from '../dom/structure.js';
 class HACore extends HTMLElement {
   static version = VERSION;
   static _baseClass: string = META.types.feature.typeName;
-  static _structureType = 'feature';
+  static _structureType: StructureType = 'feature';
   static _cardStyle = CARD_CSS;
   static _cardElement: string = CARD.htmlStructure.card.element;
   _debug = CARD_CONTEXT.debug.card;
@@ -264,10 +263,10 @@ class HACore extends HTMLElement {
     // was missed entirely, so a threshold driven by an entity never refreshed
     // when that entity moved.
     for (const value of [config.min_value, config.max_value, config.alert_when?.above, config.alert_when?.below]) {
-      watch(entityOf(value as ValueConfig));
+      watch(entityOf(value));
     }
     for (const side of ['low', 'high'] as const) {
-      watch(entityOf(markValue(config.watermark?.[side], SCHEMA_DEFAULTS.watermark[side]) as ValueConfig));
+      watch(entityOf(markValue(config.watermark?.[side], SCHEMA_DEFAULTS.watermark[side])));
     }
     // CF5 - issue (major) resolved - additions entities were not watched: when
     // one of them changed state (main entity unchanged), the ChangeTracker
@@ -305,7 +304,7 @@ class HACore extends HTMLElement {
   }
 
   // ─── AUTO-REFRESH MANAGEMENT ──────────────────────────────────────────────
-  #autoRefresh = new AutoRefresh({
+  readonly #autoRefresh = new AutoRefresh({
     view: () => this._cardView,
     resourceManager: () => this._resourceManager,
     onTick: () => this._onAutoRefreshTick(),
@@ -320,7 +319,7 @@ class HACore extends HTMLElement {
     this.#autoRefresh.manage();
   }
 
-  #history = new HistorySeeding({
+  readonly #history = new HistorySeeding({
     config: () => this._cardView.config,
     hass: () => this.hass,
     log: () => this._log,
@@ -593,7 +592,7 @@ class HACore extends HTMLElement {
   // ─── JINJA TEMPLATE RENDERING ─────────────────────────────────────────────
 
   _getJinjaHandlers(content?: unknown): Record<string, () => void> {
-    throw new Error(`${this.constructor.name} must implement _getJinjaHandlers(${content})`);
+    throw new Error(`${this.constructor.name} must implement _getJinjaHandlers(${textOf(content)})`);
   }
 
   // A Jinja field Home Assistant could not render; HABase decides what to do.

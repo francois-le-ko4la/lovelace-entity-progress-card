@@ -15,6 +15,7 @@ type CardEl = HTMLElement & {
   setConfig?: (c: unknown) => void;
   hass?: unknown;
   _renderNameInfo?: (content: unknown) => void;
+  _renderName?: (content: unknown) => void;
   _cardView?: { jinjaState: { setResolvedHide: (content: unknown) => void; resolvedHide: Set<string> } };
 };
 
@@ -37,6 +38,25 @@ describe('a template that returns no text', () => {
       [{ code: 1 }, '{"code":1}'],
     ]) {
       el._renderNameInfo?.(content);
+      await flushFrames();
+      assert.equal(shown(), expected);
+    }
+  });
+
+  test("a Template card's name", async () => {
+    const tag = 'entity-progress-card-template';
+    const el = document.createElement(tag) as CardEl;
+    el.setConfig?.({ type: `custom:${tag}`, entity: TEST_ENTITY, name: '{{ x }}' });
+    document.body.appendChild(el);
+    el.hass = makeHass();
+    await flushFrames();
+    const shown = () => el.shadowRoot?.querySelector(`.${CARD.htmlStructure.elements.nameMain.class}`)?.textContent;
+    for (const [content, expected] of [
+      [' Kitchen ', 'Kitchen'],
+      [null, ''],
+      [{ code: 1 }, '{"code":1}'],
+    ]) {
+      el._renderName?.(content);
       await flushFrames();
       assert.equal(shown(), expected);
     }

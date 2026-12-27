@@ -11,7 +11,7 @@ const INITIAL_CAPACITY = 64;
 class SampleRing {
   // Typed arrays, not an object per sample: ~50 bytes each against 12-16 here,
   // over ~60k samples a week at 10s. Float64 times keep sub-second ones apart.
-  #createValues: (length: number) => ValueArray;
+  readonly #createValues: (length: number) => ValueArray;
   #times = new Float64Array(INITIAL_CAPACITY);
   #values: ValueArray;
   #head = 0;
@@ -31,12 +31,13 @@ class SampleRing {
     return Array.from({ length: this.#size }, (_, index) => ({ t: this.timeAt(index), value: this.valueAt(index) }));
   }
 
+  // #slot stays inside the buffer, where a typed array always holds a number.
   timeAt(index: number): number {
-    return this.#times[this.#slot(index)];
+    return this.#times[this.#slot(index)] as number;
   }
 
   valueAt(index: number): number {
-    return this.#values[this.#slot(index)];
+    return this.#values[this.#slot(index)] as number;
   }
 
   reset(capacity = 0) {

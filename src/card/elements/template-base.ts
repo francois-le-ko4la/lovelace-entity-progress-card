@@ -1,9 +1,10 @@
 import { META, CARD } from '../../utils/parameters.js';
-import { is, toNumberOrNull } from '../../utils/common-checks.js';
+import { is, textOf, toNumberOrNull } from '../../utils/common-checks.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { CardTemplateView, BadgeTemplateView, type TemplateView } from '../view/template.js';
 import { HABase } from '../core/base.js';
 import { applyBarColor } from '../core/core/bar-css.js';
+import type { StructureType } from '../dom/structure.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { ProgressMath } from '../view/progress-math.js';
@@ -23,7 +24,7 @@ import { CARD_LAYOUT_METHODS } from './layout-methods.js';
  * @extends HABase
  */
 class EntityProgressTemplateBase extends HABase {
-  static override _structureType = 'template';
+  static override _structureType: StructureType = 'template';
   // The picker's template stub ships a worked example (icon/name/secondary/
   // badge_*) on top of the shared type/entity pair.
   static override _stubExtras: Record<string, unknown> = CARD.config.stub.template;
@@ -137,7 +138,7 @@ class EntityProgressTemplateBase extends HABase {
   }
 
   _renderName(content: unknown) {
-    this._dom.setHTML(CARD.htmlStructure.elements.nameMain.class, `${content}`.trim());
+    this._dom.setHTML(CARD.htmlStructure.elements.nameMain.class, textOf(content).trim());
   }
 
   _renderSecondary(content: unknown) {
@@ -205,7 +206,7 @@ class EntityProgressTemplateBadge extends EntityProgressTemplateBase {
   static configHelper = BadgeTemplateConfigHelper;
   // A badge has no icon/name/secondary row - back to the bare stub.
   static override _stubExtras: Record<string, unknown> = {};
-  static override _structureType = 'badge';
+  static override _structureType: StructureType = 'badge';
   static override _hasInnerBadge = false;
   override _cardView: TemplateView = new BadgeTemplateView();
 

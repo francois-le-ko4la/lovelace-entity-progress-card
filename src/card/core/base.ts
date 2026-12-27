@@ -1,8 +1,8 @@
 import { META, suffixedName, HA_CONTEXT, CARD } from '../../utils/parameters.js';
-import { is, assertDefined } from '../../utils/common-checks.js';
-import { type HomeAssistant } from '../../utils/hass-provider.js';
-import { type ViewCore } from '../view/core.js';
-import { type ViewBase } from '../view/base.js';
+import { is, assertDefined, textOf } from '../../utils/common-checks.js';
+import type { HomeAssistant } from '../../utils/hass-provider.js';
+import type { ViewCore } from '../view/core.js';
+import type { ViewBase } from '../view/base.js';
 import {
   statusLabelObj,
   BAR_POSITIONS,
@@ -19,8 +19,8 @@ import { IconManager } from './base/icon-manager.js';
 import { Alert } from '../dom/alert.js';
 import { CardMessage, type Message } from '../dom/card-message.js';
 import type { DomKey, StandardField } from '../dom/dom-keys.js';
-import { type LovelaceConfig } from '../../utils/types.js';
-import { type StructureOptions } from '../dom/structure.js';
+import type { LovelaceConfig } from '../../utils/types.js';
+import type { StructureOptions, StructureType } from '../dom/structure.js';
 import { gridOptionsOf } from './base/layout.js';
 import { splitAtFirstBreak } from './base/split-break.js';
 import { HACore } from './core.js';
@@ -57,7 +57,7 @@ const RING_MAX_GAP = 330;
 
 class HABase extends HACore {
   static override _baseClass: string = META.types.card.typeName;
-  static override _structureType = 'card';
+  static override _structureType: StructureType = 'card';
   static _hiddenComponents: { label: string; class?: string }[] = [
     CARD.style.dynamic.hiddenComponent.icon,
     CARD.style.dynamic.hiddenComponent.name,
@@ -70,25 +70,25 @@ class HABase extends HACore {
   // _actionHelper itself inherited from HACore (nullable there) - always
   // assigned unconditionally in the constructor below, for every HABase
   // instance.
-  #badgeIcon = new BadgeIcon(() => this._dom);
-  #iconManager = new IconManager({
+  readonly #badgeIcon = new BadgeIcon(() => this._dom);
+  readonly #iconManager = new IconManager({
     dom: () => this._dom,
     hass: () => this.hass,
     isConnected: () => this.isConnected,
     log: () => this._log,
     awaitHass: (ready) => this._changeTracker.awaitHass(ready),
   });
-  #message = new CardMessage({
+  readonly #message = new CardMessage({
     shadow: () => this._shadow,
     hass: () => this.hass,
     isPreview: () => this._isPreview,
     badgeConfig: () => (this._isBadge ? this._givenConfig : null),
   });
-  #statusLabel = new StatusLabel(
+  readonly #statusLabel = new StatusLabel(
     () => this._dom,
     () => this._cardView,
   );
-  #alert = new Alert({
+  readonly #alert = new Alert({
     view: () => this._cardView,
     dom: () => this._dom,
     toggleClasses: (style) => this._toggleClasses(style),
@@ -238,9 +238,9 @@ class HABase extends HACore {
   // missing entity for Tile. None at all is missing for HA's entity badge only;
   // Tile refuses the config.
   get #isEntityMissing(): boolean {
-    const entityId = this._givenConfig?.entity;
+    const entityId = textOf(this._givenConfig?.entity);
     if (!entityId) return this._isBadge;
-    return Boolean(this.hass) && !this.hass?.states[entityId];
+    return Boolean(this.hass) && !this.hass?.states?.[entityId];
   }
 
   // As Tile: a missing entity replaces the card, unavailable/unknown still draw
@@ -248,7 +248,7 @@ class HABase extends HACore {
   #blockingMessage(): Message | null {
     const view = this._cardView.entityView;
     if (!view) return null;
-    if (this.#isEntityMissing) return this.#message.entityNotFound(this._givenConfig?.entity);
+    if (this.#isEntityMissing) return this.#message.entityNotFound(textOf(this._givenConfig?.entity));
     const { status, msg } = view;
     if (!msg) return null;
     const isNotFound = status.isNotFound && !this._isBadge;
@@ -520,7 +520,7 @@ class HABase extends HACore {
     const config = this._cardView.config.trend_indicator;
     const resolved =
       is.plainObject(config) && (direction === 'up' || direction === 'down' || direction === 'flat')
-        ? ((config[`${direction}_color`] as string | undefined) ?? (config.colored ? this._cardView.iconColor : null))
+        ? (config[`${direction}_color`] ?? (config.colored ? this._cardView.iconColor : null))
         : null;
     this._dom.setOrRemoveStyle(CARD.htmlStructure.elements.trendIndicator.icon.class, varName, resolved);
   }

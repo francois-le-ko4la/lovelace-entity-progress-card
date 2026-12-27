@@ -2,7 +2,9 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "lib": ["es2022", "dom", "dom.iterable"],
-    "types": ["node"]
+    "types": ["node"],
+    // A test reads what it has just built: a miss is a failed assertion.
+    "noUncheckedIndexedAccess": false
   },
   "include": ["**/*.ts"]
 }

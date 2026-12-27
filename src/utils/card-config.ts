@@ -43,7 +43,10 @@ const configBase = {
   history: { maxWindowSeconds: 604800 },
   // Seconds per duration unit - the single source for both parsing a duration
   // string and deriving each unit's slider bound from maxWindowSeconds above.
-  duration: { secondsPerUnit: { d: 86400, h: 3600, min: 60, s: 1, ms: 0.001, μs: 0.000001 } as Record<string, number> },
+  duration: {
+    secondsPerUnit: { d: 86400, h: 3600, min: 60, s: 1, ms: 0.001, μs: 0.000001 } as Record<string, number> &
+      Record<'d' | 'h' | 'min' | 's', number>,
+  },
   msFactor: 1000,
   shadowMode: 'open',
   stub: {
@@ -539,7 +542,8 @@ const layout = {
     icon: 46, // shape and the gap under it
     nameLine: 20,
     detailLine: 16,
-    bar: { xsmall: 6, small: 8, medium: 12, large: 16, xlarge: 42 } as Record<string, number>,
+    bar: { xsmall: 6, small: 8, medium: 12, large: 16, xlarge: 42 } as Record<string, number> &
+      Record<'xsmall' | 'small' | 'medium' | 'large' | 'xlarge', number>,
   },
   // A Sections row and the gap between two.
   rowPitch: { row: 56, gap: 8 },

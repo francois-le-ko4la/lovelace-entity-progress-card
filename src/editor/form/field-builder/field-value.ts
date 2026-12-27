@@ -1,5 +1,5 @@
-import { is } from '../../../utils/common-checks.js';
-import { type LovelaceConfig, type Config, type FieldDef } from '../../../utils/types.js';
+import { is, mapOf } from '../../../utils/common-checks.js';
+import type { LovelaceConfig, Config, FieldDef } from '../../../utils/types.js';
 
 // What an unset field hands its element: an empty string, except where the
 // element reads its default from a nullish value (ha-color-picker's `??`).
@@ -21,7 +21,7 @@ function resolveValue(def: FieldDef, rawConfig: LovelaceConfig, negotiated: Conf
   // Raw config for template/action/custom_theme_editor (a half-typed row must
   // not vanish) and entity (a feature's negotiated one may be its tile's).
   const config =
-    negotiated && def.name !== 'entity' && !['template', 'action', 'custom_theme_editor'].includes(def.type)
+    negotiated && def.name !== 'entity' && !['template', 'action', 'custom_theme_editor'].includes(def.type as string)
       ? negotiated
       : rawConfig;
 
@@ -30,7 +30,7 @@ function resolveValue(def: FieldDef, rawConfig: LovelaceConfig, negotiated: Conf
   let fallback: unknown = empty;
   if (def.default !== undefined) fallback = is.func(def.default) ? def.default(config) : def.default;
 
-  const val = childKey !== null ? config[parentKey]?.[childKey] : config[key];
+  const val = childKey !== null ? mapOf(config[parentKey])[childKey] : config[key];
   return val !== undefined ? val : fallback;
 }
 

@@ -5,7 +5,7 @@
 
 // Local on purpose: the editor bundle reaches styles.ts through the host table,
 // which the build's CSS pass cannot evaluate (scripts/lib/inline-css.js).
-const css = (strings: TemplateStringsArray, ...values: unknown[]): string =>
+const css = (strings: TemplateStringsArray, ...values: (string | number)[]): string =>
   strings.reduce((acc, s, i) => acc + s + (i < values.length ? values[i] : ''), '');
 
 // Shared by CHIPS_HOST_STYLE/BAR_STACK_EDITOR_STYLE/CUSTOM_THEME_EDITOR_STYLE

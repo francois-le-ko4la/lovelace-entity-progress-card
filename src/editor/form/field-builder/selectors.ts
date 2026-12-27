@@ -1,5 +1,5 @@
-import { is } from '../../../utils/common-checks.js';
-import { type LovelaceConfig } from '../../../utils/types.js';
+import { is, mapOf } from '../../../utils/common-checks.js';
+import type { LovelaceConfig } from '../../../utils/types.js';
 import { lengthSliderSelector, lengthUnitSelector } from '../../../utils/length.js';
 import { durationSliderSelector } from '../../../utils/duration.js';
 import {
@@ -44,7 +44,7 @@ const selectorForType = (
 
   // Narrower select for a schema variant rejecting some enum members.
   const pickOptions = (source: Record<string, string>, keys: readonly string[]): Record<string, string> =>
-    Object.fromEntries(keys.map((key) => [key, source[key]]));
+    Object.fromEntries(keys.map((key) => [key, source[key] ?? key]));
   // Draggable chips: select's `reorder`, HA 2023.9+ (frontend#17468).
   const buildOrderChips = (keys: readonly string[]) => ({
     select: {
@@ -59,8 +59,8 @@ const selectorForType = (
     entity_name: () => ({ entity_name: {} }),
     state_content: () => ({ ui_state_content: { allow_context: true } }),
     attribute: () => ({ attribute: { entity_id: effectiveEntity(config) ?? '' } }),
-    maxValueAttribute: () => ({ attribute: { entity_id: entityOf(config.max_value) ?? '' } }),
-    minValueAttribute: () => ({ attribute: { entity_id: entityOf(config.min_value) ?? '' } }),
+    maxValueAttribute: () => ({ attribute: { entity_id: entityOf(config.max_value as ValueConfig) ?? '' } }),
+    minValueAttribute: () => ({ attribute: { entity_id: entityOf(config.min_value as ValueConfig) ?? '' } }),
     ...NUMBER_SELECTORS,
     template: () => ({ template: {} }),
     toggle: () => ({ boolean: {} }),
@@ -76,7 +76,7 @@ const selectorForType = (
     layout: () => ({
       select: {
         mode: 'box',
-        options: Object.entries(options.layout).map(([value, label]) => ({
+        options: Object.entries(options.layout ?? {}).map(([value, label]) => ({
           value,
           label,
           image: {
@@ -93,10 +93,10 @@ const selectorForType = (
     content_order_no_bar: () => buildOrderChips(withoutBar(schemaOptions('card', 'content_order'))),
     content_order_template_no_bar: () => buildOrderChips(withoutBar(schemaOptions('template', 'content_order'))),
     watermarkLowAttribute: () => ({
-      attribute: { entity_id: watermarkEntity(config?.watermark?.low) },
+      attribute: { entity_id: watermarkEntity(mapOf(config?.watermark).low) },
     }),
     watermarkHighAttribute: () => ({
-      attribute: { entity_id: watermarkEntity(config?.watermark?.high) },
+      attribute: { entity_id: watermarkEntity(mapOf(config?.watermark).high) },
     }),
   };
 
@@ -113,7 +113,8 @@ const selectorForType = (
     const [group, source] = is.string(selectSpec) ? [selectSpec, null] : selectSpec;
     const lookup = source && !is.array(source) ? (source as SchemaLookup) : null;
     const keys = lookup ? schemaOptions(lookup.variant, lookup.field) : (source as readonly string[] | null);
-    return buildSelect(keys ? pickOptions(options[group], keys) : options[group]);
+    const labels = options[group] ?? {};
+    return buildSelect(keys ? pickOptions(labels, keys) : labels);
   }
 
   return (selectors[type] ?? (() => ({ text: {} })))();

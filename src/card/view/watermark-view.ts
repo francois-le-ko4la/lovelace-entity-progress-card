@@ -108,4 +108,4 @@ export class WatermarkView {
   }
 }
 
-export type { ResolvedWatermark, WatermarkConfig, WatermarkSide };
+export type { ResolvedWatermark, WatermarkSide };

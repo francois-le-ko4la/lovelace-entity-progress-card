@@ -49,7 +49,7 @@ const elect = (values: unknown[], current: unknown, quorum: number): unknown => 
   const best = Math.max(0, ...entries.map((entry) => entry.count));
   if (best < quorum) return NO_WINNER;
   const winners = entries.filter((entry) => entry.count === best);
-  return (winners.find((entry) => same(entry.value, current)) ?? winners[0]).value;
+  return (winners.find((entry) => same(entry.value, current)) ?? winners[0])?.value;
 };
 
 class Factorization {

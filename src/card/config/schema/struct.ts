@@ -1,5 +1,5 @@
 import { HA_CONTEXT, CARD } from '../../../utils/parameters.js';
-import { is } from '../../../utils/common-checks.js';
+import { assertDefined, is } from '../../../utils/common-checks.js';
 import { HassProviderSingleton } from '../../../utils/hass-provider.js';
 import { isToggleDomain } from '../../values/ha-state.js';
 import { type Validator, type Path, ValidationError, type ErrorLike, type ErrorSummary } from './errors.js';
@@ -69,13 +69,7 @@ type StructOptions = { allowBelowBarPosition?: boolean };
 
 // eslint-disable-next-line sonarjs/max-lines-per-function -- fixed call chain.
 function struct<T>(
-  // skipcq: JS-0323 -- `_schema` is used for dynamic per-field introspection
-  // elsewhere (extend()/config-helpers.ts/dom-helpers.ts read a field
-  // validator by name and call it expecting its own specific return shape,
-  // e.g. tap_action's `{action}` or center_zero's boolean) - `unknown` here
-  // breaks every one of those call sites' property access; measured, not
-  // guessed (see git history for this line).
-  validator: Validator<T> & { _schema?: Record<string, Validator<any>> },
+  validator: Validator<T> & { _schema?: Record<string, Validator<unknown>> },
   structOptions: StructOptions = {},
 ) {
   const { allowBelowBarPosition = true } = structOptions;
@@ -281,7 +275,7 @@ function struct<T>(
         const postProcessedPartialConfig = partialConfig !== null ? postProcess(partialConfig as T) : null;
 
         return {
-          isValid: !mainError || mainError.severity !== 'error',
+          isValid: mainError?.severity !== 'error',
           config: postProcessedPartialConfig,
           path: mainError?.path ?? null,
           errorCode: mainError?.errorCode ?? null,
@@ -324,7 +318,9 @@ function struct<T>(
         throw new Error("reorder: given keys must be exactly the schema's own field set, no more, no less");
       }
 
-      const newSchema = Object.fromEntries(order.map((key) => [key, schema[key]]));
+      const newSchema = Object.fromEntries(
+        Object.entries(schema).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)),
+      );
 
       return struct(types.object(newSchema), structOptions);
     },
@@ -339,7 +335,8 @@ function struct<T>(
       unknownKeysIn(requireObjectSchema('walk') as Record<string, Shape>, data, []),
 
     fieldDefault: (name: string) => {
-      return getSchemaDefault(requireObjectSchema('get a field default from')[name]);
+      const field = requireObjectSchema('get a field default from')[name];
+      return getSchemaDefault(assertDefined(field, `fieldDefault: no field ${name}`));
     },
 
     // Dot path ('watermark.type') walks the nested object's own _schema, the
@@ -349,11 +346,10 @@ function struct<T>(
         _schema?: Record<string, NestedValidator>;
         _optionsSchema?: Record<string, NestedValidator>;
       };
-      const [head, ...rest] = name.split('.');
-      let current: NestedValidator | undefined = requireObjectSchema('get field options from')[head] as
-        NestedValidator | undefined;
+      const [head = '', ...rest] = name.split('.');
+      let current: NestedValidator | undefined = requireObjectSchema('get field options from')[head];
       for (const segment of rest) {
-        const nested = current?._optionsSchema ?? current?._schema;
+        const nested: Record<string, NestedValidator> | undefined = current?._optionsSchema ?? current?._schema;
         if (!nested) return undefined;
         current = nested[segment];
       }

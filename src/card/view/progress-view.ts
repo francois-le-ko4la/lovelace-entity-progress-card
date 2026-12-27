@@ -1,11 +1,11 @@
 import { HA_CONTEXT, CARD } from '../../utils/parameters.js';
 import { resolveDisplayUnit, resolveDisplayDecimal } from '../../utils/display-defaults.js';
-import { type Config } from '../../utils/types.js';
+import type { Config } from '../../utils/types.js';
 import { ProgressMath, resolveProgressInput, type ProgressSettings, type RawProgress } from './progress-math.js';
-import { type Progress, type ProgressDisplay } from './progress-display.js';
+import type { Progress, ProgressDisplay } from './progress-display.js';
 import { UnitHelper } from '../values/unit-helper.js';
-import { type EntityHelper, type Reading } from '../values/entity-helper.js';
-import { type RangeBounds } from './range-bounds.js';
+import type { EntityHelper, Reading } from '../values/entity-helper.js';
+import type { RangeBounds } from './range-bounds.js';
 
 type ProgressConfig = Omit<ProgressDisplay, 'unit' | 'isTimer'> & {
   settings: ProgressSettings;

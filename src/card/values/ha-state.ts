@@ -5,6 +5,7 @@
 
 import { HA_CONTEXT, stateColorName, type DomainProfile } from '../../utils/ha-context.js';
 import { HassProviderSingleton } from '../../utils/hass-provider.js';
+import { textOf } from '../../utils/common-checks.js';
 
 const NO_PROFILE: DomainProfile = {};
 const { stateActivity } = HA_CONTEXT;
@@ -46,7 +47,9 @@ const domainStateColor = (domain: string, deviceClass: string | null, state: str
   const key = `${domain}|${deviceClass ?? ''}|${state}|${active}`;
   let color = resolvedColors.get(key);
   if (color === undefined) {
-    const stateKey = state.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const stateKey = textOf(state)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_');
     const activeKey = active ? 'active' : 'inactive';
     color = nestedCssVar([
       ...(deviceClass === null ? [] : [stateColorName(domain, deviceClass, stateKey)]),
@@ -70,8 +73,8 @@ const batteryColor = (state: string): string | null => {
 // lights like a light.
 const groupMemberDomain = (memberIds: unknown): string | null => {
   if (!Array.isArray(memberIds)) return null;
-  const domains = new Set(memberIds.map((id) => String(id).split('.')[0]));
-  return domains.size === 1 ? [...domains][0] : null;
+  const [domain = null, ...others] = new Set(memberIds.map((id) => String(id).split('.')[0]));
+  return others.length === 0 ? domain : null;
 };
 
 // hui-tile-card.ts _computeStateColor: a light's own rgb_color, lifted when

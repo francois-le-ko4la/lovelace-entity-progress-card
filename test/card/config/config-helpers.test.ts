@@ -237,8 +237,9 @@ describe('a new key already written wins over its deprecated one', () => {
   test('a watermark side in the override shape keeps its own as, color and visibility', () => {
     const low = { value: 20, as: 'percent', color: 'blue' };
     const migrated = migrateAll(asConfig({ watermark: { low, low_as: 'auto', low_color: 'red', disable_low: true } }));
-    assert.deepEqual(migrated.watermark.low, low);
-    for (const key of ['low_as', 'low_color', 'disable_low']) assertUndefined(migrated.watermark[key]);
+    const watermark = migrated.watermark as Record<string, unknown>;
+    assert.deepEqual(watermark.low, low);
+    for (const key of ['low_as', 'low_color', 'disable_low']) assertUndefined(watermark[key]);
   });
 });
 

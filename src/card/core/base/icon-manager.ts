@@ -1,8 +1,8 @@
 import { CARD, HA_CONTEXT } from '../../../utils/parameters.js';
 import { is } from '../../../utils/common-checks.js';
-import { type HomeAssistant, type EntityState } from '../../../utils/hass-provider.js';
-import { type LoggerInstance } from '../../../utils/log.js';
-import { type CardDom } from '../../dom/dom-keys.js';
+import type { HomeAssistant, EntityState } from '../../../utils/hass-provider.js';
+import type { LoggerInstance } from '../../../utils/log.js';
+import type { CardDom } from '../../dom/dom-keys.js';
 
 type StateIcon = HTMLElement & { hass: HomeAssistant | null; stateObj: unknown };
 // Either a plain <img> (entity_picture) or a <ha-state-icon> (hass/stateObj).

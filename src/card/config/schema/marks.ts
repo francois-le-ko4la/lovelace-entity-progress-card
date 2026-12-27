@@ -9,16 +9,15 @@ import { is } from '../../../utils/common-checks.js';
 // union-narrowing check each time (see entityOf/attributeOf/jinjaOf below).
 type ValueConfig = number | { entity?: string; attribute?: string; jinja?: string } | undefined;
 
-const entityOf = (cfg: ValueConfig): string | undefined => (is.plainObject(cfg) ? (cfg.entity as string) : undefined);
+const entityOf = (cfg: ValueConfig): string | undefined => (is.plainObject(cfg) ? cfg.entity : undefined);
 
-const attributeOf = (cfg: ValueConfig): string | undefined =>
-  is.plainObject(cfg) ? (cfg.attribute as string) : undefined;
+const attributeOf = (cfg: ValueConfig): string | undefined => (is.plainObject(cfg) ? cfg.attribute : undefined);
 
-const jinjaOf = (cfg: ValueConfig): string | undefined => (is.plainObject(cfg) ? (cfg.jinja as string) : undefined);
+const jinjaOf = (cfg: ValueConfig): string | undefined => (is.plainObject(cfg) ? cfg.jinja : undefined);
 
 // icon_animation is an effect name, or { effect, jinja }.
-const iconAnimationOf = (raw: unknown): { effect?: string; jinja?: string } =>
-  is.plainObject(raw) ? (raw as { effect?: string; jinja?: string }) : { effect: is.string(raw) ? raw : undefined };
+const iconAnimationOf = (raw: unknown): { effect?: string | undefined; jinja?: string } =>
+  is.plainObject(raw) ? raw : { effect: is.string(raw) ? raw : undefined };
 
 // watermark.low/.high's own shape (types.watermarkMark): false (hidden) |
 // true | ValueConfig (value only) | { value, as, type, opacity, color }
@@ -27,10 +26,10 @@ const iconAnimationOf = (raw: unknown): { effect?: string; jinja?: string } =>
 type WatermarkMarkOverride = {
   value?: ValueConfig;
   as?: string;
-  type?: string;
-  opacity?: number;
-  color?: string;
-  line_size?: string;
+  type?: string | undefined;
+  opacity?: number | undefined;
+  color?: string | undefined;
+  line_size?: string | undefined;
 };
 
 type WatermarkMark = boolean | ValueConfig | WatermarkMarkOverride;
@@ -55,7 +54,7 @@ const isMarkOverride = (mark: Mark): mark is WatermarkMarkOverride =>
 // the union's bare-ValueConfig branch matches first and drops `color`.
 const nestValueShapeUnderValue = (mark: unknown): unknown => {
   if (!is.plainObject(mark)) return mark;
-  const { entity, attribute, jinja, ...rest } = mark as Record<string, unknown>;
+  const { entity, attribute, jinja, ...rest } = mark;
   if ((entity === undefined && jinja === undefined) || Object.keys(rest).length === 0) return mark;
   return { ...rest, value: { ...(entity !== undefined ? { entity, attribute } : { jinja }) } };
 };
@@ -68,11 +67,7 @@ const markShown = (mark: WatermarkMark): boolean => mark !== false;
 const markInner = (mark: Mark): unknown => (isMarkOverride(mark) ? mark.value : mark);
 
 const markValue = (mark: WatermarkMark, defaultValue: number): ValueConfig =>
-  isMarkOverride(mark)
-    ? ((mark.value as ValueConfig) ?? defaultValue)
-    : is.boolean(mark)
-      ? defaultValue
-      : (mark as ValueConfig);
+  isMarkOverride(mark) ? (mark.value ?? defaultValue) : is.boolean(mark) ? defaultValue : mark;
 
 // Every field a mark carries at two levels - its own, else its family's - and
 // whether the family's stands in for it. The one table the card resolves a mark

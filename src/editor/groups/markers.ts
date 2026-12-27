@@ -1,6 +1,6 @@
 import { CARD, HA_CONTEXT } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig } from '../../utils/types.js';
+import { is, mapOf } from '../../utils/common-checks.js';
+import type { LovelaceConfig } from '../../utils/types.js';
 import { SCHEMA_DEFAULTS, HAS_EFFECT } from '../../card/config/schema.js';
 import {
   enabledToggleField,
@@ -98,17 +98,17 @@ const trendIndicatorFields = () => {
       type: 'toggle',
       virtual: true,
       showIf: advanced,
-      resolveVirtual: (c: LovelaceConfig) => Boolean(c.trend_indicator?.window),
+      resolveVirtual: (c: LovelaceConfig) => Boolean(mapOf(c.trend_indicator).window),
       onVirtualChange: (value: boolean, config: LovelaceConfig) => ({
         ...config,
         trend_indicator: {
-          ...config.trend_indicator,
+          ...mapOf(config.trend_indicator),
           window: value ? (config._trend_indicator_window_draft ?? SCHEMA_DEFAULTS.trendIndicator.window) : undefined,
         },
-        _trend_indicator_window_draft: value ? undefined : config.trend_indicator?.window,
+        _trend_indicator_window_draft: value ? undefined : mapOf(config.trend_indicator).window,
       }),
     },
-    ...durationFields('trend_indicator', 'window', (c) => advanced(c) && Boolean(c.trend_indicator?.window)),
+    ...durationFields('trend_indicator', 'window', (c) => advanced(c) && Boolean(mapOf(c.trend_indicator).window)),
     'trend_indicator.basis': EditorFieldsType.select('trend_indicator.basis', {
       type: 'trend_indicator_basis',
       showIf: advanced,
@@ -166,7 +166,7 @@ const themeAlertFields = (template: boolean) => {
     'alert_when.jinja': EditorFieldsType.tpl('alert_when.jinja', {
       noLabel: true,
       helper: true,
-      showIf: template ? on : (c: LovelaceConfig) => is.nonEmptyString(c.alert_when?.jinja),
+      showIf: template ? on : (c: LovelaceConfig) => is.nonEmptyString(mapOf(c.alert_when).jinja),
     }),
     ...(template
       ? {}

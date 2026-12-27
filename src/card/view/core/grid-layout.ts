@@ -1,5 +1,5 @@
 import { CARD } from '../../../utils/parameters.js';
-import { type Config } from '../../../utils/types.js';
+import type { Config } from '../../../utils/types.js';
 import { cloneValue } from '../../../utils/browser-support.js';
 import {
   DENSITY_COMPACT_BAR_POSITIONS,

@@ -2,6 +2,7 @@ import { textOf } from '../../utils/common-checks.js';
 import { META, CARD } from '../../utils/parameters.js';
 import { CardView, BadgeView, type ViewBase } from '../view/base.js';
 import { HABase } from '../core/base.js';
+import type { StructureType } from '../dom/structure.js';
 import type { Config } from '../../utils/types.js';
 import type { StandardField } from '../dom/dom-keys.js';
 import { jinjaOf } from '../config/schema.js';
@@ -89,7 +90,7 @@ class EntityProgressCardBase extends HABase {
     return {
       ...base,
       hide: () => {
-        base.hide();
+        base.hide?.();
         this.#repaintHideableTexts();
       },
       ...this._badgeJinjaHandlers(content),
@@ -119,7 +120,7 @@ class EntityProgressCardBase extends HABase {
   }
 
   // A Jinja hide can change after the texts it hides were pushed.
-  #texts: { custom_info?: unknown; name_info?: unknown } = {};
+  readonly #texts: { custom_info?: unknown; name_info?: unknown } = {};
 
   #repaintHideableTexts() {
     const { custom_info: customInfo, name_info: nameInfo } = this.#texts;
@@ -155,7 +156,7 @@ class EntityProgressBadge extends EntityProgressCardBase {
   override _cardView = new BadgeView();
   static override _baseClass: string = META.types.badge.typeName;
   static configHelper = BadgeConfigHelper;
-  static override _structureType = 'badge';
+  static override _structureType: StructureType = 'badge';
   static override _hasInnerBadge = false;
 }
 

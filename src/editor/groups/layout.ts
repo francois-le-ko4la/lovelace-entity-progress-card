@@ -1,6 +1,6 @@
 import { CARD, HA_CONTEXT } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig } from '../../utils/types.js';
+import type { LovelaceConfig } from '../../utils/types.js';
 import { parseLength, serializeLength, convertLengthValue } from '../../utils/length.js';
 import {
   DENSITY_MODES,
@@ -27,7 +27,7 @@ import { EditorFieldsType, draftToggle, TITLE } from '../fields/base.js';
 const lengthField = (
   key: string,
   opts: {
-    units: string[];
+    units: [string, ...string[]];
     convertRef?: number;
     showIf?: (c: LovelaceConfig) => boolean;
     noLabel?: boolean;
@@ -284,7 +284,7 @@ const flatOrderField = (
     virtual: true,
     showIf: (c: LovelaceConfig) => contentShape(c) === shape,
     resolveVirtual: (c: LovelaceConfig) =>
-      completeOrder(is.array(c.content_order) ? readLines(c.content_order, shape)[0] : [], tokensOf(c)),
+      completeOrder(is.array(c.content_order) ? (readLines(c.content_order, shape)[0] ?? []) : [], tokensOf(c)),
     onVirtualChange: (value: unknown, config: LovelaceConfig): LovelaceConfig | null => {
       if (!is.array(value)) return null;
       const next = toggleHidden(config, value as string[], tokensOf(config), template);

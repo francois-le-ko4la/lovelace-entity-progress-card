@@ -11,7 +11,7 @@ import {
   refreshBound,
   usableBoundValue,
 } from '../../../src/card/view/bound-value.js';
-import { EntityHelper } from '../../../src/card/values/entity-helper.js';
+import type { EntityHelper } from '../../../src/card/values/entity-helper.js';
 import { HassProviderSingleton } from '../../../src/utils/hass-provider.js';
 
 const TEMPERATURE = 'sensor.temperature';

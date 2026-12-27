@@ -1,7 +1,7 @@
 import { is } from '../../utils/common-checks.js';
-import { type Config } from '../../utils/types.js';
-import { type JinjaState } from './jinja-state.js';
-import { type EntityHelper } from '../values/entity-helper.js';
+import type { Config } from '../../utils/types.js';
+import type { JinjaState } from './jinja-state.js';
+import type { EntityHelper } from '../values/entity-helper.js';
 import { AlertBounds } from './alert-bounds.js';
 import { isFaultState } from './bound-value.js';
 

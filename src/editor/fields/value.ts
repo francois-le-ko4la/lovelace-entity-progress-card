@@ -1,6 +1,6 @@
 import { CARD, MIN_VALUE_ENTITY_PATH, MAX_VALUE_ENTITY_PATH } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
-import { type LovelaceConfig, type Config } from '../../utils/types.js';
+import { is, mapOf } from '../../utils/common-checks.js';
+import type { LovelaceConfig, Config } from '../../utils/types.js';
 import { ownRangeOf } from '../../card/values/entity-helper.js';
 import { ProgressMath } from '../../card/view/progress-math.js';
 import { parseDuration, serializeDuration } from '../../utils/duration.js';
@@ -19,7 +19,7 @@ type ValueSource = 'standard' | 'entity' | 'jinja';
 
 const valueSourceOf = (value: unknown): ValueSource => {
   if (!is.plainObject(value)) return 'standard';
-  return is.nonEmptyString(jinjaOf(value as ValueConfig)) ? 'jinja' : 'entity';
+  return is.nonEmptyString(jinjaOf(value)) ? 'jinja' : 'entity';
 };
 
 // Standard/entity/Jinja: three exclusive shapes of one value; the mode left
@@ -29,7 +29,7 @@ const valueModeField = (
   read: (c: LovelaceConfig) => unknown,
   write: (c: LovelaceConfig, value: unknown) => Record<string, unknown>,
   draftPrefix: string,
-  opts: { showIf?: (c: LovelaceConfig) => boolean; standardDefault?: number } = {},
+  opts: { showIf?: (c: LovelaceConfig) => boolean; standardDefault?: number | undefined } = {},
 ) => {
   const numberDraftKey = `_${draftPrefix}_number_draft`;
   const entityDraftKey = `_${draftPrefix}_entity_draft`;
@@ -118,7 +118,7 @@ const valueField = (key: 'min_value' | 'max_value', entityPath: string) => {
       type: attrType,
       selectorOf: entityPath,
       labelKey: LABEL_ATTRIBUTE,
-      showIf: (c: LovelaceConfig) => is.nonEmptyString(entityOf(c[key])),
+      showIf: (c: LovelaceConfig) => is.nonEmptyString(entityOf(c[key] as ValueConfig)),
     }),
     [`${key}.jinja`]: EditorFieldsType.tpl(`${key}.jinja`, {
       noLabel: true,
@@ -151,15 +151,15 @@ const nestedValueField = (
   // With nestedUnder (watermark), reads accept the short form and writes
   // always wrap it, keeping siblings (see isMarkOverride).
   const readValue = (c: LovelaceConfig): ValueConfig => {
-    const raw = c[parentKey]?.[key];
-    if (!nestedUnder) return raw;
+    const raw = mapOf(c[parentKey])[key];
+    if (!nestedUnder) return raw as ValueConfig;
     return markInner(raw as WatermarkMark) as ValueConfig;
   };
   const writeValue = (c: LovelaceConfig, newValue: unknown) => {
-    if (!nestedUnder) return { ...c[parentKey], [key]: newValue };
-    const raw = c[parentKey]?.[key];
-    const wrapper = isMarkOverride(raw as WatermarkMark) ? raw : {};
-    return { ...c[parentKey], [key]: { ...wrapper, [nestedUnder]: newValue } };
+    if (!nestedUnder) return { ...mapOf(c[parentKey]), [key]: newValue };
+    const raw = mapOf(c[parentKey])[key];
+    const wrapper = isMarkOverride(raw as WatermarkMark) ? mapOf(raw) : {};
+    return { ...mapOf(c[parentKey]), [key]: { ...wrapper, [nestedUnder]: newValue } };
   };
   const source = (c: LovelaceConfig) => valueSourceOf(readValue(c));
   return {
@@ -226,7 +226,7 @@ const nestedValueField = (
 // peak_marker.window and trend_indicator.window (showIf decides which).
 const durationFields = (parentKey: string, key: string, showIf: (c: LovelaceConfig) => boolean) => {
   const fullKey = `${parentKey}.${key}`;
-  const parsed = (c: LovelaceConfig) => parseDuration(c[parentKey]?.[key]);
+  const parsed = (c: LovelaceConfig) => parseDuration(mapOf(c[parentKey])[key]);
   return {
     [fullKey]: {
       name: fullKey,
@@ -238,7 +238,7 @@ const durationFields = (parentKey: string, key: string, showIf: (c: LovelaceConf
       resolveVirtual: (c: LovelaceConfig) => parsed(c).value,
       onVirtualChange: (value: number, config: LovelaceConfig) => ({
         ...config,
-        [parentKey]: { ...config[parentKey], [key]: serializeDuration(value, parsed(config).unit) },
+        [parentKey]: { ...mapOf(config[parentKey]), [key]: serializeDuration(value, parsed(config).unit) },
       }),
     },
     [`${fullKey}_unit`]: {
@@ -253,7 +253,7 @@ const durationFields = (parentKey: string, key: string, showIf: (c: LovelaceConf
       resolveVirtual: (c: LovelaceConfig) => parsed(c).unit,
       onVirtualChange: (unit: string, config: LovelaceConfig) => ({
         ...config,
-        [parentKey]: { ...config[parentKey], [key]: serializeDuration(parsed(config).value, unit) },
+        [parentKey]: { ...mapOf(config[parentKey]), [key]: serializeDuration(parsed(config).value, unit) },
       }),
     },
   };

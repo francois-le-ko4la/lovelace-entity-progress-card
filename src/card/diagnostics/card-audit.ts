@@ -108,7 +108,7 @@ const jinjaOf = (card: Node, deprecated: string[]): string[] => {
   const isRendered = (path: string) =>
     keys.some((key) => path === key || path.startsWith(`${key}.`) || key.startsWith(`${path}.`));
   return stringLeavesOf(card, [])
-    .filter(([[head], value]) => !HOST_KEYS.has(head) && !deprecated.includes(head) && is.jinja(value))
+    .filter(([[head = ''], value]) => !HOST_KEYS.has(head) && !deprecated.includes(head) && is.jinja(value))
     .map(([path]) => path.join('.'))
     .filter((path) => !isRendered(path));
 };
@@ -159,7 +159,7 @@ const invalidOf = (card: Node, migrated: LovelaceConfig, helper: HelperClass, sc
 const unknownOf = (card: Node, migrated: Node, helper: HelperClass, schema: CardSchema, deprecated: string[]) => {
   const isTheirs = (path: string) => {
     const segments = path.split('.');
-    const [head] = segments;
+    const [head = ''] = segments;
     const isWritten = presentPathOf(card, segments).length === segments.length;
     return isWritten && !HOST_KEYS.has(head) && !(segments.length === 1 && deprecated.includes(head));
   };
@@ -228,7 +228,8 @@ type AddNote = (path: string, note: string) => void;
 const rowPathOf = (row: unknown, key: string): string[] | null => {
   if (is.string(row)) return key === 'entity' ? [] : null;
   const segments = key.split('.');
-  return isSetOn(row, segments[0]) ? segments : null;
+  const [head = ''] = segments;
+  return isSetOn(row, head) ? segments : null;
 };
 
 // One finding per row, at the row's own key when it sets one; the rows that
@@ -271,10 +272,13 @@ const notesByPath = (card: Node): Map<string, string[]> => {
   for (const path of jinja) add(path, JINJA_NOTE);
   for (const key of inert) add(key, 'no effect');
   if (effects.length > 0) add('bar_effect', `dropped: ${effects.join(', ')}`);
-  const rowFindings = rows.map((keys, index) => [
-    ...keys.map((key) => ({ key, note: 'no effect' })),
-    ...(rowEffects[index].length > 0 ? [{ key: 'bar_effect', note: `dropped: ${rowEffects[index].join(', ')}` }] : []),
-  ]);
+  const rowFindings = rows.map((keys, index) => {
+    const dropped = rowEffects[index] ?? [];
+    return [
+      ...keys.map((key) => ({ key, note: 'no effect' })),
+      ...(dropped.length > 0 ? [{ key: 'bar_effect', note: `dropped: ${dropped.join(', ')}` }] : []),
+    ];
+  });
   addRowNotes(entities, rowFindings, add);
   if (newLook) add('', NEW_LOOK_NOTE);
   return notes;
@@ -326,7 +330,7 @@ const dashboardsToRead = async (send: (msg: Node) => Promise<unknown>): Promise<
       { title: 'Overview', urlPath: null },
     ];
   } catch {
-    const current = window.location.pathname.split('/')[1];
+    const [, current = ''] = window.location.pathname.split('/');
     return [{ title: current, urlPath: current === 'lovelace' ? null : current }];
   }
 };

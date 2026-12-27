@@ -1,5 +1,5 @@
 import { HA_CONTEXT } from '../../utils/parameters.js';
-import { type LovelaceConfig } from '../../utils/types.js';
+import type { LovelaceConfig } from '../../utils/types.js';
 import { HAS_EFFECT, isVerticalLayout } from '../../card/config/schema.js';
 import {
   gateOnHide,
@@ -138,7 +138,7 @@ const rowOrderShowIf = (key: string, showIf: ShowIf | undefined): ShowIf => {
   return (c) => isVerticalLayout(c) && (showIf?.(c) ?? true);
 };
 const rowOrder = <S extends { fields: Record<string, unknown> }>(section: S): S => {
-  const fields = Object.entries(section.fields).map(([key, field]) => {
+  const fields = Object.entries(section.fields).map(([key, field]): [string, unknown] => {
     if (!key.startsWith('content_order_')) return [key, field];
     const def = field as { showIf?: ShowIf };
     return [key, { ...def, showIf: rowOrderShowIf(key, def.showIf) }];

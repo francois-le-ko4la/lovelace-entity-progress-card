@@ -68,7 +68,7 @@ const types = {
       for (const [key, fieldValidator] of Object.entries(schema)) {
         try {
           const validatedValue = fieldValidator(value[key], [...path, key]);
-          if ((validatedValue as unknown) !== SKIP_PROPERTY) {
+          if (validatedValue !== SKIP_PROPERTY) {
             result[key] = validatedValue;
           }
         } catch (error) {
@@ -83,9 +83,8 @@ const types = {
         }
       }
 
-      if (errors.length > 0) {
-        throw new ValidationError(errors[0].path, errors[0].errorCode, errors[0].severity, null, result, errors);
-      }
+      const [first] = errors;
+      if (first) throw new ValidationError(first.path, first.errorCode, first.severity, null, result, errors);
 
       return result;
     };
@@ -218,9 +217,9 @@ const types = {
     const source = validators.find((v) => (v as { allowedValues?: readonly unknown[] }).allowedValues);
     // An object value matches one of the object branches: their keys together
     // are the ones it may hold (unknownKeys).
-    const shapes = validators.flatMap((v) => (v as { _schema?: Record<string, unknown> })._schema ?? []);
+    const keys = validators.flatMap((v) => Object.entries((v as { _schema?: Record<string, unknown> })._schema ?? {}));
     const union = withOptions(fn as Validator<T[number] extends Validator<infer U> ? U : never>, source ?? {});
-    return source || shapes.length === 0 ? union : withOptions(union, { _schema: Object.assign({}, ...shapes) });
+    return source || keys.length === 0 ? union : withOptions(union, { _schema: Object.fromEntries(keys) });
   },
 
   arrayWithValidatedElem: <T extends readonly unknown[]>(allowedValues: T): Validator<T[number][]> => {
@@ -246,7 +245,7 @@ const types = {
       if (is.array(value) && value.some(is.array)) {
         const lines = value.map((line, index) => {
           const valid = listed(is.array(line) ? line : [line], [...path, index]);
-          return valid === (SKIP_PROPERTY as unknown) ? [] : (valid as string[]);
+          return valid === (SKIP_PROPERTY as unknown) ? [] : valid;
         });
         return completeLines(lines, tokens);
       }
@@ -344,9 +343,9 @@ const types = {
   // vocabulary (formatting.ts) instead of a parallel parser, resolved to
   // seconds so every consumer works in one unit.
   duration: ((value: unknown, path: Path = []) => {
-    const match = is.string(value) ? value.match(DURATION_RE) : null;
-    if (!match) throw invalid(path, ERROR_CODES.invalidTypeString);
-    return NumberFormatter.durationToSeconds(Number(match[1]), match[2]) as number;
+    const [, amount, unit] = (is.string(value) && value.match(DURATION_RE)) || [];
+    if (!unit) throw invalid(path, ERROR_CODES.invalidTypeString);
+    return NumberFormatter.durationToSeconds(Number(amount), unit) as number;
   }) as Validator<number>,
 
   // trend_indicator: boolean | { window, basis, threshold, colored,

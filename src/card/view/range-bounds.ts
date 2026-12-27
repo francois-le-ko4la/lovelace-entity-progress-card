@@ -2,7 +2,7 @@
 // WatermarkView.
 
 import { CARD } from '../../utils/parameters.js';
-import { type Config } from '../../utils/types.js';
+import type { Config } from '../../utils/types.js';
 import { boundFrom, boundValue, isEntityBound, refreshBound, type Bound } from './bound-value.js';
 import type { JinjaState } from './jinja-state.js';
 

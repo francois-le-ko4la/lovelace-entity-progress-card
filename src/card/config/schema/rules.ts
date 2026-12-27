@@ -138,7 +138,10 @@ const readLines = (order: readonly unknown[], shape: ContentShape, withBar = tru
     : written.filter((line) => line.length === 0 || line.some((token) => token !== 'bar'));
   const read = (line: string[]) => (withBar ? line : line.filter((token) => token !== 'bar'));
   if (shape === 'stack') return nested ? lines.map(read) : read(lines[0] ?? []).map((token) => [token]);
-  if (shape === 'lines') return (lines.length > 2 ? [lines[0], lines.slice(1).flat()] : lines).map(read);
+  if (shape === 'lines') {
+    const [first = [], ...others] = lines;
+    return (others.length > 1 ? [first, others.flat()] : lines).map(read);
+  }
   return [lines.flat().filter((token) => shape === 'row' || token !== 'bar')];
 };
 
@@ -270,9 +273,9 @@ const BAR_EFFECT_LAYERS: Record<string, string[]> = {
 const BAR_EFFECT_INCOMPATIBILITIES: Record<string, string[]> = Object.fromEntries(
   Object.entries(BAR_EFFECT_LAYERS).map(([label, layers]) => [
     label,
-    Object.keys(BAR_EFFECT_LAYERS).filter(
-      (other) => other !== label && BAR_EFFECT_LAYERS[other].some((layer) => layers.includes(layer)),
-    ),
+    Object.entries(BAR_EFFECT_LAYERS)
+      .filter(([other, otherLayers]) => other !== label && otherLayers.some((layer) => layers.includes(layer)))
+      .map(([other]) => other),
   ]),
 );
 

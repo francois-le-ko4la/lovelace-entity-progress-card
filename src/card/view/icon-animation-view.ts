@@ -1,6 +1,6 @@
 import { is } from '../../utils/common-checks.js';
 import { ICON_ANIMATIONS, iconAnimationOf, ICON_ANIMATION_SPEEDS, SPEED_ANIMATIONS } from '../config/schema.js';
-import { type JinjaState } from './jinja-state.js';
+import type { JinjaState } from './jinja-state.js';
 
 type IconAnimationViewDeps = {
   config: () => unknown;

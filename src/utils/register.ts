@@ -13,7 +13,7 @@ interface Component {
   typeName: string;
   name: string;
   description?: string;
-  editor?: string;
+  editor?: string | undefined;
   // HA 2026.6+ entity-first card picker (customCards/customBadges only - see
   // entity-suggestions.ts and registerCardFeature below, which never reads
   // this field).

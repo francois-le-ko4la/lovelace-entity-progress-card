@@ -1,8 +1,8 @@
 import { CARD } from '../../../utils/parameters.js';
 import { is, textOf } from '../../../utils/common-checks.js';
 import { SHEEN_EFFECTS, resolveBarEffects } from '../../config/schema.js';
-import { type ViewCore } from '../../view/core.js';
-import { type CardDom } from '../../dom/dom-keys.js';
+import type { ViewCore } from '../../view/core.js';
+import type { CardDom } from '../../dom/dom-keys.js';
 
 const { wave: WAVE, boil: BOIL } = CARD.style.dynamic.progressBar.effect;
 // boil's count (bar-variants.ts BOIL_BUBBLES); wave shows the first four.
@@ -27,11 +27,7 @@ const applyBarEffects = ({ view, dom }: { view: ViewCore; dom: CardDom }, jinjaE
   const isJinja = is.jinja(view.config.bar_effect);
   if (isJinja && !jinjaEffect) return;
 
-  const requested = isJinja
-    ? (jinjaEffect ?? [])
-    : is.array(view.config.bar_effect)
-      ? (view.config.bar_effect as string[])
-      : [];
+  const requested = isJinja ? (jinjaEffect ?? []) : is.array(view.config.bar_effect) ? view.config.bar_effect : [];
   const resolved = resolveBarEffects(view.config, requested);
   if (resolved.includes(WAVE.label) || resolved.includes(BOIL.label))
     addBubbles(dom.get(CARD.htmlStructure.card.element));

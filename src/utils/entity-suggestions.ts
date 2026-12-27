@@ -49,7 +49,7 @@ const withBatteryTheme = (suggestion: EntitySuggestion, state: EntityState): Ent
 
 function resolveEntitySuggestion(hass: HomeAssistant, entityId: string): EntitySuggestions {
   const domain = HassProviderSingleton.getEntityDomain(entityId);
-  const state = hass?.states?.[entityId] as EntityState | undefined;
+  const state = hass?.states?.[entityId];
   if (!state || domain === null) return null;
 
   const traits = HA_CONTEXT.domainProfiles[domain];

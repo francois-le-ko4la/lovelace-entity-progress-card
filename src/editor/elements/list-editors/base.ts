@@ -161,7 +161,7 @@ abstract class ListEditorBase extends HTMLElement {
     if (required !== undefined) el.required = required;
     el.value = value;
     el.addEventListener(HA_CONTEXT.events.valueChanged, (e: Event) => {
-      const evt = e as CustomEvent;
+      const evt = e as CustomEvent<{ value: unknown }>;
       evt.stopPropagation();
       onChange(evt.detail.value);
     });
@@ -173,10 +173,10 @@ abstract class ListEditorBase extends HTMLElement {
   _entityField(item: Record<string, unknown>, index: number): HaSelectorElement {
     return this._buildSelectorField({
       selector: { entity: {} },
-      value: (item.entity as string) ?? '',
+      value: item.entity ?? '',
       required: false,
       fullWidth: true,
-      onChange: (value) => this._updateItem(index, { entity: (value as string) || undefined, attribute: undefined }),
+      onChange: (value) => this._updateItem(index, { entity: value || undefined, attribute: undefined }),
     });
   }
 
@@ -186,7 +186,7 @@ abstract class ListEditorBase extends HTMLElement {
       label,
       fullWidth: true,
       value: current ?? '',
-      onChange: (value) => this._updateItem(index, { [key]: (value as string) || undefined }),
+      onChange: (value) => this._updateItem(index, { [key]: value || undefined }),
     });
   }
 
