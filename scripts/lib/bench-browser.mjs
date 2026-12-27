@@ -166,6 +166,12 @@ const STYLE = {
   marks: [...POWER, { watermark: { low: 20, high: 80 }, bar_size: 'large' }],
   center_zero: [...POWER, { center_zero: true, min_value: -100, max_value: 100 }],
   ring: [...POWER, { bar_position: 'icon' }],
+  'ring gradient': [...POWER, { bar_position: 'icon', bar_effect: 'gradient' }],
+  'ring theme': [...POWER, { bar_position: 'icon', theme: 'optimal_when_high', bar_color_mode: 'rainbow' }],
+  'ring center_zero': [...POWER, { bar_position: 'icon', center_zero: true, min_value: -100, max_value: 100 }],
+  'ring segments': [...POWER, { bar_position: 'icon', bar_segments: 10 }],
+  // Drawn with flat ends by a release that ignores radius on the ring.
+  'ring radius': [...POWER, { bar_position: 'icon', bar_effect: 'radius' }],
 };
 let styled = null;
 
@@ -200,6 +206,31 @@ window.epbStyleUpdate = async (updates) => {
     for (const card of styled.cards) card.hass = styled.hass;
     await flushFrames();
   }
+};
+
+// One value change, left to play out: the caller waits for the window's end.
+window.epbStyleChange = async (index) => {
+  const states = { ...styled.hass.states };
+  for (const id of styled.ids) states[id] = { ...states[id], state: index % 2 ? '85' : '15' };
+  styled.hass = { ...styled.hass, states };
+  for (const card of styled.cards) card.hass = styled.hass;
+  await flushFrames();
+};
+
+// Frames of one change over the window. Apart from the timed changes: asking
+// for every frame costs main-thread time of its own.
+window.epbStyleFrames = async (index, windowMs) => {
+  await window.epbStyleChange(index);
+  return new Promise((resolve) => {
+    const start = performance.now();
+    let frames = 0;
+    const count = (now) => {
+      if (now - start >= windowMs) return resolve(frames);
+      frames++;
+      return requestAnimationFrame(count);
+    };
+    requestAnimationFrame(count);
+  });
 };
 
 // An idle- or style-only run records it too: the report drops a run without one.
