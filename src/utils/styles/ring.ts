@@ -3,25 +3,39 @@ import { DYN, EL, SECTION } from './shared.js';
 import { CARD } from '../parameters.js';
 
 const { ring: RING, barAroundIcon, markShown } = CARD.style.dynamic;
-const { shape, ringFill, ringMark, ringZero, ringLayer } = CARD.htmlStructure.elements;
+const { shape, ringFill, ringArc, ringStroke, ringStencil, ringPaint, ringMark, ringZero, ringLayer } =
+  CARD.htmlStructure.elements;
 
 const HOST = `ha-card.${barAroundIcon}`;
 const SHAPE = `.${shape.class}`;
 const FILL = `.${ringFill.class}`;
-// What moves with the value, inside the fill's own fixed mask.
-const ARC = `${FILL}::before`;
+// The filled arc, an SVG stroke whose length is the value: the browser animates
+// that length by itself, no custom property to resolve at each step.
+const ARC = `.${ringArc.class}`;
+const STROKE = `.${ringStroke.class}`;
+const STENCIL = `.${ringStencil.class}`;
+const PAINT = `.${ringPaint.class}`;
+const DISC = `${PAINT} div`;
+// What a stroke cannot be: a gradient round the circle, or a veil over one.
+const PAINTED = `${HOST}:is(.${DYN.ringGradient}, .${DYN.progressBar.effectSheen})`;
 // rainbow_full's pill at the value.
 const VALUE = `.${ringMark.class}`;
 const ZERO = `.${ringZero.class}`;
 // A watermark or peak_marker mark.
 const LAYER = `.${ringLayer.class}`;
 const SHOWN_LAYER = `.${markShown}${LAYER}`;
+const ZONE = `${LAYER}:is(.wm-area, .wm-blended, .wm-striped)`;
+
+// A round end is a disc on the ring's mid-line, at an angle from the top.
+const discAt = (angle: string) =>
+  `radial-gradient(circle at calc(50% + var(--cap-line) * sin(${angle})) calc(50% - var(--cap-line) * cos(${angle})), #000 calc(var(--cap-radius) - 0.5px), transparent var(--cap-radius))`;
+const ROUND_ARC = `conic-gradient(from var(--cap-from), #000 calc(var(--cap-to) - var(--cap-from)), transparent 0), ${discAt('var(--cap-from)')}, ${discAt('var(--cap-to)')}`;
 
 const RING_CSS = css`
 /* =============================================================================
    RING (bar_position: icon)
-   The fill drawn around the icon: a conic fill cut to a ring by a mask, off the
-   same --progress-bar-value as the bar.
+   The bar drawn around the icon: the track a masked disc, the fill an SVG stroke,
+   off the same --progress-bar-value as the bar.
    ============================================================================= */
 
 /* Outside the shape, 2px off it: inside, the ring ate into the icon's room. */
@@ -68,11 +82,14 @@ ${HOST} ${SHAPE} {
 }
 ${HOST} ${SHAPE}::after,
 ${HOST} ${FILL} {
-  content: '';
   position: absolute;
   inset: calc(-1 * var(--ring-offset));
   border-radius: 50%;
   pointer-events: none;
+}
+${HOST} ${SHAPE}::after {
+  content: '';
+  background: var(--ring-track);
   -webkit-mask: var(--ring-mask);
   -webkit-mask-composite: source-in;
   mask: var(--ring-mask);
@@ -80,23 +97,56 @@ ${HOST} ${FILL} {
 }
 /* The value on a layer of its own over the track, never under it: a translucent
    track showed the paint through, and no background is sure to be opaque. */
-${HOST} ${SHAPE}::after {
-  background: var(--ring-track);
-}
 ${HOST} ${FILL} {
   z-index: 1;
+  /* A stroke's edges are sharp: masked only when a softness is asked for. With
+     none, --fill-edge is invalid and the mask reads its fallback. */
+  --fill-softness: var(${RING.softness.var}, var(--epb-ring-softness));
+  --fill-edge: radial-gradient(farthest-side, transparent var(--ring-cut), #000 calc(var(--ring-cut) + var(--fill-softness)));
+  -webkit-mask: var(--fill-edge, none);
+  mask: var(--fill-edge, none);
+  /* Half a pixel off the inner edge, where the track's own 1px blend fades: at
+     full width the fill looked thicker than it. Not under a mask of its own. */
+  --arc-masked: calc(0 * var(--fill-softness));
+  --arc-width: calc(var(--ring-width) - var(--arc-masked, 0.5px));
+  --arc-radius: calc(var(--current-shape-size) / 2 + var(--ring-offset) - var(--arc-width) / 2);
 }
-${HOST} ${ARC} {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  /* The filled arc runs from --ring-from to --ring-to. */
-  --ring-from: 0deg;
-  --ring-to: calc(var(${DYN.ringValue.var}, 0) * var(--ring-span));
+${FILL} svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+${DISC} {
+  width: 100%;
+  height: 100%;
   background: var(--ring-effect, none), var(--ring-paint);
-  -webkit-mask: conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
-  mask: conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), #000 0 var(--ring-to), transparent 0);
+}
+${HOST}:not(.${DYN.ringGradient}, .${DYN.progressBar.effectSheen}) :is(${STENCIL}, ${PAINT}),
+${PAINTED} ${STROKE} {
+  display: none;
+}
+${ARC} {
+  /* 0 until the first paint, like the bar's .inner: transition-ready then
+     releases the value, and the ring fills from empty. */
+  --arc-value: 0;
+  --arc-length: calc(var(--arc-value) * var(${RING.spanRatio.var}, 1) * 6.28319 * var(--arc-radius));
+  cx: 50%;
+  cy: 50%;
+  r: var(--arc-radius);
+  fill: none;
+  stroke: var(--ring-paint);
+  stroke-width: var(--arc-width);
+  stroke-dasharray: var(--arc-length) 9999px;
+  /* From the top: a circle's own path starts on the right. */
+  transform: rotate(calc(var(${RING.start.var}, 0deg) - 90deg));
+  transform-origin: 50% 50%;
+}
+${STENCIL} ${ARC} {
+  stroke: white;
+}
+${HOST}.transition-ready ${ARC} {
+  --arc-value: max(var(${DYN.progressBar.value.var}, 0), 0);
+  transition: stroke-dasharray var(--progress-transition);
 }
 ${FILL} {
   display: none;
@@ -116,24 +166,47 @@ ${HOST}.bar-segmented ${SHAPE} {
     transparent 0 var(--ring-segment)
   );
 }
-/* bar_effect: a white sweep along the filled arc. glass lets the track below
-   show through, like the bar's transparent .inner. */
-${HOST}.${DYN.progressBar.effect.glass.class} ${ARC} {
+${HOST}.bar-segmented ${FILL} {
+  --fill-mask: var(--fill-edge), var(--ring-gaps);
+  -webkit-mask: var(--fill-mask, var(--ring-gaps));
+  -webkit-mask-composite: source-in;
+  mask: var(--fill-mask, var(--ring-gaps));
+  mask-composite: intersect;
+}
+/* bar_effect: a white sweep along the filled arc, from --ring-from to
+   --ring-to, at the new value at once: the arc over it does the moving. glass
+   lets the track below show through, like the bar's transparent .inner. */
+${HOST}.${DYN.progressBar.effectSheen} ${DISC} {
+  --ring-from: 0deg;
+  --ring-to: calc(var(${DYN.progressBar.value.var}, 0) * var(--ring-span));
+}
+${HOST}.${DYN.progressBar.effect.glass.class} ${DISC} {
   --ring-paint: transparent;
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), rgba(255, 255, 255, 0.3) var(--ring-from), rgba(255, 255, 255, 0.1) var(--ring-to), transparent 0);
 }
-${HOST}.${DYN.progressBar.effect.gradient.class} ${ARC} {
+${HOST}.${DYN.progressBar.effect.gradient.class} ${DISC} {
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), rgba(255, 255, 255, 0.4) var(--ring-from), transparent var(--ring-to));
 }
-${HOST}.${DYN.progressBar.effect.gradientReverse.class} ${ARC} {
+${HOST}.${DYN.progressBar.effect.gradientReverse.class} ${DISC} {
   --ring-effect: conic-gradient(from var(${RING.start.var}, 0deg), transparent var(--ring-from), rgba(255, 255, 255, 0.4) var(--ring-to));
 }
-/* center_zero: the zero sits mid-arc, the signed value grows each way from it
-   by up to half the arc. */
-${HOST}.center-zero ${ARC} {
+/* center_zero: the zero sits mid-arc, an arc grows each way from it by up to
+   half the span, the negative one mirrored. */
+${HOST}.center-zero.${DYN.progressBar.effectSheen} ${DISC} {
   --ring-half: calc(var(--ring-span) / 2);
-  --ring-from: calc(var(--ring-half) - max(var(${DYN.ringValue.var}, 0) * -1, 0) * var(--ring-half));
-  --ring-to: calc(var(--ring-half) + max(var(${DYN.ringValue.var}, 0), 0) * var(--ring-half));
+  --ring-from: calc(var(--ring-half) - max(var(${DYN.progressBar.value.var}, 0) * -1, 0) * var(--ring-half));
+  --ring-to: calc(var(--ring-half) + max(var(${DYN.progressBar.value.var}, 0), 0) * var(--ring-half));
+}
+${HOST}.center-zero ${ARC} {
+  --arc-length: calc(var(--arc-value) * var(${RING.spanRatio.var}, 1) * 3.14159 * var(--arc-radius));
+  --arc-zero: rotate(calc(var(${RING.start.var}, 0deg) + var(--ring-span) / 2 - 90deg));
+  transform: var(--arc-zero);
+}
+${HOST}.center-zero ${ARC}.negative {
+  transform: var(--arc-zero) scaleY(-1);
+}
+${HOST}.center-zero.transition-ready ${ARC}.negative {
+  --arc-value: max(var(${DYN.progressBar.value.var}, 0) * -1, 0);
 }
 ${HOST}.center-zero {
   --ring-center: 1;
@@ -163,16 +236,11 @@ ${HOST}.center-zero ${ZERO} {
   width: var(--epb-zero-mark-width, 1px);
   background: var(--epb-zero-mark-color, white);
 }
-/* Held at 0 until the first paint, like the bar's .inner: transition-ready
-   then releases the value, and the ring fills from empty. On what draws it, not
-   on .shape: registered (bootstrap.ts), it is inherited at every step, and the
-   icon would be restyled with it. */
-${HOST} ${ARC},
+/* rainbow_full's pill: the value as a typed number (bootstrap.ts), so that its
+   angle can move. Held at 0 until the first paint, same timing as the bar. */
 ${HOST} ${VALUE} {
   ${DYN.ringValue.var}: 0;
 }
-/* Same timing as the bar. */
-${HOST}.transition-ready ${ARC},
 ${HOST}.transition-ready ${VALUE} {
   ${DYN.ringValue.var}: var(${DYN.progressBar.value.var}, 0);
   transition: ${DYN.ringValue.var} var(--progress-transition);
@@ -235,7 +303,7 @@ ${HOST} .${EL.ringMarks.range.class}:where(.${DYN.markShown})${LAYER} {
   --zone-to: calc(var(--peak-max-value) * 1%);
 }
 /* A zone: the same ring, cut by the same mask, painted over its own arc. */
-${HOST} ${LAYER}:is(.wm-area, .wm-blended, .wm-striped) {
+${HOST} ${ZONE} {
   inset: calc(-1 * var(--ring-offset));
   border-radius: 50%;
   background: conic-gradient(
@@ -274,8 +342,49 @@ ${HOST} ${LAYER}:is(.wm-triangle, .wm-round) {
 }
 ${HOST} ${SHAPE}::after,
 ${HOST} ${FILL},
-${HOST} ${LAYER}:is(.wm-area, .wm-blended, .wm-striped) {
+${HOST} ${ZONE} {
   transform: rotate(var(--ring-turn)) scaleX(var(--ring-flip));
+}
+/* bar_effect: radius - a round cap adds half the stroke's width at each end: the
+   arc is shortened by as much, to end at its value. Too short for its caps, it is
+   a dot that shrinks to nothing at 0. */
+${HOST}.${DYN.progressBar.effect.radius.class} ${ARC} {
+  --cap-width: min(var(--arc-width), 2 * var(--arc-length));
+  /* 1 on a full circle, 0 below: its ends meet instead of leaving a notch. */
+  --cap-closed: clamp(0, (var(--arc-value) * var(${RING.spanRatio.var}, 1) - 0.998) * 9999, 1);
+  stroke-linecap: round;
+  stroke-width: var(--cap-width);
+  stroke-dasharray: max(0px, var(--arc-length) - var(--cap-width) * (1 - var(--cap-closed))) 9999px;
+  stroke-dashoffset: calc(var(--cap-width) / -2);
+}
+${HOST}.${DYN.progressBar.effect.radius.class}.transition-ready ${ARC} {
+  transition: stroke-dasharray var(--progress-transition), stroke-dashoffset var(--progress-transition), stroke-width var(--progress-transition);
+}
+/* Only the end it grows to, as on the bar: the zero stays flat, cut by the half
+   of the circle the arc cannot reach. */
+${HOST}.center-zero.${DYN.progressBar.effect.radius.class} ${ARC} {
+  --cap-width: min(var(--arc-width), 4 * var(--arc-length));
+  stroke-dasharray: max(0px, var(--arc-length) - var(--cap-width) / 2) 9999px;
+  stroke-dashoffset: 0;
+  clip-path: inset(50% -99px -99px -99px);
+}
+/* The track, and the zones over it: round where bar_ring opens the circle. */
+@supports (transform: rotate(atan2(1px, 1px))) {
+  ${HOST}.${DYN.progressBar.effect.radius.class} ${SHAPE} {
+    --cap-radius: calc(var(--ring-width) / 2);
+    --cap-line: calc(50% - var(--cap-radius));
+    --cap-angle: atan2(var(--cap-radius), calc(var(--current-shape-size) / 2 + var(--ring-offset) - var(--cap-radius)));
+    --cap-inset: min(var(--cap-angle), calc((360deg - var(--ring-span)) / 2));
+    --cap-from: calc(var(${RING.start.var}, 0deg) + var(--cap-inset));
+    --cap-to: calc(var(${RING.start.var}, 0deg) + var(--ring-span) - var(--cap-inset));
+  }
+  ${HOST}.${DYN.progressBar.effect.radius.class} ${SHAPE}::after,
+  ${HOST}.${DYN.progressBar.effect.radius.class} ${ZONE} {
+    -webkit-mask: var(--ring-edge), var(--ring-arc), ${ROUND_ARC};
+    -webkit-mask-composite: source-in, source-in, source-over, source-over, source-over;
+    mask: var(--ring-edge), var(--ring-arc), ${ROUND_ARC};
+    mask-composite: intersect, intersect, add, add, add;
+  }
 }
 `;
 

@@ -51,6 +51,27 @@ describe('bar_position: icon', () => {
     assert.deepEqual(layers, ['ring-low']);
   });
 
+  test('one arc from the start, two from the zero, each as the stroke and as the stencil', async () => {
+    const arcs = async (extra: Record<string, unknown>) => {
+      const root = (await mount(CARD, { ...RING, ...extra })).shadowRoot;
+      return ['.ring-stroke', '.ring-stencil'].map((copy) => root?.querySelectorAll(`g${copy} > .ring-arc`).length);
+    };
+    assert.deepEqual(await arcs({}), [1, 1]);
+    assert.deepEqual(await arcs({ center_zero: true, min_value: -100 }), [2, 2]);
+  });
+
+  // An SVG stroke cannot take a gradient: the painted disc is shown instead.
+  test('the painted disc for a gradient only, whatever writes it', async () => {
+    const isPainted = async (extra: Record<string, unknown>) =>
+      haCard(await mount(CARD, { ...RING, ...extra }))?.classList.contains('ring-gradient');
+    const theme = 'optimal_when_high';
+    assert.equal(await isPainted({ bar_color: 'red' }), false);
+    assert.equal(await isPainted({ theme }), false, 'a theme in its auto mode is one color');
+    assert.equal(await isPainted({ theme, bar_color_mode: 'rainbow' }), true);
+    assert.equal(await isPainted({ bar_color: 'conic-gradient(red, blue)' }), true);
+    assert.equal(await isPainted({ bar_position: 'default', theme, bar_color_mode: 'rainbow' }), false);
+  });
+
   test('a screen reader still gets a progressbar, kept at the value', async () => {
     const progress = (await mount(CARD, RING)).shadowRoot?.querySelector('[role="progressbar"]');
     assert.ok(progress, 'no progressbar left once the bar is a ring');

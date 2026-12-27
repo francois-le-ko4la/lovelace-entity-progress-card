@@ -70,6 +70,18 @@ const applyDivergingBarStackCSS = (dom: CardDom, rootKey: DomKey, diverging: Div
   ).forEach(([varName, value]) => dom.setOrRemoveStyle(rootKey, varName, value));
 };
 
+// The bar's color, and on the ring which of its two drawings can take it.
+const applyBarColor = ({ view, dom }: BarCssHost, color: string | null) => {
+  dom.setStyle(barRootKey(view.isRing), CARD.style.dynamic.progressBar.color.var, color);
+  if (view.isRing) {
+    dom.toggleClass(
+      CARD.htmlStructure.card.element,
+      CARD.style.dynamic.ringGradient,
+      Boolean(color?.includes('gradient(')),
+    );
+  }
+};
+
 const applyProgressCSS = (
   { view, dom }: BarCssHost,
   progressValue: number | null,
@@ -79,13 +91,17 @@ const applyProgressCSS = (
   const rootKey = barRootKey(view.isRing);
 
   const fillColor = gradient ?? barColor;
-  if (fillColor !== null) dom.setStyle(rootKey, CARD.style.dynamic.progressBar.color.var, fillColor);
+  if (fillColor !== null) applyBarColor({ view, dom }, fillColor);
   if (iconColor !== null) dom.setStyle(cardKey, CARD.style.dynamic.iconAndShape.color.var, iconColor);
 
   applyDivergingBarStackCSS(dom, rootKey, diverging);
 
   if (progressValue !== null) {
-    dom.setStyle(rootKey, CARD.style.dynamic.progressBar.value.var, progressValue);
+    // On the ring, only what moves with the value: on the shape, the track and
+    // the icon would be restyled with it.
+    const { ringSvg, ringMark } = CARD.htmlStructure.elements;
+    const valueKeys: DomKey[] = view.isRing ? [ringSvg.class, ringMark.class] : [rootKey];
+    valueKeys.forEach((key) => dom.setStyle(key, CARD.style.dynamic.progressBar.value.var, progressValue));
     // The bar's, or the ring's stand-in: only one of them is ever built.
     for (const key of [
       CARD.htmlStructure.elements.progressBar.container.class,
@@ -96,5 +112,5 @@ const applyProgressCSS = (
   }
 };
 
-export { buildSegmentCells, applyProgressCSS };
+export { buildSegmentCells, applyBarColor, applyProgressCSS };
 export type { ProgressCssOptions };

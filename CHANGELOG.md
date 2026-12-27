@@ -82,8 +82,8 @@ to half less work. Worth it on any dashboard, a must on a wall tablet.
   (-99 % CPU).
 - **Lighter marks**: a card with [`peak_marker`][peak_marker] does less work on
   each update.
-- **Lighter ring**: the ring around the icon costs the browser at least a third
-  less styling on each update ([`bar_position: icon`][bar_position]).
+- **Lighter ring**: the ring around the icon costs the browser half the styling
+  on each update ([`bar_position: icon`][bar_position]).
 - **Hidden cards wait**: views open faster. A card not shown yet (a view
   loading, a hidden conditional card) is drawn once, when it appears.
 - **Plain text stays plain**: less load on your Home Assistant server.
@@ -131,6 +131,9 @@ overall. Details: [performance report].
 
 #### Bar effects and colors
 
+- **Round ring ends**: a softer ring around the icon, open or closed.
+  [`bar_effect: radius`][bar_effect] now works with
+  [`bar_position: icon`][bar_position].
 - **Effects that clash are left out**: a [`bar_effect`][bar_effect] written in
   YAML or Jinja that the editor would not offer (over a rainbow or segment color
   mode, a [`bar_stack`][bar_stack] or [`bar_segments`][bar_segments], on the
@@ -296,7 +299,7 @@ overall. Details: [performance report].
   `unavailable` / `unknown` section corrected, and a `value_template` for an
   attribute with a decimal comma (`12,5`).
 - Development guide checked against the code: card lifecycle, editor,
-  validation, CI, and the rules a contributor needs.
+  validation, CI, CSS animations, and the rules a contributor needs.
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
 - Theme: `--epb-alert-animation-speed`, and each `ping`'s default reach.
@@ -323,7 +326,7 @@ overall. Details: [performance report].
   and shared by fields and dropdowns (10 keys fewer per language).
 - `EPB.doctor` loads at the first command: `await` it to reuse a result.
 - Marks and alert elements built only when the config uses them.
-- Card file 15 % smaller than in 1.6.4 (7 % once compressed for download).
+- Card file 14 % smaller than in 1.6.4 (6 % once compressed for download).
 - Stylesheets checked automatically on every push.
 
 ## 1.6.5-rc10
@@ -333,8 +336,14 @@ overall. Details: [performance report].
 - **[`EPB.doctor`][diagnostic]** loads with the editor's file at the first
   command, `dump()` excepted: each command now returns a promise
   (`await EPB.doctor.cards()`).
-- **[`bar_position: icon`][bar_position]**: the ring takes at least a third less
-  style work than in 1.6.4 on each update, with the same look.
+- **[`bar_position: icon`][bar_position]**: the ring's fill is an SVG stroke,
+  with the same look; it takes half the style work of 1.6.4 on each update. The
+  shade of `glass`, `gradient` and `gradient_reverse` takes the new value at
+  once, the arc glides over it. On Firefox before 128 and Safari before 16.4,
+  the arc now glides too.
+- **[`bar_effect: radius`][bar_effect]** rounds the ends of the icon ring
+  ([`bar_position: icon`][bar_position]), where it was ignored; before Chrome
+  111, Firefox 108 and Safari 15.4, the track of an open ring keeps flat ends.
 
 ### 🐛 Fixes
 
@@ -362,6 +371,7 @@ overall. Details: [performance report].
 
 - [Browser Compatibility]: `gradient`, `gradient_reverse` and `triangle`
   pictured among what looks the same everywhere.
+- Development guide: how the CSS animations work, and what each one moves.
 - Theme: `--epb-bar-segment-gap` and `--epb-rainbow-marker-border-width` need a
   unit, even for none (`0px`).
 
@@ -371,7 +381,7 @@ overall. Details: [performance report].
   effects and color gradients; bar and icon ring marks share their settings.
 - [`watermark`][watermark], [`peak_marker`][peak_marker] and
   [`alert_when`][alert_when] elements are built only when the config uses them.
-- Card file 6 % smaller than in rc9 (5 % once compressed for download).
+- Card file 4 % smaller than in rc9, compressed for download or not.
 - `scripts/benchmark.js --only style`: style, layout and script time measured
   apart in Chromium, for five card layouts.
 

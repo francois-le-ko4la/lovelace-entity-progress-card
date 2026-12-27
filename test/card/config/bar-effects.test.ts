@@ -45,10 +45,11 @@ describe('resolveBarEffects - where an effect applies', () => {
     expectEffects({ bar_stack: STACK }, ['glass', 'gradient', 'gradient_reverse'], []);
   });
 
-  test('radius and shimmer need a straight bar, radius no segments', () => {
+  test('shimmer needs a straight bar, radius no segments', () => {
     const ring = { bar_position: 'icon' };
-    for (const effect of ['radius', 'shimmer', 'shimmer_reverse']) expectEffects(ring, [effect], []);
-    expectEffects(ring, ['radius', 'glass'], ['glass']);
+    for (const effect of ['shimmer', 'shimmer_reverse']) expectEffects(ring, [effect], []);
+    expectEffects(ring, ['radius', 'glass'], ['radius', 'glass']);
+    expectEffects({ ...ring, bar_segments: 5 }, ['radius'], []);
     expectEffects({ bar_segments: 5 }, ['radius', 'shimmer'], ['shimmer']);
   });
 });
@@ -99,10 +100,7 @@ describe('droppedBarEffects - judged on the config the card negotiates', () => {
   });
 
   test('a ring drops what it has no straight fill for', () => {
-    assert.deepEqual(droppedBarEffects({ bar_position: 'icon', bar_effect: ['radius', 'shimmer'] }), [
-      'radius',
-      'shimmer',
-    ]);
+    assert.deepEqual(droppedBarEffects({ bar_position: 'icon', bar_effect: ['radius', 'shimmer'] }), ['shimmer']);
   });
 
   test('a Jinja bar_effect is never reported', () => {

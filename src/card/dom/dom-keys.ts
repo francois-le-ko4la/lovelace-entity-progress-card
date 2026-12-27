@@ -35,6 +35,8 @@ const DOM_KEYS = [
   ringMarks.max.class,
   ringMarks.avg.class,
   elements.ringProgress.class,
+  elements.ringSvg.class,
+  elements.ringMark.class,
   elements.shape.class,
 ] as const;
 

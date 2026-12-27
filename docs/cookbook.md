@@ -1500,7 +1500,8 @@ bar_ring:
 </details>
 
 [`bar_segments`](#effect-bar-segments) cuts the ring into blocks too.
-`--epb-ring-softness` sets the softness for a whole theme.
+[`bar_effect: radius`][config-bar_effect] rounds its ends. `--epb-ring-softness`
+sets the softness for a whole theme.
 
 [🔼 Back to top]
 

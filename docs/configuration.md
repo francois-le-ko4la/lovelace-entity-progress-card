@@ -1892,8 +1892,9 @@ keeps its size and its text; only the straight bar goes.
 - [`center_zero`](#center_zero) puts the zero at the middle of the arc.
 - [`bar_segments`](#bar_segments) cuts the arc into blocks (with `center_zero`,
   that many per arm).
-- [`bar_effect`](#bar_effect) takes `glass`, `gradient` and `gradient_reverse`;
-  `radius`, `shimmer`, `shimmer_reverse`, `wave` and `boil` have no effect here.
+- [`bar_effect`](#bar_effect) takes `radius` (round ends), `glass`, `gradient`
+  and `gradient_reverse`; `shimmer`, `shimmer_reverse`, `wave` and `boil` have
+  no effect here.
 - `bar_orientation: ltr`/`rtl` read as `clockwise`/`counterclockwise`.
 - [`bar_stack`](#bar_stack) has no effect here yet.
 
@@ -2062,7 +2063,8 @@ or combine multiple in a list.
 
 _Available options_:
 
-- `radius`: rounds the corners of the progress bar
+- `radius`: rounds the corners of the progress bar, or the ends of the ring
+  ([`bar_position: icon`](#bar_position))
 - `glass`: adds a frosted glass effect to the progress bar
 - `gradient`: applies a color gradient to the progress bar
 - `gradient_reverse`: applies a color gradient to the progress bar (fading in
@@ -2124,9 +2126,9 @@ name is ignored.
 _Where an effect applies_ — the editor does not offer it elsewhere, and the card
 ignores it in YAML or Jinja:
 
-- `radius`: not on the ring ([`bar_position: icon`](#bar_position)), nor with
-  [`bar_segments`](#bar_segments).
-- `shimmer` and `shimmer_reverse`: not on the ring.
+- `radius`: not with [`bar_segments`](#bar_segments).
+- `shimmer` and `shimmer_reverse`: not on the ring
+  ([`bar_position: icon`](#bar_position)).
 - `glass`, `gradient` and `gradient_reverse`: only with
   [`bar_color_mode: auto`](#bar_color_mode), and not with
   [`bar_stack`](#bar_stack), whose colors they would cover.
@@ -4971,7 +4973,7 @@ effects, the first listed wins.
 
 | Effect             | Not applied                                                          | Incompatible with                                                             |
 | ------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `radius`           | `bar_position: icon`; `bar_segments`                                 | —                                                                             |
+| `radius`           | `bar_segments`                                                       | —                                                                             |
 | `glass`            | `bar_color_mode` other than `auto`; `bar_stack`                      | `gradient`, `gradient_reverse`, `wave`, `boil`                                |
 | `gradient`         | `bar_color_mode` other than `auto`; `bar_stack`                      | `gradient_reverse`, `glass`, `wave`, `boil`                                   |
 | `gradient_reverse` | `bar_color_mode` other than `auto`; `bar_stack`                      | `gradient`, `glass`, `wave`, `boil`                                           |

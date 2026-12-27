@@ -118,8 +118,14 @@ const htmlStructure = {
     shapeBackdrop: { element: 'div', class: 'shape-backdrop', extraAttr: ARIA_HIDDEN },
     iconPing: { element: 'div', class: 'icon-ping', extraAttr: ARIA_HIDDEN },
     // rainbow_full's value pill on the ring (bar_position: icon).
-    // The ring's filled arc, over the track drawn by .shape::after.
+    // The ring's filled arc, over the track drawn by .shape::after: an SVG
+    // stroke, or a painted disc seen through that stroke (ring.ts).
     ringFill: { element: 'div', class: 'ring-fill', extraAttr: ARIA_HIDDEN },
+    ringSvg: { class: 'ring-svg' },
+    ringArc: { class: 'ring-arc' },
+    ringStroke: { class: 'ring-stroke' },
+    ringStencil: { class: 'ring-stencil' },
+    ringPaint: { class: 'ring-paint' },
     ringMark: { element: 'div', class: 'ring-mark', extraAttr: ARIA_HIDDEN },
     ringZero: { element: 'div', class: 'ring-zero', extraAttr: ARIA_HIDDEN },
     // What a screen reader reads in place of the bar: the ring sits in the
@@ -459,6 +465,8 @@ const style = {
     barAroundIcon: 'bar-around-icon',
     // Registered as a <number> (bootstrap.ts), so the ring's fill animates.
     ringValue: { var: '--entity-progress-ring-value' },
+    // The fill's color is a gradient, which an SVG stroke cannot take.
+    ringGradient: 'ring-gradient',
     // bar_aligned's shared text column (aligned-bars.ts).
     alignWidth: { var: '--current-align-width' },
     // Lifts the text's own floor while aligned: the column is measured instead.

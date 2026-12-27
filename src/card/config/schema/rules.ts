@@ -241,9 +241,9 @@ const paintsOwnFill = (c: ConfigLike) =>
 
 // Where each bar_effect value applies: the editor hides its chip, the card
 // drops it (YAML and Jinja bypass the editor). The ring draws no .inner for
-// radius or shimmer to act on.
+// shimmer to act on.
 const BAR_EFFECT_APPLIES: Record<string, (c: ConfigLike) => boolean> = {
-  radius: (c: ConfigLike) => hasStraightBar(c) && !hasSegmentedFill(c),
+  radius: (c: ConfigLike) => !hasSegmentedFill(c),
   glass: paintsOwnFill,
   gradient: paintsOwnFill,
   gradient_reverse: paintsOwnFill,

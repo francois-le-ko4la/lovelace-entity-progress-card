@@ -81,7 +81,10 @@ at the edge of the card. The card's own `ping` spreads everywhere.
 ### Too small to see
 
 - **`bar_position: icon`**: on Firefox before 128 and Safari before 16.4, the
-  ring jumps to its new value instead of gliding.
+  `rainbow_full` marker jumps to its new value instead of gliding.
+- **`bar_effect: radius`** with `bar_position: icon` and a `bar_ring` gap:
+  before Chrome 111, Firefox 108 and Safari 15.4, the track behind the fill
+  keeps flat ends.
 
 ## What is the same everywhere
 
@@ -131,12 +134,13 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 
 ## What each effect needs
 
-| CSS feature              | Used by                                            | Chrome, Edge | Firefox | Safari | Opera |
-| ------------------------ | -------------------------------------------------- | ------------ | ------- | ------ | ----- |
-| `color-mix()`            | `interpolate`, `bar_stack` without colors, `plate` | 111          | 113     | 16.2   | 97    |
-| `round()`, `mod()`       | `bar_segments`                                     | 125          | 118     | 15.4   | 111   |
-| Anchor positioning       | `ping` on the alert pill                           | 125          | 147     | 26     | 111   |
-| `CSS.registerProperty()` | The ring's movement                                | 78           | 128     | 16.4   | 65    |
+| CSS feature                 | Used by                                            | Chrome, Edge | Firefox | Safari | Opera |
+| --------------------------- | -------------------------------------------------- | ------------ | ------- | ------ | ----- |
+| `color-mix()`               | `interpolate`, `bar_stack` without colors, `plate` | 111          | 113     | 16.2   | 97    |
+| `round()`, `mod()`          | `bar_segments`                                     | 125          | 118     | 15.4   | 111   |
+| `sin()`, `cos()`, `atan2()` | Round track ends of an open ring (`radius`)        | 111          | 108     | 15.4   | 97    |
+| Anchor positioning          | `ping` on the alert pill                           | 125          | 147     | 26     | 111   |
+| `CSS.registerProperty()`    | The `rainbow_full` marker on the ring              | 78           | 128     | 16.4   | 65    |
 
 **Full visuals** is the highest version of each column.
 

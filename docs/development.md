@@ -424,8 +424,9 @@ render
  └─ RAF → add 'transition-ready'     # enables CSS transitions after first paint
 ```
 
-The `transition-ready` class exists so the bar does **not** animate from 0 on
-the very first paint — transitions are only enabled one frame later.
+The `transition-ready` class, added one frame after the first paint, releases
+the value and its transition together: the fill is painted empty, then grows to
+its value (see [CSS animations](#css-animations)).
 
 **`set hass(hass)`** (every state change in the installation):
 
@@ -672,10 +673,9 @@ Techniques used to keep N cards cheap on a dashboard that updates constantly:
      can fire on a detached card.
 4. **Reference-based change detection** (`ChangeTracker`), so the per-update
    cost of an idle card is a few `!==`.
-5. **Compositor-only animations.** The bar fill animates with
-   `transform: translateX/Y`; gradient/glass effects live on a `::before` scaled
-   with `transform` too. No `width`/`background-size` animation → no per-frame
-   repaint. `contain: layout paint` bounds invalidation to the bar.
+5. **Animations left to the browser**, on the compositor wherever the shape
+   allows it: see [CSS animations](#css-animations). `contain: layout paint`
+   bounds invalidation to the bar.
 6. **Push-based Jinja** with subscription dedup (next section) instead of
    polling or resubscribing.
 7. **`bar_aligned` only grows at once** (`card/dom/aligned-bars.ts`). The column
@@ -692,16 +692,71 @@ Techniques used to keep N cards cheap on a dashboard that updates constantly:
    costs nothing.
 8. **The ring is drawn on the shape, not by a bar.** `bar_position: icon` builds
    no straight bar: `.shape::after` is the track, `.ring-fill` the value over
-   it. `bar_stack` and the effects that need `.inner` (`radius`, `shimmer`,
-   `wave`, `boil`) are inert there (`BAR_EFFECT_APPLIES`). A conic-gradient
-   under a radial mask draws the ring outside the shape (`--ring-offset`),
-   inside a fixed 44 px envelope, so the icon never shrinks under it. Its fill
-   animates through `--entity-progress-ring-value`, registered with
-   `CSS.registerProperty` in `bootstrap.ts` so it can transition, and held at 0
-   until `transition-ready`, as the bar is. Colours come from `ThemeManager`
-   with `isRing` (a conic gradient over the whole track), and the marks are
-   `.ring-*` layers driven by the bar's own `shown`/`wm-*` classes: no second
-   mark pipeline.
+   it. `bar_stack` and the effects that need `.inner` (`shimmer`, `wave`,
+   `boil`) are inert there (`BAR_EFFECT_APPLIES`). Both sit outside the shape
+   (`--ring-offset`), inside a fixed 44 px envelope, so the icon never shrinks
+   under them. The track is a disc under a radial mask; the fill is an SVG
+   circle whose `stroke-dasharray` is the value (two half circles under
+   `center_zero`), held at 0 until `transition-ready`, as the bar is. The
+   browser animates that length by itself: a masked `conic-gradient` driven by a
+   custom property had its styles resolved again at every frame. The value is
+   written on the SVG, not on the shape, whose track and icon would be restyled
+   with it. A stroke takes no conic gradient, so for one (`.ring-gradient`, set
+   by `applyBarColor`) or for `glass`, `gradient` and `gradient_reverse`, the
+   same stroke is the mask of a painted disc. That disc is in a `foreignObject`,
+   inside the SVG: Chrome 92 draws nothing for a CSS `mask: url(#…)`. Only the
+   `rainbow_full` pill still needs `--entity-progress-ring-value`, registered
+   with `CSS.registerProperty` in `bootstrap.ts`. Colours come from
+   `ThemeManager` with `isRing` (a conic gradient over the whole track), and the
+   marks are `.ring-*` layers driven by the bar's own `shown`/`wm-*` classes: no
+   second mark pipeline.
+
+### CSS animations
+
+**No JavaScript runs an animation.** The card writes a value or toggles a class,
+and the stylesheet does the moving: a `transition` for what goes from one value
+to the next (the fill), `@keyframes` for what loops (effects, alerts, icons). A
+card that is not updated costs no script, whatever it animates.
+
+**What is animated decides the cost.** The browser can move an already painted
+layer by itself (`transform`, `opacity`, and `clip-path` under the condition
+below) on its compositor, away from the main thread that Home Assistant also
+needs. Any other property is resolved and painted again at every frame, for
+every card on the view. So each effect is drawn once, at its full size, then
+moved:
+
+| What moves                                      | How                                                                                                                                    | Rather than                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| The bar's fill                                  | `.inner` is as long as the bar and slides in with `translate`, clipped by the bar                                                      | `width`, laid out at every frame; `scale` alone, which would squash the round end            |
+| `gradient`, `glass` on the bar                  | a `::before` scaled along the fill, with the same `--progress-transition`, so both stay in step                                        | `background-size`, painted at every frame                                                    |
+| `shimmer`, `wave`, `boil`                       | layers sliding with `translate`; a wave's crest is one period wider than the fill and slides by that period, so the loop does not show | a moving mask or background                                                                  |
+| Every `ping`                                    | one shared keyframe: a copy that grows (`scale`) and fades (`opacity`)                                                                 | a growing `box-shadow`, about 20 ms of main thread per second and per icon on a Raspberry Pi |
+| Alert `blink`                                   | the `opacity` of a layer holding the colored border or tint                                                                            | `border-color` or `background-color`                                                         |
+| `reveal`, `washing_machine`, `battery_charging` | a `clip-path` whose frames all keep the same shape and number of points: Chromium only composites it then                              | frames of different shapes; an easing where the shape holds still (`step-end` there)         |
+| The ring's fill (`bar_position: icon`)          | the length of an SVG stroke, `stroke-dasharray`                                                                                        | a masked `conic-gradient` whose angle is a custom property                                   |
+
+**The ring is the exception.** No `transform` turns a short arc into a long one,
+so it is painted at every frame. What can be avoided is resolving its styles:
+`stroke-dasharray` is a plain property the browser interpolates by itself, where
+an animated custom property sends every declaration that reads it through the
+style engine again. On a Raspberry Pi, 50 rings went from about 260 to 130 ms of
+style work per animation. A custom property is animated in one place only, the
+`rainbow_full` pill of the ring, whose angle is computed from the value; it is
+the reason for `CSS.registerProperty` in `bootstrap.ts`, since a property
+without a type jumps instead of moving.
+
+**Rules for a new animation:**
+
+- `transform` and `opacity` first; anything else needs a measurement
+  (`node scripts/benchmark.js`, group `idle` for a loop, `style` for an update).
+- One animation per element: `washing_machine` shakes the icon's box and clips
+  the icon inside it, because both on one box tripled the cost of an update.
+- `will-change` only on a layer that does move: each one takes memory.
+- A speed is a divisor of the duration (`--epb-icon-animation-speed`,
+  `--epb-alert-animation-speed`), never a second set of keyframes.
+- At rest, the element must still make sense: under `prefers-reduced-motion`,
+  `states.ts` cuts every duration, and hides the pings, whose resting frame is a
+  plain disc.
 
 ## Browser compatibility matrix
 

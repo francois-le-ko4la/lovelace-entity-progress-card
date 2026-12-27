@@ -82,6 +82,22 @@ const infoLine = (extraEl: StructureElementSpec, showMain: boolean, extraClass =
     ),
   );
 
+// The arc twice: painted as is, and as the stencil of a painted disc. The
+// stylesheet shows one of them. center_zero: an arc each way from the zero.
+const ringFillSvg = (isCenterZero: boolean) => {
+  const { ringSvg, ringArc, ringStroke, ringStencil, ringPaint } = CARD.htmlStructure.elements;
+  const arcs = (isCenterZero ? ['positive', 'negative'] : [''])
+    .map((arm) => `<circle class="${`${ringArc.class} ${arm}`.trim()}"></circle>`)
+    .join('');
+  return (
+    `<svg class="${ringSvg.class}"><g class="${ringStroke.class}">${arcs}</g>` +
+    `<mask id="${ringStencil.class}" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">` +
+    `<g class="${ringStencil.class}">${arcs}</g></mask>` +
+    `<g class="${ringPaint.class}" mask="url(#${ringStencil.class})"><foreignObject width="100%" height="100%">` +
+    '<div xmlns="http://www.w3.org/1999/xhtml"></div></foreignObject></g></svg>'
+  );
+};
+
 const { progressBar: barElements } = CARD.htmlStructure.elements;
 const BAR_MARKS: Record<MarkKey, StructureElementSpec> = {
   low: barElements.lowWatermark,
@@ -328,7 +344,7 @@ const StructureElements = {
     StructureElements.createContent(options, StructureElements.createContentBody(options, mini)),
 
   ringLayers: (options: StructureOptions) =>
-    Element(CARD.htmlStructure.elements.ringFill).html() +
+    Element(CARD.htmlStructure.elements.ringFill).html(ringFillSvg(options.barType === 'centerZero')) +
     marksHtml(CARD.htmlStructure.elements.ringMarks, CARD.htmlStructure.elements.ringLayer.class, options) +
     (options.hasValueMarker ? Element(CARD.htmlStructure.elements.ringMark).html() : '') +
     (options.barType === 'centerZero' ? Element(CARD.htmlStructure.elements.ringZero).html() : ''),
