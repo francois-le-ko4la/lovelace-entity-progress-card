@@ -229,6 +229,9 @@ const htmlStructure = {
       // above, shown/positioned purely via CSS (--progress-bar-value is
       // already set every render), no dedicated JS wiring needed.
       valueMarker: { element: 'div', class: 'value-mark', extraAttr: ARIA_HIDDEN },
+      // As wide and tall as the bar: moved by a share of itself, it takes the
+      // marker to that share of the bar.
+      markerTrack: { element: 'div', class: 'value-mark-track', extraAttr: ARIA_HIDDEN },
       watermark: { class: 'progress-bar-wm' },
     },
     badge: {
@@ -287,6 +290,7 @@ const style = {
     inactive: INACTIVE_COLOR,
     notFound: INACTIVE_COLOR,
     error: haColor('red'),
+    warning: haColor('orange'),
   },
   icon: {
     notFound: { icon: HA_CONTEXT.icons.help },
@@ -389,6 +393,8 @@ const style = {
     progressBar: {
       color: { var: '--progress-bar-color', default: STATE_ICON_COLOR },
       value: { var: '--progress-bar-value' },
+      transition: { var: '--progress-transition' },
+      userTransition: { var: '--epb-progress-transition' },
       maxWidth: { var: '--progress-bar-max-width', default: 'unset' },
       segments: { var: '--bar-segments' },
       segmentIndex: { var: '--segment-index' },
@@ -484,7 +490,10 @@ const style = {
     // Lifts the text's own floor while aligned: the column is measured instead.
     alignTextFloor: { var: '--current-align-text-floor' },
     // A Multi's wrapper around each row: what tells a row it is one.
+    timerZones: 'timer-zones',
     multiItem: 'multi-item',
+    multiNotice: 'multi-notice',
+    multiMessage: 'has-message',
     // The shape holds the entity's picture instead of an icon.
     hasPicture: 'has-picture',
     alertPingRun: 'alert-ping-run',

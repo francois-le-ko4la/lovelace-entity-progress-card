@@ -22,10 +22,14 @@ const addBubbles = (card: HTMLElement | undefined) => {
   inner.append(bubbles);
 };
 
-const applyBarEffects = ({ view, dom }: { view: ViewCore; dom: CardDom }, jinjaEffect: string[] | null) => {
-  if (!view.barEffectsEnabled) return;
+// The effects now on the bar; null when nothing was decided.
+const applyBarEffects = (
+  { view, dom }: { view: ViewCore; dom: CardDom },
+  jinjaEffect: string[] | null,
+): string[] | null => {
+  if (!view.barEffectsEnabled) return null;
   const isJinja = is.jinja(view.config.bar_effect);
-  if (isJinja && !jinjaEffect) return;
+  if (isJinja && !jinjaEffect) return null;
 
   const requested = isJinja ? (jinjaEffect ?? []) : is.array(view.config.bar_effect) ? view.config.bar_effect : [];
   const resolved = resolveBarEffects(view.config, requested);
@@ -40,6 +44,7 @@ const applyBarEffects = ({ view, dom }: { view: ViewCore; dom: CardDom }, jinjaE
     CARD.style.dynamic.progressBar.effectSheen,
     resolved.some((label) => SHEEN_EFFECTS.includes(label)),
   );
+  return resolved;
 };
 
 // CF5 - issue (critical) resolved - render_template returns native types: a

@@ -25,6 +25,7 @@ import type { HistoryPoint } from '../history/sample-ring.js';
 import { askedMarks, Marks } from '../dom/marks.js';
 import { TextContrast } from '../dom/text-contrast.js';
 import { buildSegmentCells, applyProgressCSS, type ProgressCssOptions } from './core/bar-css.js';
+import { TimerMotion } from './core/timer-motion.js';
 import { AutoRefresh } from './core/auto-refresh.js';
 import { applyBarEffects, barEffectsOf } from './core/bar-effect.js';
 import { syncAlignedBars } from './core/aligned-bars-sync.js';
@@ -103,8 +104,9 @@ class HACore extends HTMLElement {
     () => this._cardView,
   );
   _hassProvider = HassProviderSingleton.getInstance();
-  _changeTracker = new ChangeTracker();
+  _changeTracker = new ChangeTracker(() => this._jinjaSubscriptions.entitiesRead);
   #isRendered = false;
+  readonly #timerMotion = new TimerMotion(() => this._dom.get(CARD.htmlStructure.card.element));
   _jinjaSubscriptions = new JinjaSubscriptions({
     hass: () => this.hass,
     resourceManager: () => this._resourceManager,
@@ -115,6 +117,7 @@ class HACore extends HTMLElement {
     handlers: (content) => this._getJinjaHandlers(content),
     canProcess: () => this._validateProcessJinjaFields(),
     onFailure: (key, message) => this._onJinjaFailure(key, message),
+    onEntitiesRead: () => this._onEntitiesRead(),
     report: (message, detail) => this.#reportTemplateFailure(message, detail),
   });
 
@@ -186,6 +189,7 @@ class HACore extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.#timerMotion.stop();
     this._resourceManager?.cleanup();
     this._resourceManager = null;
     this._jinjaSubscriptions.clear(); // subscriptions died with cleanup() — allow resubscription on reconnect
@@ -294,6 +298,11 @@ class HACore extends HTMLElement {
     return this._hassProvider.hass;
   }
 
+  // HABase shows a message while HA loads one of them.
+  _onEntitiesRead() {
+    this._log?.debug('no message on a tile feature');
+  }
+
   _handleHassUpdate() {
     throw new Error(`${this.constructor.name} must implement _handleHassUpdate()`);
   }
@@ -355,6 +364,7 @@ class HACore extends HTMLElement {
   reset() {
     this._dom.toggleClass(CARD.htmlStructure.card.element, 'transition-ready', false);
     this.#isRendered = false;
+    this.#timerMotion.reset();
     this._dom.destroy();
     this._shadow.innerHTML = '';
   }
@@ -538,7 +548,8 @@ class HACore extends HTMLElement {
 
   _handleBarEffect(jinjaEffect: string[] | null = null) {
     this._log?.debug('📎 HACore _handleBarEffect(jinjaEffect)', jinjaEffect);
-    applyBarEffects({ view: this._cardView, dom: this._dom }, jinjaEffect);
+    const effects = applyBarEffects({ view: this._cardView, dom: this._dom }, jinjaEffect);
+    if (effects) this.#timerMotion.effects = effects;
   }
 
   // ─── DYNAMIC ELEMENTS UPDATE ──────────────────────────────────────────────
@@ -562,7 +573,7 @@ class HACore extends HTMLElement {
       CARD.style.dynamic.progressBar.noValue,
       !bar.status.isAvailable,
     );
-    this._applyProgressCSS(bar.percent / 100, paint);
+    this._applyProgressCSS(bar.percent / 100, paint, this.#timerMotion.follow(bar));
     const themeKey = `${this.hass?.themes?.theme}|${this.hass?.themes?.darkMode}`;
     this._textContrast.apply(paint.gradient, paint.barColor, themeKey);
     this._marks.watermarkCSS(bar.watermark.resolved);
@@ -585,8 +596,8 @@ class HACore extends HTMLElement {
     };
   }
 
-  _applyProgressCSS(progressValue: number | null, options: ProgressCssOptions = {}) {
-    applyProgressCSS({ view: this._cardView, dom: this._dom }, progressValue, options);
+  _applyProgressCSS(progressValue: number | null, options: ProgressCssOptions = {}, isAnimated = false) {
+    applyProgressCSS({ view: this._cardView, dom: this._dom }, progressValue, options, isAnimated);
   }
 
   // ─── JINJA TEMPLATE RENDERING ─────────────────────────────────────────────

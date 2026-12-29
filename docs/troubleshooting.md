@@ -54,7 +54,9 @@ your configuration or in an entity's state, and says so on the card itself.
 
 A configuration error replaces the card with Home Assistant's own
 **`Configuration error`** card, as a broken card does. To read the full message,
-edit the dashboard or the card.
+edit the dashboard or the card. On a Multi-Card or Multi-Feature, one message
+replaces every row and names the first one to fix:
+`sensor.living_room · Entity not found`.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/error-configuration-dark-9d237e.png"><img src="images/error-configuration-light-86ecab.png" alt="Error card showing: Configuration error" width="308"/></picture>
 

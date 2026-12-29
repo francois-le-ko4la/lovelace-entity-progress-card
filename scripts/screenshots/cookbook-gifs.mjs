@@ -69,6 +69,7 @@ const JOBS = [
   { name: 'alert-pulsing', card: () => ownCards(sectionByHeading('Pulsing alert on threshold'))[0] },
   { name: 'badge-shimmer', element: 'entity-progress-badge-dev', pad: 6, card: () => ({ ...dashboardView('epb-cookbook-examples').badges.find((b) => b.bar_effect === 'shimmer') }) },
   { name: 'effect-icon-animation', timer: true, card: () => gridOf(sectionByHeading('icon_animation: washing_machine')) },
+  { name: 'effect-icon-ping', card: () => withoutGrid(ownCards(sectionByHeading('icon_animation: washing_machine')).find((c) => c.icon_animation === 'ping')) },
 ];
 
 const ha = fs.readFileSync(HA_FILE, 'utf8');

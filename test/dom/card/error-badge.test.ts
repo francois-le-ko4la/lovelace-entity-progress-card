@@ -18,6 +18,8 @@ const BADGE = 'entity-progress-badge';
 const CARD = 'entity-progress-card';
 const ERROR_BADGE = 'hui-error-badge';
 const ERROR_CARD = 'hui-error-card';
+const ENTITY_BADGE = 'ha-badge';
+const MISSING = 'sensor.nope';
 
 const mount = async (tag: string, option: Record<string, unknown> = { decimal: -1 }) => {
   const el = document.createElement(tag) as CardEl;
@@ -68,7 +70,7 @@ describe('a config error', () => {
     assert.equal(badge.shown.localName, ERROR_BADGE);
     assert.match(String(badge.shown.config?.error), /^decimal/);
     assert.deepEqual(badge.shown.config?.origConfig, badge.config);
-    const missing = await mount(BADGE, { watermark: { high: { entity: 'sensor.nope' } } });
+    const missing = await mount(BADGE, { watermark: { high: { entity: MISSING } } });
     assert.equal(missing.shown.localName, ERROR_BADGE);
     assert.match(String(missing.shown.config?.error), /^watermark\.high\.entity/);
     assert.equal((await mount(CARD)).shown.localName, ERROR_CARD);
@@ -83,21 +85,33 @@ describe('a config error', () => {
   });
 
   test('a missing or malformed entity: named on ha-badge, hui-warning on the card', async () => {
-    defineStub('ha-badge');
+    defineStub(ENTITY_BADGE);
     defineStub('hui-warning');
-    for (const entity of ['sensor.nope', 'not_an_entity_id']) {
+    for (const entity of [MISSING, 'not_an_entity_id']) {
       const { shown, el } = await mount(BADGE, { entity });
-      assert.equal(shown.localName, 'ha-badge', entity);
+      assert.equal(shown.localName, ENTITY_BADGE, entity);
       assert.equal((shown as Element & { label?: string }).label, entity);
       assert.equal(countActions(el), 0);
       assert.equal((await mount(CARD, { entity })).shown.localName, 'hui-warning', entity);
     }
   });
 
+  test('orange and unnamed while HA loads, red and named once it runs', async () => {
+    const { shown, el } = await mount(BADGE, { entity: MISSING });
+    const badge = () => el.shadowRoot?.firstElementChild as HTMLElement & { label?: string };
+    const color = () => badge().style.getPropertyValue('--badge-color');
+    assert.match(color(), /red/, shown.localName);
+    assert.equal(badge().label, MISSING);
+    el.hass = makeHass({ config: { version: '2026.9.0', state: 'NOT_RUNNING' } });
+    await flushFrames();
+    assert.match(color(), /orange/);
+    assertUndefined(badge().label);
+  });
+
   test('no entity at all: ha-badge without a label, a config error on the card', async () => {
     for (const entity of [undefined, null, '']) {
       const { shown } = await mount(BADGE, { entity });
-      assert.equal(shown.localName, 'ha-badge', String(entity));
+      assert.equal(shown.localName, ENTITY_BADGE, String(entity));
       assertUndefined((shown as Element & { label?: string }).label);
       assert.equal((await mount(CARD, { entity })).shown.localName, ERROR_CARD, String(entity));
     }

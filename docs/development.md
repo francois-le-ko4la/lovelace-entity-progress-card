@@ -335,8 +335,11 @@ through the child's own height variable.
   hold (icon actions, `trend_indicator`, `status_label`, the icon badge,
   `alert_when`) its row schema, `multiFeatureRow`, doesn't accept at all. The
   feature is always exactly one HA feature row: rows shrink instead of spanning
-  more (growing to N rows was tried, and HA's row reservation did not follow,
-  #126).
+  more (HA reserves one row per feature, #126).
+- **One message for all**: a row that cannot be drawn (Home Assistant starting,
+  a missing entity, a config error) tells the aggregator (`watchMessage`,
+  `blockingMessage`), which shows it in place of every row, named after the
+  first row at fault. The rows stay alive behind it and bring the stack back.
 - **Bars line up** through `bar_aligned`, true by default here: a row knows it
   is one by its `.multi-item` parent (see
   [Rendering & performance](#rendering--performance)).
@@ -704,9 +707,10 @@ Techniques used to keep N cards cheap on a dashboard that updates constantly:
    with it. A stroke takes no conic gradient, so for one (`.ring-gradient`, set
    by `applyBarColor`) or for `glass`, `gradient` and `gradient_reverse`, the
    same stroke is the mask of a painted disc. That disc is in a `foreignObject`,
-   inside the SVG: Chrome 92 draws nothing for a CSS `mask: url(#…)`. Only the
-   `rainbow_full` pill still needs `--entity-progress-ring-value`, registered
-   with `CSS.registerProperty` in `bootstrap.ts`. Colours come from
+   inside the SVG: Chrome 92 draws nothing for a CSS `mask: url(#…)`. The
+   `rainbow_full` pill glides through its `transform`. Only a timer of two
+   minutes or less animates `--entity-progress-ring-value` (`timer-parts.ts`),
+   registered with `CSS.registerProperty` in `bootstrap.ts`. Colours come from
    `ThemeManager` with `isRing` (a conic gradient over the whole track), and the
    marks are `.ring-*` layers driven by the bar's own `shown`/`wm-*` classes: no
    second mark pipeline.
@@ -740,10 +744,11 @@ so it is painted at every frame. What can be avoided is resolving its styles:
 `stroke-dasharray` is a plain property the browser interpolates by itself, where
 an animated custom property sends every declaration that reads it through the
 style engine again. On a Raspberry Pi, 50 rings went from about 260 to 130 ms of
-style work per animation. A custom property is animated in one place only, the
-`rainbow_full` pill of the ring, whose angle is computed from the value; it is
-the reason for `CSS.registerProperty` in `bootstrap.ts`, since a property
-without a type jumps instead of moving.
+style work per animation. A custom property is animated in one place only, a
+timer of two minutes or less on the ring, in at most 400 steps a turn; it is the
+reason for `CSS.registerProperty` in `bootstrap.ts`, since a property without a
+type jumps instead of moving. Never through a CSS `transition`: Chrome 92 does
+not run one on a typed property.
 
 **Rules for a new animation:**
 
@@ -1126,20 +1131,15 @@ assignment.
 ### Why this is a real constraint, not a style preference
 
 Home Assistant's own `ha-*` elements (`ha-selector`, `ha-button`, `ha-form`, …)
-are internal implementation details of the frontend, not a published, versioned
-API for third-party cards. Depending on them directly is a known risk: HA can
-rename or restructure any of them without notice, and a change that breaks a
-community card is a real, precedented failure mode — HA 0.115 introduced
-lazy-loading for these elements specifically, which broke custom card editors
-relying on them being already loaded, badly enough that the change was reverted
-in 0.115.3 while a real fix was worked out (see
-[home-assistant/frontend#11294][ha-11294]).
+are the frontend's own building blocks rather than a versioned API for cards:
+they evolve with its needs, and a card that uses them follows. They are loaded
+on demand, for instance, so a custom editor makes sure an element is there
+before using it (see [home-assistant/frontend#11294][ha-11294]).
 
-That discussion is also where Thomas Loven (of `card-mod`/`layout-card` fame)
-laid out the community's still-current workaround, quoted directly there: force
-an element to load as a side effect of using `window.loadCardHelpers()` (a
-helper HA itself exposes for custom cards, undocumented on the official site but
-stable in practice) — e.g.
+That discussion is also where Thomas Loven (author of card-mod and layout-card)
+laid out the technique the community still uses, quoted directly there: force an
+element to load as a side effect of using `window.loadCardHelpers()` (a helper
+HA itself exposes for custom cards, stable in practice) — e.g.
 `(await window.loadCardHelpers()).createRowElement({type: "..."})` for a row
 type that internally imports the target element — rather than depending on it
 directly. His [`lovelace-card-tools`][card-tools] library packages the same idea
@@ -1431,7 +1431,7 @@ workflow — run it without argument for the full help:
 | `fill <lang> [--mark]`                         | Copy missing keys from another language (optionally `[TODO]`-marked).                                                                                                                           |
 | `sort`                                         | Normalize key order of every JSON to the template.                                                                                                                                              |
 | `new-lang <code>`                              | Bootstrap a new language file from `en`.                                                                                                                                                        |
-| `ha-check <ha-url> [--diverge]`                | References a running HA leaves in English, own texts it now translates; `--diverge` adds our texts that differ from HA's for the same English.                                                  |
+| `ha-check <ha-url> [--diverge]`                | References to give a text of our own, own texts HA now translates; `--diverge` adds our texts that differ from HA's for the same English.                                                       |
 
 - **Every new key must exist at least in `en.json`** (the fallback), and ideally
   in every language file — the trees are strictly parallel.
@@ -1500,12 +1500,11 @@ own place in `translations/*.json`:
 
 The same marker goes in every language file — it is not a translation, so it
 folds to the `0` sentinel everywhere but English and costs nothing per language.
-Except where HA itself leaves the label in English for a language (`bn`, `hi`,
-`th`… have gaps): that file carries its own text instead, or its users read
-English. `node scripts/translations.js ha-check <ha-url>` lists both drifts —
-references HA leaves untranslated, and own texts HA has since translated (back
-to the marker). An identical word (`Minimum`, `Name` in German) shows up too.
-The text after `|` may be in the file's own language
+A language file can also carry our own text instead (`bn`, `hi`, `th`…).
+`node scripts/translations.js ha-check <ha-url>` lists what to update on both
+sides — references that need a text of our own, and own texts HA has since
+translated (back to the marker). An identical word (`Minimum`, `Name` in German)
+shows up too. The text after `|` may be in the file's own language
 (`@ui.common.auto|Automatikoa`): HA's label still wins, and a contributor's
 wording survives a missing key. Keep it when replacing their text with a marker;
 it no longer folds to `0`. `HassProviderSingleton`'s `resolveLabel` expands it
@@ -2052,7 +2051,7 @@ reasoning survives a maintainer handoff instead of living only in chat history.
 | `hass`               | `HassProviderSingleton`                             | first hass (HA version, language, connection), language change                |
 | `registration`       | `RegistrationHelper` (`register.ts`)                | every `define` (ok/skipped) + `customCards` push, with timing                 |
 | `instances`          | value-helper + view class constructors              | per-class instantiation counter (`traceInstance`, leak probe)                 |
-| `interference`       | `HACore` `MutationObserver` on the host             | external mutations of our own host element (card-mod &c)                      |
+| `interference`       | `HACore` `MutationObserver` on the host             | changes made to our host element from outside                                 |
 
 To add a debug area: add it to `DEBUG_DEFAULTS` and the `CARD_CONTEXT.debug`
 object (`parameters.ts`), the `CLEAN_DEBUG_DEFAULTS_BODY` literal

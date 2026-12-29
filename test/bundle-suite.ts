@@ -10,10 +10,11 @@
  * modules off the bundle's host table: one the table misses shows up here.
  */
 
-import { test, describe, before } from 'node:test';
+import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import './dom-setup.js';
@@ -94,13 +95,19 @@ const describeBundle = (file: string) => {
     });
 
     describe('with its editor file', () => {
+      // A module in a browser, a plain .js to Node: the same bytes, as .mjs.
+      const copyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'epb-editor-'));
+      const editorUrl = pathToFileURL(path.join(copyDir, 'editor.mjs')).href;
+      after(() => fs.rmSync(copyDir, { recursive: true, force: true }));
+
       before(async () => {
         assert.ok(fs.existsSync(editorFile), `${editorFile} is missing - run the build first (check:github does).`);
-        await import(pathToFileURL(editorFile).href);
+        fs.copyFileSync(editorFile, new URL(editorUrl));
+        await import(editorUrl);
       });
 
       test('brings the EPB.doctor commands the bundle loads on demand', async () => {
-        const { doctor } = (await import(pathToFileURL(editorFile).href)) as { doctor: Record<string, unknown> };
+        const { doctor } = (await import(editorUrl)) as { doctor: Record<string, unknown> };
         assert.deepEqual(Object.keys(doctor), ['audit', 'cards', 'inspect', 'jinja', 'history', 'copy']);
       });
 

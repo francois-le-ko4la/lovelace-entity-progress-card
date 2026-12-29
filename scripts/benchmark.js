@@ -14,7 +14,8 @@
 //            the report's protocol), one page per bundle, plus the main
 //            thread's time while animations run at rest (idle) and its
 //            style, layout and script parts per layout, and a value change
-//            with its whole glide (style).
+//            with its whole glide (style), and running timers (timer): the
+//            main thread, the whole browser, how their bar moves.
 //
 //   node scripts/benchmark.js [options] bundle...
 //
@@ -28,9 +29,9 @@
 //   --iterations N    hass updates per scenario and round (default 200)
 //   --only list       comma-separated: load, runtime (every happy-dom group),
 //                     browser, or groups (update, tick, dashboard, mount,
-//                     mount-ha, memory, subscriptions, editor, idle, style); groups
-//                     listed with browser limit the Chromium run too, idle
-//                     and style are Chromium only. Default: everything. A run
+//                     mount-ha, memory, subscriptions, editor, idle, style,
+//                     timer); groups listed with browser limit the Chromium
+//                     run too, idle, style and timer are Chromium only. Default: everything. A run
 //                     limited this way adds its scenarios to the history; the
 //                     report takes each scenario from its latest run.
 //   --reference V     the bundle every other is set against (default: 1.6.4 when listed, else first)
@@ -39,7 +40,7 @@
 //                     model, else its CPU); the report compares a version
 //                     only with the reference measured on the same one
 //   --metrics dir     appends the run to dir/<version>.json, one per version
-//   --scenario text   idle and style only: the scenarios whose name holds text
+//   --scenario text   idle, style and timer only: the scenarios whose name holds text
 //                     (alert_when), to measure one effect across versions
 //   --gpu             Chromium headed, on the hardware GPU: its scenarios are
 //                     recorded apart (chromium-gpu ·); fails on a software one
@@ -88,7 +89,9 @@ const IDLE_CARDS = 20;
 const IDLE_SETTLE_MS = 1500;
 const IDLE_WINDOW_MS = 5000;
 const STYLE_GROUP = 'style';
-const CDP_GROUPS = [IDLE_GROUP, STYLE_GROUP];
+const TIMER_GROUP = 'timer';
+const TIMER_MOTION_MS = 3000;
+const CDP_GROUPS = [IDLE_GROUP, STYLE_GROUP, TIMER_GROUP];
 const STYLE_CARDS = 50;
 const STYLE_MOUNTS = 6;
 const STYLE_UPDATES = 40;
@@ -109,7 +112,7 @@ const PLAYWRIGHT_INSTALL =
 // Precise memory and gc for the memory scenarios.
 const CHROMIUM_ARGS = ['--js-flags=--expose-gc', '--enable-precise-memory-info'];
 // Absolute in the trend: a ratio of figures near zero means nothing.
-const ABSOLUTE_UNITS = new Set(['KB/cycle', 'ms/s']);
+const ABSOLUTE_UNITS = new Set(['KB/cycle', 'ms/s', '%', 'px']);
 
 // ---------- input ----------
 
@@ -164,7 +167,7 @@ function selection(only) {
   if (unknown.length) throw new Error(`--only: unknown ${unknown.join(', ')}`);
   const groups = items.includes('runtime') ? HAPPY_GROUPS : HAPPY_GROUPS.filter((g) => items.includes(g));
   const listed = allBrowser.filter((g) => items.includes(g));
-  // browser alone: every Chromium group; with groups: those (and idle, style).
+  // browser alone: every Chromium group; with groups: those (and idle, style, timer).
   const browserGroups = items.includes('browser') && listed.length === 0 ? allBrowser : listed;
   const browser = browserGroups.length > 0 && (items.includes('browser') || CDP_GROUPS.some((g) => items.includes(g)));
   return { load: items.includes('load'), groups, browser, browserGroups };
@@ -296,6 +299,58 @@ async function measureIdle(page, scenarioFilter) {
   return { results, unsupported };
 }
 
+// CPU time of all of Chromium's processes, in seconds: they draw what the main
+// thread hands over.
+const browserTime = async (browserCdp) => {
+  const { processInfo } = await browserCdp.send('SystemInfo.getProcessInfo');
+  return processInfo.reduce((total, { cpuTime }) => total + cpuTime, 0);
+};
+
+// Running timers: the card's own work, then all of Chromium's processes, which
+// draw what the main thread no longer does, then how the bar moves.
+async function measureTimer(page, scenarioFilter) {
+  const results = {};
+  const unsupported = {};
+  const cdp = await page.context().newCDPSession(page);
+  const browserCdp = await page.context().browser().newBrowserCDPSession();
+  await cdp.send('Performance.enable');
+  const spent = async () => {
+    const { metrics } = await cdp.send('Performance.getMetrics');
+    return {
+      'main thread': metrics.find((m) => m.name === 'TaskDuration').value,
+      'whole browser': await browserTime(browserCdp),
+    };
+  };
+  const names = await page.evaluate(() => window.epbTimerScenarios());
+  for (const name of names.filter((n) => n.includes(scenarioFilter ?? ''))) {
+    const label = `timer · ${name}`;
+    const error = await page.evaluate((n) => window.epbTimerMount(n), name);
+    if (error) {
+      unsupported[label] = error;
+      continue;
+    }
+    await page.waitForTimeout(IDLE_SETTLE_MS);
+    const before = await spent();
+    await page.waitForTimeout(IDLE_WINDOW_MS);
+    const after = await spent();
+    for (const part of Object.keys(before)) {
+      results[`${label}, ${part}`] = {
+        value: ((after[part] - before[part]) * 1000) / (IDLE_WINDOW_MS / 1000),
+        unit: 'ms/s',
+      };
+    }
+    const motion = await page.evaluate((ms) => window.epbTimerMotion(ms), TIMER_MOTION_MS);
+    if (motion) {
+      results[`${label}, bar standing still`] = { value: motion.still, unit: '%' };
+      results[`${label}, largest gap with the timer`] = { value: motion.gap, unit: 'px' };
+    }
+  }
+  await page.evaluate(() => window.epbTimerClear());
+  await cdp.detach();
+  await browserCdp.detach();
+  return { results, unsupported };
+}
+
 // Style, layout and script apart, as Chromium counts them: what a stylesheet
 // change is worth, which the total time of the other scenarios cannot tell.
 async function measureStyle(page, scenarioFilter) {
@@ -316,17 +371,23 @@ async function measureStyle(page, scenarioFilter) {
     const { metrics } = await cdp.send('Performance.getMetrics');
     return ['TaskDuration', STYLE_COUNTERS.style].map((name) => metrics.find((m) => m.name === name).value * 1000);
   };
+  const browserCdp = await page.context().browser().newBrowserCDPSession();
   // A value change with its whole glide: one round to settle, not counted.
   const animation = async (label) => {
     const costs = [];
     const frames = [];
+    let started = 0;
     for (let i = 0; i <= CHANGE_COUNT; i++) {
+      if (i === 1) started = await browserTime(browserCdp);
       const before = await mainThread();
       await page.evaluate((n) => window.epbStyleChange(n), i);
       await page.waitForTimeout(CHANGE_WINDOW_MS);
       const after = await mainThread();
       if (i > 0) costs.push(after.map((value, index) => value - before[index]));
     }
+    // Over all the changes: a process's clock is too coarse for one.
+    const drawn = ((await browserTime(browserCdp)) - started) * 1000;
+    results[`${label}, animation, whole browser`] = { value: drawn / CHANGE_COUNT, unit: 'ms/change' };
     for (let i = 1; i <= CHANGE_COUNT; i++) {
       frames.push(await page.evaluate(([n, ms]) => window.epbStyleFrames(n, ms), [i + CHANGE_COUNT, CHANGE_WINDOW_MS]));
     }
@@ -402,12 +463,18 @@ async function measureBrowser(browser, harness, bundle, { iterations, groups, pr
       : { harness: await page.evaluate(() => window.epbHarnessVersion), results: {}, unsupported: {} };
     const idle = groups.includes(IDLE_GROUP) ? await measureIdle(page, scenario) : { results: {}, unsupported: {} };
     const style = groups.includes(STYLE_GROUP) ? await measureStyle(page, scenario) : { results: {}, unsupported: {} };
+    const timer = groups.includes(TIMER_GROUP) ? await measureTimer(page, scenario) : { results: {}, unsupported: {} };
     const withPrefix = (object) =>
       Object.fromEntries(Object.entries(object).map(([key, value]) => [`${prefix}${key}`, value]));
     return {
       ...output,
-      results: withPrefix({ ...output.results, ...idle.results, ...style.results }),
-      unsupported: withPrefix({ ...output.unsupported, ...idle.unsupported, ...style.unsupported }),
+      results: withPrefix({ ...output.results, ...idle.results, ...style.results, ...timer.results }),
+      unsupported: withPrefix({
+        ...output.unsupported,
+        ...idle.unsupported,
+        ...style.unsupported,
+        ...timer.unsupported,
+      }),
     };
   } finally {
     await page.close();
@@ -865,8 +932,9 @@ function writeReport(file, history, metricsDir) {
       '',
       'Units: µs per element (synchronous part of one `set hass` or tick), ms',
       'per update or per mount of the whole view (its frame included), KB of',
-      'heap, a number of subscriptions, ms of main thread per second or per',
-      'value change, or frames per second (fps).',
+      'heap, a number of subscriptions, ms of main thread (or of every browser',
+      'process) per second or per value change, frames per second (fps), a',
+      'share of the time (%) or pixels.',
       '',
     );
     const gaps = platforms.flatMap((platform) =>
@@ -961,10 +1029,16 @@ function writeReport(file, history, metricsDir) {
     `- \`style\` (Chromium): ${STYLE_CARDS} elements of one layout, mounted (${STYLE_MOUNTS} times) and`,
     `  updated (${STYLE_UPDATES} times); style recalculation, layout and script time apart, as`,
     '  Chromium counts them; `animation`: one value change with its whole glide',
-    `  (${CHANGE_WINDOW_MS} ms, the median of ${CHANGE_COUNT}), main-thread and style time, then the`,
-    '  frame rate, where higher is better. What the GPU or the compositor spends',
-    '  is not counted. `ring radius`: a release before 1.6.5 draws flat ends.',
+    `  (${CHANGE_WINDOW_MS} ms, the median of ${CHANGE_COUNT}), main-thread and style time, the CPU`,
+    "  time of all of Chromium's processes (the mean), then the frame rate, where",
+    '  higher is better. What the GPU itself spends is not counted. `ring radius`: a release before 1.6.5 draws flat ends.',
     '  n/a: the release has no such layout;',
+    '- `timer` (Chromium): running timers on a 400 px page, left alone for',
+    `  ${IDLE_WINDOW_MS / 1000} s; main-thread time per second, then the CPU time of all of Chromium's`,
+    `  processes, which draw the bar; then over ${TIMER_MOTION_MS / 1000} s, frame by frame, the time the`,
+    '  first bar stands still and its largest gap with the timer. `20 × 10 min`',
+    '  keeps the usual transition in every release; no motion is read on a ring',
+    '  nor on `rainbow_full`. n/a: the release has no such layout;',
     '- `chromium-gpu ·` (`--gpu`): the Chromium scenarios in a headed window on',
     '  the hardware GPU, whose name the environment gives; keep the window in',
     '  view, a hidden one slows its animations down.',

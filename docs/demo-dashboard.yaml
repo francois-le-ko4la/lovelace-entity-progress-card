@@ -6343,6 +6343,35 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: '✨ bar_effect: boil (Cookbook - visual effects)'
+            heading_style: title
+          - type: markdown
+            content: |
+              {% raw %}
+              📁 `effect-boil.png`
+              {% endraw %}
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: custom:entity-progress-card
+            entity: sensor.epb_demo_battery_95
+            name: Kettle
+            icon: mdi:kettle
+            unit: °C
+            decimal: 0
+            max_value: 150
+            color: var(--state-icon-color)
+            bar_color: var(--state-icon-color)
+            bar_position: background
+            bar_orientation: up
+            bar_effect:
+              - boil
+            grid_options:
+              columns: 6
+              rows: 2
+      - type: grid
+        cards:
+          - type: heading
             heading: '✨ bar_segments (Cookbook - visual effects)'
             heading_style: title
           - type: markdown
@@ -6564,6 +6593,24 @@ views:
             theme: temperature
             max_value: 40
             bar_color_mode: segment
+      - type: grid
+        cards:
+          - type: heading
+            heading: '✨ bar_color_mode: segment_full (Cookbook - visual effects)'
+            heading_style: title
+          - type: markdown
+            content: |
+              {% raw %}
+              📁 `effect-segment-full.png`
+              {% endraw %}
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: custom:entity-progress-card
+            entity: input_number.epb_demo_battery
+            name: segment_full
+            theme: optimal_when_high
+            bar_color_mode: segment_full
       - type: grid
         cards:
           - type: heading

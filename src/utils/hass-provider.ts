@@ -280,6 +280,19 @@ class HassProviderSingleton {
     return msg[code ?? ''] || `Unknown message code: ${code}`;
   }
 
+  // As Tile (createEntityNotFoundWarning): HA's own text while it loads its
+  // entities, null once it runs.
+  get startingMessage(): string | null {
+    if (this.#hass?.config?.state !== HA_CONTEXT.notRunning) return null;
+    return this.#hass.localize?.(HA_CONTEXT.localizeKeys.starting) || null;
+  }
+
+  // For a badge, as wide as its text; the long one on HA releases without it.
+  get shortStartingMessage(): string | null {
+    const message = this.startingMessage;
+    return message && (this.#hass?.localize?.(HA_CONTEXT.localizeKeys.startingShort) || message);
+  }
+
   get numberFormat(): string {
     const userDef = this.#hass?.locale?.number_format;
     const key = `${userDef ?? ''}\u0000${this.language}`;

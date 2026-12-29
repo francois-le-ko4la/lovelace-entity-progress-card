@@ -434,6 +434,7 @@ const HA_CONTEXT = {
     entityNotFound: 'ui.card.common.entity_not_found',
     badgeEntityNotFound: 'ui.badge.entity.not_found',
     starting: 'ui.panel.lovelace.warning.starting',
+    startingShort: 'ui.startup_progress.starting',
   },
   // State-object timestamps, shown as relative times.
   timestampProps: new Set(['last_changed', 'last_updated']) as ReadonlySet<string>,

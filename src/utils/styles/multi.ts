@@ -19,6 +19,16 @@ const MULTI_CSS = css`
      gap per row, until the stack outgrows its container. */
   .${DYN.multiItem} > * { display: block; height: 100%; }
 
+  .${DYN.multiNotice} {
+    display: none; height: 100%; overflow: hidden;
+    border-radius: var(--feature-border-radius, var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px)));
+  }
+  /* HA's message is 56px at least: centered in a shorter Feature. */
+  :host([${DYN.multiMessage}]) .${DYN.multiNotice} { display: flex; align-items: center; }
+  :host([${DYN.multiMessage}]) .multi-container,
+  :host([${DYN.multiMessage}]) .multi-card { display: none; }
+  .${DYN.multiNotice} > * { display: block; flex: 1; min-width: 0; height: max(100%, 56px); }
+
   ha-card.multi-card {
     height: 100%; box-sizing: border-box; overflow: hidden;
     /* The card's own radius chain (base.ts): --ha-card-border-radius is often

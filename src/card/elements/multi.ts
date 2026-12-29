@@ -7,6 +7,7 @@ import { CARD, HA_CONTEXT, META, suffixedName } from '../../utils/parameters.js'
 import { is, textOf } from '../../utils/common-checks.js';
 import { MULTI_CSS, adoptStyle } from '../../utils/styles.js';
 import { HACore } from '../core/core.js';
+import { CardMessage, type Message } from '../dom/card-message.js';
 import { inheritedOf, rowConfigsOf } from '../config/multi-rows.js';
 import { MultiCardConfigHelper, MultiFeatureConfigHelper, type BaseConfigHelper } from '../config/config-helpers.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
@@ -16,6 +17,9 @@ type ChildEl = HTMLElement & {
   hass?: HomeAssistant | null;
   setConfig?: (config: LovelaceConfig) => void;
   forceHidden?: (targets: string[]) => void;
+  watchMessage?: (onChange: () => void) => void;
+  isStarting?: boolean;
+  blockingMessage?: Message | null;
 };
 
 // The same var an explicit `height:` writes inline on a standalone card (see
@@ -37,6 +41,14 @@ class EntityProgressMultiBase extends HACore {
   // read/append to these directly.
   _children: ChildEl[] = [];
   _container: HTMLElement | null = null;
+  // Takes the rows' place when one of them cannot be drawn.
+  readonly #notice = document.createElement('div');
+  readonly #message = new CardMessage({
+    shadow: () => this.#notice,
+    hass: () => this.hass,
+    isPreview: () => this._isPreview,
+    badgeConfig: () => null,
+  });
   #rendered = false;
   // Structure signature (entity list). A bare hass update only forwards hass;
   // a change here (entity added/removed/reordered) rebuilds the children.
@@ -92,7 +104,8 @@ class EntityProgressMultiBase extends HACore {
     const style = adoptStyle(this._shadow, MULTI_CSS);
     this._container = document.createElement('div');
     this._container.className = 'multi-container';
-    this._shadow.replaceChildren(...(style ? [style] : []), this._wrapFrame(this._container));
+    this.#notice.className = CARD.style.dynamic.multiNotice;
+    this._shadow.replaceChildren(...(style ? [style] : []), this._wrapFrame(this._container), this.#notice);
     this.#buildChildren();
   }
 
@@ -112,6 +125,7 @@ class EntityProgressMultiBase extends HACore {
     this._children = this.#childConfigs.map((childConfig) => {
       const child = document.createElement(tag) as ChildEl;
       child.forceHidden?.(this.forcedHide);
+      child.watchMessage?.(() => this.#syncMessage());
       child.setConfig?.(childConfig);
       if (this.hass) child.hass = this.hass;
       // The wrapper, not the child, carries the equal-slice flex: a card host
@@ -122,7 +136,29 @@ class EntityProgressMultiBase extends HACore {
       container.append(wrapper);
       return child;
     });
+    this.#syncMessage();
     this._applySizing();
+  }
+
+  // The first row that cannot be drawn, named: its own message does not say
+  // which row it is.
+  get #rowError(): Message | null {
+    for (const [index, { blockingMessage }] of this._children.entries()) {
+      if (!blockingMessage) continue;
+      const row = textOf(this.#childConfigs[index]?.entity);
+      return { ...blockingMessage, content: `${row}${CARD.config.separator}${blockingMessage.content}` };
+    }
+    return null;
+  }
+
+  // One message for the whole Multi. The rows stay alive behind it: they tell
+  // when they can be drawn again.
+  #syncMessage() {
+    const isStarting = this._children.some((child) => child.isStarting);
+    const message = isStarting ? this.#message.starting() : this.#rowError;
+    this._shadow.host.toggleAttribute(CARD.style.dynamic.multiMessage, message !== null);
+    if (message) this.#message.show(message);
+    else if (this.#message.clear()) this.#notice.replaceChildren();
   }
 
   // Same-structure edits reconfigure the rows in place, and resize them: a
@@ -134,6 +170,11 @@ class EntityProgressMultiBase extends HACore {
       if (childConfig) child.setConfig?.(childConfig);
     });
     this._applySizing();
+  }
+
+  // A config error's own size, as on a single card.
+  get _messageGridOptions() {
+    return this.#message.gridOptions;
   }
 
   // HA's feature row (--feature-height), read once connected; 42px before.
@@ -149,6 +190,7 @@ class EntityProgressMultiBase extends HACore {
     if (!container || this._children.length === 0) return;
     const total = this.#featureRowPx();
     container.style.height = `${total}px`;
+    this.#notice.style.height = `${total}px`;
     this._distributeHeight(total);
   }
 
@@ -252,7 +294,7 @@ class EntityProgressMultiCard extends EntityProgressMultiBase {
   // Snap to the Sections grid: one grid item, `_rows` tall. TODO(live): tune
   // columns / min_rows against real section layouts.
   getGridOptions() {
-    return { rows: this._rows, min_rows: 1, columns: 12 };
+    return this._messageGridOptions ?? { rows: this._rows, min_rows: 1, columns: 12 };
   }
 
   override _wrapFrame(container: HTMLElement): HTMLElement {

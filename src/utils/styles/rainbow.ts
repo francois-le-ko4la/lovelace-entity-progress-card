@@ -36,26 +36,40 @@ const RAINBOW_CSS = css`
    not a fixed px: .bar-container's height varies by more than bar_size alone,
    and --type-entities-combined-line-height lets a user pin it elsewhere again.
    Any fixed height clipped or shifted the moment one of those differed. */
-:where(.rainbow-full-bar) .${BAR.valueMarker.class} {
+:where(.rainbow-full-bar) .${BAR.markerTrack.class} {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   /* Internal, bar_size-scaled defaults - never set by JS, only the inner
      fallback of the public --epb-rainbow-marker-* var so a card_mod override
      wins regardless of bar_size. xsmall/small deliberately stay at 5px/1px. */
   --mark-width: var(--epb-rainbow-marker-size, var(--rainbow-marker-width, 5px));
   /* The ring is a box-shadow, outside box-sizing, so it isn't part of
-     --mark-width - extracted here so --mark-at's clamp can account for the
+     --mark-width - extracted here so --mark-shift's clamp can account for the
      footprint it adds. */
   --mark-border-width: var(--epb-rainbow-marker-border-width, var(--rainbow-marker-border-width, 1px));
-  /* 2x the ring: a box-shadow outside the box, clipped by a 100% height. */
-  --mark-height: calc(100% - 2 * var(--mark-border-width));
   /* Clamped, not the raw position: centered via translate(-50%, -50%), a bare
      0%/100% pushed half the marker's footprint (--mark-width plus the ring)
      past the container's edge, clipped by .content-section's overflow: hidden.
      A no-op over most of the range - only the very ends freeze at the bound. */
-  --mark-at: clamp(
+  --mark-shift: clamp(
     calc(var(--mark-width) / 2 + var(--mark-border-width)),
     calc(var(${DYN.progressBar.value.var}, 0) * 100%),
     calc(100% - var(--mark-width) / 2 - var(--mark-border-width))
   );
+  /* A transform, not left/top: the page has nothing to lay out again. */
+  transform: translate(
+    calc(var(--to-right) * var(--mark-shift)),
+    calc((var(--to-bottom) - var(--to-top)) * var(--mark-shift))
+  );
+  will-change: transform;
+}
+.rainbow-full-bar.transition-ready .${BAR.markerTrack.class} {
+  transition: transform var(--progress-transition);
+}
+:where(.rainbow-full-bar) .${BAR.valueMarker.class} {
+  /* 2x the ring: a box-shadow outside the box, clipped by a 100% height. */
+  --mark-height: calc(100% - 2 * var(--mark-border-width));
   /* Whatever color the icon currently shows (theme zone/custom_theme/color
      override - see ThemeManager#setStyle) rather than a flat neutral, same
      "current color" source label's own pill background already uses. */
@@ -78,6 +92,12 @@ const RAINBOW_CSS = css`
 .rainbow-full-bar:not(.${DYN.progressBar.noValue})
   .${BAR.valueMarker.class} {
   --mark-display: flex;
+}
+
+/* As the bar's .inner: from empty (the middle, with center_zero) at the first
+   paint, then along with each value. */
+.rainbow-full-bar:not(.transition-ready) .${BAR.markerTrack.class} {
+  ${DYN.progressBar.value.var}: 0;
 }
 
 /* vertical gives the bar row only the bar's thickness: 16px here keeps the
@@ -108,20 +128,31 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
 }
 
 /* From medium up the bar gets chunkier while the marker stayed at xsmall's scale. */
-.rainbow-full-bar.${SIZE.medium} .${BAR.valueMarker.class} {
+.rainbow-full-bar.${SIZE.medium} .${BAR.markerTrack.class} {
   --rainbow-marker-width: 7px;
   --rainbow-marker-border-width: 1.5px;
   --rainbow-marker-floor: 0px;
 }
-.rainbow-full-bar.${SIZE.large} .${BAR.valueMarker.class} {
+.rainbow-full-bar.${SIZE.large} .${BAR.markerTrack.class} {
   --rainbow-marker-width: 9px;
   --rainbow-marker-border-width: 2px;
   --rainbow-marker-floor: 0px;
 }
-.rainbow-full-bar.${SIZE.xlarge} .${BAR.valueMarker.class} {
+.rainbow-full-bar.${SIZE.xlarge} .${BAR.markerTrack.class} {
   --rainbow-marker-width: 12px;
   --rainbow-marker-border-width: 3px;
   --rainbow-marker-floor: 0px;
+}
+
+/* Nothing around a Feature's bar clips: the track, moved past its end, would
+   make the page scroll. Sideways only, the marker may stand taller than the bar. */
+.entity-progress-feature.rainbow-full-bar .${BAR.container.class} {
+  overflow: hidden;
+}
+@supports (overflow: clip) {
+  .entity-progress-feature.rainbow-full-bar .${BAR.container.class} {
+    overflow: clip visible;
+  }
 }
 
 /* A Feature's row height is fixed regardless of bar_size (--feature-height):
@@ -145,27 +176,29 @@ ha-card.vertical.below.rainbow-full-bar.rainbow-full-raised {
 /* Fixed at xlarge (12px, 3px ring) rather than graduated by bar_size: a
    vertical bar (overlay or background) is a full-height strip at every size, so a
    smaller marker would look undersized against it. -6px matches 2x the ring. */
-.vertical-bar.rainbow-full-bar .${BAR.valueMarker.class} {
+.vertical-bar.rainbow-full-bar .${BAR.markerTrack.class} {
   --mark-width: calc(100% - 6px);
-  --mark-height: var(--epb-rainbow-marker-size, 12px);
-  --mark-at: calc(var(${DYN.progressBar.value.var}, 0) * 100%);
+  --mark-shift: calc(var(${DYN.progressBar.value.var}, 0) * 100%);
   --rainbow-marker-border-width: 3px;
+}
+.vertical-bar.rainbow-full-bar .${BAR.valueMarker.class} {
+  --mark-height: var(--epb-rainbow-marker-size, 12px);
 }
 /* center_zero's arms are a fixed 50/50 split of the bar, and
    --progress-bar-value is signed here (-1..1), so 0 always lands the marker at
    the visual center whatever min_value/max_value/center_zero_value say. */
-.${DYN.progressBar.centerZero}.rainbow-full-bar .${BAR.valueMarker.class} {
-  /* Same clamp reasoning as the base rule's own --mark-at above (ring
+.${DYN.progressBar.centerZero}.rainbow-full-bar .${BAR.markerTrack.class} {
+  /* Same clamp reasoning as the base rule's own --mark-shift above (ring
      width included), just centered on 50% (signed -1..1 value) instead of
      running 0-100%. */
-  --mark-at: clamp(
+  --mark-shift: clamp(
     calc(var(--mark-width) / 2 + var(--mark-border-width)),
     calc(50% + (var(${DYN.progressBar.value.var}, 0) * 50%)),
     calc(100% - var(--mark-width) / 2 - var(--mark-border-width))
   );
 }
-.vertical-bar.${DYN.progressBar.centerZero}.rainbow-full-bar .${BAR.valueMarker.class} {
-  --mark-at: calc(50% + (var(${DYN.progressBar.value.var}, 0) * 50%));
+.vertical-bar.${DYN.progressBar.centerZero}.rainbow-full-bar .${BAR.markerTrack.class} {
+  --mark-shift: calc(50% + (var(${DYN.progressBar.value.var}, 0) * 50%));
 }
 `;
 

@@ -86,6 +86,7 @@ const applyProgressCSS = (
   { view, dom }: BarCssHost,
   progressValue: number | null,
   { barColor = null, iconColor = null, gradient = null, diverging = null }: ProgressCssOptions = {},
+  isAnimated = false,
 ) => {
   const cardKey = CARD.htmlStructure.card.element;
   const rootKey = barRootKey(view.isRing);
@@ -101,7 +102,12 @@ const applyProgressCSS = (
     // the icon would be restyled with it.
     const { ringSvg, ringMark } = CARD.htmlStructure.elements;
     const valueKeys: DomKey[] = view.isRing ? [ringSvg.class, ringMark.class] : [rootKey];
-    valueKeys.forEach((key) => dom.setStyle(key, CARD.style.dynamic.progressBar.value.var, progressValue));
+    const { value, transition } = CARD.style.dynamic.progressBar;
+    for (const key of valueKeys) {
+      // Under an animation, the value only follows: ready for when it ends.
+      dom.setOrRemoveStyle(key, transition.var, isAnimated ? '0s' : null);
+      dom.setStyle(key, value.var, progressValue);
+    }
     // The bar's, or the ring's stand-in: only one of them is ever built.
     for (const key of [
       CARD.htmlStructure.elements.progressBar.container.class,

@@ -59,6 +59,10 @@ const WATERMARKS_CSS = css`
   top: calc(var(--to-right) * 50% + var(--to-top) * (100% - var(--mark-at)) + var(--to-bottom) * var(--mark-at));
   transform: translate(-50%, -50%);
 }
+/* At the start of its track, which does the moving (rainbow.ts). */
+.${BAR.valueMarker.class} {
+  --mark-at: 0px;
+}
 
 /* --- Base watermark styles ---*/
 .watermark:where(.${DYN.markShown}) {

@@ -7,7 +7,7 @@ import type { ViewBase } from '../../view/base.js';
 import type { ResourceManager } from '../../dom/dom-helpers.js';
 import { markInner, type WatermarkMark } from '../../config/schema.js';
 
-type JinjaMessage = { result?: unknown; error?: unknown; level?: string };
+type JinjaMessage = { result?: unknown; error?: unknown; level?: string; listeners?: { entities?: unknown } };
 
 // Still rendered while the entity is unknown/unavailable: they can read another
 // entity (a pump that is off) to say why the reading is missing (#154).
@@ -27,6 +27,7 @@ interface JinjaSubscriptionsHost {
   handlers: (content?: unknown) => Record<string, () => void>;
   canProcess: () => boolean;
   onFailure: (key: string, message: string) => void;
+  onEntitiesRead: () => void;
   report: (message: string, detail?: unknown) => void;
 }
 
@@ -41,6 +42,8 @@ class JinjaSubscriptions {
   // What HA last answered per field, for EPB.doctor.jinja().
   readonly #reported = new Map<string, string>();
   readonly #lastAnswers = new Map<string, { result?: unknown; error?: string; at: number }>();
+  // The entities each template reads, as HA lists them beside its answer.
+  readonly #entitiesRead = new Map<string, string[]>();
   #fields: { config: unknown; templates: Record<string, string> } | null = null;
 
   constructor(host: JinjaSubscriptionsHost) {
@@ -57,6 +60,10 @@ class JinjaSubscriptions {
     const config = this.#host.view().config;
     if (this.#fields?.config !== config) this.#fields = { config, templates: this.#templatesOf(config) };
     return this.#fields.templates;
+  }
+
+  get entitiesRead(): string[] {
+    return [...this.#entitiesRead.values()].flat();
   }
 
   // Most Jinja options are flat strings; min_value and watermark.low/.high use
@@ -138,7 +145,10 @@ class JinjaSubscriptions {
   #onMessage(key: string, msg: JinjaMessage) {
     if (is.nullish(msg.error)) {
       this.#lastAnswers.set(key, { result: msg.result, at: Date.now() });
+      const entities = msg.listeners?.entities;
+      this.#entitiesRead.set(key, is.array(entities) ? entities.filter(is.nonEmptyString) : []);
       this.#render(key, msg.result);
+      this.#host.onEntitiesRead();
       return;
     }
     // A WARNING (an undefined variable) comes beside a result; an ERROR comes
@@ -259,10 +269,12 @@ class JinjaSubscriptions {
   // A new config empties the views' pushed state: subscribe again so HA sends
   // it back. The keys stay, so a field the config dropped is still cleaned up.
   invalidate() {
+    this.#entitiesRead.clear();
     for (const subscriptionKey of this.#templateSignatures.keys()) this.#templateSignatures.set(subscriptionKey, '');
   }
 
   clear() {
+    this.#entitiesRead.clear();
     this.#templateSignatures.clear();
     this.#failedSignatures.clear();
     this.#lastAnswers.clear();

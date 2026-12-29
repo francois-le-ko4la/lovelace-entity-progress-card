@@ -222,7 +222,7 @@ external entity via `max_value`.
 >
 > - [vertical-stack-in-card](https://github.com/ofekashery/vertical-stack-in-card)
 > - [auto-entities](https://github.com/thomasloven/lovelace-auto-entities)
-> - [card_mod](https://github.com/thomasloven/lovelace-card-mod)
+> - [card-mod](https://github.com/thomasloven/lovelace-card-mod)/[UIX](https://github.com/Lint-Free-Technology/uix)
 
 **Basic usage**:
 
@@ -303,14 +303,14 @@ entity: sensor.circuit_kitchen_power
 name: Total Load
 max_value: 3000
 decimal: 0
-bar_color: '#FF4D6D'
+bar_color: "#FF4D6D"
 bar_stack:
   mode: proportional
   entities:
     - entity: sensor.circuit_living_room_power
-      color: '#FFB703'
+      color: "#FFB703"
     - entity: sensor.circuit_garage_power
-      color: '#06D6A0'
+      color: "#06D6A0"
 ```
 
 </details>
@@ -418,13 +418,13 @@ grid_options:
 </details>
 <br />
 
-**`card_mod` / animation** — dynamic animations on the icon:
+**card-mod/UIX animation** — dynamic animations on the icon:
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
     srcset="images/rgb-loop-dark-0e323e.png">
   <img src="images/rgb-loop-light-f1da66.png"
-    alt="The same card, its icon bouncing (card_mod)"
+    alt="The same card, its icon bouncing (card-mod/UIX)"
     width="308"/>
 </picture>
 
@@ -1370,7 +1370,7 @@ With a capture below: [`bar_effect`](#effect-bar-effects),
 
 <a id="effect-bar-effects"></a>
 
-#### `bar_effect`: shimmer, wave, gradient, glass, radius
+#### `bar_effect`: shimmer, wave, boil, gradient, glass, radius
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
@@ -1424,6 +1424,45 @@ bar_effect:
 grid_options:
   columns: 6
   rows: 2
+```
+
+</details>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/effect-boil-dark-1592a5.png">
+  <img src="images/effect-boil-light-a2f359.png"
+    alt="A kettle card: water at the boil, steam rising off it (boil)"
+    width="308"/>
+</picture>
+
+`boil` brings that water to the boil: it rolls under the surface and steam rises
+off it — for a kettle, a water heater or a sauna. A `max_value` above the
+boiling point leaves room for the steam.
+
+<details>
+<summary>Show YAML</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.kettle_temperature
+name: Kettle
+icon: mdi:kettle
+max_value: 150
+bar_position: background
+bar_orientation: up
+bar_effect:
+  - boil
+grid_options:
+  columns: 6
+  rows: 2
+```
+
+With a template, the water only boils once it is hot:
+
+```yaml
+bar_effect: >-
+  {{ 'boil' if states('sensor.kettle_temperature') | float(0) > 90 else 'wave' }}
 ```
 
 </details>
@@ -1621,6 +1660,16 @@ icon_animation: spin
 
 </details>
 
+`ping` sends a wave out of the icon every 2 seconds, over and over:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/effect-icon-ping-dark-2d13b3.png">
+  <img src="images/effect-icon-ping-light-99f82e.png"
+    alt="A light card, a wave bursting out of its icon again and again (ping)"
+    width="308"/>
+</picture>
+
 <details>
 <summary>Light - Show YAML</summary>
 
@@ -1675,7 +1724,7 @@ icon_animation: battery_charging
 </picture>
 
 A ring bursts around the card the moment a threshold is crossed — impossible to
-miss on a wall-mounted dashboard, no `card_mod` needed.
+miss on a wall-mounted dashboard.
 
 <details>
 <summary>Show YAML</summary>
@@ -1719,7 +1768,7 @@ alert_when:
   above: 90
   color: red
   highlight: label
-  label: 'HIGH'
+  label: "HIGH"
 ```
 
 </details>
@@ -1865,6 +1914,36 @@ entity: sensor.outdoor_temperature
 theme: temperature
 max_value: 40
 bar_color_mode: segment
+```
+
+</details>
+<br />
+
+[🔼 Back to top]
+
+<a id="effect-segment-full"></a>
+
+#### `bar_color_mode: segment_full`: every zone, always visible
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/effect-segment-full-dark-920458.png">
+  <img src="images/effect-segment-full-light-fec3cb.png"
+    alt="A battery bar showing all its color zones, a marker at 42 %"
+    width="308"/>
+</picture>
+
+Every theme zone stays on the bar, end to end, and a marker shows the value:
+good or bad, at a glance. Unlike `segment`, the zones ahead are visible too.
+
+<details>
+<summary>Show YAML</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.phone_battery
+theme: optimal_when_high
+bar_color_mode: segment_full
 ```
 
 </details>
@@ -2175,7 +2254,7 @@ mode, which combines naturally with it.
     width="308"/>
 </picture>
 
-For a flatter look, without `card_mod`:
+For a flatter look:
 <details>
 <summary>Show YAML</summary>
 
@@ -2729,7 +2808,7 @@ entity: sensor.washing_machine_elapsed_time
 name: Washing Machine
 icon: mdi:washing-machine
 icon_animation: washing_machine
-unit: '%'
+unit: "%"
 bar_size: large
 max_value:
   jinja: >
@@ -3111,14 +3190,14 @@ We will:
   ```yaml
   sensor:
     - platform: command_line
-      name: 'SSL Certificate Expiry'
+      name: "SSL Certificate Expiry"
       command: >
         echo $(( ($(date -u -d "$(curl -vI --insecure https://<hostname>:<port>
         2>&1 | grep -i 'expire date' | awk -F': ' '{print $2}' | sed -E
         's/Jan/01/; s/Feb/02/; s/Mar/03/; s/Apr/04/; s/May/05/; s/Jun/06/;
         s/Jul/07/; s/Aug/08/; s/Sep/09/; s/Oct/10/; s/Nov/11/; s/Dec/12/' | awk
         '{print $4"-"$1"-"$2" "$3}')" +%s) - $(date +%s) ) / 86400 ))
-      unit_of_measurement: 'days'
+      unit_of_measurement: "days"
       scan_interval: 3600
   ```
 
@@ -3225,7 +3304,7 @@ custom_theme:
   - min: 20
     max: 90
     color: green
-unit: '%'
+unit: "%"
 state_content: state
 grid_options:
   columns: 12

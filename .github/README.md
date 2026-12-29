@@ -54,8 +54,7 @@ tank level, shown as a bar with its color and icon.
 - **Sensible defaults**: the unit, icon and percentage come from the entity
   itself, before you change anything.
 - **Visual effects**: shimmer, glass, water, rainbow or segmented bars, your
-  own color zones, and icons that move with the entity's state, with no
-  `card_mod`
+  own color zones, and icons that move with the entity's state
   ([`bar_effect`][config-bar_effect], [`custom_theme`][config-custom_theme],
   [`icon_animation`][config-icon_animation]). Each one has a screenshot in the
   [Cookbook][cookbook].
@@ -69,7 +68,7 @@ tank level, shown as a bar with its color and icon.
 - **Templates**: the Template variants compute the percentage, color, icon and
   text with Jinja, Home Assistant's template language, without a helper sensor.
 - **Styling**: every color, spacing and animation is a documented CSS variable,
-  to set from your Home Assistant theme or `card_mod` ([Theme Guide]).
+  to set from your Home Assistant theme or card-mod/UIX ([Theme Guide]).
 - **Accessible**: screen readers announce the value, and motion stops when your
   device asks for reduced motion ([details](#accessibility)).
 - **42 languages**: the editor and the card's messages follow your Home
@@ -228,7 +227,7 @@ lives — pick whichever guide matches what you're trying to do:
 | Guide                                                                   | What's in it                                                                                                                                                   |
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🍳&nbsp;[Cookbook][cookbook]                                            | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
-| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]                                 | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for `card_mod`/UI-X styling                            |
+| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]                                 | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for card-mod/UIX styling                               |
 | 📖&nbsp;[Configuration][FCR]                                            | Every option, every variant — type, default, and a working example                                                                                             |
 | 🗺️&nbsp;[Option&nbsp;map][Option map]                                   | Which options each of the 7 variants accepts, in one table                                                                                                     |
 | 🚨&nbsp;[Troubleshooting][Errors, Deprecations & Troubleshooting Guide] | What each message means, what to do, and how to replace an old option                                                                                          |

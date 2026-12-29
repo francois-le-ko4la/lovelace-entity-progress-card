@@ -2801,7 +2801,8 @@ light/dark threshold.
 Style hooks (`shadow`, `halo`, `outline`, `plate`): `--epb-text-effect-color`
 (default: the card background), `--epb-text-effect-size` (default: `1px`) and
 `--epb-text-effect-blur`. Set them in your Home Assistant theme or with
-`card_mod`: see the [Theme Guide](theme.md#restyle-with-css-variables-advanced).
+card-mod/UIX: see the
+[Theme Guide](theme.md#restyle-with-css-variables-advanced).
 
 _Example_:
 
@@ -4665,7 +4666,7 @@ fixed width on any `single_line` row without a [`content_order`](#content_order)
 (in a Multi or not; no effect with `layout: vertical`), over `bar_aligned`; next
 to `bar_max_width`, the bar keeps its width and the text column takes the rest —
 in your Home Assistant theme (`epb-multi-value-width: 120px`), every card using
-that theme gets it, no `card_mod` needed.
+that theme gets it.
 
 > [!IMPORTANT]
 >

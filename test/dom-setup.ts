@@ -47,6 +47,10 @@ const define = (key: string, value: unknown) =>
 for (const key of BROWSER_GLOBALS) {
   if (win[key] !== undefined) define(key, win[key]);
 }
+// happy-dom's cancel() rejects a promise nobody reads, which a browser marks as
+// handled, and flushFrames would wait for a timer's whole animation.
+Object.defineProperty((win.Element as typeof Element).prototype, 'animate', { value: undefined, writable: true });
+
 for (const key of BOUND_GLOBALS) {
   const fn = win[key];
   if (typeof fn === 'function') define(key, (fn as (...a: unknown[]) => unknown).bind(win));

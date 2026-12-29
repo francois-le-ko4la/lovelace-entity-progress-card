@@ -180,6 +180,13 @@ ha-card.vertical.default.vertical-bar .${BAR.bar.class} {
   contain: layout paint;
 }
 
+/* timer-parts.ts: the theme's zones, held still while the fill moves. */
+.${DYN.timerZones} {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
 /* --- Animation ---*/
 .transition-ready .${BAR.inner.class} {
   --inner-shown: var(--inner-size, 0);

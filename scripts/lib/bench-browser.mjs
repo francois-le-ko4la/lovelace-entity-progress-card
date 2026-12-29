@@ -165,6 +165,7 @@ const STYLE = {
   vertical: [...POWER, { layout: 'vertical' }],
   marks: [...POWER, { watermark: { low: 20, high: 80 }, bar_size: 'large' }],
   center_zero: [...POWER, { center_zero: true, min_value: -100, max_value: 100 }],
+  rainbow_full: [...POWER, { theme: 'optimal_when_high', bar_color_mode: 'rainbow_full' }],
   ring: [...POWER, { bar_position: 'icon' }],
   'ring gradient': [...POWER, { bar_position: 'icon', bar_effect: 'gradient' }],
   'ring theme': [...POWER, { bar_position: 'icon', theme: 'optimal_when_high', bar_color_mode: 'rainbow' }],
@@ -233,5 +234,84 @@ window.epbStyleFrames = async (index, windowMs) => {
   });
 };
 
-// An idle- or style-only run records it too: the report drops a run without one.
+// The timer group: running timers left alone on a phone-wide page.
+// [cards, minutes, options]
+const TIMER = {
+  '1 × 1 min': [1, 1, {}],
+  '20 × 1 min': [20, 1, {}],
+  '20 × 1 min gradient': [20, 1, { bar_effect: 'gradient' }],
+  '20 × 1 min segment': [20, 1, { bar_color_mode: 'segment', theme: 'critical_when_high' }],
+  '20 × 1 min rainbow': [20, 1, { bar_color_mode: 'rainbow', theme: 'critical_when_high' }],
+  '20 × 1 min rainbow_full': [20, 1, { bar_color_mode: 'rainbow_full', theme: 'critical_when_high' }],
+  '20 × 10 min in %': [20, 10, { unit: '%', decimal: 0 }],
+  '20 × 10 min': [20, 10, {}],
+  '1 × 30 s ring': [1, 0.5, { bar_position: 'icon' }],
+  '20 × 1 min ring': [20, 1, { bar_position: 'icon' }],
+};
+const TIMER_PAGE_WIDTH = '400px';
+// Enough done to tell a bar that fills from one that empties, enough left for
+// every measure.
+const TIMER_DONE = 0.2;
+let timed = null;
+
+window.epbTimerScenarios = () => Object.keys(TIMER);
+
+window.epbTimerMount = async (name) => {
+  document.body.replaceChildren();
+  document.body.style.width = TIMER_PAGE_WIDTH;
+  const [count, minutes, options] = TIMER[name];
+  const seconds = minutes * 60;
+  const clock = (value) => new Date(value * 1000).toISOString().slice(11, 19);
+  const end = Date.now() + seconds * (1 - TIMER_DONE) * 1000;
+  const attributes = {
+    duration: clock(seconds),
+    remaining: clock(seconds),
+    finishes_at: new Date(end).toISOString(),
+  };
+  const { ids, hass } = hassFor(['timer.bench', 'active', attributes], count);
+  try {
+    timed = { end, seconds, cards: mountCards(ids, options, hass) };
+  } catch (error) {
+    return String(error?.message ?? error).slice(0, 120);
+  }
+  await flushFrames();
+  const isRing = options.bar_position === 'icon';
+  return isRing && !timed.cards[0].shadowRoot.querySelector('.ring-fill') ? 'no ring in this release' : null;
+};
+
+// The first bar, frame by frame: the share of frames it stands still, in %, and
+// its largest gap with the timer, in px. Null without a straight bar. Apart from
+// the costs: reading every frame has its own.
+window.epbTimerMotion = async (windowMs) => {
+  const { end, seconds, cards } = timed;
+  const fill = [...cards[0].shadowRoot.querySelectorAll('.progress-bar *')].find(
+    (el) => el.offsetWidth > 0 && getComputedStyle(el).willChange === 'transform',
+  );
+  if (!fill) return null;
+  const width = fill.offsetWidth;
+  const start = performance.now();
+  let last = null;
+  let frames = 0;
+  let still = 0;
+  let gap = 0;
+  while (performance.now() - start < windowMs) {
+    await new Promise(requestAnimationFrame);
+    // Slid, or stretched from its start.
+    const { m11, m41 } = new DOMMatrix(getComputedStyle(fill).transform);
+    const shown = m11 + m41 / width;
+    const done = 1 - (end - Date.now()) / 1000 / seconds;
+    gap = Math.max(gap, Math.min(Math.abs(shown - done), Math.abs(shown - (1 - done))) * width);
+    if (last !== null && Math.abs(shown - last) * width < 0.0005) still++;
+    last = shown;
+    frames++;
+  }
+  return { still: (still / frames) * 100, gap };
+};
+
+window.epbTimerClear = () => {
+  document.body.replaceChildren();
+  document.body.style.width = '';
+};
+
+// An idle-, timer- or style-only run records it too: the report drops a run without one.
 window.epbHarnessVersion = HARNESS_VERSION;

@@ -98,6 +98,17 @@ describe('bar_position: icon, what it tells and how it sits', () => {
     assert.deepEqual(rules, []);
   });
 
+  // Chrome 92 runs no transition on a typed property: the pill jumped there.
+  test('every transition is on a plain property, the pill on its transform', () => {
+    const rules = RING_CSS.split('}').filter((rule) => rule.includes('transition:'));
+    assert.deepEqual(
+      rules.filter((rule) => /transition:\s*--/.test(rule)),
+      [],
+    );
+    const pill = rules.find((rule) => rule.includes('.transition-ready .ring-mark'));
+    assert.match(pill ?? '', /transition: transform var\(--progress-transition\)/);
+  });
+
   test('never the class "icon": the icon element owns it', async () => {
     const el = await mount(CARD, RING);
     assert.equal(haCard(el)?.classList.contains('icon'), false);

@@ -244,11 +244,13 @@ class BaseConfigHelper {
   get _errorMessage(): ConfigMessage {
     const errorSrc = this.#HAError ? this.#HAError : this._configParsed;
     const { message, line } = this.#describeError(errorSrc.errorCode, errorSrc.path);
+    const isEntityMissing = this.#HAError?.errorCode === CARD.config.entityNotFoundCode;
     return {
       content: line,
       // As Tile, a missing entity names itself; any other error keeps HA's own
       // title.
-      title: this.#HAError?.errorCode === CARD.config.entityNotFoundCode ? message : undefined,
+      title: isEntityMissing ? message : undefined,
+      isEntityMissing,
       sev: errorSrc.severity ?? SEV.error,
     };
   }

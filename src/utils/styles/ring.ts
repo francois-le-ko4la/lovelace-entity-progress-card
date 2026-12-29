@@ -240,14 +240,14 @@ ${HOST}.center-zero ${ZERO} {
   width: var(--epb-zero-mark-width, 1px);
   background: var(--epb-zero-mark-color, white);
 }
-/* rainbow_full's pill: the value as a typed number (bootstrap.ts), so that its
-   angle can move. Held at 0 until the first paint, same timing as the bar. */
+/* rainbow_full's pill, held at 0 until the first paint, same timing as the bar.
+   Its turn is what glides: Chrome 92 does not transition a typed property. */
 ${HOST} ${VALUE} {
   ${DYN.ringValue.var}: 0;
 }
 ${HOST}.transition-ready ${VALUE} {
   ${DYN.ringValue.var}: var(${DYN.progressBar.value.var}, 0);
-  transition: ${DYN.ringValue.var} var(--progress-transition);
+  transition: transform var(--progress-transition);
 }
 /* rainbow_full around the icon: every zone, all the way round, and a pill at
    the value instead of a fill - the bar's own value mark, bent onto the ring. */

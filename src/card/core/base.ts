@@ -96,6 +96,10 @@ class HABase extends HACore {
     resources: () => this._resourceManager,
   });
   #appliedIconAnimation: string | null = null;
+  #isStarting = false;
+  // What replaces the card.
+  #blocking: Message | null = null;
+  #onMessageChange: (() => void) | null = null;
 
   // ─── LIFECYCLE METHODS ────────────────────────────────────────────────────
 
@@ -218,11 +222,31 @@ class HABase extends HACore {
     return super._validateProcessJinjaFields() && !this.#message.isShown;
   }
 
+  // For a Multi, which says it once for all its rows. Called before setConfig.
+  watchMessage(onChange: () => void): void {
+    this.#onMessageChange = onChange;
+  }
+
+  get blockingMessage(): Message | null {
+    return this.#blocking;
+  }
+
+  // Replaced by the message shown while HA loads.
+  get isStarting(): boolean {
+    return this.#isStarting;
+  }
+
   _manageErrorMessage(): boolean {
-    const msg = this.#blockingMessage();
+    const message = this.#message.starting();
+    const starting = message && this.#isAwaitingEntity ? message : null;
+    const msg = starting ?? this.#blockingMessage();
+    const hasChanged = this.#blocking?.content !== msg?.content;
+    this.#isStarting = starting !== null;
+    this.#blocking = msg;
     if (msg) {
       this.#message.show(msg);
       this._jinjaSubscriptions.unsubscribeAll();
+      if (hasChanged) this.#onMessageChange?.();
       return true;
     }
     // The message replaced the card: an entity found again (HA was starting,
@@ -231,7 +255,23 @@ class HABase extends HACore {
       this.reset();
       this.render();
     }
+    if (hasChanged) this.#onMessageChange?.();
     return false;
+  }
+
+  override _onEntitiesRead() {
+    if (this._hassProvider.startingMessage && this.#isAwaitingEntity) this.refresh();
+  }
+
+  // An entity HA has not loaded yet: the card's own, an option's or one its
+  // templates read.
+  get #isAwaitingEntity(): boolean {
+    const { hass } = this;
+    if (!hass) return false;
+    const own = textOf(this._givenConfig?.entity);
+    if (own && !hass.states?.[own]) return true;
+    if (this._cardView.entityView?.msg?.isEntityMissing) return true;
+    return this._jinjaSubscriptions.entitiesRead.some((entityId) => !hass.states?.[entityId]);
   }
 
   // The ID as written: the schema drops a malformed one (`nope`), one more

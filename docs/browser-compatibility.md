@@ -80,8 +80,9 @@ at the edge of the card. The card's own `ping` spreads everywhere.
 
 ### Too small to see
 
-- **`bar_position: icon`**: on Firefox before 128 and Safari before 16.4, the
-  `rainbow_full` marker jumps to its new value instead of gliding.
+- **`bar_position: icon`** with a timer of two minutes or less: on Firefox
+  before 128 and Safari before 16.4, the ring moves in small steps instead of
+  gliding.
 - **`bar_effect: radius`** with `bar_position: icon` and a `bar_ring` gap:
   before Chrome 111, Firefox 108 and Safari 15.4, the track behind the fill
   keeps flat ends.
@@ -140,7 +141,7 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 | `round()`, `mod()`          | `bar_segments`                                     | 125          | 118     | 15.4   | 111   |
 | `sin()`, `cos()`, `atan2()` | Round track ends of an open ring (`radius`)        | 111          | 108     | 15.4   | 97    |
 | Anchor positioning          | `ping` on the alert pill                           | 125          | 147     | 26     | 111   |
-| `CSS.registerProperty()`    | The `rainbow_full` marker on the ring              | 78           | 128     | 16.4   | 65    |
+| `CSS.registerProperty()`    | A short timer on the ring                          | 78           | 128     | 16.4   | 65    |
 
 **Full visuals** is the highest version of each column.
 
@@ -154,11 +155,5 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 | Firefox 162  | The dashboard of browser tests, animations aside                                               |
 | Chromium 160 | The reference                                                                                  |
 
-Safari has not been photographed: its versions come from the published
-compatibility data. If something looks wrong on yours, [open an issue][issues]
-with a screenshot.
-
 [issue #128]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/128
-[issues]:
-  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues

@@ -31,8 +31,12 @@ class ChangeTracker {
   #registryCache: Record<string, unknown[]> = {};
   #contextCache: unknown[] = [];
   #awaited: ((hass: HomeAssistant) => boolean) | null = null;
+  readonly #templateEntities: () => string[];
+  #startup: string | null = null;
 
-  constructor() {
+  // templateEntities: what the card's templates read, not known to the config.
+  constructor(templateEntities: () => string[] = () => []) {
+    this.#templateEntities = templateEntities;
     this.#log = Logger.create('ChangeTracker', CARD_CONTEXT.debug.hass ? SEV.debug : SEV.info);
     traceInstance('ChangeTracker', CARD_CONTEXT.debug.instances);
   }
@@ -54,6 +58,7 @@ class ChangeTracker {
       this.#firstTime = false;
       return true;
     }
+    if (this.#startupOf(newHass) !== this.#startup) return true;
     // CF5 - issue (perf) resolved - a card with no watched entity (Jinja-only)
     // refreshed on every hass update; its content arrives by push only.
     if (!is.nonEmptySet(this.#watchedEntities)) return false;
@@ -74,7 +79,16 @@ class ChangeTracker {
     return false;
   }
 
+  // While HA loads, which template entities it has so far; null once it runs.
+  #startupOf(hass: HomeAssistant): string | null {
+    if (hass.config?.state !== HA_CONTEXT.notRunning) return null;
+    return this.#templateEntities()
+      .map((entityId) => `${entityId}:${Boolean(hass.states?.[entityId])}`)
+      .join();
+  }
+
   #updateCache(hass: HomeAssistant) {
+    this.#startup = this.#startupOf(hass);
     this.#entityCache = {};
     this.#registryCache = {};
     this.#contextCache = CONTEXT_KEYS.map((key) => hass?.[key]);

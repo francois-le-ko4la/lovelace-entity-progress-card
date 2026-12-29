@@ -1,7 +1,7 @@
 import { HA_CONTEXT, CARD } from '../../utils/parameters.js';
 import type { LovelaceConfig, Config, ConfigMessage } from '../../utils/types.js';
 import { is } from '../../utils/common-checks.js';
-import { MARK_FACTORIZATION, hasBarStack } from '../config/schema.js';
+import { MARK_FACTORIZATION, hasBarStack, isFullScaleColorMode } from '../config/schema.js';
 import { ProgressMath } from './progress-math.js';
 import { formatProgress, valueForThemes } from './progress-display.js';
 import { faultColor } from './bound-value.js';
@@ -17,7 +17,11 @@ import { EntityStatus } from './entity-status.js';
 import { RangeBounds } from './range-bounds.js';
 import { BarColors } from '../color/bar-colors.js';
 import type { DivergingGradients } from '../color/diverging-gradient.js';
-import { nextTickAt } from './base/tick-schedule.js';
+import { nextTickAt, timerRun, type TimerRun } from './base/tick-schedule.js';
+
+// The ring is painted again on every frame, up to 8 times the cost of its
+// pauses, and moves by a pixel a second at most past this.
+const MAX_RING_TIMER_MS = 120_000;
 
 /**
  * The entity-driven view: state, range, percent, colors and timers.
@@ -114,6 +118,10 @@ class ViewBase extends ViewCore<ViewBase> {
 
   get colorGradient(): string | null {
     return this.#barColors.colorGradient;
+  }
+
+  get trackZones(): string | null {
+    return this.#barColors.trackZones;
   }
 
   // bar_stack's entity-driven arms win; the theme's are the fallback.
@@ -252,6 +260,25 @@ class ViewBase extends ViewCore<ViewBase> {
       trendWindow: is.plainObject(this.config.trend_indicator) ? this.config.trend_indicator.window : undefined,
       stateTimestamps: () => this.#stateTimestamps(),
     });
+  }
+
+  // For the bar to move on its own; null for any other bar.
+  timerRun(now: number): TimerRun | null {
+    const { reading } = this._currentValue;
+    if (reading.kind !== 'timer' || reading.state === HA_CONTEXT.entity.state.idle) return null;
+    if (!this.status.isAvailable || !this.#hasGlidingFill) return null;
+    const run = timerRun(now, { reading, progress: this.progress.current });
+    return this.isRing && run && run.duration > MAX_RING_TIMER_MS ? null : run;
+  }
+
+  // A full-scale bar shows its value with a marker.
+  get hasValueMarker(): boolean {
+    return isFullScaleColorMode(this.config.bar_color_mode);
+  }
+
+  // A bar's segments jump to the value; the ring's are cut out of its arc.
+  get #hasGlidingFill(): boolean {
+    return !(this.isCenterZero || this.hasEntityCollection || (this.isSegmented && !this.isRing));
   }
 
   #stateTimestamps(): number[] {

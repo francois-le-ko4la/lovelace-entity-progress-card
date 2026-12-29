@@ -84,6 +84,22 @@ class BarColors {
     });
   }
 
+  // The zones at their place on the track, where they stand still as the bar
+  // moves; colorGradient places them on the fill, for one value.
+  get trackZones(): string | null {
+    const view = this.#deps.view();
+    if (!['segment', 'rainbow'].includes(this.#mode) || !view.status.isAvailable) return null;
+    const { input, math } = view.progress.current;
+    const options = { defaultColor: this.#deps.entityColor(), valueRange: { min: input.min, max: input.max } };
+    if (this.#mode === 'segment') return this.#deps.theme().buildGradient(100, 'segment_full', options);
+    // rainbow blends up to the value: made again for each, never for an empty
+    // bar.
+    return this.#deps.theme().buildGradient(Math.max(math.percent ?? 0, 0.01), 'rainbow', {
+      ...options,
+      isSegmented: true,
+    });
+  }
+
   // divergingBarStack's theme counterpart: one gradient per arm, null with no
   // active theme gradient. _updateCSS uses it only when the stack is null.
   get themeDivergingGradient() {

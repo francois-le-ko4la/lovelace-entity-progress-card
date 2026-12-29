@@ -213,7 +213,11 @@ const StructureElements = {
         CARD.htmlStructure.elements.progressBar.bar,
         isCenterZero ? CARD.style.dynamic.progressBar.centerZero : 'default',
       ).html(innerHtml) +
-        (options.hasValueMarker ? Element(CARD.htmlStructure.elements.progressBar.valueMarker, 'mark').html() : ''),
+        (options.hasValueMarker
+          ? Element(CARD.htmlStructure.elements.progressBar.markerTrack).html(
+              Element(CARD.htmlStructure.elements.progressBar.valueMarker, 'mark').html(),
+            )
+          : ''),
       valueMinOf(isCenterZero),
     );
   },

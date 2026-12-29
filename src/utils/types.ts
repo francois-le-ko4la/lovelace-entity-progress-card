@@ -68,6 +68,6 @@ type FieldDef = {
 };
 
 // title: the message card's own title, HA's generic one when absent.
-type ConfigMessage = { content: string; sev: string; title?: string | undefined };
+type ConfigMessage = { content: string; sev: string; title?: string | undefined; isEntityMissing?: boolean };
 
 export type { LovelaceConfig, Config, FieldDef, ConfigMessage };

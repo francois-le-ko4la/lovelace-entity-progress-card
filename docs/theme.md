@@ -30,7 +30,7 @@ stop reading when you have what you need. The card must be installed first: see
   Multi-Feature row.
 - **[Restyle the whole card](#css)** _(advanced, optional)_. CSS variables
   change the bar's background, the icon's shape, the markers... in a Home
-  Assistant theme or with card_mod / uix (add-ons installed from HACS). The
+  Assistant theme or with card-mod/UIX (add-ons installed from HACS). The
   [card structure](#card-mod-and-card-structure) gives the selectors.
 - **[Size the card](#card-sizing)** _(advanced, optional)_. How the card picks
   its height in a Sections or Masonry view, a stack, a grid or a button-card,
@@ -1013,7 +1013,7 @@ thermostat.
 
 You do not need this section for a ready-made theme. The `--epb-*` variables
 below restyle the card. Set them in a Home Assistant theme (all cards using it)
-or with card_mod / uix (one card).
+or with card-mod/UIX (one card).
 
 For a Home Assistant theme file, undo a change by removing the line there too.
 
@@ -1042,10 +1042,10 @@ my_custom_theme:
 This applies to all cards using that theme. Add the line in your themes file,
 then reload the themes (**Settings** ➡️ **Tools** ➡️ **YAML** ➡️ **Themes**).
 
-#### In card_mod / uix
+#### In card-mod/UIX
 
 To style one card, install the
-[card_mod](https://github.com/thomasloven/lovelace-card-mod) or
+[card-mod](https://github.com/thomasloven/lovelace-card-mod) or
 [UIX](https://github.com/Lint-Free-Technology/uix) add-on from HACS: without it,
 these lines do nothing. Both take the same configuration; only the top-level key
 changes, `card_mod:` → `uix:` (theme-level keys become `uix-<thing>(-yaml):`
@@ -1128,7 +1128,7 @@ card_mod: # or: uix:
 | `--epb-icon-and-shape-color`     | Icon and shape background color, both at once                                                                    | `#ff6600` |
 | `--epb-icon-color`               | Icon color only, overrides `--epb-icon-and-shape-color` for just the icon                                        | `#ff6600` |
 | `--epb-icon-shape-color`         | Shape background color only, overrides `--epb-icon-and-shape-color` for just the shape                           | `#ff6600` |
-| `--epb-icon-shape-hover-color`   | Shape background color on hover, for a clickable icon — settable from a theme, no `card_mod` needed              | `#ff6600` |
+| `--epb-icon-shape-hover-color`   | Shape background color on hover, for a clickable icon — settable from a theme                                    | `#ff6600` |
 | `--epb-icon-shape-opacity`       | Circular shape opacity behind the icon (`0` removes it entirely, new in 1.6.2)                                   | `0`       |
 | `--epb-icon-shape-hover-opacity` | Shape opacity on hover, for a clickable icon (default `35%`, `25%` with `bar_position: background`)              | `50%`     |
 | `--epb-icon-backdrop-color`      | Layer under the icon with `bar_position: background` (default: the card color)                                   | `#000000` |
@@ -1280,9 +1280,9 @@ card_mod: # or: uix:
 
 Doing that also turns off the built-in hover brighten (20% → 35%): the hover
 falls back to that same opacity. `--epb-icon-shape-hover-opacity` and
-`--epb-icon-shape-hover-color` restore a hover effect for a clickable icon
-without `card_mod` — plain values in your theme YAML, since a theme can't
-declare a `:hover` selector itself:
+`--epb-icon-shape-hover-color` restore a hover effect for a clickable icon —
+plain values in your theme YAML, since a theme can't declare a `:hover` selector
+itself:
 
 ```yaml
 my_custom_theme:
@@ -1301,9 +1301,9 @@ through (with `bar_segments`, whose gaps would stripe the icon, the layer is
 opaque and the shape color of a clickable icon stays);
 `--epb-icon-backdrop-color` and `--epb-icon-backdrop-opacity` set it.
 
-The same thing also works from `card_mod`, scoped to a single card. Its `style:`
-is injected straight into the card's own shadow root, so it can also target
-`.shape` directly if you need a real `:hover` rule instead — shown in the
+The same thing also works from card-mod/UIX, scoped to a single card. Its
+`style:` is injected straight into the card's own shadow root, so it can also
+target `.shape` directly if you need a real `:hover` rule instead — shown in the
 [DOM tree](#dom) below:
 
 ```yaml
@@ -1330,9 +1330,9 @@ card_mod: # or: uix:
 
 ## Card structure (advanced)
 
-You do not need this section for a ready-made theme. Selectors for card_mod /
-uix. Prefer the [`--epb-*` variables](#css) when one exists: class names can
-change between versions.
+You do not need this section for a ready-made theme. Selectors for card-mod/UIX.
+Prefer the [`--epb-*` variables](#css) when one exists: class names can change
+between versions.
 
 ### DOM
 
@@ -1552,8 +1552,8 @@ ha-card...
 
 ### Old class names (before v1.6.0)
 
-Classes were renamed in 1.6.0. If a card_mod style stopped working after that
-version, replace the old names with the new ones:
+Classes were renamed in 1.6.0. If a card-mod/UIX style stopped working after
+that version, replace the old names with the new ones:
 
 | **Old Class**                    | **New Class**            | **Notes / Usage**                                                                               |
 | -------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
@@ -1673,8 +1673,8 @@ drop the card's own frame/background for you (see
 
 In `grid`, `square: false` behaves like everywhere else: Masonry-style floor
 without `height`, exact size with it. `custom:combined-card` gets no `type-*`
-class (only [card_mod] adds them, and not to stack cards), so its frame is never
-dropped for you.
+class (only [card-mod]/[UIX] adds them, and not to stack cards), so its frame is
+never dropped for you.
 
 <a id="embedded"></a>
 
@@ -1708,7 +1708,8 @@ Still stuck? Ask on [Discord](https://discord.gg/tyMQ2SfyNG) or
 
 [issue #133]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/133
-[card_mod]: https://github.com/thomasloven/lovelace-card-mod
+[card-mod]: https://github.com/thomasloven/lovelace-card-mod
+[UIX]: https://github.com/Lint-Free-Technology/uix
 
 [🔼 Back to top]
 
