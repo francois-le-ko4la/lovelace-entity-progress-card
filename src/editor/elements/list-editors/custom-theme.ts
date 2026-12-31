@@ -48,7 +48,7 @@ class EntityProgressCustomThemeEditor extends ListEditorBase {
     });
   }
 
-  _rowClass = 'zone';
+  _rowClass = 'row-card';
 
   _buildRow(item: Record<string, unknown>, index: number): Node[] {
     const numbers = document.createElement('div');
@@ -56,7 +56,7 @@ class EntityProgressCustomThemeEditor extends ListEditorBase {
     numbers.append(this.#numberField(item, index, 'min'), this.#numberField(item, index, 'max'));
 
     return [
-      this._buildRowHeader('zone-header', 'zone-title', `Zone ${index + 1}`, index),
+      this._buildRowHeader('row-header', 'row-title', `Zone ${index + 1}`, index),
       numbers,
       this.#iconField(item, index),
       this._colorField(index, 'color', 'Icon & bar color', item.color),

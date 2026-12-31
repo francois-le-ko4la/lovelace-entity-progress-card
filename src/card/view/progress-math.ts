@@ -70,11 +70,6 @@ class ProgressMath {
     return this.range !== 0;
   }
 
-  get correctedValue(): number {
-    const { centerZero, min, current } = this.#input;
-    return centerZero === null ? this.actual - min : current - centerZero.zeroValue;
-  }
-
   // null when the range is degenerate (min === max, or a zero-width arm):
   // there is no percentage to speak of, which is not the same as 0%.
   get percent(): number | null {

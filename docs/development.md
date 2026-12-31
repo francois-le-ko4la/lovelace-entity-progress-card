@@ -318,11 +318,11 @@ through the child's own height variable.
   row schemas therefore leave out. `bar_size` defaults to `small`.
 - **Rows or columns**: the Multi-Card's `layout` and `bar_position` are not
   aggregator fields. They reach the rows like any shared option, and `rowShape`
-  reads them: `horizontal` makes each row `density: single_line`; `vertical`
-  makes each one `single_column`, with the card's `bar_position` (`default` or
-  `overlay`) winning over the row's. Columns sit side by side, each the full
-  height, without `rowMetrics`; `rows` defaults to a vertical card's plus one.
-  The Feature has no `layout`: always rows.
+  reads them: `horizontal` makes each row `density: single_line`, `vertical`
+  `single_column`, both with the card's `bar_position` (`default` or `overlay`)
+  winning over the row's. Columns sit side by side, each the full height,
+  without `rowMetrics`; `rows` defaults to a vertical card's plus one. The
+  Feature has no `layout`: always rows.
 - **Validation**: the aggregator's own keys (`AGGREGATOR_FIELDS`: `entities`,
   `rows`, `type`) by its schema; each row by the full card schema, in its child.
   A row identity (`ROW_IDENTITY_FIELDS`: `entity`, `attribute`, `name`, `icon`)
@@ -1077,11 +1077,15 @@ diagnostics and the docs all read it there instead of keeping their own copy:
   `fieldOptions` — the sections above.
 - **Where an option has an effect**: `HAS_EFFECT` and `INERT_OPTIONS` (with the
   fallback an inert option gets back), and `densityOverrides` (what a density
-  imposes). A rule reading a raw config (`contentShape`, `HAS_EFFECT`) reads it
-  through `densityOverrides` first (`settled`): a raw `single_column` has no
-  `layout` yet. `postProcess` applies them to the negotiated config, the editor
-  hides and parks a field by them, and `card-audit.ts` reports "no effect" by
-  them — in `EPB.doctor` and the issue report.
+  imposes). A rule never judges a raw config as written: `HAS_EFFECT`,
+  `INERT_OPTIONS` and `barEffectApplies` read it through `densityOverrides`
+  first (`settled`), since a raw `single_column` has no `layout` yet and a wrong
+  "no effect" takes a working option out of the YAML. A `bar_position` or
+  `bar_orientation` the density replaces is itself without effect
+  (`density-rules.test` compares the three readers on generated configs).
+  `postProcess` applies them to the negotiated config, the editor hides and
+  parks a field by them, and `card-audit.ts` reports "no effect" by them — in
+  `EPB.doctor` and the issue report.
 - **Where an option value applies, and which values exclude each other**:
   `BAR_EFFECT_APPLIES` and `BAR_EFFECT_INCOMPATIBILITIES`, resolved by
   `resolveBarEffects`. The editor hides and blocks chips by them, the card drops
@@ -1325,10 +1329,12 @@ one implementation, three call sites (`valueRangeFields`, `wmSide`,
   effect in the new config moves to `_<key>_inert_draft` and leaves the YAML; it
   comes back once it has an effect again, unless the user set it anew meanwhile.
   Apart from `draftToggle`'s `_<key>_draft`, which holds a value the user
-  switched off and must not return on its own. The same button shows for such an
-  option too, labelled **Clean up config** (or **Migrate and clean up config**
-  alongside a deprecated one): its click's own write parks it. Not on a Multi
-  host (`_parksInertOptions = false`): its shared level is a partial config.
+  switched off and must not return on its own, and from `_density_draft`, what
+  picking a density replaced, put back when it is left. The same button shows
+  for such an option too, labelled **Clean up config** (or **Migrate and clean
+  up config** alongside a deprecated one): its click's own write parks it. Not
+  on a Multi host (`_parksInertOptions = false`): its shared level is a partial
+  config.
 - **Field `width`** can be a plain string (set once, at build) or a function of
   config (re-evaluated on every relevant update via `EditorDOMHelper`, same as a
   dynamic `type`). Two fields meant to sit side by side in the same flex-wrap
@@ -1360,10 +1366,26 @@ inherits); the editor writes through `setLocal`, which calls `settle`.
 
 `settle` moves where values are written, never what a shown item uses: the
 values in use are read first; a strict majority (at least 2 voters, or the only
-one) becomes the shared value; a tie keeps the current one; an item using no
-value at all blocks the rule (there is no "nothing" to write as its exception);
-a pinned key found on top is pushed back down. Hidden marks don't vote and are
-left as they are.
+one) becomes the shared value; a tie keeps the current one; a pinned key found
+on top is pushed back down. Hidden marks don't vote and are left as they are.
+
+An item can leave out a shared value: it writes the option's **no**. The spec's
+`no` says how (`valueOf`) and recognizes it (`isSaid`); every election has one.
+For an option, the no is in the schema (`noValueOf`: its own word from
+`schema/no-values.ts`, else its default), and a test fails for an option without
+one. For a mark, it is its default, or `color: false`. A no is never the shared
+value, and a value is shared past a no only if that makes fewer lines than each
+item writing its own. In the Multi's editor, an emptied key is held at
+`undefined` (`rowSaying`) until `settle` writes it; `undefined` never reaches
+the YAML.
+
+The no must be what the item uses when it says nothing: for a row, the stack's
+schema default, not the row's (`bar_aligned`), and `false` where that depends on
+the entity (`icon_tap_action`). The form reads a config as the card does, a
+`false` that says no being an option not set (`withoutNo`).
+
+A no is written only against a shared value. Elsewhere the editor drops the key
+(`dropUnneeded`): on a single card, removing it says the same.
 
 `MARK_FIELDS` is the single table of which mark has which field and whether it
 inherits — the editor's fields, the card's resolution and `markIds` all derive

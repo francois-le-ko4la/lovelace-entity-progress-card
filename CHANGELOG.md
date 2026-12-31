@@ -61,6 +61,9 @@ not go together, which are no longer drawn. If a card uses the theme `battery`,
 - **A status that fits small cards**: without hiding the name.
   [`status_label`][status_label] `size: small`, the alert pill included. The
   editor offers it next to Color source and in the alert panel.
+- **All alike, except one**: `false` turns off most options that come from
+  elsewhere, such as those shared by the rows of a [Multi-Card][multi] or by
+  several cards through a YAML anchor. See [Turning an option off].
 
 ### 🔧 Improvements
 
@@ -137,7 +140,7 @@ not go together, which are no longer drawn. If a card uses the theme `battery`,
   ping share one 1.5 s pace, which [`--epb-alert-animation-speed`][theme alert]
   changes.
   - **On the icon**: the [`icon_animation`][icon_animation] `ping` now bursts
-    out of it.
+    out of it.<br>
     <!-- markdownlint-disable-next-line MD013 -->
     <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/effect-icon-ping-dark-2d13b3.png"><img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/effect-icon-ping-light-99f82e.png" alt="A light card, a wave bursting out of its icon again and again (ping)" width="308"/></picture>
   - **On the card and the alert pill**: pings grow evenly on every side. On a
@@ -203,12 +206,36 @@ tablet or an old phone. The figures are in the [performance report].
   issue report say when the config needs cleaning up, and flag options, values,
   templates or effects the card ignores. The report also marks each error next
   to the option it concerns.
+- **Try a density, change your mind**: when you leave a [`density`][density] in
+  the editor, the bar position, direction and size it had replaced come back.
+- **One row apart**: in a [Multi-Card][multi], an option shared by every row can
+  be cleared on one of them, and the others keep it. The marks of
+  [`peak_marker`][peak_marker] and [`watermark`][watermark] work the same way.
+- **A clean YAML**: turning a switch off removes its line instead of writing
+  `false`, and changing a field no longer writes stray keys (`0: o`, `1: o`…)
+  when the option held a text instead of its settings.
 - **Diagnostics only when you ask**: [`EPB.doctor`][diagnostic] loads at its
   first command, so its result is now awaited: `await EPB.doctor.copy(2)`.
   Nothing to do if you do not use it.
 
 #### And more
 
+- **The bar behind the text**: name on the left, value on the right, all on one
+  line over the bar. [`bar_position`][bar_position] `overlay` now works with
+  [`density: single_line`][density] and in a [Multi-Card][multi] whose rows are
+  stacked. A card that already had both options shows it by itself.
+
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/multi-card-overlay-dark-e3dc2e.png">
+    <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/multi-card-overlay-light-7480b8.png"
+      alt="A Multi-Card, each bar behind its name and its value"
+      width="308"/>
+  </picture>
+
+- **Text that follows the bar**: with [`text_effect: contrast`][text_effect],
+  each letter turns black or white with the color right beneath it, and keeps
+  its own color past the fill. It works on the Template card too.
 - **Three cards per row on a phone**: in a Sections view,
   [`density: compact`][density] can now be widened, with
   `grid_options: { columns: 4 }`. At 3 columns, its smallest size, four cards
@@ -283,6 +310,16 @@ tablet or an old phone. The figures are in the [performance report].
 - **Centered, even when tiny**: with a very small `height`, the content stays
   centered in the card.
 
+- **The thickness you picked**: with [`density: single_line`][density],
+  [`bar_size`][bar_size] applies even next to a [`bar_position`][bar_position]
+  such as `top`. With `compact`, the `rainbow_full` marker fits the thin bar.
+- **At home from right to left**: with Home Assistant in a language read from
+  right to left, the name sits beside the icon, as on the Tile card, and the
+  value is whole over an [`overlay`][bar_position] bar.
+- **The right colors at once**: in a [Multi-Card][multi],
+  [`text_effect: contrast`][text_effect] and the color of the alert or status
+  pill show as soon as the card opens.
+
 #### Values and entities
 
 - **Helpers add up too**: with [`bar_stack`][bar_stack] on a number helper or a
@@ -327,8 +364,23 @@ tablet or an old phone. The figures are in the [performance report].
 
 #### Editor and diagnostics
 
-- **A clean YAML**: changing a field no longer writes stray keys (`0: o`,
-  `1: o`…) in the YAML when the option held a text instead of its settings.
+- **Your options stay put**: the editor keeps more of what you wrote.
+  - **Multi rows**: [`entities`][entities] written as plain entity ids all show
+    in the list, and stay when you add, change or remove one.
+  - **Stacked entities**: one [`bar_stack`][bar_stack] entity the card cannot
+    read no longer empties the list: it shows with the others, to be fixed or
+    removed.
+  - **Effects**: opening the editor leaves [`bar_effect`][bar_effect] as
+    written. The selected ones are those the card draws.
+  - **Attribute**: picking another entity keeps the [`attribute`][attribute]
+    when that entity has it, and removes it otherwise.
+  - **Options with a density**: with a [`density`][density], a
+    [`bar_max_width`][bar_max_width] or a
+    [`reverse_secondary_info_row`][reverse_secondary_info_row] that has an
+    effect is kept.
+  - **Switches**: turning [`center_zero`][center_zero] off and on again keeps
+    its settings, and leaving [`density: compact`][density] keeps the size you
+    chose.
 - **Sections that open in one go**: at their full height, instead of clipped
   then jumping.
 - **Every toggle in view**: in the badge editor, the first one of _Layout &
@@ -363,14 +415,15 @@ tablet or an old phone. The figures are in the [performance report].
   replaces the graphic effects comparison.
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
-- Cookbook: a kettle that boils, a bar with every color zone, the icon `ping`
-  animated, and [washing machine recipes] for Haier hOn, Candy, Electrolux /
-  AEG, LG ThinQ and Whirlpool.
+- Cookbook: a kettle that boils, a bar with every color zone, a Multi-Card with
+  its bars behind the text, the icon `ping` animated, and [washing machine
+  recipes] for Haier hOn, Candy, Electrolux / AEG, LG ThinQ and Whirlpool.
 - Configuration: what [`attribute`][attribute] does on a `timer`, `counter`,
   `number` and `input_number`; what the card shows while the entity is `unknown`
   or `unavailable`, or an attribute is missing (a device turned off), and how
   [`bar_stack`][bar_stack] treats it; an [`alert_when`][alert_when] example for
-  a reading missing while a pump is off; where each [`bar_effect`][bar_effect]
+  a reading missing while a pump is off; which [`bar_position`][bar_position]
+  each [`density`][density] takes; where each [`bar_effect`][bar_effect]
   applies, and an appendix summing up every option constraint.
 - Troubleshooting: every message type in one table, with new screenshots, the
   warning card, Home Assistant's `Configuration error` card, the `not found` /
@@ -9356,3 +9409,5 @@ experience:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/performance.md
 [GitHub issue]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues
+[Turning an option off]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#turning-an-option-off

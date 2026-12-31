@@ -1,6 +1,6 @@
 import { HA_CONTEXT } from '../../utils/parameters.js';
 import type { LovelaceConfig } from '../../utils/types.js';
-import { HAS_EFFECT, isVerticalLayout } from '../../card/config/schema.js';
+import { HAS_EFFECT, contentHoldsBar, isVerticalLayout } from '../../card/config/schema.js';
 import {
   gateOnHide,
   EditorFieldsType,
@@ -12,7 +12,7 @@ import {
   MARKER_SECTIONS,
   FEATURE_ROW_DROPPED_SECTIONS,
 } from '../fields/base.js';
-import { general, content, interactions } from './general.js';
+import { entityField, general, content, interactions } from './general.js';
 import { theme, themeModeFields, themeColorModeFields, themeActive, barEffectFields } from './theme.js';
 import { markers, markerPanels, peakMarkerFields } from './markers.js';
 import { layout } from './layout.js';
@@ -37,12 +37,7 @@ const build = ({ template, badge }: { template: boolean; badge: boolean }) =>
 const buildFeature = () => {
   const generalFields = general(false);
   // Defaults to the parent Tile's entity at runtime (EntityProgressFeatures).
-  const entity = EditorFieldsType.entity('entity', {
-    labelKey: 'shared.ent',
-    required: false,
-    helper: true,
-    helperKey: 'feature_entity',
-  });
+  const entity = entityField({ required: false, helper: true, helperKey: 'feature_entity' });
   return {
     general: { ...generalFields, fields: { ...generalFields.fields, entity } },
     content: {
@@ -108,15 +103,15 @@ const buildMulti = (feature: boolean) => ({
               type: 'bar_position_column',
               labelKey: LABEL_POSITION,
               width: 'half',
-              showIf: isVerticalLayout,
             }),
             rows: EditorFieldsType.number('rows', { width: 'half' }),
           }),
       // On when unset (the Multi's default); off writes false. A name written
-      // in YAML survives an off/on. bar_max_width leaves nothing to align.
+      // in YAML survives an off/on. bar_max_width and overlay leave nothing to
+      // align.
       bar_aligned: EditorFieldsType.toggle('bar_aligned', {
         virtual: true,
-        showIf: (c: LovelaceConfig) => !c.bar_max_width,
+        showIf: (c: LovelaceConfig) => !c.bar_max_width && c.bar_position !== 'overlay',
         resolveVirtual: (c: LovelaceConfig) => Boolean(c.bar_aligned ?? true),
         onVirtualChange: (value: boolean, config: LovelaceConfig): LovelaceConfig => ({
           ...config,
@@ -134,7 +129,9 @@ const buildMulti = (feature: boolean) => ({
 type ShowIf = (c: LovelaceConfig) => boolean;
 const rowOrderShowIf = (key: string, showIf: ShowIf | undefined): ShowIf => {
   if (key === 'content_order_group') return () => true;
-  if (key === 'content_order_single_line') return (c) => !isVerticalLayout(c);
+  // Over an overlay bar, the line that has no bar chip.
+  if (key === 'content_order_single_line') return (c) => !isVerticalLayout(c) && contentHoldsBar(c);
+  if (key === 'content_order_row') return (c) => !isVerticalLayout(c) && !contentHoldsBar(c);
   return (c) => isVerticalLayout(c) && (showIf?.(c) ?? true);
 };
 const rowOrder = <S extends { fields: Record<string, unknown> }>(section: S): S => {
@@ -156,6 +153,8 @@ const buildMultiRow = (feature: boolean) => {
     theme: rowOrder(
       dropFields(card.theme, [
         'bar_position',
+        // The row's overlay is on one line anyway (or a column).
+        'bar_single_line',
         // A few px of icon can't carry it (multiFeatureRow drops it too).
         ...(feature ? ['force_circular_background_mode'] : []),
       ]),

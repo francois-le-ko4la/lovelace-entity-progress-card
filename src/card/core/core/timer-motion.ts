@@ -6,7 +6,7 @@ import { fillParts, markerParts, ringParts, type MovingPart } from './timer-part
 
 type TimerBar = Pick<
   ViewBase,
-  'timerRun' | 'percent' | 'isRing' | 'isVerticalBar' | 'isDownBar' | 'hasValueMarker' | 'trackZones'
+  'timerRun' | 'percent' | 'isRing' | 'isVerticalBar' | 'isDownBar' | 'hasValueMarker' | 'trackZones' | 'config'
 >;
 
 const { wave, boil, radius, shimmer, shimmerReverse } = CARD.style.dynamic.progressBar.effect;

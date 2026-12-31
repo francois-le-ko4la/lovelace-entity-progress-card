@@ -23,6 +23,8 @@ export {
   DENSITY_MODES,
   isFullScaleColorMode,
   isAutoColorMode,
+  isSegmentCount,
+  MIN_SEGMENTS,
   RING_ORIENTATIONS,
   BAR_ORIENTATIONS_NO_UP,
   UPRIGHT_ORIENTATIONS,
@@ -60,6 +62,7 @@ export {
   translateOrientation,
   hasStraightBar,
   hasBarStack,
+  hasSegments,
   isVerticalLayout,
   isUpright,
   contentShape,
@@ -85,8 +88,11 @@ export {
   densityCapsXlarge,
   densityForcedHide,
   OPTIONS_WITHOUT_EFFECT,
+  optionsWithoutEffect,
+  hasOverlayRow,
 } from './schema/rules.js';
 export { type Infer, isToggleDomainEntity } from './schema/struct.js';
 export { YamlSchemaFactory, AGGREGATOR_DEFAULT_FIELDS } from './schema/variants.js';
-export { schemaOptions, type SchemaVariant, SCHEMA_DEFAULTS } from './schema/defaults.js';
+export { isUnneeded, noValueOf, schemaOptions, type SchemaVariant, SCHEMA_DEFAULTS } from './schema/defaults.js';
+export { isNo, withoutNo } from './schema/no-values.js';
 export { MARK_FACTORIZATION } from './schema/factorization.js';

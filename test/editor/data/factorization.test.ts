@@ -7,7 +7,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MARK_FACTORIZATION, MARK_FIELDS } from '../../../src/card/config/schema.js';
+import { MARK_FACTORIZATION, MARK_FIELDS, isNo } from '../../../src/card/config/schema.js';
 import { cascade, rowsOf, MULTI_ROWS } from '../../../src/editor/data/multi-cascade.js';
 import { rowConfigsOf } from '../../../src/card/config/multi-rows.js';
 import type { LovelaceConfig } from '../../../src/utils/types.js';
@@ -72,20 +72,47 @@ const multiConfig = (next: () => number): LovelaceConfig => {
   } as unknown as LovelaceConfig;
 };
 
+// A no, written or held at undefined, is nothing used.
+const KEYS = ['bar_color', 'decimal', 'alert_when', 'theme'];
 const usedByRows = (config: LovelaceConfig) =>
-  rowsOf(config).map((row) => ({
-    bar_color: row.bar_color ?? config.bar_color,
-    decimal: row.decimal ?? config.decimal,
-  }));
+  rowsOf(config).map((row) =>
+    Object.fromEntries(
+      KEYS.map((key) => {
+        const value = key in row ? row[key] : config[key];
+        return [key, isNo(key, value) ? undefined : value];
+      }),
+    ),
+  );
+
+// Some rows leaving out what the others share, each in its own way.
+const sayingNo = (next: () => number, config: LovelaceConfig): LovelaceConfig => {
+  const alert = { above: 5 };
+  const rows = [...rowsOf(config), ...rowsOf(config).map((row, index) => ({ ...row, entity: `sensor.more_${index}` }))];
+  return {
+    ...config,
+    ...(next() < 0.7 ? { alert_when: alert } : {}),
+    ...(next() < 0.5 ? { theme: 'optimal_when_low' } : {}),
+    entities: rows.map((row) => ({
+      ...row,
+      ...(next() < 0.3 ? { alert_when: pick(next, [false, undefined, alert]) } : {}),
+      ...(next() < 0.3 ? { bar_color: pick(next, ['state', undefined]) } : {}),
+      ...(next() < 0.3 ? { theme: pick(next, [false, 'optimal_when_low']) } : {}),
+    })),
+  };
+};
 
 describe('settling a Multi moves values, never what a row uses', () => {
   test('rows', () => {
     const next = random(7);
     for (let run = 0; run < RUNS; run += 1) {
-      const config = multiConfig(next);
+      const config = run % 2 ? sayingNo(next, multiConfig(next)) : multiConfig(next);
       const settled = cascade(config);
       assert.deepEqual(usedByRows(settled), usedByRows(config), JSON.stringify(config));
       assert.deepEqual(cascade(settled), settled, 'settling twice moved something');
+      for (const key of KEYS) assert.equal(isNo(key, settled[key]), false, `${key}: a no was shared`);
+      const held = JSON.stringify(settled);
+      assert.equal(held, JSON.stringify(JSON.parse(held)), 'undefined reached the YAML');
+      for (const row of rowsOf(settled)) assert.ok(Object.values(row).every((value) => value !== undefined));
     }
   });
 });

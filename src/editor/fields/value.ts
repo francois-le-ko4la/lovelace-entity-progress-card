@@ -13,9 +13,13 @@ import {
   type ValueConfig,
   type WatermarkMark,
 } from '../../card/config/schema.js';
+import { withEntity } from '../data/entity-attribute.js';
 import { toCamel, SHARED_VALUE_LABEL, EditorFieldsType, LABEL_ATTRIBUTE } from './base.js';
 
 type ValueSource = 'standard' | 'entity' | 'jinja';
+
+// Before 1.6, an entity was written as its bare id.
+const valueOf = (raw: unknown): unknown => (is.nonEmptyString(raw) && !is.numericString(raw) ? { entity: raw } : raw);
 
 const valueSourceOf = (value: unknown): ValueSource => {
   if (!is.plainObject(value)) return 'standard';
@@ -88,19 +92,20 @@ const unsetBoundOf = (config: LovelaceConfig, negotiated: Config, key: 'min_valu
 const valueField = (key: 'min_value' | 'max_value', entityPath: string) => {
   const modeType = `${key}_mode`;
   const attrType = `${toCamel(key)}Attribute`;
-  const modeFields = valueModeField(
-    modeType,
-    (c) => c[key],
-    (_config, v) => ({ [key]: v }),
-    key,
-  );
+  // Its attribute stood beside it, as max_value_attribute.
+  const boundOf = (c: LovelaceConfig): unknown => {
+    const value = valueOf(c[key]);
+    const attribute = c[`${key}_attribute`];
+    return value !== c[key] && attribute ? { ...mapOf(value), attribute } : value;
+  };
+  const modeFields = valueModeField(modeType, boundOf, (_config, v) => ({ [key]: v }), key);
   return {
     ...modeFields,
     // The selector carries the option name; the inputs under it go unlabelled.
     [modeType]: { ...modeFields[modeType], labelKey: SHARED_VALUE_LABEL[key] },
     [key]: EditorFieldsType.number(key, {
       noLabel: true,
-      showIf: (c: LovelaceConfig) => valueSourceOf(c[key]) === 'standard',
+      showIf: (c: LovelaceConfig) => valueSourceOf(boundOf(c)) === 'standard',
       // Empty until the user types one: the greyed hint is the range in use.
       placeholder: (c: LovelaceConfig, negotiated: Config) => String(unsetBoundOf(c, negotiated, key)),
       virtual: true,
@@ -112,7 +117,13 @@ const valueField = (key: 'min_value' | 'max_value', entityPath: string) => {
     }),
     [entityPath]: EditorFieldsType.entity(entityPath, {
       noLabel: true,
-      showIf: (c: LovelaceConfig) => valueSourceOf(c[key]) === 'entity',
+      virtual: true,
+      showIf: (c: LovelaceConfig) => valueSourceOf(boundOf(c)) === 'entity',
+      resolveVirtual: (c: LovelaceConfig) => entityOf(boundOf(c) as ValueConfig) ?? '',
+      onVirtualChange: (value: string, config: LovelaceConfig) => ({
+        ...config,
+        [key]: withEntity(mapOf(boundOf(config)), value || ''),
+      }),
     }),
     [`${key}.attribute`]: EditorFieldsType.select(`${key}.attribute`, {
       type: attrType,
@@ -152,8 +163,7 @@ const nestedValueField = (
   // always wrap it, keeping siblings (see isMarkOverride).
   const readValue = (c: LovelaceConfig): ValueConfig => {
     const raw = mapOf(c[parentKey])[key];
-    if (!nestedUnder) return raw as ValueConfig;
-    return markInner(raw as WatermarkMark) as ValueConfig;
+    return valueOf(nestedUnder ? markInner(raw as WatermarkMark) : raw) as ValueConfig;
   };
   const writeValue = (c: LovelaceConfig, newValue: unknown) => {
     if (!nestedUnder) return { ...mapOf(c[parentKey]), [key]: newValue };
@@ -189,7 +199,7 @@ const nestedValueField = (
       resolveVirtual: (c: LovelaceConfig) => entityOf(readValue(c)) ?? '',
       onVirtualChange: (value: string, config: LovelaceConfig) => ({
         ...config,
-        [parentKey]: writeValue(config, value ? { ...(readValue(config) as object), entity: value } : defaultVal),
+        [parentKey]: writeValue(config, value ? withEntity(readValue(config) as object, value) : defaultVal),
       }),
     }),
     [`${parentKey}.${key}_attribute`]: EditorFieldsType.select(`${parentKey}.${key}_attribute`, {

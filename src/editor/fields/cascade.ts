@@ -101,7 +101,8 @@ const overrideCascadeFields = <K extends string>(
     const extra = gate?.(adapter, key);
     const inherits = rulesOf(adapter, key)[field] === true;
     const unset = fallback ?? adapter.defaults[field];
-    const inherited = (c: LovelaceConfig) => (inherits ? mapOf(c[adapter.parentKey])[field] : undefined);
+    const inherited = (c: LovelaceConfig) =>
+      inherits && !adapter.factorization.saysNo(c, key, field) ? mapOf(c[adapter.parentKey])[field] : undefined;
     return fieldDef(`${adapter.parentKey}.${key}_${field}`, {
       ...fieldOpts,
       virtual: true,

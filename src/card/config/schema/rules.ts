@@ -11,30 +11,22 @@ import {
   CONTENT_ORDER_TOKENS,
   isFullScaleColorMode,
   isAutoColorMode,
+  isSegmentCount,
 } from './enums.js';
 import { statusLabelObj } from './marks.js';
-
-const hasStraightBar = (c: ConfigLike) => c.bar_position !== BAR_AROUND_ICON;
+import { withoutNo } from './no-values.js';
 
 // bar_stack draws several entities: the main one plus at least one listed.
 const hasBarStack = <C extends ConfigLike>(c: C): c is C & { bar_stack: { entities: [unknown, ...unknown[]] } } =>
   is.nonEmptyArray((c.bar_stack as { entities?: unknown } | undefined)?.entities);
 
-const isVerticalLayout = (c: ConfigLike) => c.layout === CARD.layout.orientations.vertical.label;
+const hasSegments = (c: ConfigLike) => isSegmentCount(c.bar_segments);
 
-// The orientation a config's bar_position speaks: a value of the other family
-// is translated, anything else (up, down, unset) is left alone.
-const translateOrientation = (c: ConfigLike): unknown => {
-  const orientation = c.bar_orientation as string | undefined;
-  const table = hasStraightBar(c) ? ORIENTATION_STRAIGHT : ORIENTATION_AROUND_ICON;
-  return (orientation && table[orientation]) || orientation;
-};
+const isVerticalLayout = (c: ConfigLike) => c.layout === CARD.layout.orientations.vertical.label;
 
 type ConfigLike = Record<string, unknown>;
 
 const hasTheme = (c: ConfigLike) => !is.nullish(c.theme) || is.nonEmptyArray(c.custom_theme);
-
-const hasStack = (c: ConfigLike) => is.nonEmptyArray((c.bar_stack as { entities?: unknown } | undefined)?.entities);
 
 const isUpright = (c: ConfigLike) => UPRIGHT_ORIENTATIONS.includes(c.bar_orientation as string);
 
@@ -61,15 +53,19 @@ const isStackDensity = (c: ConfigLike) => STACK_DENSITIES.includes((c.density as
 const SIZES = CARD.style.bar.sizeOptions;
 const noXlarge = (c: ConfigLike): ConfigLike => (c.bar_size === SIZES.xlarge ? { bar_size: SIZES.large } : {});
 
-// What a density forces: single_line a horizontal row holding the bar,
-// single_column a vertical stack, bar upright; compact keeps it off the text.
+// Where the densities that hold the bar with the text let it be: among the
+// texts, or behind them.
+const besideOrBehindText = (c: ConfigLike) => (c.bar_position === 'overlay' ? 'overlay' : 'default');
+
+// What a density forces: single_line a horizontal row, single_column a vertical
+// stack, bar upright; compact keeps it off the text.
 const densityOverrides = (c: ConfigLike): ConfigLike => {
   if (c.density === 'single_line')
-    return { layout: HORIZONTAL, bar_position: 'default', multiline: false, ...noXlarge(c) };
+    return { layout: HORIZONTAL, bar_position: besideOrBehindText(c), multiline: false, ...noXlarge(c) };
   if (c.density === 'single_column')
     return {
       layout: CARD.layout.orientations.vertical.label,
-      bar_position: c.bar_position === 'overlay' ? 'overlay' : 'default',
+      bar_position: besideOrBehindText(c),
       bar_orientation: c.bar_orientation === 'down' ? 'down' : 'up',
       multiline: false,
       ...noXlarge(c),
@@ -85,8 +81,41 @@ const densityOverrides = (c: ConfigLike): ConfigLike => {
 const densityCapsXlarge = (c: ConfigLike) => 'bar_size' in densityOverrides({ ...c, bar_size: SIZES.xlarge });
 
 // A raw config read as its density shapes it: single_column says vertical
-// without a layout key.
-const settled = (c: ConfigLike): ConfigLike => ({ ...c, ...densityOverrides(c) });
+// without a layout key. Idempotent: a negotiated config comes back the same.
+const settled = (c: ConfigLike): ConfigLike =>
+  is.nullish(c.density) || c.density === 'default' ? c : { ...c, ...densityOverrides(c) };
+
+// Where the bar really is: a position the density refuses says nothing.
+const drawnPosition = (c: ConfigLike) => (settled(c).bar_position as string | undefined) ?? 'default';
+
+const hasStraightBar = (c: ConfigLike) => drawnPosition(c) !== BAR_AROUND_ICON;
+
+// Only bar_position: default puts the bar among the texts.
+const contentHoldsBar = (c: ConfigLike) => drawnPosition(c) === 'default';
+
+// The orientation a config's bar_position speaks: a value of the other family
+// is translated, anything else (up, down, unset) is left alone.
+const translateOrientation = (c: ConfigLike): unknown => {
+  const orientation = c.bar_orientation as string | undefined;
+  const table = hasStraightBar(c) ? ORIENTATION_STRAIGHT : ORIENTATION_AROUND_ICON;
+  return (orientation && table[orientation]) || orientation;
+};
+
+type Rule = (c: ConfigLike) => boolean;
+// Every rule the editor and the audit ask about a raw config goes through here:
+// they must judge what the card draws.
+const onSettled =
+  (rule: Rule): Rule =>
+  (c) =>
+    rule(settled(c));
+const allOnSettled = <K extends string>(rules: Record<K, Rule>) =>
+  Object.fromEntries(Object.entries<Rule>(rules).map(([key, rule]) => [key, onSettled(rule)])) as Record<K, Rule>;
+
+// A value the density replaces with its own.
+const isRefusedByDensity = (c: ConfigLike, key: string) => {
+  const forced = densityOverrides(c);
+  return key in forced && forced[key] !== c[key];
+};
 
 // name, secondary_info and the bar stacked in one column.
 const isVerticalStack = (raw: ConfigLike) => {
@@ -95,14 +124,14 @@ const isVerticalStack = (raw: ConfigLike) => {
 };
 
 // How content_order lays its lines out: stacked rows (vertical), two lines
-// (horizontal), compact_below's single line over the bar, or single_line's row
-// with the bar in it. null: no say.
+// (horizontal), a single line without the bar (compact_below, a single_line
+// overlay), or single_line's row with the bar in it. null: no say.
 type ContentShape = 'stack' | 'lines' | 'line' | 'row';
 // Positions drawing the bar outside the text: only the texts are ordered there.
 const BAR_OUTSIDE_TEXT = ['below', 'top', 'bottom', 'overlay', 'background'];
 const contentShape = (raw: ConfigLike): ContentShape | null => {
   const config = settled(raw);
-  if (config.density === 'single_line') return 'row';
+  if (config.density === 'single_line') return contentHoldsBar(config) ? 'row' : 'line';
   if (!isStackDensity(config)) return null;
   const position = (config.bar_position as string | undefined) ?? 'default';
   const horizontal = (config.layout ?? HORIZONTAL) === HORIZONTAL;
@@ -111,8 +140,6 @@ const contentShape = (raw: ConfigLike): ContentShape | null => {
   if (horizontal) return 'lines';
   return isVerticalLayout(config) ? 'stack' : null;
 };
-// Only bar_position: default puts the bar among the texts.
-const contentHoldsBar = (c: ConfigLike) => (c.bar_position ?? 'default') === 'default';
 // .content keeps a box with no text when it hosts the bar or the fill (#139);
 // an unset bar_position (a variant without one) hosts neither.
 const contentHostsBar = (c: ConfigLike) => ['default', 'overlay', 'compact_below'].includes(c.bar_position as string);
@@ -187,16 +214,10 @@ const barSharesTextRow = (c: ConfigLike) => isDefaultRow(c) && c.bar_size !== CA
 
 // Where each option has any effect: postProcess resets it everywhere else, the
 // editor hides its field there. Reads a raw config as well as a negotiated one.
-const HAS_EFFECT = {
+const HAS_EFFECT = allOnSettled({
   // Only these three lay the bar out vertically (HACore#_addBaseClasses).
-  barOrientationUp: (raw: ConfigLike) => {
-    const config = settled(raw);
-    return (
-      (isVerticalLayout(config) && config.bar_position === 'overlay') ||
-      config.bar_position === 'background' ||
-      isVerticalStack(config)
-    );
-  },
+  barOrientationUp: (c: ConfigLike) =>
+    (isVerticalLayout(c) && c.bar_position === 'overlay') || c.bar_position === 'background' || isVerticalStack(c),
   // These positions set the bar's thickness in CSS, whatever bar_size says; an
   // upright bar in the stack takes the column's height instead.
   barSize: (c: ConfigLike) =>
@@ -208,7 +229,8 @@ const HAS_EFFECT = {
   // layout: vertical forces the secondary-info row into a column.
   // An ordered row says where its bar goes.
   reverseSecondaryInfoRow: (c: ConfigLike) => isDefaultRow(c) && contentOrderKey(c) === undefined,
-  barSingleLine: (c: ConfigLike) => c.bar_position === 'overlay',
+  // single_line has its overlay on one line anyway.
+  barSingleLine: (c: ConfigLike) => c.bar_position === 'overlay' && c.density !== 'single_line',
   textEffect: (c: ConfigLike) => c.bar_position === 'overlay' || c.bar_position === 'background',
   // Vertical already stacks name/secondary_info narrowly.
   compactBelow: (c: ConfigLike) => (c.layout ?? HORIZONTAL) === HORIZONTAL,
@@ -216,17 +238,22 @@ const HAS_EFFECT = {
   barColorMode: hasTheme,
   interpolate: (c: ConfigLike) => hasTheme(c) && isAutoColorMode(c.bar_color_mode),
   // Neither has a single fill fraction for cells to cut into.
-  barSegments: (c: ConfigLike) => !isFullScaleColorMode(c.bar_color_mode) && !hasStack(c),
+  barSegments: (c: ConfigLike) => !isFullScaleColorMode(c.bar_color_mode) && !hasBarStack(c),
   // A text column beside the bar: a single_line row's, or the value next to a
   // default-row bar. bar_max_width pins the bar instead.
-  barAligned: (c: ConfigLike) => !c.bar_max_width && (c.density === 'single_line' || HAS_EFFECT.barMaxWidth(c)),
+  barAligned: (c: ConfigLike) =>
+    !c.bar_max_width && ((c.density === 'single_line' && contentHoldsBar(c)) || barSharesTextRow(c)),
   // Both take the top-right corner: a whole Jinja template outranks a toggle.
   trendIndicator: (c: ConfigLike) => !is.nonEmptyString(statusLabelObj(c.status_label).jinja),
-};
+});
+
+// An overlay bar with every text on one line over it.
+const hasOverlayRow = (c: ConfigLike) =>
+  c.bar_position === 'overlay' && (Boolean(c.bar_single_line) || c.density === 'single_line');
 
 // Cells replace .inner: segment gaps would cut the water, nothing is left to
 // round.
-const hasSegmentedFill = (c: ConfigLike) => Boolean(c.bar_segments) && HAS_EFFECT.barSegments(c);
+const hasSegmentedFill = (c: ConfigLike) => hasSegments(c) && HAS_EFFECT.barSegments(c);
 // wave/boil: the crest rides the top of a fill rising upward; down would hang
 // it upside down, center_zero would turn only the positive half to water, a
 // stack would drown its entities' colours.
@@ -235,12 +262,12 @@ const hasRisingFill = (c: ConfigLike) =>
   HAS_EFFECT.barOrientationUp(c) &&
   !c.center_zero &&
   !hasSegmentedFill(c) &&
-  !hasStack(c);
+  !hasBarStack(c);
 // glass/gradient paint the fill themselves: no colour mode or stack may be
 // painting it. A mode without a theme is reset to auto: a raw config reads the
 // same.
 const paintsOwnFill = (c: ConfigLike) =>
-  (isAutoColorMode(c.bar_color_mode) || !HAS_EFFECT.barColorMode(c)) && !hasStack(c);
+  (isAutoColorMode(c.bar_color_mode) || !HAS_EFFECT.barColorMode(c)) && !hasBarStack(c);
 
 // Where each bar_effect value applies: the editor hides its chip, the card
 // drops it (YAML and Jinja bypass the editor). The ring draws no .inner for
@@ -279,7 +306,7 @@ const BAR_EFFECT_INCOMPATIBILITIES: Record<string, string[]> = Object.fromEntrie
   ]),
 );
 
-const barEffectApplies = (label: string, c: ConfigLike) => BAR_EFFECT_APPLIES[label]?.(c) ?? true;
+const barEffectApplies = (label: string, c: ConfigLike) => BAR_EFFECT_APPLIES[label]?.(settled(c)) ?? true;
 
 // The effects a config actually gets: inapplicable ones dropped first, so they
 // block nothing; of two incompatible ones, the first requested wins.
@@ -300,11 +327,14 @@ const densityForcedHide = (c: ConfigLike): string[] =>
     ? [CARD.style.dynamic.hiddenComponent.name.label, CARD.style.dynamic.hiddenComponent.secondary_info.label]
     : [];
 
+// What a density refuses a value of, rather than settling it in silence.
+const DENSITY_REFUSABLE = ['bar_position', 'bar_orientation'];
+
 // An option set where it has no effect: postProcess puts its fallback, the
 // schema's default, back; the editor parks the value until it has one again.
-type InertOption = { key: string; hasEffect: (c: ConfigLike) => boolean; fallback: unknown };
+type InertOption = { key: string; hasEffect: Rule; fallback: unknown };
 
-const INERT_OPTIONS: InertOption[] = [
+const JUDGED_WHERE_DRAWN: InertOption[] = [
   // 'default', not 'below': the two only look the same in horizontal.
   {
     key: 'bar_position',
@@ -336,6 +366,12 @@ const INERT_OPTIONS: InertOption[] = [
   { key: 'bar_stack', hasEffect: hasStraightBar, fallback: undefined },
 ];
 
+const INERT_OPTIONS = JUDGED_WHERE_DRAWN.map(({ key, hasEffect, fallback }): InertOption => ({
+  key,
+  hasEffect: (c) => !(DENSITY_REFUSABLE.includes(key) && isRefusedByDensity(c, key)) && hasEffect(settled(c)),
+  fallback,
+}));
+
 // What postProcess puts back: each inert option's fallback, in list order.
 const withInertFallbacks = <C extends ConfigLike>(c: C): C => {
   const result: ConfigLike = { ...c };
@@ -361,10 +397,23 @@ const OPTIONS_WITHOUT_EFFECT: InertOption[] = [
   { key: 'bar_size', hasEffect: HAS_EFFECT.barSize, fallback: undefined },
 ];
 
+// Which of them a config sets for nothing. In list order, each one's fallback
+// put back before the next is judged, as postProcess and the editor do.
+const optionsWithoutEffect = (c: ConfigLike): string[] => {
+  const config: ConfigLike = withoutNo(c);
+  if (!is.nullish(c.bar_orientation)) config.bar_orientation = translateOrientation(config);
+  return OPTIONS_WITHOUT_EFFECT.filter(({ key, hasEffect, fallback }) => {
+    if (is.nullish(config[key]) || hasEffect(config)) return false;
+    config[key] = fallback;
+    return true;
+  }).map(({ key }) => key);
+};
+
 export {
   translateOrientation,
   hasStraightBar,
   hasBarStack,
+  hasSegments,
   isVerticalLayout,
   isUpright,
   contentShape,
@@ -375,7 +424,6 @@ export {
   contentKeyLines,
   defaultLines,
   readLines,
-  hasStack,
   raisesRainbowFullRow,
   HAS_EFFECT,
   contentHostsBar,
@@ -391,5 +439,8 @@ export {
   densityForcedHide,
   withInertFallbacks,
   OPTIONS_WITHOUT_EFFECT,
+  optionsWithoutEffect,
+  hasOverlayRow,
+  settled,
 };
 export type { ContentShape };

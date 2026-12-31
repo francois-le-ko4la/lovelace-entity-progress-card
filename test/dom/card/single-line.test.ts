@@ -81,3 +81,21 @@ describe('density: single_line', () => {
     assert.equal((row.querySelector(CONTENT) as HTMLElement).childElementCount, 1, 'the bar is alone in the row');
   });
 });
+
+describe('density: single_line, bar_position: overlay', () => {
+  const OVERLAY = { density: 'single_line', bar_position: 'overlay' };
+
+  test('the bar goes behind the texts, drawn as bar_single_line draws it', async () => {
+    const row = await mount(OVERLAY);
+    const spelled = await mount({ bar_position: 'overlay', bar_single_line: true });
+    assert.ok(row.querySelector('ha-card.overlay'));
+    assert.equal(row.querySelector(CONTENT)?.innerHTML, spelled.querySelector(CONTENT)?.innerHTML);
+    assert.equal(row.querySelector(CONTENT)?.className, spelled.querySelector(CONTENT)?.className);
+  });
+
+  test('ordered texts share one line over one bar', async () => {
+    const row = await mount({ ...OVERLAY, content_order: ['value', 'name'] });
+    assert.equal(row.querySelectorAll(BAR).length, 1);
+    assert.equal(row.querySelectorAll('.content-line').length, 1);
+  });
+});

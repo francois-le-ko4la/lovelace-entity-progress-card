@@ -20,10 +20,12 @@ export class StatusLabel {
   #alertOwns = false;
   // Skips paint's forced reflow when neither text nor color changed.
   #painted: { text: string; color: string } | null = null;
+  readonly #onUnresolved: () => void;
 
-  constructor(dom: () => CardDom, view: () => ViewCore) {
+  constructor(dom: () => CardDom, view: () => ViewCore, onUnresolved: () => void) {
     this.#dom = dom;
     this.#view = view;
+    this.#onUnresolved = onUnresolved;
   }
 
   // A plain return is the text; a native dict `{label, color}` sets both.
@@ -83,7 +85,10 @@ export class StatusLabel {
     const components = ThemeManager.resolveColorOn(el, color);
     // setConfig renders before HA inserts the card: a detached element resolves
     // nothing, and caching that first attempt left the pill grey for good.
-    if (!components) return;
+    if (!components) {
+      this.#onUnresolved();
+      return;
+    }
     this.#painted = { text, color };
     const label = CARD.style.dynamic.label;
     for (const channel of ['r', 'g', 'b', 'h', 's', 'l'] as const) {

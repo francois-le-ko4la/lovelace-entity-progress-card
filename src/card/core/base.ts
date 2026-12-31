@@ -10,7 +10,9 @@ import {
   BAR_AROUND_ICON,
   ICON_ANIMATIONS,
   contentShape,
+  contentHoldsBar,
   contentHostsBar,
+  hasOverlayRow,
 } from '../config/schema.js';
 import { ActionHelper, type CacheValue } from '../dom/dom-helpers.js';
 import { StatusLabel } from '../dom/status-label.js';
@@ -24,7 +26,7 @@ import type { StructureOptions, StructureType } from '../dom/structure.js';
 import { gridOptionsOf } from './base/layout.js';
 import { splitAtFirstBreak } from './base/split-break.js';
 import { HACore } from './core.js';
-import { JINJA_NUMBER_KEY } from './base/jinja-number.js';
+import { JINJA_NUMBER_KEY } from '../view/jinja-state.js';
 
 // Shared by every instance, never mutated: not rebuilt per card.
 const TREND_ICONS: Record<string, string> = {
@@ -87,6 +89,7 @@ class HABase extends HACore {
   readonly #statusLabel = new StatusLabel(
     () => this._dom,
     () => this._cardView,
+    () => this._retryColors(),
   );
   readonly #alert = new Alert({
     view: () => this._cardView,
@@ -303,7 +306,7 @@ class HABase extends HACore {
     return {
       ...super._structureOptions,
       layout: this._cardView.config.layout,
-      barSingleLine: this._cardView.config.bar_single_line,
+      barSingleLine: hasOverlayRow(this._cardView.config),
       trendIndicator: Boolean(this._cardView.config.trend_indicator),
       // A jinja push can return highlight: 'label' even off static config.
       hasLabel:
@@ -313,7 +316,7 @@ class HABase extends HACore {
       multiline: Boolean(this._cardView.config.multiline),
       hideIcon: this._cardView.isStaticallyHidden(CARD.style.dynamic.hiddenComponent.icon.label),
       hideName: this._cardView.isStaticallyHidden(CARD.style.dynamic.hiddenComponent.name.label),
-      singleLine: this._cardView.config.density === 'single_line',
+      singleLine: this._cardView.config.density === 'single_line' && contentHoldsBar(this._cardView.config),
       hideSecondaryInfo: this._cardView.isStaticallyHidden(CARD.style.dynamic.hiddenComponent.secondary_info.label),
       contentOrder: this._cardView.contentOrder,
       contentShape: contentShape(this._cardView.config),
@@ -390,7 +393,7 @@ class HABase extends HACore {
     const openArc = Math.min(Math.max(gap, 0), RING_MAX_GAP);
     const { isRing, isSegmented, isCenterZero, config } = this._cardView;
     const arcStart = isCenterZero ? start - (360 - openArc) / 2 : start;
-    const segments = Math.round(config.bar_segments as number) * (isCenterZero ? 2 : 1);
+    const segments = (config.bar_segments as number) * (isCenterZero ? 2 : 1);
     const { ring } = CARD.style.dynamic;
     const vars: [string, CacheValue, boolean][] = [
       [ring.segments.var, segments, isRing && isSegmented],
@@ -709,6 +712,12 @@ class HABase extends HACore {
     if (key.startsWith('alert_when')) this._applyAlertClasses();
     else if (key.startsWith('watermark')) this._updateCSS();
     else this._repaintRange();
+  }
+
+  override _repaintColors() {
+    super._repaintColors();
+    this._applyAlertClasses();
+    this._repaintStatusLabel();
   }
 
   // Also run on every refresh and template color push: status_label may never

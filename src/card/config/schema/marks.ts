@@ -28,7 +28,8 @@ type WatermarkMarkOverride = {
   as?: string;
   type?: string | undefined;
   opacity?: number | undefined;
-  color?: string | undefined;
+  // false: not the family's (types.markColor).
+  color?: string | false | undefined;
   line_size?: string | undefined;
 };
 
@@ -150,7 +151,8 @@ const rewrapPeakMark = (mark: unknown, patch: Rec): unknown => {
   const merged: Rec = { ...peakMarkObj(mark), ...patch };
   const keys = Object.keys(merged).filter((k) => merged[k] !== undefined);
   if (keys.length === 0) return true;
-  if (keys.length === 1 && keys[0] === 'color') return merged.color;
+  // A bare false would hide the mark, not its color.
+  if (keys.length === 1 && is.string(merged.color)) return merged.color;
   return Object.fromEntries(keys.map((k) => [k, merged[k]]));
 };
 

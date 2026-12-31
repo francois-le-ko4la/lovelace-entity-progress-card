@@ -141,7 +141,7 @@ once, in the recent one. Nothing moves when your device asks for reduced motion.
 | `round()`, `mod()`          | `bar_segments`                                     | 125          | 118     | 15.4   | 111   |
 | `sin()`, `cos()`, `atan2()` | Round track ends of an open ring (`radius`)        | 111          | 108     | 15.4   | 97    |
 | Anchor positioning          | `ping` on the alert pill                           | 125          | 147     | 26     | 111   |
-| `CSS.registerProperty()`    | A short timer on the ring                          | 78           | 128     | 16.4   | 65    |
+| `CSS.registerProperty()`    | A short timer on the ring, `contrast` in motion    | 78           | 128     | 16.4   | 65    |
 
 **Full visuals** is the highest version of each column.
 

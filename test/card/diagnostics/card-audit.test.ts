@@ -67,6 +67,30 @@ describe('auditDashboard - what a card carries without needing it, wherever it s
     }
   });
 
+  test('an option turned off with false is nothing to clean', () => {
+    const off = {
+      bar_ring: false,
+      bar_max_width: false,
+      bar_stack: false,
+      content_order: false,
+      alert_when: false,
+      watermark: false,
+      bar_segments: false,
+      decimal: false,
+      state_content: false,
+    };
+    const cards = [
+      { type: CARD, entity: 'sensor.a', ...off },
+      {
+        type: MULTI_CARD,
+        alert_when: { above: 5 },
+        hide: ['icon'],
+        entities: ['sensor.a', { entity: 'sensor.b', ...off }],
+      },
+    ];
+    assert.deepEqual(auditDashboard({ views: [{ title: 'Off', cards }] }, 'Energy'), []);
+  });
+
   test('a view with an empty title goes by its position', () => {
     assert.deepEqual(at('Energy › view 3 › entity-progress-card (sensor.untitled)'), [TEXT_SHADOW]);
   });
@@ -99,17 +123,23 @@ describe('notesByPath - each note at the key it is about, for the issue report Y
   test('a Multi: a row sets it, or the shared level holds it for the rows it reaches', () => {
     const notes = notesByPath({
       type: MULTI_CARD,
-      text_effect: 'shadow',
+      interpolate: true,
       entities: [
         { entity: 'sensor.a', show_value: false },
         'sensor.b',
-        { entity: 'sensor.c', bar_position: 'overlay' },
+        { entity: 'sensor.c', theme: 'optimal_when_high' },
       ],
     });
     assert.deepEqual(Object.fromEntries(notes), {
       'entities.0.show_value': ['deprecated'],
-      text_effect: ['no effect on row 1, 2'],
+      interpolate: ['no effect on row 1, 2'],
     });
+  });
+
+  test("a Multi: a row's own bar_position is not the one drawn", () => {
+    const entities = ['sensor.a', { entity: 'sensor.b', bar_position: 'overlay' }];
+    const notes = notesByPath({ type: MULTI_CARD, hide: [], text_effect: 'shadow', entities });
+    assert.deepEqual(notes.get('text_effect'), [NO_EFFECT]);
   });
 
   test('bar_size where the position sets the thickness: the one the editor parks too', () => {
@@ -266,5 +296,26 @@ describe('notesByPath - a template in an option the card type never renders', ()
     });
     const flagged = [...notes].filter(([, list]) => list.includes(NOT_RENDERED)).map(([path]) => path);
     assert.deepEqual(flagged, ['icon', 'color']);
+  });
+});
+
+describe('a Multi row is judged in the shape the Multi gives it', () => {
+  const notesOn = (config: Record<string, unknown>) => {
+    const cards = [{ type: MULTI_CARD, hide: [], ...config }];
+    return auditDashboard({ views: [{ title: 'Home', cards }] }, 'Test').flatMap(({ notes }) => notes);
+  };
+
+  test('columns: boil rises, their bars never run sideways', () => {
+    const columns = { layout: 'vertical', entities: ['sensor.a'] };
+    assert.deepEqual(notesOn({ ...columns, bar_effect: ['boil'] }), []);
+    assert.deepEqual(notesOn({ ...columns, bar_orientation: 'rtl' }), ['row 1, no effect: bar_orientation']);
+  });
+
+  test('rows: no boil, and bar_max_width only beside the text', () => {
+    assert.deepEqual(notesOn({ entities: ['sensor.a'], bar_effect: ['boil'] }), ['row 1, bar_effect dropped: boil']);
+    assert.deepEqual(notesOn({ entities: ['sensor.a'], bar_max_width: '50px' }), []);
+    assert.deepEqual(notesOn({ entities: ['sensor.a'], bar_max_width: '50px', bar_position: 'overlay' }), [
+      'row 1, no effect: bar_max_width',
+    ]);
   });
 });

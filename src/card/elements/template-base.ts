@@ -116,7 +116,10 @@ class EntityProgressTemplateBase extends HABase {
         this._renderTemplateColor(
           content,
           (v) => this._cardView.setTemplateBarColorValue(v),
-          (color) => applyBarColor({ view: this._cardView, dom: this._dom }, color),
+          (color) => {
+            applyBarColor({ view: this._cardView, dom: this._dom }, color);
+            this._inkTexts(this._barPaint, null);
+          },
         ),
     };
     // A theme wins over color/bar_color (as in ViewBase.iconColor): neither is

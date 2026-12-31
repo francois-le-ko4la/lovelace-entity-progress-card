@@ -13,15 +13,27 @@ import {
 } from '../fields/base.js';
 import { multilineField } from '../fields/misc.js';
 import { valueRangeFields } from '../fields/value.js';
+import { keepOwnAttribute } from '../data/entity-attribute.js';
 
 // disable_unit is deprecated and folded into hide; the check only matters for a
 // legacy raw config before that fold round-trips through the editor.
 const unitSpacingShown = (c: LovelaceConfig) => !(c.disable_unit || (is.array(c.hide) && c.hide.includes('unit')));
 
+// Cleared, a feature falls back to its tile's entity.
+const entityField = (opts: Record<string, unknown>) => {
+  const settle = (c: LovelaceConfig) => keepOwnAttribute(c, effectiveEntity(c));
+  return EditorFieldsType.entity('entity', {
+    labelKey: 'shared.ent',
+    onChange: (_value: unknown, config: LovelaceConfig) => settle(config),
+    onClear: settle,
+    ...opts,
+  });
+};
+
 const general = (template: boolean) => ({
   flat: true,
   fields: {
-    entity: EditorFieldsType.entity('entity', { labelKey: 'shared.ent', required: !template }),
+    entity: entityField({ required: !template }),
     // Opt-in forced resubscribe every second (issue #127), for a ticking
     // countdown: a now()-driven Jinja field already refreshes each minute.
     ...(template
@@ -170,4 +182,4 @@ const interactions = (badge: boolean, iconActions = !badge) => {
   };
 };
 
-export { general, content, hideChipsItems, interactions };
+export { entityField, general, content, hideChipsItems, interactions };

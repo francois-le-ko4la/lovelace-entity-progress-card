@@ -19,7 +19,7 @@ import { HA_CONTEXT } from '../../utils/parameters.js';
 import { EditorBase } from './base.js';
 import { MULTI_CARD_ROW_EDITOR_NAME, MULTI_FEATURE_ROW_EDITOR_NAME, EDIT_ROW_EVENT } from './list-editors/base.js';
 import { buildIconButton, BACK_ICON_PATH } from './list-editors/buttons.js';
-import { cascade, sharedOf, rowsOf, isRowOption } from '../data/multi-cascade.js';
+import { cascade, effectiveRow, rowSaying, rowsOf } from '../data/multi-cascade.js';
 import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { defineElement } from '../../utils/register.js';
@@ -92,7 +92,6 @@ class MultiEditorBase extends EditorBase {
 
   #openRow(index: number) {
     const config = this._rawConfig;
-    const shared = sharedOf(config);
     const row = rowsOf(config)[index];
     if (!row) return;
 
@@ -100,7 +99,7 @@ class MultiEditorBase extends EditorBase {
     const sub = document.createElement(tag) as SubEditorElement;
     sub.hass = this.hass;
     // The effective config, not the overrides: shows what the row renders.
-    sub.setConfig?.({ ...shared, ...row } as unknown as LovelaceConfig);
+    sub.setConfig?.(effectiveRow(config, row) as unknown as LovelaceConfig);
     // Composed config-changed would reach HA, which reads one row as the card.
     sub.addEventListener(HA_CONTEXT.events.configChanged, (e: Event) => {
       e.stopPropagation();
@@ -134,14 +133,14 @@ class MultiEditorBase extends EditorBase {
   #writeRow(index: number, rowConfig: LovelaceConfig) {
     const config = this._rawConfig;
     const rows = rowsOf(config);
-    rows[index] = Object.fromEntries(Object.entries(rowConfig).filter(([key]) => isRowOption(key) || key === 'entity'));
+    rows[index] = rowSaying(config, rowConfig, rows[index] ?? {});
     const next = cascade({ ...config, entities: rows });
     this._replaceConfig(next);
 
     // HA's setConfig round trip never reaches a sub-editor whose event is
     // caught here: feed the row back so fields (and cascade moves) refresh.
-    const written = rowsOf(next)[index];
-    if (written) this.#open?.sub.setConfig?.({ ...sharedOf(next), ...written } as unknown as LovelaceConfig);
+    const row = rowsOf(next)[index];
+    if (row) this.#open?.sub.setConfig?.(effectiveRow(next, row) as unknown as LovelaceConfig);
   }
 }
 

@@ -273,10 +273,10 @@ ha-card.type-entities .${SECTION.content.class},
   min-height: var(--group-height);
   line-height: max(var(--group-height), 1.2em);
   overflow: var(--group-overflow, hidden);
-  text-align: var(--group-text-align, left);
+  text-align: var(--group-text-align, start);
   box-sizing: var(--group-box-sizing, content-box);
-  margin-left: var(--group-margin-left);
-  margin-right: var(--group-margin-right);
+  margin-inline-start: var(--group-margin-left);
+  margin-inline-end: var(--group-margin-right);
 }
 
 .${EL.nameContent.class} {
@@ -501,7 +501,7 @@ ha-card.info-multiline .${EL.infoLines.class} > span {
   min-height: var(--text-height);
   line-height: var(--text-line-height);
   letter-spacing: var(--text-letter-spacing);
-  margin-right: var(--text-margin-right);
+  margin-inline-end: var(--text-margin-right);
   text-shadow: var(--text-shadow);
 }
 
@@ -631,10 +631,44 @@ ha-card.info-multiline .${EL.infoLines.class} > span {
   margin-inline: auto;
 }
 
-/* --text-contrast-color is written by TextContrast; unset, the text keeps its own colour. */
-.text-effect-contrast
-  :is(.${EL.nameValue.class}, .${EL.secondaryInfoValue.class}, .${SECTION.contentGroup.class}) {
-  color: var(${DYN.textContrast.color.var}, var(--text-color));
+/* contrast: TextContrast lays the inks out as the bar is, clipped to the glyphs.
+   Past the fill, the text's own colour shows through. */
+.text-effect-contrast {
+  --ink-dir: var(--fx-dir);
+}
+.text-effect-contrast.${DYN.progressBar.orientation.rtl} {
+  --ink-dir: var(--fx-dir-rev);
+}
+.text-effect-contrast .${DYN.ink.class} {
+  ${DYN.ink.shown.var}: 0;
+  ${DYN.ink.shownNeg.var}: 0;
+
+  background: var(${DYN.ink.fill.var}) var(${DYN.ink.place.var}) / var(${DYN.ink.area.var}) no-repeat var(--ink-base);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.text-effect-contrast.transition-ready .${DYN.ink.class} {
+  ${DYN.ink.shown.var}: var(${DYN.ink.size.var}, 0);
+  ${DYN.ink.shownNeg.var}: var(${DYN.ink.sizeNeg.var}, 0);
+  transition:
+    ${DYN.ink.shown.var} var(--progress-transition),
+    ${DYN.ink.shownNeg.var} var(--progress-transition);
+}
+/* The wrapper paints for the text inside: it takes that text's colour. */
+.text-effect-contrast :is(.${EL.nameContent.class}, .${SECTION.contentLine.class}.lead) {
+  --ink-base: var(--epb-name-color, var(--primary-text-color));
+}
+.text-effect-contrast :is(.${EL.secondaryInfoWrapper.class}, .${SECTION.contentLine.class}:not(.lead)) {
+  --ink-base: var(--epb-detail-color, var(--primary-text-color));
+}
+.text-effect-contrast.type-entities .${EL.secondaryInfoWrapper.class} {
+  --ink-base: var(--secondary-text-color);
+}
+/* glass lets the track through: the text's own colour is made for it. */
+.text-effect-contrast.${DYN.progressBar.effect.glass.class} .${DYN.ink.class} {
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
 /* === SECONDARY INFO === */

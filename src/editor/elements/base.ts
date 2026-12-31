@@ -12,13 +12,16 @@ import { HassProviderSingleton, type HomeAssistant } from '../../utils/hass-prov
 import type { BaseConfigHelper } from '../../card/config/config-helpers.js';
 import { EditorDOMHelper, type FieldUpdateContext } from '../form/dom-helper.js';
 import type { LovelaceConfig, FieldDef } from '../../utils/types.js';
+import { withoutNo } from '../../card/config/schema.js';
 import { buildEditorHeader } from './base/header.js';
 import { fire } from './fire.js';
 import {
   ISOLATED_KEYS,
   assignOrUnset,
   canonicalOrder,
+  changeAsShown,
   changedTopLevelKeys,
+  dropUnneeded,
   parkInertOptions,
   translateRingOrientation,
   withContextEntity,
@@ -81,7 +84,7 @@ class EditorBase extends HTMLElement {
   // `declare`: EditorBase is never instantiated, every subclass has its own.
   declare _configHelper: BaseConfigHelper;
   readonly #fields = new FieldBuilder({
-    config: () => this.#config,
+    config: () => this.#shown,
     hass: () => this.hass,
     configHelper: () => this._configHelper,
     dom: this.#dom,
@@ -133,6 +136,12 @@ class EditorBase extends HTMLElement {
     this._configHelper.config = withContextEntity(this.#lastConfig, inherited);
     this._configHelper.refreshDisplayDefaults();
     this.#updateFields();
+  }
+
+  // The config as the form reads it, and the card: a false that says no is an
+  // option not set.
+  get #shown(): LovelaceConfig {
+    return this.#config && withoutNo(this.#config);
   }
 
   setConfig(config: LovelaceConfig) {
@@ -220,7 +229,7 @@ class EditorBase extends HTMLElement {
   #runFieldUpdate(walk: (ctx: FieldUpdateContext) => void) {
     const negotiated = this._configHelper.config;
     walk({
-      config: this.#config,
+      config: this.#shown,
       resolveValue: (def, raw) => resolveValue(def, raw, negotiated),
       negotiated,
       resolveType: (def, c) => this.#fields.getSelectorForType(textOf(is.func(def.type) ? def.type(c) : def.type)),
@@ -251,9 +260,10 @@ class EditorBase extends HTMLElement {
 
   #handleVirtualField(def: FieldDef, value: unknown) {
     if (!def.onVirtualChange) return;
-    const newConfig = def.onVirtualChange(value, { ...this.#config });
+    const { onVirtualChange } = def;
+    const newConfig = changeAsShown(this.#config, (shown) => onVirtualChange(value, shown));
     // null refuses the change: the control already shows it, so it is reset.
-    if (newConfig === null) this.#dom.resetValue(def.name, def.resolveVirtual?.(this.#config));
+    if (newConfig === null) this.#dom.resetValue(def.name, def.resolveVirtual?.(this.#shown));
     if (newConfig) {
       this.#config = newConfig;
       // HA may skip setConfig back when the stripped config is unchanged.
@@ -267,6 +277,20 @@ class EditorBase extends HTMLElement {
   #handleNestedField(parentKey: string, childKey: string, value: unknown) {
     this.#config = { ...this.#config, [parentKey]: assignOrUnset(mapOf(this.#config[parentKey]), childKey, value) };
     this.#sendConfig(this.#config);
+  }
+
+  // The typed text stays while the field has the focus, then the value in use
+  // comes back.
+  readonly #refused = new WeakSet<HTMLElement>();
+
+  #refuse(target: HTMLElement, def: FieldDef) {
+    if (this.#refused.has(target)) return;
+    this.#refused.add(target);
+    const restore = () => {
+      this.#refused.delete(target);
+      this.#dom.resetValue(def.name, this.#config[def.target ?? def.name]);
+    };
+    target.addEventListener('focusout', restore, { once: true });
   }
 
   #handleStdField(def: FieldDef | undefined, key: string, value: unknown) {
@@ -296,6 +320,7 @@ class EditorBase extends HTMLElement {
     if (isInverted) value = !value;
 
     if (childKey !== null) this.#handleNestedField(parentKey, childKey, value);
+    else if (def?.accepts && !is.nullishOrEmptyString(value) && !def.accepts(value)) this.#refuse(target, def);
     else this.#handleStdField(def, key, value);
   };
 
@@ -310,7 +335,7 @@ class EditorBase extends HTMLElement {
   // dispatch.
   #sendConfig(rawConfig: LovelaceConfig) {
     const frameScheduled = this.#pendingSentConfig !== null;
-    const config = this._settle(rawConfig);
+    const config = dropUnneeded(this._settle(rawConfig), this.#lastConfig, this._configHelper._yamlSchema);
     this.#config = config;
     // Strip _-prefixed UI keys and dotted top-level keys (no option is spelled
     // so; a legacy lengthField wrote inert ones), then normalize key order.

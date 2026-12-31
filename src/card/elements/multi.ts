@@ -221,6 +221,8 @@ class EntityProgressMultiBase extends HACore {
       [row.iconSize.var]: `${(this.constructor as typeof EntityProgressMultiBase)._iconSize(per, shape)}px`,
       [row.detailHeight.var]: `${Math.min(16, per)}px`,
       [row.barBox.var]: `${Math.min(16, per)}px`,
+      // 2px apart: a bar as tall as its slice would touch the next one.
+      [row.overlayBar.var]: `${Math.min(CARD.layout.stackHeights.overlayBar, per - 2)}px`,
       // The line box is the slice: 1.1 leading for descenders, not .info-row's
       // 1.2em floor against OS font scaling, which cannot move an imposed row.
       [row.lineHeight.var]: `${per}px`,

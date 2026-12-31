@@ -100,8 +100,7 @@ const roundTrip = (field: ToggleField, config: LovelaceConfig) => {
 const ownedKey = (turnedOn: LovelaceConfig) =>
   Object.keys(turnedOn).find(
     (key) =>
-      !key.startsWith('_') &&
-      JSON.stringify(turnedOn[key]) !== JSON.stringify((BASE as Record<string, unknown>)[key]),
+      !key.startsWith('_') && JSON.stringify(turnedOn[key]) !== JSON.stringify((BASE as Record<string, unknown>)[key]),
   );
 
 describe('the editor gives back what a toggle put away', () => {

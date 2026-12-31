@@ -8,6 +8,7 @@ import {
   schemaOptions,
   type WatermarkMark,
   type ValueConfig,
+  MIN_SEGMENTS,
 } from '../../../card/config/schema.js';
 import { effectiveEntity } from '../../factory.js';
 import { SELECT_TYPES, type SchemaLookup } from '../select-types.js';
@@ -26,8 +27,7 @@ const NUMBER_SELECTORS: Record<string, () => Record<string, unknown>> = {
   decimal: () => ({ number: { min: 0, max: 10, mode: 'box' } }),
   opacity: () => ({ number: { min: 0, max: 1, step: 0.05, mode: 'box' } }),
   slider: () => ({ number: { min: 0, max: 300, step: 1, mode: 'slider', unit_of_measurement: 'px' } }),
-  // Below 2, buildSegmentCells builds no cell.
-  bar_segments: () => ({ number: { min: 2, max: 10, step: 1, mode: 'box' } }),
+  bar_segments: () => ({ number: { min: MIN_SEGMENTS, max: 10, step: 1, mode: 'box' } }),
   degrees: () => ({ number: { min: 0, max: 360, step: 1, mode: 'box', unit_of_measurement: '°' } }),
   pixels: () => ({ number: { min: 0, max: 10, step: 0.5, mode: 'box', unit_of_measurement: 'px' } }),
 };

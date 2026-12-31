@@ -158,6 +158,8 @@ describe('EPB.doctor - the issue report', () => {
   test('a refused value reads without a second colon, an absent key is named', () => {
     const report = issueReportFor({ type: CARD_TYPE, decimal: -1 } as unknown as LovelaceConfig);
     assert.match(report, /\ndecimal: -1 {2}# invalid · positive integer expected\n/);
+    const segments = issueReportFor({ type: CARD_TYPE, bar_segments: 1 } as unknown as LovelaceConfig);
+    assert.match(segments, /\nbar_segments: 1 {2}# invalid · positive integer ≥ 2 expected\n/);
     assert.match(report, /\n# invalid · entity is missing\n/);
   });
 

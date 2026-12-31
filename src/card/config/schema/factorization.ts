@@ -22,6 +22,7 @@ const markFamily = (
   write: (id: string, item: unknown, patch: Rec) => unknown,
   votes: (item: unknown) => boolean,
 ) => {
+  const defaults = family === 'watermark' ? SCHEMA_DEFAULTS.watermark : SCHEMA_DEFAULTS.peakMarker;
   const ids = markIds(family);
   const familyOf = (config: Rec): Rec => (is.plainObject(config[family]) ? config[family] : {});
   return new Factorization({
@@ -40,6 +41,11 @@ const markFamily = (
     },
     votes: (config, id) => votes(familyOf(config)[id]),
     isKey: (key) => MARK_FIELD_KEYS.has(key),
+    // Its default, spelled out; a color has none to spell.
+    no: {
+      valueOf: (_config, key) => (defaults as Rec)[key] ?? false,
+      isSaid: (item, key) => markOwn(item as Mark, key as MarkField) === false,
+    },
   });
 };
 

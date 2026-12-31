@@ -14,6 +14,7 @@ describe('the shape a Multi hands its rows', () => {
   test('horizontal: a single_line row each', () => {
     const [row] = rows({ entities: ['sensor.a'], layout: 'horizontal', bar_position: 'overlay' });
     assert.equal(row.density, 'single_line');
+    assert.equal(row.bar_position, 'overlay');
   });
 
   test('vertical: a single_column each, the container placing every bar', () => {
@@ -63,6 +64,22 @@ describe('what a Multi row renders with', () => {
     for (const row of handed) assert.equal(row.bar_position, 'overlay');
   });
 
+  test('horizontal + overlay: every bar behind its texts too', () => {
+    const handed = rendered({
+      bar_position: 'overlay',
+      entities: ['sensor.a', { entity: 'sensor.b', bar_size: 'large' }],
+    });
+    for (const row of handed) {
+      assert.equal(row.bar_position, 'overlay');
+      assert.equal(row.layout, 'horizontal');
+    }
+  });
+
+  test('horizontal: a position of its own does not reach a row', () => {
+    const [row] = rendered({ entities: [{ entity: 'sensor.a', bar_position: 'overlay' }] });
+    assert.equal(row.bar_position, 'default');
+  });
+
   test('vertical: down travels, shared or per row', () => {
     const handed = rendered({
       layout: 'vertical',
@@ -100,7 +117,7 @@ describe('the Multi schema', () => {
     assert.equal(config?.bar_position, 'default');
   });
 
-  test('a column bar is default or overlay, nothing else', () => {
+  test('a row bar is default or overlay, nothing else', () => {
     assert.equal(YamlSchemaFactory.multiCard.validate({ entities: ['sensor.a'], bar_position: 'top' }).isValid, false);
   });
 

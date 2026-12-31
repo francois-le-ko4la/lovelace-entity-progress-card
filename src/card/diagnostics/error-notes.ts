@@ -12,11 +12,13 @@ const PHRASES: Record<string, string> = {
 };
 const TYPE_CODE = /^invalidType(?=[A-Z])/;
 
-// invalidTypePositiveInteger -> 'positive integer expected'
+// invalidTypePositiveInteger -> 'positive integer expected', and ending in Min2
+// -> 'positive integer ≥ 2 expected'
 const phraseOf = (code: string): string =>
   TYPE_CODE.test(code)
     ? `${code
         .replace(TYPE_CODE, '')
+        .replace(/Min(\d+)$/, ' ≥ $1')
         .replace(/(?!^)[A-Z]/g, ' $&')
         .toLowerCase()} expected`
     : (PHRASES[code] ?? code);

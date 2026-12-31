@@ -156,7 +156,7 @@ work out on its own.
 | `bar_size`                   | string (optional)         | `small`                   | Size of the progress bar              | [Config Ref.][config-bar_size]                   |
 | `bar_position`               | string (optional)         | `default`                 | Position of the progress bar          | [Config Ref.][config-bar_position]               |
 | `bar_single_line`            | boolean (optional)        | `false`                   | single-line mode for overlay bars     | [Config Ref.][config-bar_single_line]            |
-| `bar_segments`               | integer (optional)        | —                         | Render bar as discrete segments       | [Config Ref.][config-bar_segments]               |
+| `bar_segments`               | integer ≥ 2 (optional)    | —                         | Render bar as discrete segments       | [Config Ref.][config-bar_segments]               |
 | `bar_ring`                   | object (optional)         | —                         | Start, gap and edge of the ring       | [Config Ref.][config-bar_ring]                   |
 | `bar_effect`                 | string/list/jinja         | —                         | Visual effects for the bar            | [Config Ref.][config-bar_effect]                 |
 | `bar_color_mode`             | string (optional)         | `auto`                    | Bar fill color rendering mode         | [Config Ref.][config-bar_color_mode]             |
@@ -646,6 +646,7 @@ certificate expiry countdown:
   [Washing Machine Progress: Three Brands, Three Approaches](#washing-machine-three-brands)
 - 🧮 [Cracking a Complex Case with a Simple Helper](#simple-helper)
 - 🔒 [Don't Let It Expire! (SSL Certificate Countdown)](#ssl-expiry)
+- 🧩 [One base shared by several cards](#one-base-shared-by-several-cards)
 
 [🔼 Back to top]
 
@@ -693,7 +694,7 @@ min/max.
 | `bar_size`                   | string (optional)            | `small`      | Customize the size or thickness of the progress bar.                           | [Config Ref.][config-bar_size]                   |
 | `bar_position`               | string (optional)            | `default`    | Position of the progress bar                                                   | [Config Ref.][config-bar_position]               |
 | `bar_single_line`            | boolean (optional)           | `false`      | single-line mode for overlay bars                                              | [Config Ref.][config-bar_single_line]            |
-| `bar_segments`               | integer (optional)           | —            | Render bar as discrete segments                                                | [Config Ref.][config-bar_segments]               |
+| `bar_segments`               | integer ≥ 2 (optional)       | —            | Render bar as discrete segments                                                | [Config Ref.][config-bar_segments]               |
 | `bar_ring`                   | object (optional)            | —            | Start, gap and edge of the ring                                                | [Config Ref.][config-bar_ring]                   |
 | `bar_effect`                 | string/list/Jinja (optional) | —            | Visual effects for the bar                                                     | [Config Ref.][config-bar_effect]                 |
 | `bar_color_mode`             | string (optional)            | `auto`       | Bar fill color rendering mode                                                  | [Config Ref.][config-bar_color_mode]             |
@@ -705,7 +706,7 @@ min/max.
 | `trend_indicator`            | string (optional)            | `false`      | Displays trend icons.                                                          | [Config Ref.][config-trend_indicator]            |
 | `status_label`               | string/Map (optional)        | —            | Status pill on the card                                                        | [Config Ref.][config-status_label]               |
 | `text_effect`                | string (optional)            | `none`       | Text readability effect (`shadow`, `halo`, `outline`, `plate`, `contrast`).    | [Config Ref.][config-text_effect]                |
-| `density`                    | string (optional)            | `default`    | Smaller footprint preset (`default`, `compact`, `single_line`).                | [Config Ref.][config-density]                    |
+| `density`                    | string (optional)            | `default`    | Shape preset (`default`, `compact`, `single_line`, `single_column`).           | [Config Ref.][config-density]                    |
 | `layout`                     | string (optional)            | `horizontal` | Adjust the overall layout (e.g., `horizontal`, `vertical`).                    | [Config Ref.][config-layout]                     |
 | `frameless`                  | boolean (optional)           | `false`      | Remove the default card border and background for a seamless, flat appearance. | [Config Ref.][config-frameless]                  |
 | `marginless`                 | boolean (optional)           | `false`      | Remove vertical margin for a more compact template display.                    | [Config Ref.][config-marginless]                 |
@@ -848,7 +849,7 @@ other badges, not as the dashboard's main focus.
 | `bar_color`                  | string (optional)      | `var(--state-icon-color)` | Color of progress bar                 | [Config Ref.][config-bar_color]                  |
 | `bar_size`                   | string (optional)      | `small`                   | Size of the progress bar              | [Config Ref.][config-bar_size]                   |
 | `bar_position`               | string (optional)      | `default`                 | Bar under the text or around the icon | [Config Ref.][config-bar_position]               |
-| `bar_segments`               | integer (optional)     | —                         | Render bar as discrete segments       | [Config Ref.][config-bar_segments]               |
+| `bar_segments`               | integer ≥ 2 (optional) | —                         | Render bar as discrete segments       | [Config Ref.][config-bar_segments]               |
 | `bar_ring`                   | object (optional)      | —                         | Start, gap and edge of the ring       | [Config Ref.][config-bar_ring]                   |
 | `bar_effect`                 | string/list/jinja      | —                         | Visual effects for the bar            | [Config Ref.][config-bar_effect]                 |
 | `bar_color_mode`             | string (optional)      | `auto`                    | Bar fill color rendering mode         | [Config Ref.][config-bar_color_mode]             |
@@ -971,7 +972,7 @@ directly.
 | **Styling Options**          |                              |              |                                                                                |                                                  |
 | `bar_size`                   | string (optional)            | `small`      | Customize the size or thickness of the progress bar.                           | [Config Ref.][config-bar_size]                   |
 | `bar_position`               | string (optional)            | `default`    | Bar under the text or around the icon                                          | [Config Ref.][config-bar_position]               |
-| `bar_segments`               | integer (optional)           | —            | Render bar as discrete segments                                                | [Config Ref.][config-bar_segments]               |
+| `bar_segments`               | integer ≥ 2 (optional)       | —            | Render bar as discrete segments                                                | [Config Ref.][config-bar_segments]               |
 | `bar_ring`                   | object (optional)            | —            | Start, gap and edge of the ring                                                | [Config Ref.][config-bar_ring]                   |
 | `bar_effect`                 | string/list/Jinja (optional) | —            | Visual effects for the bar                                                     | [Config Ref.][config-bar_effect]                 |
 | `bar_color_mode`             | string (optional)            | `auto`       | Bar fill color rendering mode                                                  | [Config Ref.][config-bar_color_mode]             |
@@ -1106,7 +1107,7 @@ not a replacement.
 | `bar_scale`         | string (optional)      | `linear`                  | Value-to-width mapping (linear/log) | [Config Ref.][config-bar_scale]       |
 | `bar_effect`        | string/list/jinja      | —                         | Visual effects for the bar          | [Config Ref.][config-bar_effect]      |
 | `bar_position`      | string (optional)      | `default`                 | Position of the bar inside the tile | [Config Ref.][config-bar_position]    |
-| `bar_segments`      | integer (optional)     | —                         | Render bar as discrete segments     | [Config Ref.][config-bar_segments]    |
+| `bar_segments`      | integer ≥ 2 (optional) | —                         | Render bar as discrete segments     | [Config Ref.][config-bar_segments]    |
 | `center_zero`       | boolean/map (optional) | `false`                   | Center the bar on 0                 | [Config Ref.][config-center_zero]     |
 | `theme`             | string (optional)      | —                         | Applies a preset theme              | [Config Ref.][config-theme]           |
 | `custom_theme`      | list (optional)        | —                         | Define color thresholds             | [Config Ref.][config-custom_theme]    |
@@ -1290,6 +1291,51 @@ entities:
   - entity: sensor.printer_yellow_cartridge
     bar_color: yellow
 ```
+
+</details>
+<br />
+
+**The bar behind the text**: `bar_position: overlay` fills each row with its
+bar, the name on the left and the value on the right. `text_effect: outline`
+keeps them readable over the fill:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/multi-card-overlay-dark-e3dc2e.png">
+  <img src="images/multi-card-overlay-light-7480b8.png"
+    alt="Multi-Card with each bar behind its name and value"
+    width="625"/>
+</picture>
+
+<br />
+<details>
+<summary>Show YAML</summary>
+
+```yaml
+type: custom:entity-progress-multi-card
+bar_position: overlay
+theme: optimal_when_high
+text_effect: outline
+decimal: 0
+entities:
+  - entity: sensor.doorbell_battery
+    name: Doorbell
+    icon: mdi:doorbell
+  - entity: sensor.thermostat_battery
+    name: Thermostat
+    icon: mdi:thermostat
+  - entity: sensor.remote_battery
+    name: Remote
+    icon: mdi:remote
+  - entity: sensor.vacuum_battery
+    name: Vacuum
+    icon: mdi:robot-vacuum
+grid_options:
+  rows: 3
+```
+
+A single card does the same with `density: single_line` and
+`bar_position: overlay`.
 
 </details>
 <br />
@@ -3321,6 +3367,39 @@ Let's Encrypt certificate, it's recommended to:
 - add a trigger to generate an alert before the certificate expires
 
 These topics are beyond the scope of this guide.
+
+[🔼 Back to top]
+
+<a id="one-base-shared-by-several-cards"></a>
+
+### One base shared by several cards
+
+Several cards that look alike can share their options: name the first card with
+a YAML anchor (`&base`), start the others from it (`<<: *base`), then write only
+what differs. `false` leaves out an option the base has.
+
+```yaml
+type: vertical-stack
+cards:
+  - &base
+    type: custom:entity-progress-card
+    entity: sensor.doorbell_battery
+    theme: optimal_when_high
+    bar_size: large
+    alert_when:
+      below: 20
+  - <<: *base
+    entity: sensor.remote_battery
+  - <<: *base
+    entity: sensor.vacuum_battery
+    alert_when: false # everything from the base, minus the alert
+```
+
+The dashboard's raw editor saves the result, each card written in full. A YAML
+dashboard keeps the anchor. For a list of similar entities in one card, a
+[Multi-Card](configuration.md#multi) shares its options without an anchor.
+
+See [Turning an option off](configuration.md#turning-an-option-off).
 
 [🔼 Back to top]
 

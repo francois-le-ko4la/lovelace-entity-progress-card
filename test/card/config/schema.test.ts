@@ -91,6 +91,27 @@ describe('bar_orientation speaks the words of its bar_position', () => {
   });
 });
 
+describe('bar_segments - an integer of 2 or more, as decimal is one of 0 or more', () => {
+  const parse = (value: unknown) => YamlSchemaFactory.card.parse({ entity: ENTITY, bar_segments: value });
+
+  test('2 and up is kept, an unset one stays unset', () => {
+    for (const count of [2, 10, 24]) assert.equal(parse(count).config?.bar_segments, count);
+    assert.equal(YamlSchemaFactory.card.parse({ entity: ENTITY }).isValid, true);
+  });
+
+  test('anything else is a configuration error, not a bar left whole', () => {
+    for (const value of [1, 0, -5, 2.5, '5', true]) {
+      const { isValid, errors } = parse(value);
+      assert.equal(isValid, false, String(value));
+      assert.deepEqual(errors[0], {
+        path: ['bar_segments'],
+        errorCode: 'invalidTypePositiveIntegerMin2',
+        severity: 'error',
+      });
+    }
+  });
+});
+
 describe('a density that settles the shape keeps the bar off below', () => {
   const shapeOf = (config: Record<string, unknown>) =>
     YamlSchemaFactory.card.validate({ entity: ENTITY, bar_size: 'xlarge', ...config }).config as {
@@ -98,12 +119,16 @@ describe('a density that settles the shape keeps the bar off below', () => {
       bar_position?: string;
     };
 
-  test('single_line and single_column bring xlarge back to large, in place', () => {
-    for (const density of ['single_line', 'single_column']) {
-      const { bar_size: size, bar_position: position } = shapeOf({ density });
-      assert.equal(size, 'large', density);
-      assert.equal(position, 'default', density);
-    }
+  test('single_line brings xlarge back to large, in place', () => {
+    const { bar_size: size, bar_position: position } = shapeOf({ density: 'single_line' });
+    assert.equal(size, 'large');
+    assert.equal(position, 'default');
+  });
+
+  test('single_column has no use for a size: its bar takes the height left', () => {
+    const { bar_size: size, bar_position: position } = shapeOf({ density: 'single_column' });
+    assert.equal(size, 'small');
+    assert.equal(position, 'default');
   });
 
   test('the default density keeps xlarge, below the text', () => {

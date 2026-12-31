@@ -346,6 +346,7 @@ const style = {
       iconSize: { var: '--current-row-icon-size' },
       detailHeight: { var: '--current-row-detail-height' },
       barBox: { var: '--current-row-bar-box' },
+      overlayBar: { var: '--current-row-overlay-bar' },
       lineHeight: { var: '--current-row-line-height' },
       detailFontSize: { var: '--current-row-detail-font-size' },
     },
@@ -387,8 +388,19 @@ const style = {
     trendIndicator: {
       color: { var: '--trend-icon-color' },
     },
-    textContrast: {
-      color: { var: '--text-contrast-color' },
+    // text_effect: contrast. fill: the inks over the bar, area and place: the
+    // bar's box from the text's. shown follows size, in time with the fill.
+    ink: {
+      class: 'inked',
+      fill: { var: '--ink-fill' },
+      area: { var: '--ink-area' },
+      place: { var: '--ink-place' },
+      size: { var: '--ink-size' },
+      sizeNeg: { var: '--ink-size-neg' },
+      cell: { var: '--ink-cell' },
+      gap: { var: '--ink-gap' },
+      shown: { var: '--ink-shown' },
+      shownNeg: { var: '--ink-shown-neg' },
     },
     progressBar: {
       color: { var: '--progress-bar-color', default: STATE_ICON_COLOR },

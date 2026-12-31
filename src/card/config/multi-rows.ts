@@ -16,10 +16,28 @@ const VERTICAL = CARD.layout.orientations.vertical.label;
 // The row shape itself, which is the aggregator's to impose and not the
 // user's - hence absent from YamlSchemaFactory.multiRow.
 // The density settles the rest (densityOverrides).
-const rowShape = (config: LovelaceConfig): Record<string, unknown> =>
-  config.layout === VERTICAL
-    ? { density: 'single_column', bar_position: config.bar_position }
-    : { density: 'single_line' };
+const rowShape = (config: LovelaceConfig): Record<string, unknown> => ({
+  density: config.layout === VERTICAL ? 'single_column' : 'single_line',
+  bar_position: config.bar_position,
+});
+
+// A row's raw options read as the card they become: what the audit and the
+// row's editor judge.
+const asDrawnRow = (config: LovelaceConfig, row: Record<string, unknown>): Record<string, unknown> => ({
+  ...row,
+  ...rowShape(config),
+});
+
+// The way back: the shape is the Multi's, never written on a row.
+const ROW_SHAPE = ['density', 'bar_position'];
+const withoutRowShape = (row: Record<string, unknown>, own: Record<string, unknown>): Record<string, unknown> => {
+  const next = { ...row };
+  for (const key of ROW_SHAPE) {
+    if (key in own) next[key] = own[key];
+    else Reflect.deleteProperty(next, key);
+  }
+  return next;
+};
 
 const toRowConfig = (config: LovelaceConfig, row: Record<string, unknown>): LovelaceConfig =>
   ({ ...row, ...rowShape(config), frameless: true, marginless: true }) as unknown as LovelaceConfig;
@@ -46,4 +64,4 @@ const inheritedOf = (config: LovelaceConfig, wasSetByUser: (key: string) => bool
     Object.entries(config).filter(([key]) => wasSetByUser(key) || AGGREGATOR_DEFAULT_FIELDS.has(key)),
   ) as unknown as LovelaceConfig;
 
-export { asRow, inheritedOf, rowConfigsOf };
+export { asDrawnRow, asRow, inheritedOf, rowConfigsOf, withoutRowShape };

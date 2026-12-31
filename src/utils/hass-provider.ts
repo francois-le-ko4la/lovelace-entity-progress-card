@@ -221,6 +221,9 @@ function cachedTranslationTree(lang: string, localize?: Localize): Record<string
 
 const rtfCache = new Map<string, Intl.RelativeTimeFormat>();
 
+// invalidTypeNumber, invalidTypePositiveIntegerMin2.
+const TYPE_CODE_RE = /^invalidType([A-Z][A-Za-z]*?)(?:Min(\d+))?$/;
+
 // getInstance() only: every consumer shares one instance and one hass.
 class HassProviderSingleton {
   static #instance: HassProviderSingleton | null = null;
@@ -271,10 +274,10 @@ class HassProviderSingleton {
     if (haText) return haText;
     const msg = this.localizeGroup('card.msg');
 
-    const typeName = code?.match(/^invalidType([A-Z]\w+)$/)?.[1];
+    const [, typeName, min] = code?.match(TYPE_CODE_RE) ?? [];
     if (typeName) {
       const type = this.localizeGroup('card.msg.words.types')[typeName.toLowerCase()];
-      if (msg.invalidType && type) return msg.invalidType.replace('{type}', type);
+      if (msg.invalidType && type) return msg.invalidType.replace('{type}', min ? `${type} ≥ ${min}` : type);
     }
 
     return msg[code ?? ''] || `Unknown message code: ${code}`;

@@ -28,11 +28,10 @@ describe('ProgressMath - every derived value off one input', () => {
         isValid: result.isValid,
         range: result.range,
         actual: result.actual,
-        correctedValue: result.correctedValue,
         percent: result.percent,
         growthPercent: result.growthPercent,
       },
-      { isValid: true, range: 100, actual: 42, correctedValue: 42, percent: 42, growthPercent: 42 },
+      { isValid: true, range: 100, actual: 42, percent: 42, growthPercent: 42 },
     );
   });
 

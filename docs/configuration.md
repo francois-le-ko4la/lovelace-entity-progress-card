@@ -308,6 +308,23 @@ each option's own section shows its full YAML.
   light's `brightness`, a cover's `current_position`…).
 - A Jinja template: `min_value: { jinja: '{{ ... }}' }`
 
+<a id="turning-an-option-off"></a>
+
+#### Turning an option off
+
+`false` turns an option off, as if it were not written: `alert_when: false`. On
+a single card, leaving the key out does the same. It is made for a value that
+comes from elsewhere: a [Multi](#multi-entities)'s shared options, or a YAML
+anchor (see the [Cookbook](cookbook.md#one-base-shared-by-several-cards)).
+
+- `color` and `bar_color` say it with `state`; `hide` and `bar_effect` with an
+  empty list: `[]`.
+- An option with a default takes that default: `bar_scale: linear`.
+- On a mark, `false` hides the mark (`watermark: { low: false }`), and
+  `color: false` gives it its normal color instead of the one its family shares:
+  red for a [`watermark`](#watermark), the theme's icon color for a
+  [`peak_marker`](#peak_marker).
+
 #### Shortcuts for marks
 
 [`watermark`](#watermark)'s `low`/`high` and [`peak_marker`](#peak_marker)'s
@@ -1846,9 +1863,9 @@ A Multi-Card takes `default` and `overlay` only, set at the top level (see
 
 > [!NOTE]
 >
-> Some combinations change `bar_position` on their own:
-> [`density: single_column`](#density) keeps `overlay` and turns anything else
-> into `default`; `icon` falls back to `default` when [`hide`](#hide) contains
+> Some combinations change `bar_position` on their own: [`density`](#density)
+> `single_line` and `single_column` keep `overlay` and turn anything else into
+> `default`; `icon` falls back to `default` when [`hide`](#hide) contains
 > `progress_bar`; with `bar_size: xlarge`, `default` and `compact_below` become
 > `below` (not on the Tile Feature, nor with `density: single_line` or
 > `single_column`, which draw `xlarge` as `large`).
@@ -1921,8 +1938,8 @@ bar_color_mode: segment
 >
 > [`density: compact`](#density) restricts this to `top`, `bottom`, `background`
 > or `icon` — any other value falls back to `top` while `compact` is active.
-> [`density: single_line`](#density) clears it back to `default` instead: the
-> bar sits in the row itself there.
+> [`density: single_line`](#density) and `single_column` take `default` (the bar
+> beside the texts) or `overlay` (behind them): any other value has no effect.
 
 [🔼 Back to top]
 
@@ -1963,13 +1980,15 @@ _Options_:
 [![Multi-Card OK][MultiCard-OK]](#compatibility)
 [![Multi-Feature OK][MultiFeature-OK]](#compatibility)
 
-> **`bar_segments`** [Integer] _(optional)_
+> **`bar_segments`** [Integer ≥ 2] _(optional)_
 
 Renders the progress bar as discrete blocks — like battery cells or a signal
 strength indicator — instead of a continuous fill. Both the track and the fill
 are segmented, so gaps are visible in both the empty and filled portions of the
 bar. With [`center_zero`](#center_zero), each arm is segmented independently.
-The number is rounded; below 2, the bar stays continuous.
+
+The value is an integer, 2 or more. Anything else (`1`, `2.5`, `'5'`) is a
+configuration error: leave the option out for a continuous bar.
 
 [Preview in the Cookbook](cookbook.md#effect-bar-segments).
 
@@ -1983,7 +2002,7 @@ bar_segments: 10
 
 Works with any bar orientation, size and effect, and with every color mode but
 `rainbow_full` and `segment_full` (see the note below). The visual editor offers
-a numeric field from 2 to 10; YAML accepts any number of 2 or more.
+a numeric field from 2 to 10; YAML accepts any integer of 2 or more.
 
 > [!NOTE]
 >
@@ -2782,21 +2801,23 @@ status_label:
 
 Keeps the text readable over the bar when [`bar_position`](#bar_position) is
 `overlay` or `background`; set elsewhere, it has no effect. In a Multi, that
-means a Multi-Card with `layout: vertical` and `bar_position: overlay` only.
+means a Multi-Card with `bar_position: overlay` only.
 
-| Value      | Look                                                        |
-| ---------- | ----------------------------------------------------------- |
-| `none`     | Plain text.                                                 |
-| `shadow`   | Soft drop shadow.                                           |
-| `halo`     | Even glow around each glyph.                                |
-| `outline`  | Stroke around each glyph.                                   |
-| `plate`    | Translucent pill behind the text.                           |
-| `contrast` | Black or white text, from the bar color under the fill end. |
+| Value      | Look                                                          |
+| ---------- | ------------------------------------------------------------- |
+| `none`     | Plain text.                                                   |
+| `shadow`   | Soft drop shadow.                                             |
+| `halo`     | Even glow around each glyph.                                  |
+| `outline`  | Stroke around each glyph.                                     |
+| `plate`    | Translucent pill behind the text.                             |
+| `contrast` | Black or white text over the fill, from the color beneath it. |
 
-`contrast` overrides the text color (`--epb-name-color`, `--epb-detail-color`).
-With a theme gradient (`bar_color_mode: segment` or `rainbow`), it reads the
-color at the end of the fill, so the text flips as the value crosses the
-light/dark threshold.
+`contrast` follows the bar to the pixel, in the middle of a letter if need be:
+over the fill, the text is black or white, whichever reads best on the color
+right beneath, zone by zone with a theme gradient (`bar_color_mode`) or a
+[`bar_stack`](#bar_stack). Past the fill, and between two
+[`bar_segments`](#bar_segments), it keeps its own color (`--epb-name-color`,
+`--epb-detail-color`).
 
 Style hooks (`shadow`, `halo`, `outline`, `plate`): `--epb-text-effect-color`
 (default: the card background), `--epb-text-effect-size` (default: `1px`) and
@@ -2903,11 +2924,12 @@ displays is dropped - it is the same content on a single line:
   the visual editor the two settle it between them: `single_line` is not offered
   while the layout is vertical, and picking vertical on a `single_line` card
   puts the density back to `default`.
-- Puts the bar back in the row itself, so [`bar_position`](#bar_position) is
-  cleared to `default`: the standalone `top`/`bottom`/`background`/`overlay`
-  containers are a different placement altogether, and aren't offered.
-- [`bar_size`](#bar_size) `xlarge` is drawn as `large`: `xlarge` would move the
-  bar below the text.
+- [`bar_position`](#bar_position) is `default`, the bar in the row itself, or
+  `overlay`: the bar fills the row and every text sits on one line over it, as
+  [`bar_single_line`](#bar_single_line) draws it. Any other value has no effect:
+  a bar above, below or around the row is not a single line.
+- [`bar_size`](#bar_size) sets the thickness of the bar in the row; `xlarge` is
+  drawn as `large`, since `xlarge` would move the bar below the text.
 - Clears [`multiline`](#multiline) - there is no second line to wrap onto.
 - [`reverse_secondary_info_row`](#reverse_secondary_info_row) reverses the whole
   row here: the bar first, then the text.
@@ -2938,7 +2960,8 @@ upright under them, as one column. It is the shape a column of a
   behind the texts; any other value falls back to `default`.
 - [`bar_orientation`](#bar_orientation) is `up`, or `down` to fill from the top;
   any other value falls back to `up`.
-- [`bar_size`](#bar_size) `xlarge` is drawn as `large`.
+- [`bar_size`](#bar_size) has no effect: the bar takes the height the texts
+  leave.
 - Clears [`multiline`](#multiline).
 - [`content_order`](#content_order) takes the lines of a `vertical` card.
 
@@ -3030,6 +3053,7 @@ info's, whatever block they hold.
 | `horizontal`, `bar_position: default`                                     | two               | `[[name, name_info], [info, state_content, value, bar]]`   |
 | `horizontal`, [`bar_position: compact_below`](#bar_position)              | one, over the bar | `[[name, name_info, info, state_content, value]]`          |
 | [`density: single_line`](#density)                                        | one, bar in it    | `[[name, name_info, info, state_content, value, bar]]`     |
+| `density: single_line`, `bar_position: overlay`                           | one, over the bar | `[[name, name_info, info, state_content, value]]`          |
 | either, `bar_position: below`, `top`, `bottom`, `overlay` or `background` | as above, no bar  | `[[name, name_info], [info, state_content, value]]`        |
 
 - A partial list is enough: a block it leaves out goes next to its host
@@ -4341,7 +4365,7 @@ target of the default `more-info` tap.
 | [`bar_size`](#bar_size)                                     | string (optional)         | `small`      | Size of the progress bar              |
 | [`bar_position`](#bar_position)                             | string (optional)         | `default`    | Position of the progress bar          |
 | [`bar_single_line`](#bar_single_line)                       | boolean (optional)        | `false`      | single-line mode for overlay bars     |
-| [`bar_segments`](#bar_segments)                             | integer (optional)        | —            | Render bar as discrete segments       |
+| [`bar_segments`](#bar_segments)                             | integer ≥ 2 (optional)    | —            | Render bar as discrete segments       |
 | [`bar_ring`](#bar_ring)                                     | object (optional)         | —            | Start, gap and edge of the ring       |
 | [`bar_effect`](#bar_effect)                                 | string/list/Jinja (opt.)  | —            | Visual effects for the bar            |
 | [`bar_color_mode`](#bar_color_mode)                         | string (optional)         | `auto`       | Bar fill color rendering mode         |
@@ -4642,10 +4666,9 @@ does **not** accept is anything the row shape settles on its behalf: `layout`,
 `multiline`, `height` and `min_width`: the editor doesn't offer them on a row,
 and only `layout` and `bar_position` come from the Multi-Card's top level; the
 row shape overrides `density`, `bar_position`, `frameless`, `marginless`,
-`layout` and `multiline`. Written by hand on a single row, `height`, `min_width`
-and `bar_single_line` still reach that row's card: don't set them. The
-multi-card sets [`layout` and `bar_position`](#multi-layout) for all its rows at
-once.
+`layout` and `multiline`. Written by hand on a single row, `height` and
+`min_width` still reach that row's card: don't set them. The multi-card sets
+[`layout` and `bar_position`](#multi-layout) for all its rows at once.
 
 > [!NOTE]
 >
@@ -4729,6 +4752,23 @@ entities:
   - entity: sensor.printer_yellow_cartridge
     bar_color: yellow
 ```
+
+_Example — an option shared by every row, except one_:
+
+```yaml
+type: custom:entity-progress-multi-card
+alert_when:
+  below: 20
+entities:
+  - sensor.doorbell_battery
+  - sensor.remote_battery
+  - sensor.thermostat_battery
+  - entity: sensor.vacuum_battery
+    alert_when: false # no alert on this row
+```
+
+See [Turning an option off](#turning-an-option-off). The visual editor writes it
+for you when you clear a shared option on one row.
 
 _Example (`entity-progress-multi-feature`, inside a Tile card)_:
 
@@ -4871,8 +4911,8 @@ entities:
 the top level. `vertical` turns the rows into columns side by side, each one a
 [`density: single_column`](#density) card, as `horizontal` makes each row a
 `single_line` one: icon, name and value, then the bar standing upright under
-them. With `bar_position: overlay`, the bar fills the column behind the texts.
-`bar_position` only applies with `vertical`.
+them. With `bar_position: overlay`, the bar fills the row or the column behind
+the texts.
 
 The bar fills from the bottom; a row set to
 [`bar_orientation: down`](#bar_orientation) fills from the top. Left unset,
@@ -4926,11 +4966,12 @@ keep the width of a long text gone by. A resize or a config change measures it
 from scratch.
 
 - It needs text beside the bar: a [`density: single_line`](#density) row (every
-  row of a horizontal Multi; not with `layout: vertical`), or a card in the
-  default shape — `layout: horizontal`, `bar_position: default`, not
-  `bar_size: xlarge` — where the value sits next to the bar. Elsewhere the bar
-  has a row of its own and already starts at the same x. A lone card with `true`
-  has no one to line up with.
+  row of a horizontal Multi; not with `layout: vertical` nor
+  `bar_position: overlay`), or a card in the default shape —
+  `layout: horizontal`, `bar_position: default`, not `bar_size: xlarge` — where
+  the value sits next to the bar. Elsewhere the bar has a row of its own and
+  already starts at the same x. A lone card with `true` has no one to line up
+  with.
 - Keep one shape per group: a single-line row measures its name and value, a
   default card its value alone.
 - The column never takes more than half of a row; longer text ellipses.
@@ -4988,24 +5029,25 @@ A bar fills upward with `bar_orientation: up` on `bar_position: background`, on
 `bar_color_mode` and `bar_segments` count only where they have an effect
 themselves (table below).
 
-_Options without effect_ — the card falls back to the value shown:
+_Options without effect_ — the card falls back to the value shown. Each is
+judged on the shape the [`density`](#density) gives the card:
 
-| Option                                                      | Has an effect only                                                                                                               | Falls back to                |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| [`bar_position`](#bar_position)                             | `compact_below`: horizontal layout; `icon`: progress bar not hidden                                                              | `default`                    |
-| [`bar_orientation`](#bar_orientation)                       | `up`/`down`: where the bar fills upward (see above); `clockwise`/`counterclockwise`: on the ring                                 | `ltr`                        |
-| [`bar_size`](#bar_size)                                     | not with `bar_position` `top`, `bottom`, `overlay` or `background`, nor an upright bar in the vertical single column             | the position's own thickness |
-| [`bar_single_line`](#bar_single_line)                       | `bar_position: overlay`                                                                                                          | `false`                      |
-| [`bar_max_width`](#bar_max_width)                           | horizontal layout, `bar_position: default`, `bar_size` other than `xlarge`                                                       | unset                        |
-| [`bar_ring`](#bar_ring)                                     | `bar_position: icon`                                                                                                             | unset                        |
-| [`bar_stack`](#bar_stack)                                   | not with `bar_position: icon`                                                                                                    | unset                        |
-| [`bar_segments`](#bar_segments)                             | not with `bar_color_mode` `rainbow_full`/`segment_full`, nor `bar_stack`                                                         | unset                        |
-| [`bar_color_mode`](#bar_color_mode)                         | with a [`theme`](#theme) or [`custom_theme`](#custom_theme)                                                                      | `auto`                       |
-| [`interpolate`](#interpolate)                               | with a theme and `bar_color_mode: auto`                                                                                          | `false`                      |
-| [`text_effect`](#text_effect)                               | `bar_position` `overlay` or `background`                                                                                         | `none`                       |
-| [`reverse_secondary_info_row`](#reverse_secondary_info_row) | horizontal layout, `bar_position: default`, no [`content_order`](#content_order)                                                 | `false`                      |
-| [`content_order`](#content_order)                           | `density` `default`, `single_column` or `single_line`; not with `bar_position: icon`, nor `compact_below` in the vertical layout | unset                        |
-| [`trend_indicator`](#trend_indicator)                       | not with a Jinja [`status_label`](#status_label)                                                                                 | `false`                      |
+| Option                                                      | Has an effect only                                                                                                               | Falls back to                  |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| [`bar_position`](#bar_position)                             | a position its [`density`](#density) takes; `compact_below`: horizontal layout; `icon`: progress bar not hidden                  | `default`                      |
+| [`bar_orientation`](#bar_orientation)                       | `up`/`down`: where the bar fills upward (see above); `clockwise`/`counterclockwise`: on the ring; `single_column`: `up`/`down`   | `ltr`, `up` in `single_column` |
+| [`bar_size`](#bar_size)                                     | not with `bar_position` `top`, `bottom`, `overlay` or `background`, nor an upright bar in the vertical single column             | the position's own thickness   |
+| [`bar_single_line`](#bar_single_line)                       | `bar_position: overlay`, `density` other than `single_line`                                                                      | `false`                        |
+| [`bar_max_width`](#bar_max_width)                           | horizontal layout, `bar_position: default`, `bar_size` other than `xlarge`                                                       | unset                          |
+| [`bar_ring`](#bar_ring)                                     | `bar_position: icon`                                                                                                             | unset                          |
+| [`bar_stack`](#bar_stack)                                   | not with `bar_position: icon`                                                                                                    | unset                          |
+| [`bar_segments`](#bar_segments)                             | not with `bar_color_mode` `rainbow_full`/`segment_full`, nor `bar_stack`                                                         | unset                          |
+| [`bar_color_mode`](#bar_color_mode)                         | with a [`theme`](#theme) or [`custom_theme`](#custom_theme)                                                                      | `auto`                         |
+| [`interpolate`](#interpolate)                               | with a theme and `bar_color_mode: auto`                                                                                          | `false`                        |
+| [`text_effect`](#text_effect)                               | `bar_position` `overlay` or `background`                                                                                         | `none`                         |
+| [`reverse_secondary_info_row`](#reverse_secondary_info_row) | horizontal layout, `bar_position: default`, no [`content_order`](#content_order)                                                 | `false`                        |
+| [`content_order`](#content_order)                           | `density` `default`, `single_column` or `single_line`; not with `bar_position: icon`, nor `compact_below` in the vertical layout | unset                          |
+| [`trend_indicator`](#trend_indicator)                       | not with a Jinja [`status_label`](#status_label)                                                                                 | `false`                        |
 
 [🔼 Back to top]
 

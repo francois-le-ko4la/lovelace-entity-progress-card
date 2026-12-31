@@ -9,7 +9,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { assertUndefined } from '../../helpers.js';
-import { cascade } from '../../../src/editor/data/multi-cascade.js';
+import { cascade, effectiveRow, rowSaying } from '../../../src/editor/data/multi-cascade.js';
 
 type Cfg = Record<string, unknown>;
 const run = (config: Cfg): Cfg => cascade(config as never) as unknown as Cfg;
@@ -143,6 +143,82 @@ describe('the Multi row cascade - the election', () => {
       { entity: BLACK, bar_color: 'black' },
       { entity: CYAN, bar_color: 'cyan' },
     ]);
+  });
+});
+
+describe('the Multi row cascade - a row that leaves an option out', () => {
+  const ALERT = { above: 80 };
+  const rowsWith = (count: number, own: Cfg) =>
+    Array.from({ length: count }, (_, i) => ({ entity: `sensor.r${i}`, ...own }));
+
+  test('one row of a hundred: the alert stays shared, that row says no', () => {
+    const [first, ...others] = rowsWith(100, {});
+    const out = run({ alert_when: ALERT, entities: [{ ...first, alert_when: undefined }, ...others] });
+    assert.deepEqual(out.alert_when, ALERT);
+    assert.deepEqual(out.entities, [{ ...first, alert_when: false }, ...others]);
+  });
+
+  test('a colour says no with its own word', () => {
+    const [first, ...others] = rowsWith(5, {});
+    const out = run({ bar_color: 'blue', entities: [{ ...first, bar_color: undefined }, ...others] });
+    assert.deepEqual((out.entities as Cfg[])[0], { ...first, bar_color: 'state' });
+  });
+
+  test('one row of two: each writes its own, no word needed', () => {
+    const out = run({ alert_when: ALERT, entities: [{ entity: BLACK, alert_when: undefined }, { entity: CYAN }] });
+    assert.deepEqual(out, { entities: [{ entity: BLACK }, { entity: CYAN, alert_when: ALERT }] });
+  });
+
+  test('the only row: the option goes', () => {
+    assert.deepEqual(run({ alert_when: ALERT, entities: [{ entity: BLACK, alert_when: undefined }] }), {
+      entities: [{ entity: BLACK }],
+    });
+  });
+
+  test('shared only when it makes fewer lines', () => {
+    const three = [...rowsWith(2, { alert_when: ALERT }), { entity: CYAN }];
+    assert.deepEqual(run({ entities: three }).entities, three, 'two lines either way: each its own');
+    const four = [...rowsWith(3, { alert_when: ALERT }), { entity: CYAN }];
+    assert.deepEqual(run({ entities: four }), {
+      alert_when: ALERT,
+      entities: [...rowsWith(3, {}), { entity: CYAN, alert_when: false }],
+    });
+  });
+
+  test("a light's icon keeps toggling it: no action is written, the option is off", () => {
+    const own = { icon_tap_action: { action: 'more-info' } };
+    const out = run({ entities: [...rowsWith(3, own), { entity: 'light.d' }] });
+    assert.deepEqual((out.entities as Cfg[])[3], { entity: 'light.d', icon_tap_action: false });
+  });
+
+  test("bar_aligned: a row that says nothing keeps the stack's default", () => {
+    const batteries = run({ entities: [...rowsWith(4, { bar_aligned: 'batteries' }), { entity: CYAN }] });
+    assert.deepEqual((batteries.entities as Cfg[])[4], { entity: CYAN, bar_aligned: true });
+    const off = run({ entities: [...rowsWith(3, { bar_aligned: false }), { entity: CYAN }] });
+    assert.deepEqual((off.entities as Cfg[])[3], { entity: CYAN, bar_aligned: true });
+  });
+
+  test('a custom theme: waiting for its first zone, it stays; left out, its editor shows none', () => {
+    const waiting = { entity: BLACK, custom_theme: [] };
+    assert.deepEqual((run({ entities: [waiting, { entity: CYAN }] }).entities as Cfg[])[0], waiting);
+    const [first, ...others] = rowsWith(4, {});
+    const shared = { custom_theme: [{ min: 0, max: 50, color: 'red' }] };
+    const out = run({ ...shared, entities: [{ ...first, custom_theme: undefined }, ...others] });
+    assert.deepEqual((out.entities as Cfg[])[0], { ...first, custom_theme: false });
+    assertUndefined(effectiveRow(out as never, (out.entities as Cfg[])[0] ?? {}).custom_theme);
+  });
+
+  test('a no outlives a moment without effect', () => {
+    const row = { entity: BLACK, bar_segments: false };
+    const config = { theme: 'optimal_when_low', bar_segments: 10, entities: [row, ...rowsWith(3, {})] } as never;
+    const sent = { ...effectiveRow(config, row), bar_color_mode: 'rainbow_full' };
+    assert.equal(rowSaying(config, sent, row).bar_segments, false);
+  });
+
+  test('a no written at the top shares nothing', () => {
+    assert.deepEqual(run({ alert_when: false, entities: [BLACK, CYAN] }), {
+      entities: [{ entity: BLACK }, { entity: CYAN }],
+    });
   });
 });
 

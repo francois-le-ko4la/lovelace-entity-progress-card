@@ -1,5 +1,6 @@
 import { SEV } from '../../../utils/parameters.js';
 import { is } from '../../../utils/common-checks.js';
+import { MIN_SEGMENTS } from './enums.js';
 
 // A validation path is the sequence of object keys/array indices leading to
 // the value being checked (e.g. ['bar_stack', 'entities', 0, 'entity']).
@@ -84,6 +85,8 @@ const ERROR_CODES = {
   // Read through invalidType's template (HassProviderSingleton#getMessage):
   // the suffix names the word under card.msg.words.types.
   invalidTypePositiveInteger: { code: 'invalidTypePositiveInteger', severity: SEV.error },
+  // MinN: 'positive integer ≥ N', the same word in every language.
+  invalidTypeSegmentCount: { code: `invalidTypePositiveIntegerMin${MIN_SEGMENTS}`, severity: SEV.error },
   invalidTheme: { code: 'invalidTheme', severity: SEV.info },
   appliedDefaultValue: { code: 'appliedDefaultValue', severity: SEV.info },
 };

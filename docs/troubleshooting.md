@@ -67,7 +67,8 @@ The card has no entity. Pick one in the editor, or add `entity:` to the YAML.
 **`decimal · Expected type: positive integer`**  
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/error-invalid-value-dark-b32467.png"><img src="images/error-invalid-value-light-9babfa.png" alt="In edit mode, card showing: Configuration error, decimal · Expected type: positive integer" width="308"/></picture>  
 An option has a value it can't use (here, a negative `decimal`). Fix the option
-named before the `·`.
+named before the `·`. When a minimum applies, the message gives it:
+`bar_segments · Expected type: positive integer ≥ 2`.
 
 **`attribute · Expected type: number`**  
 The attribute exists but holds text (`heating`), or a number with a decimal

@@ -6272,6 +6272,40 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: '🧩 Multi-Card, the bar behind the text (Cookbook - entity-progress-multi-card)'
+            heading_style: title
+          - type: markdown
+            content: |
+              {% raw %}
+              📁 `multi-card-overlay.png`
+              {% endraw %}
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: custom:entity-progress-multi-card
+            hide: []
+            bar_position: overlay
+            theme: optimal_when_high
+            text_effect: outline
+            decimal: 0
+            entities:
+              - entity: input_number.epb_demo_theme_25
+                name: Doorbell
+                icon: mdi:doorbell
+              - entity: input_number.epb_demo_theme_50
+                name: Thermostat
+                icon: mdi:thermostat
+              - entity: input_number.epb_demo_theme_75
+                name: Remote
+                icon: mdi:remote
+              - entity: input_number.epb_demo_theme_95
+                name: Vacuum
+                icon: mdi:robot-vacuum
+            grid_options:
+              rows: 3
+      - type: grid
+        cards:
+          - type: heading
             heading: '🧩 Multi-Feature inside a Tile card (Cookbook - entity-progress-multi-feature)'
             heading_style: title
           - type: markdown

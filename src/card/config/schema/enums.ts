@@ -63,6 +63,11 @@ const isFullScaleColorMode = (mode: unknown) => FULL_SCALE_COLOR_MODES.includes(
 
 const isAutoColorMode = (mode: unknown) => is.nullish(mode) || mode === 'auto';
 
+// bar_segments: one segment is a plain bar.
+const MIN_SEGMENTS = 2;
+const isSegmentCount = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= MIN_SEGMENTS;
+
 const BAR_SCALES = ['linear', 'log'];
 
 const BAR_STACK_MODES = ['stacked', 'proportional', 'net'];
@@ -236,6 +241,8 @@ export {
   BAR_COLOR_MODES,
   isFullScaleColorMode,
   isAutoColorMode,
+  MIN_SEGMENTS,
+  isSegmentCount,
   BAR_SCALES,
   BAR_STACK_MODES,
   ICON_ACTION_FIELDS,

@@ -12,7 +12,7 @@ import {
 } from '../config/schema.js';
 import { boundFrom, boundUsable, boundValue, refreshBound, type Bound } from './bound-value.js';
 import { ThemeManager } from '../color/theme-manager.js';
-import type { JinjaState } from './jinja-state.js';
+import { JINJA_NUMBER_KEY, type JinjaState } from './jinja-state.js';
 
 // Read off the schema, not restated: a field it gains is in the type at once.
 type WatermarkConfig = NonNullable<Infer<typeof YamlSchemaFactory.card>['watermark']>;
@@ -44,7 +44,10 @@ type WatermarkDeps = {
   toPos: () => (value: number | null, side: WatermarkSide) => number;
 };
 
-const JINJA_PATH: Record<WatermarkSide, string> = { low: 'watermark.low', high: 'watermark.high' };
+const JINJA_PATH: Record<WatermarkSide, string> = {
+  low: JINJA_NUMBER_KEY.watermarkLow,
+  high: JINJA_NUMBER_KEY.watermarkHigh,
+};
 
 export class WatermarkView {
   readonly #deps: WatermarkDeps;

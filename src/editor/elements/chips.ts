@@ -13,8 +13,8 @@ import type { LovelaceConfig } from '../../utils/types.js';
 import {
   BAR_EFFECT_APPLIES,
   BAR_EFFECT_INCOMPATIBILITIES,
-  barEffectApplies,
   densityForcedHide,
+  droppedBarEffects,
 } from '../../card/config/schema.js';
 
 /**
@@ -142,19 +142,17 @@ abstract class MultiSelectChipsBase extends ChipsBase {
     this._render();
   }
 
-  // Membership toggle shared by both concrete sets: drop the value when it is
-  // already picked, otherwise add it and evict whatever it blocks.
+  // Membership toggle shared by both concrete sets. What the value blocks goes
+  // either way: hidden, it would show up once the value is dropped.
   _toggled(value: string, blocked: string[] = []): string[] {
-    return this._selected.includes(value)
-      ? this._selected.filter((v) => v !== value)
-      : [...this._selected.filter((v) => !blocked.includes(v)), value];
+    const others = this._selected.filter((v) => v !== value && !blocked.includes(v));
+    return this._selected.includes(value) ? others : [...others, value];
   }
 }
 
 /**
- * Multi-select chips for `icon_animation`: toggles a set of visual bar
- * effects, hiding/blocking chips that are mutually incompatible with the
- * current selection (`BAR_EFFECT_INCOMPATIBILITIES`).
+ * Multi-select chips for `bar_effect`: offers what the card would draw on top
+ * of the current selection (`droppedBarEffects`).
  *
  * @extends MultiSelectChipsBase
  */
@@ -169,20 +167,19 @@ class EntityProgressEffectChips extends MultiSelectChipsBase {
 
   _render() {
     if (!this._chips.size) return;
-    // A chip hidden mid-selection (bar_color_mode left 'auto') must leave the
-    // selection too, or it stays in config with no way to remove it.
-    const stillHidden: string[] = [];
+    // Shows what the card draws, and never writes: only a click does. A value
+    // without effect stays in the config, for the clean-up button.
+    const drawn = this.#drawnOf(this._selected);
     for (const [value, chip] of this._chips) {
-      const blocked = (BAR_EFFECT_INCOMPATIBILITIES[value] ?? []).some((v) => this._selected.includes(v));
-      const isVisible = barEffectApplies(value, this._config) && !blocked;
-      chip.style.display = isVisible ? '' : 'none';
-      chip.classList.toggle('selected', this._selected.includes(value));
-      if (!isVisible && this._selected.includes(value)) stillHidden.push(value);
+      const isDrawn = drawn.includes(value);
+      chip.style.display = isDrawn || this.#drawnOf([...drawn, value]).includes(value) ? '' : 'none';
+      chip.classList.toggle('selected', isDrawn);
     }
-    if (stillHidden.length) {
-      this._selected = this._selected.filter((v) => !stillHidden.includes(v));
-      this._emit(this._selected);
-    }
+  }
+
+  #drawnOf(effects: string[]): string[] {
+    const dropped = droppedBarEffects({ ...this._config, bar_effect: effects });
+    return effects.filter((effect) => !dropped.includes(effect));
   }
 }
 

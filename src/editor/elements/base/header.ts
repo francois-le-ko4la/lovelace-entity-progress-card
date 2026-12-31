@@ -2,12 +2,12 @@ import { HA_CONTEXT, EDITOR_FIELD_NS } from '../../../utils/parameters.js';
 import type { HassProviderSingleton } from '../../../utils/hass-provider.js';
 import type { LovelaceConfig, FieldDef } from '../../../utils/types.js';
 import { type BaseConfigHelper, hasDeprecatedOptions } from '../../../card/config/config-helpers.js';
-import { OPTIONS_WITHOUT_EFFECT, droppedBarEffects } from '../../../card/config/schema.js';
+import { droppedBarEffects, optionsWithoutEffect } from '../../../card/config/schema.js';
 import type { EditorDOMHelper } from '../../form/dom-helper.js';
 import type { EditorFieldElement } from '../../form/field-builder/field-element.js';
 import { BUG_ICON_PATH, issueReport, copyText } from '../../data/issue-report.js';
 import { CLEANUP_BUTTON_LABELS, cleanupButtonKey } from '../../../card/diagnostics/doctor.js';
-import { dropBarEffects, isInert, migrateDeprecatedConfig } from '../../data/config-flow.js';
+import { dropBarEffects, migrateDeprecatedConfig } from '../../data/config-flow.js';
 import { buildIconButton } from '../list-editors/buttons.js';
 import { fire } from '../fire.js';
 
@@ -62,8 +62,7 @@ const buildMigrateButton = (deps: HeaderDeps): HTMLElement => {
       hasDeprecatedOptions(config, (configHelper().constructor as typeof BaseConfigHelper)._deprecationScope),
       // Options without effect leave with the click's own write; not on a
       // Multi, whose rows decide.
-      parksInertOptions &&
-        (OPTIONS_WITHOUT_EFFECT.some((option) => isInert(config, option)) || droppedBarEffects(config).length > 0),
+      parksInertOptions && (optionsWithoutEffect(config).length > 0 || droppedBarEffects(config).length > 0),
     );
   const field = {
     name: fieldName,

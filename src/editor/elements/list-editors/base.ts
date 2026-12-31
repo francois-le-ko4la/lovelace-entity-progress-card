@@ -1,8 +1,9 @@
 import { HA_CONTEXT, suffixedName } from '../../../utils/parameters.js';
-import { is } from '../../../utils/common-checks.js';
+import { is, textOf } from '../../../utils/common-checks.js';
 import type { HomeAssistant } from '../../../utils/hass-provider.js';
 import { buildAddButton, buildDeleteButton } from './buttons.js';
 import { fire } from '../fire.js';
+import { withEntity } from '../../data/entity-attribute.js';
 
 // `ha-selector`: its `.selector`/`.value` shape depends on the configured
 // selector type - too heterogeneous to model beyond "some value".
@@ -34,6 +35,7 @@ const EDIT_ROW_EVENT = 'epb-edit-row';
 // Rows differ in shape per list (bar_stack entities vs custom_theme zones):
 // kept loose rather than a shared interface.
 const hasEntity = (item: Record<string, unknown>): boolean => Boolean(item.entity);
+const asWritten = (row: unknown): unknown => row;
 
 abstract class ListEditorBase extends HTMLElement {
   _labelText = '';
@@ -52,6 +54,8 @@ abstract class ListEditorBase extends HTMLElement {
 
   // Rows that do not count are dropped from the dispatched value.
   _isFilled: (item: Record<string, unknown>) => boolean = hasEntity;
+  // A row as the list edits it, from the form it is written in.
+  _asItem: (row: unknown) => unknown = asWritten;
 
   _buildDOM() {
     const style = document.createElement('style');
@@ -122,7 +126,7 @@ abstract class ListEditorBase extends HTMLElement {
   }
 
   set value(val: unknown[]) {
-    this._value = is.array(val) ? val.filter(is.plainObject) : [];
+    this._value = is.array(val) ? val.map(this._asItem).filter(is.plainObject) : [];
     this._render();
   }
 
@@ -133,7 +137,11 @@ abstract class ListEditorBase extends HTMLElement {
   }
 
   _updateItem(index: number, patch: Record<string, unknown>) {
-    this._value = this._value.map((item, i) => (i === index ? { ...item, ...patch } : item));
+    this.#replaceItem(index, { ...this._value[index], ...patch });
+  }
+
+  #replaceItem(index: number, next: Record<string, unknown>) {
+    this._value = this._value.map((item, i) => (i === index ? next : item));
     this._render();
     this._dispatch();
   }
@@ -168,15 +176,13 @@ abstract class ListEditorBase extends HTMLElement {
     return el;
   }
 
-  // Picking another entity drops the attribute that belonged to the previous
-  // one.
   _entityField(item: Record<string, unknown>, index: number): HaSelectorElement {
     return this._buildSelectorField({
       selector: { entity: {} },
       value: item.entity ?? '',
       required: false,
       fullWidth: true,
-      onChange: (value) => this._updateItem(index, { entity: value || undefined, attribute: undefined }),
+      onChange: (value) => this.#replaceItem(index, withEntity(item, textOf(value))),
     });
   }
 

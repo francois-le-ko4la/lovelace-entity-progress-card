@@ -10,29 +10,35 @@ import {
   ACTION_FIELDS,
   OPTIONS_WITHOUT_EFFECT,
   droppedBarEffects,
+  isNo,
+  isUnneeded,
+  withoutNo,
   translateOrientation,
 } from '../../card/config/schema.js';
 import { rewriteForEditor } from '../../card/config/deprecations.js';
 
-const isInert = (config: LovelaceConfig, { key, hasEffect }: (typeof OPTIONS_WITHOUT_EFFECT)[number]) =>
-  !is.nullish(config[key]) && !hasEffect(config);
-
 // An option with no effect leaves the YAML for an _inert_draft, and comes back
 // once it has one again - unless set anew in between.
+const inertDraftOf = (key: string) => `_${key}_inert_draft`;
+
 const parkInertOptions = (config: LovelaceConfig): LovelaceConfig => {
   const next = { ...config };
-  for (const { key, hasEffect, fallback } of OPTIONS_WITHOUT_EFFECT) {
-    const draftKey = `_${key}_inert_draft`;
+  const works = (option: (typeof OPTIONS_WITHOUT_EFFECT)[number], read: LovelaceConfig) =>
+    option.hasEffect(withoutNo(read));
+  for (const option of OPTIONS_WITHOUT_EFFECT) {
+    const { key, fallback } = option;
+    const draftKey = inertDraftOf(key);
     const value = next[key];
     const draft = next[draftKey];
+    if (isNo(key, value)) continue;
     if (!is.nullish(value)) {
-      if (hasEffect(next)) {
+      if (works(option, next)) {
         Reflect.deleteProperty(next, draftKey);
         continue;
       }
       if (value !== fallback) next[draftKey] = value;
       Reflect.deleteProperty(next, key);
-    } else if (!is.nullish(draft) && hasEffect({ ...next, [key]: draft })) {
+    } else if (!is.nullish(draft) && works(option, { ...next, [key]: draft })) {
       next[key] = draft;
       Reflect.deleteProperty(next, draftKey);
     }
@@ -61,14 +67,12 @@ const dropBarEffects = (config: LovelaceConfig): LovelaceConfig => {
 };
 
 // Leaf keys no other field reads; an allowlist, so an absent key takes the full
-// walk. 'unit' is out on purpose: decimal's placeholder derives from it.
+// walk. Out on purpose: 'unit' (decimal's placeholder derives from it),
+// 'bar_segments' (the radius chip), 'content_order' and the texts it places
+// (the reversed row).
 const ISOLATED_KEYS: ReadonlySet<string> = new Set([
   'name',
-  'name_info',
-  'secondary',
-  'custom_info',
   'multiline',
-  'content_order',
   'unit_spacing',
   'decimal',
   'icon',
@@ -76,7 +80,6 @@ const ISOLATED_KEYS: ReadonlySet<string> = new Set([
   'color',
   'bar_color',
   'bar_scale',
-  'bar_segments',
   'bar_single_line',
   'interpolate',
   'text_effect',
@@ -101,6 +104,31 @@ const changedTopLevelKeys = (next: LovelaceConfig, prev: LovelaceConfig | undefi
     if (JSON.stringify(next[key]) !== JSON.stringify(prev?.[key])) changed.add(key);
   }
   return changed;
+};
+
+// A switch turned off or a list emptied leaves the YAML when the card does the
+// same without it. Only what this edit changed: the rest stays as written.
+const dropUnneeded = (
+  config: LovelaceConfig,
+  last: LovelaceConfig | undefined,
+  schema: Parameters<typeof isUnneeded>[0] | null,
+): LovelaceConfig => {
+  if (!schema) return config;
+  const dropped = [...changedTopLevelKeys(config, last)].filter((key) => isUnneeded(schema, key, config[key]));
+  return Object.fromEntries(Object.entries(config).filter(([key]) => !dropped.includes(key))) as LovelaceConfig;
+};
+
+// A field writes from what the form shows, where an option turned off with
+// false is not set; the false of the others stays in the YAML.
+const changeAsShown = (
+  config: LovelaceConfig,
+  change: (shown: LovelaceConfig) => LovelaceConfig | null,
+): LovelaceConfig | null => {
+  const shown = withoutNo(config);
+  const next = change(shown);
+  if (!next) return next;
+  const hidden = Object.entries(config).filter(([key]) => !(key in shown) && !(key in next));
+  return { ...next, ...Object.fromEntries(hidden) };
 };
 
 // Cosmetic key order: `type`, `entity` on top, HA's meta keys at the bottom.
@@ -130,11 +158,13 @@ const migrateDeprecatedConfig = (config: LovelaceConfig, configHelper: BaseConfi
 
 export {
   ISOLATED_KEYS,
+  inertDraftOf,
   assignOrUnset,
   canonicalOrder,
+  changeAsShown,
   changedTopLevelKeys,
   dropBarEffects,
-  isInert,
+  dropUnneeded,
   migrateDeprecatedConfig,
   parkInertOptions,
   translateRingOrientation,

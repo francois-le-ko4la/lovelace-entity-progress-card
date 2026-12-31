@@ -51,6 +51,9 @@ describe('resolveBarEffects - where an effect applies', () => {
     expectEffects(ring, ['radius', 'glass'], ['radius', 'glass']);
     expectEffects({ ...ring, bar_segments: 5 }, ['radius'], []);
     expectEffects({ bar_segments: 5 }, ['radius', 'shimmer'], ['shimmer']);
+    // Drawn from two segments up: one is a plain bar.
+    expectEffects({ bar_segments: 1 }, ['radius'], ['radius']);
+    expectEffects({ bar_segments: 2 }, ['radius'], []);
   });
 });
 

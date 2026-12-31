@@ -1,6 +1,7 @@
 import { suffixedName } from '../../../utils/parameters.js';
 import { BAR_STACK_EDITOR_STYLE } from '../../../utils/styles/editor.js';
 import { defineElement } from '../../../utils/register.js';
+import { asRow } from '../../../card/config/multi-rows.js';
 import { ListEditorBase, type HaSelectorElement } from './base.js';
 
 // One bar_stack.entities row; may be partially empty while being filled in.
@@ -15,6 +16,7 @@ type BarStackRow = { entity?: string; attribute?: string; color?: string; subtra
 class EntityProgressBarStackEditor extends ListEditorBase {
   static ELEMENT_NAME = suffixedName('entity-progress-bar-stack-editor');
   override _addLabel = 'Add entity';
+  override _asItem = asRow;
   _styleText = BAR_STACK_EDITOR_STYLE;
 
   #attributeField(item: BarStackRow, index: number): HaSelectorElement {

@@ -22,7 +22,6 @@ const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowR
   // .bar-segmented only resets .bar's radius and hides .inner (styles.ts).
   dom.toggleClass(CARD.htmlStructure.card.element, 'bar-segmented', active);
   if (!active) return;
-  const rounded = Math.round(count);
   const make = (spec: { element: string; class: string; extraAttr?: Record<string, unknown> }) => {
     const node = document.createElement(spec.element);
     node.className = spec.class;
@@ -38,11 +37,11 @@ const buildSegmentCells = ({ view, dom, shadow }: BarCssHost & { shadow: ShadowR
   );
   const cellSpec = CARD.htmlStructure.elements.progressBar.segmentCell;
   bars.forEach((bar) => {
-    bar.style.setProperty(CARD.style.dynamic.progressBar.segments.var, String(rounded));
+    bar.style.setProperty(CARD.style.dynamic.progressBar.segments.var, String(count));
     const targets = isCenterZero ? Array.from(bar.querySelectorAll(`.${CSS.escape(halfSpec.class)}`)) : [bar];
     targets.forEach((target) => {
       const container = make(containerSpec);
-      for (let i = 0; i < rounded; i += 1) {
+      for (let i = 0; i < count; i += 1) {
         const cell = make(cellSpec);
         cell.style.setProperty(CARD.style.dynamic.progressBar.segmentIndex.var, String(i));
         container.appendChild(cell);

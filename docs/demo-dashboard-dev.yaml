@@ -5571,6 +5571,55 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: 'density — a refused bar_position leaves bar_size alone'
+            heading_style: title
+          - type: markdown
+            content: |
+              {% raw %}
+              ```yaml
+              type: custom:entity-progress-card-dev
+              entity: input_number.epb_demo_battery
+              density: single_line
+              bar_position: top
+              bar_size: large
+              ```
+              `single_line` takes `default` and `overlay` only. Check: a
+              large bar on the first row, as if `bar_position` was not
+              there; the bar behind the texts on the second; water at the
+              boil in the column, and still there after an edit.
+              {% endraw %}
+            grid_options:
+              columns: 12
+              rows: 3
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'top refused'
+            density: single_line
+            bar_position: top
+            bar_size: large
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'overlay'
+            density: single_line
+            bar_position: overlay
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: custom:entity-progress-card-dev
+            entity: input_number.epb_demo_battery
+            name: 'boil'
+            density: single_column
+            bar_effect:
+              - boil
+            grid_options:
+              columns: 3
+              rows: 3
+      - type: grid
+        cards:
+          - type: heading
             heading: 'CSS conditions moved to the schema: before (rc8) / after (dev)'
             heading_style: title
           - type: markdown
@@ -8956,6 +9005,40 @@ views:
                 bar_color: magenta
               - entity: input_number.epb_demo_printer_ink_yellow
                 bar_color: yellow
+            grid_options:
+              rows: 3
+      - type: grid
+        cards:
+          - type: heading
+            heading: '🧩 Multi-Card, the bar behind the text (Cookbook - entity-progress-multi-card)'
+            heading_style: title
+          - type: markdown
+            content: |
+              {% raw %}
+              📁 `multi-card-overlay.png`
+              {% endraw %}
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: custom:entity-progress-multi-card-dev
+            hide: []
+            bar_position: overlay
+            theme: optimal_when_high
+            text_effect: outline
+            decimal: 0
+            entities:
+              - entity: input_number.epb_demo_theme_25
+                name: Doorbell
+                icon: mdi:doorbell
+              - entity: input_number.epb_demo_theme_50
+                name: Thermostat
+                icon: mdi:thermostat
+              - entity: input_number.epb_demo_theme_75
+                name: Remote
+                icon: mdi:remote
+              - entity: input_number.epb_demo_theme_95
+                name: Vacuum
+                icon: mdi:robot-vacuum
             grid_options:
               rows: 3
       - type: grid

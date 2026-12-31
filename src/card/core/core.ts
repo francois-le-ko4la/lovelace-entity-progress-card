@@ -8,10 +8,8 @@ import { HassProviderSingleton, loadEditor, type HomeAssistant } from '../../uti
 import type { ViewCore } from '../view/core.js';
 import type { ViewBase } from '../view/base.js';
 import {
-  markValue,
   entityOf,
   jinjaOf,
-  SCHEMA_DEFAULTS,
   BAR_SIZES,
   raisesRainbowFullRow,
   isFullScaleColorMode,
@@ -31,7 +29,9 @@ import { applyBarEffects, barEffectsOf } from './core/bar-effect.js';
 import { syncAlignedBars } from './core/aligned-bars-sync.js';
 import { watchInterference } from './core/interference.js';
 import type { LovelaceConfig, Config } from '../../utils/types.js';
-import { applyJinjaNumber, type JinjaNumberProp } from './base/jinja-number.js';
+import { entitySourcesOf } from '../config/entity-sources.js';
+import { applyJinjaNumber } from './base/jinja-number.js';
+import type { JinjaNumberProp } from '../view/jinja-state.js';
 import type { StructureOptions, StructureType } from '../dom/structure.js';
 
 /**
@@ -102,6 +102,7 @@ class HACore extends HTMLElement {
   _textContrast = new TextContrast(
     () => this._dom,
     () => this._cardView,
+    () => this._retryColors(),
   );
   _hassProvider = HassProviderSingleton.getInstance();
   _changeTracker = new ChangeTracker(() => this._jinjaSubscriptions.entitiesRead);
@@ -188,8 +189,27 @@ class HACore extends HTMLElement {
     this.#syncAlignedBars();
   }
 
+  // A Multi-Card's rows connect before their <ha-card> frame has rendered its
+  // slot: no style computes yet, and nothing repaints a value that holds. Once
+  // per connection, before the next paint: one that never resolves stops there.
+  #hasRetriedColors = false;
+
+  _retryColors() {
+    if (this.#hasRetriedColors || !this.isConnected) return;
+    this.#hasRetriedColors = true;
+    requestAnimationFrame(() => {
+      if (this.isConnected) this._repaintColors();
+    });
+  }
+
+  _repaintColors() {
+    this._updateCSS();
+  }
+
   disconnectedCallback() {
+    this.#hasRetriedColors = false;
     this.#timerMotion.stop();
+    this._textContrast.disconnect();
     this._resourceManager?.cleanup();
     this._resourceManager = null;
     this._jinjaSubscriptions.clear(); // subscriptions died with cleanup() — allow resubscription on reconnect
@@ -261,25 +281,7 @@ class HACore extends HTMLElement {
     if (is.nonEmptyString(config.entity) && this._cardView.readsSameDevice) {
       this._changeTracker.watchSameDevice(config.entity);
     }
-    // The value-shape family (min/max, the two watermarks, the two alert
-    // thresholds) read through entityOf rather than by hand: matched as a bare
-    // string, watermark only ever caught its pre-1.6 spelling and alert_when
-    // was missed entirely, so a threshold driven by an entity never refreshed
-    // when that entity moved.
-    for (const value of [config.min_value, config.max_value, config.alert_when?.above, config.alert_when?.below]) {
-      watch(entityOf(value));
-    }
-    for (const side of ['low', 'high'] as const) {
-      watch(entityOf(markValue(config.watermark?.[side], SCHEMA_DEFAULTS.watermark[side])));
-    }
-    // CF5 - issue (major) resolved - additions entities were not watched: when
-    // one of them changed state (main entity unchanged), the ChangeTracker
-    // reported no change and the displayed total stayed stale
-    if (is.array(config.bar_stack?.entities)) {
-      for (const item of config.bar_stack.entities) {
-        if (is.plainObject(item)) watch(item.entity);
-      }
-    }
+    for (const { value } of entitySourcesOf(config)) watch(entityOf(value));
   }
 
   set hass(hass: HomeAssistant) {
@@ -574,8 +576,6 @@ class HACore extends HTMLElement {
       !bar.status.isAvailable,
     );
     this._applyProgressCSS(bar.percent / 100, paint, this.#timerMotion.follow(bar));
-    const themeKey = `${this.hass?.themes?.theme}|${this.hass?.themes?.darkMode}`;
-    this._textContrast.apply(paint.gradient, paint.barColor, themeKey);
     this._marks.watermarkCSS(bar.watermark.resolved);
     this._marks.watermarkClasses();
     this._marks.peakMarkerCSS(bar.peak.resolved);
@@ -598,6 +598,14 @@ class HACore extends HTMLElement {
 
   _applyProgressCSS(progressValue: number | null, options: ProgressCssOptions = {}, isAnimated = false) {
     applyProgressCSS({ view: this._cardView, dom: this._dom }, progressValue, options, isAnimated);
+    this._inkTexts(options, progressValue, isAnimated);
+  }
+
+  _inkTexts(paint: ProgressCssOptions, value: number | null, isAnimated = false) {
+    if (!this._textContrast.isOn) return;
+    const themeKey = `${this.hass?.themes?.theme}|${this.hass?.themes?.darkMode}`;
+    const zones = isAnimated ? (this._cardView.entityView?.trackZones ?? null) : null;
+    this._textContrast.apply(paint, { value, zones, themeKey });
   }
 
   // ─── JINJA TEMPLATE RENDERING ─────────────────────────────────────────────

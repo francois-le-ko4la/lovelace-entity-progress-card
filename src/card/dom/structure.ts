@@ -356,7 +356,8 @@ const StructureElements = {
       return Element(CARD.htmlStructure.sections.contentLine, classes).html(html);
     };
     const lines = contentKeyLines(options.contentOrder).filter((tokens) => tokens.length > 0);
-    return lines.map(line).join('') + (options.contentShape === 'line' ? bar() : '');
+    // An overlay's bar is already behind them (createContent).
+    return lines.map(line).join('') + (options.barPosition === 'compact_below' ? bar() : '');
   },
 
   content: (options: StructureOptions, mini = false) =>

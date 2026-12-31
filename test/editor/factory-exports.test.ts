@@ -1,14 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const MEMBERS = [
-  'applyDensityConstraints',
-  'build',
-  'buildFeature',
-  'buildMulti',
-  'buildMultiRow',
-  'hideChipsItems',
-];
+const MEMBERS = ['applyDensityConstraints', 'build', 'buildFeature', 'buildMulti', 'buildMultiRow', 'hideChipsItems'];
 
 test('factory.js keeps its public surface', async () => {
   const factory = await import('../../src/editor/factory.js');

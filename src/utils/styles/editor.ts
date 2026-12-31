@@ -20,6 +20,19 @@ const LABEL_STYLE = `.lbl {
     padding-bottom: 4px;
   }`;
 
+// One framed item of a list editor, its title and delete button on one line.
+const ROW_CARD_STYLE = `.row-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    border: 1px solid var(--divider-color, #e0e0e0);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+  .row-header { display: flex; align-items: center; justify-content: space-between; }
+  .row-title { font-size: 0.9rem; color: var(--secondary-text-color); }`;
+
 // Shared by BAR_STACK_EDITOR_STYLE/CUSTOM_THEME_EDITOR_STYLE below - each
 // row's own delete button and the "+ Add..." row beneath the list.
 const ROW_DELETE_STYLE = `.del-btn {
@@ -90,17 +103,7 @@ const CHIPS_HOST_STYLE = css`
 const BAR_STACK_EDITOR_STYLE = css`
   :host { display: block; width: 100%; }
   ${LABEL_STYLE}
-  .row-card {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    border: 1px solid var(--divider-color, #e0e0e0);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 16px;
-  }
-  .row-header { display: flex; align-items: center; justify-content: space-between; }
-  .row-title { font-size: 0.9rem; color: var(--secondary-text-color); }
+  ${ROW_CARD_STYLE}
   ${ROW_DELETE_STYLE}
 `;
 
@@ -156,17 +159,7 @@ const ACTION_PICKER_STYLE = css`
 const CUSTOM_THEME_EDITOR_STYLE = css`
   :host { display: block; width: 100%; }
   ${LABEL_STYLE}
-  .zone {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    border: 1px solid var(--divider-color, #e0e0e0);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 16px;
-  }
-  .zone-header { display: flex; align-items: center; justify-content: space-between; }
-  .zone-title { font-size: 0.9rem; color: var(--secondary-text-color); }
+  ${ROW_CARD_STYLE}
   .numbers-row { display: flex; gap: 16px; }
   .numbers-row > * { width: calc((100% - 16px) * 0.5); }
   ${ROW_DELETE_STYLE}

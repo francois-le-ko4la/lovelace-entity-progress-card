@@ -7,6 +7,7 @@ import {
   HAS_EFFECT,
   densityOverrides,
   hasStraightBar,
+  isSegmentCount,
 } from '../../card/config/schema.js';
 import { resolveCenterZero } from '../../card/config/config-helpers.js';
 import { nestedValueField } from './value.js';
@@ -93,7 +94,8 @@ const centerZeroFields = () => ({
     resolveVirtual: (c: LovelaceConfig) => Boolean(c.center_zero),
     onVirtualChange: (value: boolean, config: LovelaceConfig) => ({
       ...config,
-      center_zero: value ? (is.plainObject(config.center_zero) ? config.center_zero : true) : false,
+      center_zero: value ? (config._center_zero_draft ?? true) : false,
+      _center_zero_draft: value ? undefined : config.center_zero,
     }),
   }),
   center_zero_value: EditorFieldsType.number('center_zero_value', {
@@ -122,6 +124,7 @@ const barSegmentsField = () => ({
   bar_segments: EditorFieldsType.number('bar_segments', {
     type: 'bar_segments',
     width: 'half',
+    accepts: isSegmentCount,
     showIf: HAS_EFFECT.barSegments,
   }),
 });

@@ -65,6 +65,8 @@ type FieldDef = {
   onVirtualChange?: (value: unknown, config: LovelaceConfig) => LovelaceConfig | null;
   onChange?: (value: unknown, config: LovelaceConfig) => LovelaceConfig;
   onClear?: (config: LovelaceConfig) => LovelaceConfig;
+  // A value it refuses is not written: half typed (the 1 of 12), out of range.
+  accepts?: (value: unknown) => boolean;
 };
 
 // title: the message card's own title, HA's generic one when absent.

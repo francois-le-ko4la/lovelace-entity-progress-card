@@ -125,7 +125,9 @@ const aggregatorDefaults = {
   // as the fixed value column of 1.6.1/1.6.2 had them.
   bar_aligned: barAligned(true),
 };
-const AGGREGATOR_DEFAULT_FIELDS: ReadonlySet<string> = new Set(Object.keys(aggregatorDefaults));
+// hide too: a Multi-Feature's rows hide their icon and name (multiFeatureRow),
+// a default the card they are drawn as does not have.
+const AGGREGATOR_DEFAULT_FIELDS: ReadonlySet<string> = new Set([...Object.keys(aggregatorDefaults), 'hide']);
 const asAggregator = (rowSchema: ReturnType<typeof struct>) =>
   rowSchema.delete([...ROW_IDENTITY_FIELDS]).extend({
     entities: types.optional(types.array(multiRowEntry)),
@@ -271,7 +273,7 @@ const YamlSchemaFactory = {
           bar_position: types.enumsWithDefault(BAR_POSITIONS, 'default'),
           bar_single_line: types.optionalBooleanWithDefault(false),
           bar_max_width: types.optionalString(),
-          bar_segments: types.optionalNumber(),
+          bar_segments: types.segmentCount,
           // Degrees: start clockwise from the top (the zero, under
           // center_zero), gap = the arc left open. Only bar_position: icon
           // draws a ring (INERT_OPTIONS).
@@ -553,7 +555,7 @@ const YamlSchemaFactory = {
         // Grid rows the card occupies; one per entity when unset.
         rows: types.optional(types.number),
         // vertical: the rows become columns side by side (multi-rows.ts), each
-        // bar upright under its texts, or behind them.
+        // bar upright under its texts. overlay: every bar behind its texts.
         layout: types.enumsWithDefault(
           Object.values(CARD.layout.orientations).map((e) => e.label),
           'horizontal',

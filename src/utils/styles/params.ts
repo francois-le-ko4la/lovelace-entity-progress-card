@@ -79,7 +79,7 @@ const PARAMS_CSS = css`
 }
 
 ha-card.overlay {
-  --progress-size: var(--epb-progress-bar-size, ${px.overlayBar}px);
+  --progress-size: var(--epb-progress-bar-size, var(${DYN.row.overlayBar.var}, ${px.overlayBar}px));
 }
 
 .bottom-container, .top-container {

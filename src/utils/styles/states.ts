@@ -101,7 +101,7 @@ ${CARD.htmlStructure.card.element}:not(.${DYN.clickable.card}) {
 
 .overlay.single-line .${EL.secondaryInfoWrapper.class} {
   --group-max-width: none;
-  margin-right: 7px;
+  margin-inline-end: 7px;
 }
 
 /* === prefers-reduced-motion === */

@@ -4,19 +4,13 @@
 // --preview 1 as in the card editor (an error card then shows its detail), --freeze <ms> stops every animation there.
 // --browser <path>: another Chromium, to photograph an old release.
 // Animation: --gif <seconds>|auto --fps 25, or --tick <s,s> for a countdown; --format apng for full alpha.
+// --strict 1: exit code 3 when the card wrote an error or a warning to the console (always listed at the end).
 // --whole: the whole view (header, badges, sections) on a transparent page, PNG or animation.
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-
-const PW_DIR = process.env.PW_DIR || path.join(process.env.TMPDIR || '/tmp', 'epb-playwright');
-const HA_FILE = process.env.HA_FILE;
-if (!HA_FILE) {
-  console.error('HA_FILE must point to a file with "url:" and "token:" lines');
-  process.exit(2);
-}
+import { chromium, signIn, viewUrl, watchConsole } from './ha-session.mjs';
 
 const args = process.argv.slice(2);
 const opts = { match: [] };
@@ -65,24 +59,17 @@ const LIGHT_SHADOW = '0 2px 4px rgba(0,0,0,.10),0 12px 28px rgba(0,0,0,.22)';
 const DARK_SHADOW = '0 0 0 1px rgba(255,255,255,.10),0 0 32px rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.55)';
 const SPOTLIGHT_SHADOW = '0 2px 4px rgba(0,0,0,.15),0 16px 40px rgba(0,0,0,.40)';
 
-const ha = fs.readFileSync(HA_FILE, 'utf8');
-const base = ha.match(/^url:\s*(\S+)/m)?.[1];
-const token = ha.match(/^token:\s*(\S+)/m)?.[1];
-if (!base || !token) throw new Error(`${HA_FILE}: needs "url:" and "token:" lines`);
-const origin = new URL(base).origin;
-
-const { chromium } = createRequire(`${PW_DIR}/`)('playwright');
 fs.mkdirSync(opts.out, { recursive: true });
 
 const browser = await chromium.launch(opts.browser ? { executablePath: opts.browser, args: ['--no-sandbox'] } : {});
 const viewport = { width: 1400, height: 1000 };
 const page = await browser.newPage({ colorScheme: scheme, deviceScaleFactor: scale, viewport });
-await page.addInitScript(([o, t]) => {
-  localStorage.setItem('hassTokens', JSON.stringify({
-    access_token: t, token_type: 'Bearer', expires_in: 1800000000, hassUrl: o,
-    clientId: `${o}/`, expires: Date.now() + 1800000000 * 1000, refresh_token: 'x',
-  }));
-}, [origin, token]);
+await signIn(page);
+const consoleLog = watchConsole(page);
+// On exit, whatever the mode; --strict 1 turns a message of the card into exit code 3.
+process.on('exit', () => {
+  if (consoleLog.report() > 0 && opts.strict) process.exitCode = 3;
+});
 // A whole view is framed without the sidebar, as a reader's dashboard would be shown.
 if (opts.whole) await page.addInitScript(() => localStorage.setItem('dockedSidebar', '"always_hidden"'));
 
@@ -103,7 +90,7 @@ if (!opts.browser) await page.routeWebSocket(/\/api\/websocket$/, (ws) => {
   releaseWs = () => heldWs.splice(0).forEach((message) => ws.send(message));
 });
 
-await page.goto(new URL(opts.view, base.endsWith('/') ? base : `${base}/`).href, { waitUntil: 'networkidle', timeout: 60000 });
+await page.goto(viewUrl(opts.view), { waitUntil: 'networkidle', timeout: 60000 });
 const started = Date.now();
 const allFound = async () => {
   for (const text of opts.match) if ((await page.locator(type, { hasText: text }).count()) === 0) return false;

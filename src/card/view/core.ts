@@ -5,6 +5,7 @@ import {
   densityForcedHide,
   BAR_AROUND_ICON,
   HAS_EFFECT,
+  hasSegments,
   isUpright,
   contentOrderKey,
   OWN_TRIGGER_ANIMATIONS,
@@ -119,7 +120,7 @@ abstract class ViewCore<E = unknown> {
   // When bar_segments renders real cells: buildSegmentCells and the
   // gradients both read this one rule.
   get isSegmented(): boolean {
-    return is.number(this.config.bar_segments) && this.config.bar_segments >= 2;
+    return hasSegments(this.config);
   }
 
   _bindEntity() {

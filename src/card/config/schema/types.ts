@@ -22,6 +22,7 @@ import {
   PEAK_WINDOW_DEFAULT,
   completeOrder,
   completeLines,
+  isSegmentCount,
 } from './enums.js';
 import { type ValueConfig, nestValueShapeUnderValue, type WatermarkMark } from './marks.js';
 
@@ -398,9 +399,15 @@ const types = {
   markAppearance: () => ({
     type: types.optional(types.enums(MARK_TYPES)),
     opacity: types.optionalNumber(),
-    color: types.optionalString(),
+    color: types.markColor(),
     line_size: types.optionalString(),
   }),
+
+  // false: its normal color, not the one its family shares.
+  markColor: (): Validator<string | false | undefined> => {
+    const color = types.optionalString();
+    return (value: unknown, path: Path = []) => (value === false ? false : color(value, path));
+  },
 
   // peak_marker.range: the band between min and max - the span the value
   // actually travelled over the window. A point shape would mean nothing for
@@ -410,7 +417,7 @@ const types = {
     const shape = types.object({
       type: types.optional(types.enums(MARK_ZONE_TYPES)),
       opacity: types.optionalNumber(),
-      color: types.optionalString(),
+      color: types.markColor(),
     });
     // _schema exposed like peakMarker's own: it is what lets the editor read
     // this mark's allowed types off the live validator (schemaOptions).
@@ -462,6 +469,14 @@ const types = {
 
     return value;
   }) as Validator<number>,
+
+  // As decimal, an error and not a bar silently left whole.
+  segmentCount: ((value: unknown, path: Path = []) => {
+    if (is.nullish(value)) return SKIP_PROPERTY;
+    if (!isSegmentCount(value)) throw invalid(path, ERROR_CODES.invalidTypeSegmentCount);
+
+    return value;
+  }) as Validator<number | undefined>,
 
   // Only `action: string` is actually validated - the different shapes
   // (call-service/navigate/more-info/toggle/none...) are never distinguished

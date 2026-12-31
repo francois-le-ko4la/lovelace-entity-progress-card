@@ -3,7 +3,15 @@ import { assertDefined, is } from '../../../utils/common-checks.js';
 import { HassProviderSingleton } from '../../../utils/hass-provider.js';
 import { isToggleDomain } from '../../values/ha-state.js';
 import { type Validator, type Path, ValidationError, type ErrorLike, type ErrorSummary } from './errors.js';
-import { HAS_EFFECT, hasStack, withInertFallbacks, translateOrientation, densityOverrides } from './rules.js';
+import {
+  HAS_EFFECT,
+  hasBarStack,
+  withInertFallbacks,
+  translateOrientation,
+  densityOverrides,
+  settled,
+} from './rules.js';
+import { withoutNo } from './no-values.js';
 import { rawThemeRange, isFullScaleColorMode } from './enums.js';
 import { types } from './types.js';
 
@@ -99,10 +107,12 @@ function struct<T>(
   // marker reads the bar_size class directly - a bigger bar_size stayed
   // sized for a thickness the bar never has. overlay/background's own marker
   // is already hardcoded regardless of bar_size (styles.ts's
-  // .vertical-bar rule), so it's simply dropped there.
+  // .vertical-bar rule), so it's simply dropped there. The position read is the
+  // density's: single_line brings a `top` bar back in its row, at its own size.
   const applyBarSizeConflictRule = (result: Record<string, unknown>) => {
     if (HAS_EFFECT.barSize(result)) return;
-    if (result.bar_position === 'top' || result.bar_position === 'bottom') {
+    const { bar_position: position } = settled(result);
+    if (position === 'top' || position === 'bottom') {
       result.bar_size = CARD.style.bar.sizeOptions.xsmall;
     } else {
       delete result.bar_size;
@@ -121,7 +131,7 @@ function struct<T>(
   };
 
   const preProcess = (data: Record<string, unknown>) => {
-    const result = { ...data };
+    const result = withoutNo(data);
     applyNameShapeRule(result);
     applyIconTapActionDefaultRule(result);
     applyBarSizeConflictRule(result);
@@ -161,7 +171,7 @@ function struct<T>(
   // bar_stack has no single position for the full-scale marker: fall back to
   // the clipped twin.
   const applyRainbowFullRule = (result: Record<string, unknown>) => {
-    if (isFullScaleColorMode(result.bar_color_mode) && hasStack(result)) {
+    if (isFullScaleColorMode(result.bar_color_mode) && hasBarStack(result)) {
       result.bar_color_mode = result.bar_color_mode === 'segment_full' ? 'segment' : 'rainbow';
     }
   };

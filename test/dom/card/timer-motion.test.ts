@@ -19,6 +19,8 @@ const START = Date.parse('2026-12-28T12:00:00Z');
 const MINUTE = 60_000;
 const EMPTY = 'translate(-100%, 0%)';
 
+type Frame = { transform?: string; '--ink-shown'?: string };
+
 // happy-dom has no Web Animations: just what the card asks of one.
 class FakeAnimation {
   static all: FakeAnimation[] = [];
@@ -28,9 +30,12 @@ class FakeAnimation {
   #since = Date.now();
   readonly transforms: string[];
   readonly timing: { duration: number };
+  // text_effect: contrast's own move, empty on the bar's.
+  readonly inks: string[];
 
-  constructor(transforms: string[], timing: { duration: number }) {
-    this.transforms = transforms;
+  constructor(frames: Frame[], timing: { duration: number }) {
+    this.transforms = frames.map(({ transform }) => transform ?? '');
+    this.inks = frames.flatMap((frame) => frame['--ink-shown'] ?? []);
     this.timing = timing;
     FakeAnimation.all.push(this);
   }
@@ -106,11 +111,7 @@ const mount = async (option: Record<string, unknown> = {}, state = timer('active
 
 before(() => {
   Object.assign(Element.prototype, {
-    animate: (frames: { transform?: string }[], timing: { duration: number }) =>
-      new FakeAnimation(
-        frames.map(({ transform }) => transform ?? ''),
-        timing,
-      ),
+    animate: (frames: Frame[], timing: { duration: number }) => new FakeAnimation(frames, timing),
   });
 });
 beforeEach(() => {
@@ -138,6 +139,21 @@ describe("a timer's bar", () => {
     assert.equal(from, EMPTY);
     assert.match(to ?? '', /^translate\(-49\.1\d*%, 0%\)$/);
     assert.equal(end, 'translate(0%, 0%)');
+  });
+
+  test('text_effect: contrast moves its inks along with the fill', async () => {
+    const registered = CSS.registerProperty;
+    Object.assign(CSS, { registerProperty: () => undefined });
+    await mount({ bar_position: 'overlay', text_effect: 'contrast' }, timer('active', 30));
+    Object.assign(CSS, { registerProperty: registered });
+    const [bar, ...texts] = live();
+    assert.equal(bar?.inks.length, 0);
+    assert.ok(texts.length > 0);
+    for (const { inks, timing } of texts) {
+      assert.deepEqual(timing, bar?.timing);
+      assert.deepEqual([inks[0], inks.at(-1)], ['0', '1']);
+      assert.match(inks[1] ?? '', /^0\.508/);
+    }
   });
 
   test('held on pause, and on time at the end once resumed', async () => {

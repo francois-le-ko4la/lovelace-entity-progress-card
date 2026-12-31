@@ -148,14 +148,13 @@ const themeCardOnlyFields = (template: boolean, badge: boolean) =>
           type: (c: LovelaceConfig) =>
             c.density === 'compact'
               ? 'bar_position_density_compact'
-              : c.density === 'single_column'
+              : c.density === 'single_column' || c.density === 'single_line'
                 ? 'bar_position_column'
                 : isVerticalLayout(c)
                   ? 'bar_position_no_compact_below'
                   : 'bar_position',
           labelKey: LABEL_POSITION,
           width: 'half',
-          showIf: (c: LovelaceConfig) => c.density !== 'single_line',
         }),
       };
 

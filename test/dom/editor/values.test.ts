@@ -30,6 +30,9 @@ const SEGMENT = 'segment';
 const BAR_COLOR_MODE = 'bar_color_mode';
 const INTERPOLATE = 'interpolate';
 const BACKGROUND = 'background';
+const VALUE_CHANGED = 'value-changed';
+const CONFIG_CHANGED = 'config-changed';
+const MIGRATE = '_migrate_config';
 
 const mountEditor = async (tag: string, config: Record<string, unknown>) => {
   const el = document.createElement(tag) as EditorEl;
@@ -39,7 +42,7 @@ const mountEditor = async (tag: string, config: Record<string, unknown>) => {
   await flushFrames();
 
   const sent: SentConfig[] = [];
-  el.addEventListener('config-changed', (e) => sent.push((e as CustomEvent).detail.config));
+  el.addEventListener(CONFIG_CHANGED, (e) => sent.push((e as CustomEvent).detail.config));
   const field = (name: string): FieldEl => {
     const found = (el.shadowRoot as ShadowRoot).querySelector(`[id="${name}"]`) as FieldEl | null;
     assert.ok(found, `no field named ${name}`);
@@ -49,7 +52,7 @@ const mountEditor = async (tag: string, config: Record<string, unknown>) => {
   // batches its config-changed into.
   const write = async (name: string, value: unknown): Promise<SentConfig> => {
     const detail = { value };
-    field(name).dispatchEvent(new CustomEvent('value-changed', { detail, bubbles: true, composed: true }));
+    field(name).dispatchEvent(new CustomEvent(VALUE_CHANGED, { detail, bubbles: true, composed: true }));
     await flushFrames();
     const last = sent.at(-1);
     assert.ok(last, `writing ${name} sent no config`);
@@ -138,14 +141,41 @@ describe('an emptied field unsets its option', () => {
     assert.deepEqual((await write('alert_when.highlight', '')).alert_when, {});
   });
 
-  test('0 and false are values, not empty', async () => {
+  test('a switch turned off leaves the YAML; a false written by hand and not touched stays', async () => {
     const { write } = await mountEditor(CARD_EDITOR, {
       type: CARD_TYPE,
       theme: PRESET,
       interpolate: true,
-      trend_indicator: { threshold: 2 },
+      frameless: false,
     });
-    assert.equal((await write(INTERPOLATE, false)).interpolate, false);
+    const off = await write(INTERPOLATE, false);
+    assert.equal(INTERPOLATE in off, false);
+    assert.equal(off.frameless, false);
+  });
+
+  test('an option turned off with false reads as not set, and can be set again', async () => {
+    const { shown, write } = await mountEditor(CARD_EDITOR, {
+      type: CARD_TYPE,
+      theme: false,
+      alert_when: false,
+      bar_segments: false,
+    });
+    assert.ok(shown('color'), 'no theme: the color is offered');
+    const sent = await write('alert_when.toggle', 'enabled');
+    assert.equal(typeof sent.alert_when, 'object');
+    assert.deepEqual([sent.theme, sent.bar_segments], [false, false]);
+  });
+
+  test('a template being typed stays as typed, next to an option turned off', async () => {
+    for (const typed of ['{{', '{{ states(', '{% if x %}', 'false']) {
+      const { field, write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, theme: false, name_info: typed });
+      assert.equal(field('name_info').value, typed);
+      assert.equal((await write('name_info', `${typed} `)).name_info, `${typed} `);
+    }
+  });
+
+  test('0 is a value, not empty', async () => {
+    const { write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, trend_indicator: { threshold: 2 } });
     const trend = (await write('trend_indicator.threshold', 0)).trend_indicator as SentConfig;
     assert.equal(trend.threshold, 0);
   });
@@ -223,6 +253,67 @@ describe('a density takes over what shares its row', () => {
   });
 });
 
+describe('bar_segments takes an integer of 2 or more', () => {
+  test('a half-typed or refused number is never written, the next good one is', async () => {
+    const { field, write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, bar_segments: 5 });
+    const type = (value: unknown) =>
+      field('bar_segments').dispatchEvent(new CustomEvent(VALUE_CHANGED, { detail: { value }, bubbles: true }));
+    for (const refused of [1, 2.5, 0]) type(refused);
+    assert.equal((await write('decimal', 1)).bar_segments, 5);
+    assert.equal((await write('bar_segments', 12)).bar_segments, 12);
+  });
+
+  test('leaving the field on a refused number shows the one in use', async () => {
+    const { field } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, bar_segments: 5 });
+    const input = field('bar_segments');
+    input.value = 1;
+    input.dispatchEvent(new CustomEvent(VALUE_CHANGED, { detail: { value: 1 }, bubbles: true }));
+    input.dispatchEvent(new Event('focusout', { bubbles: true }));
+    await flushFrames();
+    await flushFrames();
+    assert.equal(input.value, 5);
+  });
+
+  test('emptied, the option goes', async () => {
+    const { write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, bar_segments: 5 });
+    assertUndefined((await write('bar_segments', '')).bar_segments);
+  });
+});
+
+describe('leaving a density brings back what it had replaced', () => {
+  const pick = async (config: SentConfig, density: string) => {
+    const { write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, ...config });
+    await write('density', density);
+    return write;
+  };
+
+  test('the position, whichever density replaced it', async () => {
+    for (const density of ['single_line', 'compact']) {
+      const write = await pick({ bar_position: 'below', multiline: true }, density);
+      const sent = await write('density', 'default');
+      assert.equal(sent.bar_position, 'below', density);
+      assert.equal(sent.multiline, true, density);
+      assertUndefined(sent.density);
+    }
+  });
+
+  test('through another density, and the orientation of a column', async () => {
+    const write = await pick({ layout: 'vertical', bar_position: 'top', bar_orientation: 'rtl' }, 'single_column');
+    assert.equal((await write('density', 'compact')).bar_position, 'top');
+    const sent = await write('density', 'default');
+    assert.equal(sent.bar_position, 'top');
+    assert.equal(sent.bar_orientation, 'rtl');
+  });
+
+  test('an unset position is unset again, one chosen meanwhile stays', async () => {
+    const plain = await pick({}, 'compact');
+    assertUndefined((await plain('density', 'default')).bar_position);
+    const chosen = await pick({ bar_position: 'below' }, 'compact');
+    await chosen('bar_position', 'bottom');
+    assert.equal((await chosen('density', 'default')).bar_position, 'bottom');
+  });
+});
+
 // The same rules schema.ts's postProcess resets by (HAS_EFFECT): an option the
 // card would throw away is not offered in the first place.
 describe('an option the card would reset is not offered', () => {
@@ -254,6 +345,47 @@ describe('an option the card would reset is not offered', () => {
     assert.equal(shows({ layout: 'vertical' }, 'reverse_secondary_info_row'), false);
   });
 
+  test('a density decides as the card does, whatever layout and position say', () => {
+    const row = { density: 'single_line', layout: 'vertical', bar_position: 'top' };
+    for (const field of [MAX_WIDTH, 'reverse_secondary_info_row', 'bar_size', 'bar_position'])
+      assert.equal(shows(row, field), true, field);
+    const behind = { density: 'single_line', bar_position: 'overlay' };
+    for (const field of [MAX_WIDTH, 'reverse_secondary_info_row', 'bar_size', 'bar_single_line'])
+      assert.equal(shows(behind, field), false, field);
+    assert.equal(shows(behind, TEXT_EFFECT), true);
+  });
+
+  test('single_line offers a bar beside the texts or behind them, on Card and Template', () => {
+    for (const template of [false, true]) {
+      const sections = Object.values(EditorFactory.build({ template, badge: false })) as unknown as {
+        fields: Record<string, { type: (c: unknown) => string }>;
+      }[];
+      const typeOf = (config: Record<string, unknown>) =>
+        sections.map(({ fields }) => fields.bar_position?.type(config)).find(Boolean);
+      assert.equal(typeOf({ density: 'single_line' }), 'bar_position_column');
+      assert.equal(typeOf({ density: 'single_column' }), 'bar_position_column');
+      assert.equal(typeOf({ density: 'compact' }), 'bar_position_density_compact');
+    }
+  });
+
+  test('a horizontal Multi-Card takes overlay, with no bar left to align', async () => {
+    const multi = { type: MULTI_TYPE, entities: [TEST_ENTITY] };
+    const { shown, write } = await mountEditor(MULTI_EDITOR, multi);
+    assert.ok(shown('bar_position'));
+    assert.ok(shown('bar_aligned'));
+    const sent = await write('bar_position', 'overlay');
+    assert.equal(sent.bar_position, 'overlay');
+    const overlaid = await mountEditor(MULTI_EDITOR, { ...multi, bar_position: 'overlay' });
+    assert.equal(overlaid.shown('bar_aligned'), false);
+  });
+
+  test('an edit leaves alone what the density makes work', async () => {
+    const working = { density: 'single_line', layout: 'vertical', bar_max_width: '50px' };
+    const { write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, ...working });
+    const sent = await write('decimal', 1);
+    for (const [key, value] of Object.entries(working)) assert.equal(sent[key], value, key);
+  });
+
   test('trend_indicator gives way to a status_label template', () => {
     const toggle = 'trend_indicator.toggle';
     assert.equal(shows({}, toggle), true);
@@ -272,8 +404,6 @@ describe('an option the card would reset is not offered', () => {
 // has to migrate every one of those - on a Multi and on one of its rows too,
 // or it stays on screen doing nothing.
 describe('Migrate config clears what made it appear', () => {
-  const MIGRATE = '_migrate_config';
-
   test('an option without effect shows the button, and the click clears it', async () => {
     const { shown, write } = await mountEditor(CARD_EDITOR, { type: CARD_TYPE, text_effect: 'shadow' });
     assert.ok(shown(MIGRATE), 'text_effect off overlay should offer a clean-up');
@@ -359,6 +489,32 @@ describe('Migrate config clears what made it appear', () => {
 // The row editor opens behind the list's pencil and writes back through its
 // host, which settles the shared level: agreement moves up, rows drop it.
 describe('a Multi row edit settles through its host', () => {
+  test('a row is judged in the shape the Multi gives it, which is never written', async () => {
+    const host = document.createElement(MULTI_EDITOR) as EditorEl;
+    host.hass = makeHass();
+    host.setConfig?.({
+      type: MULTI_TYPE,
+      layout: 'vertical',
+      entities: [{ entity: TEST_ENTITY, bar_effect: ['boil'] }, { entity: 'sensor.other' }],
+    });
+    document.body.appendChild(host);
+    await flushFrames();
+    const sent: SentConfig[] = [];
+    host.addEventListener(CONFIG_CHANGED, (e) => sent.push((e as CustomEvent).detail.config));
+    host.dispatchEvent(new CustomEvent('epb-edit-row', { detail: { index: 0 } }));
+    await flushFrames();
+    const row = host.shadowRoot?.querySelector(MULTI_ROW_EDITOR)?.shadowRoot;
+    assert.equal(Boolean(row?.querySelector(`[id="${MIGRATE}"]`)), false, 'nothing to clean up');
+    const field = row?.querySelector('[id="bar_color"]');
+    // Not composed: happy-dom does not retarget it, so the host would take it
+    // for one of its own fields.
+    field?.dispatchEvent(new CustomEvent(VALUE_CHANGED, { detail: { value: 'red' }, bubbles: true }));
+    await flushFrames();
+    await flushFrames();
+    const [first] = sent.at(-1)?.entities as SentConfig[];
+    assert.deepEqual(first, { entity: TEST_ENTITY, bar_effect: ['boil'], bar_color: 'red' });
+  });
+
   test('a value every row now agrees on moves up to the shared level', async () => {
     const host = document.createElement(MULTI_EDITOR) as EditorEl;
     host.hass = makeHass();
@@ -369,14 +525,14 @@ describe('a Multi row edit settles through its host', () => {
     document.body.appendChild(host);
     await flushFrames();
     const sent: SentConfig[] = [];
-    host.addEventListener('config-changed', (e) => sent.push((e as CustomEvent).detail.config));
+    host.addEventListener(CONFIG_CHANGED, (e) => sent.push((e as CustomEvent).detail.config));
 
     host.dispatchEvent(new CustomEvent('epb-edit-row', { detail: { index: 1 } }));
     const row = host.shadowRoot?.querySelector(MULTI_ROW_EDITOR);
     assert.ok(row, 'the pencil opened no row editor');
     const field = row.shadowRoot?.querySelector('[id="bar_color"]');
     assert.ok(field, 'the row editor has no bar_color field');
-    field.dispatchEvent(new CustomEvent('value-changed', { detail: { value: 'red' }, bubbles: true, composed: true }));
+    field.dispatchEvent(new CustomEvent(VALUE_CHANGED, { detail: { value: 'red' }, bubbles: true, composed: true }));
     await flushFrames();
     await flushFrames();
 

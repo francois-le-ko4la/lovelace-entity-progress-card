@@ -1,5 +1,5 @@
 import { CARD, HA_CONTEXT } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
+import { is, mapOf } from '../../utils/common-checks.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { parseLength, serializeLength, convertLengthValue } from '../../utils/length.js';
 import {
@@ -21,6 +21,7 @@ import {
   type ContentShape,
 } from '../../card/config/schema.js';
 import { EditorFieldsType, draftToggle, TITLE } from '../fields/base.js';
+import { inertDraftOf } from '../data/config-flow.js';
 
 // A CSS length as a slider + unit select, both virtual over one string key;
 // calc()/auto fall back to a text field (utils/length.ts).
@@ -195,9 +196,52 @@ const applyDensityConstraints = (config: LovelaceConfig): LovelaceConfig => {
   return next;
 };
 
+// What picking a density replaced: { key: [before, after] }.
+const DENSITY_DRAFT = '_density_draft';
+
+// The config before its density, minus what the user changed meanwhile.
+const withoutDensity = (config: LovelaceConfig): LovelaceConfig => {
+  const next: LovelaceConfig = { ...config, density: undefined, [DENSITY_DRAFT]: undefined };
+  const replaced = (config[DENSITY_DRAFT] ?? {}) as Record<string, [unknown, unknown]>;
+  for (const [key, [before, after]] of Object.entries(replaced)) {
+    // A replacement without effect in the density was put aside in turn.
+    const draftKey = inertDraftOf(key);
+    if ((config[key] ?? config[draftKey]) !== after) continue;
+    next[key] = before;
+    next[draftKey] = undefined;
+  }
+  return next;
+};
+
+// What was put aside may count again in the next density: down, on a stack.
+const withParkedOptions = (config: LovelaceConfig): LovelaceConfig => {
+  const next = { ...config };
+  for (const key of ['bar_position', 'bar_orientation', 'bar_size']) {
+    next[key] ??= config[inertDraftOf(key)];
+    if (is.nullish(next[key])) Reflect.deleteProperty(next, key);
+  }
+  return next;
+};
+
+const withDensity = (config: LovelaceConfig, density: string): LovelaceConfig => {
+  const before: LovelaceConfig = { ...withParkedOptions(config), density };
+  const after = applyDensityConstraints(before);
+  const replaced = Object.keys(densityOverrides(before))
+    .filter((key) => after[key] !== before[key])
+    .map((key): [string, unknown] => [key, [before[key], after[key]]]);
+  return { ...after, [DENSITY_DRAFT]: replaced.length > 0 ? Object.fromEntries(replaced) : undefined };
+};
+
 // single_line is a horizontal row, single_column a vertical stack: each the
 // density the other layout cannot offer (densityOverrides).
-const otherLayoutDensity = (c: LovelaceConfig) => (isVerticalLayout(c) ? 'single_line' : 'single_column');
+const otherLayoutDensity = (c: Record<string, unknown>) => (isVerticalLayout(c) ? 'single_line' : 'single_column');
+
+// The size compact is pinned to. Leaving it, any other one is the user's own.
+const COMPACT_GRID = { columns: Number(CARD.layout.gridColumnMultiplier), rows: 1 };
+const gridWithoutCompact = ({ grid_options: grid, _grid_options_draft: before }: LovelaceConfig) => {
+  const { columns, rows } = mapOf(grid);
+  return columns === COMPACT_GRID.columns && rows === COMPACT_GRID.rows ? before : grid;
+};
 
 const themeLayoutField = (badge: boolean) =>
   badge
@@ -207,35 +251,33 @@ const themeLayoutField = (badge: boolean) =>
           // A new layout wins over the density bound to the other one rather
           // than being undone by applyDensityConstraints: back to default.
           onChange: (value: unknown, config: LovelaceConfig) =>
-            config.density === otherLayoutDensity({ ...config, layout: value })
-              ? { ...config, density: undefined }
-              : config,
+            config.density === otherLayoutDensity({ ...config, layout: value }) ? withoutDensity(config) : config,
         }),
         density: {
           name: 'density',
           type: 'density',
           virtual: true,
-          modes: (c: LovelaceConfig) => DENSITY_MODES.filter((mode) => mode !== otherLayoutDensity(c)),
+          // The layout drawn: a density says its own without a layout key.
+          modes: (c: LovelaceConfig) =>
+            DENSITY_MODES.filter((mode) => mode !== otherLayoutDensity({ ...c, ...densityOverrides(c) })),
           // 'default' resolves to no key at all, so a card that never left
           // it keeps a clean YAML.
           resolveVirtual: (c: LovelaceConfig) => (c.density as string) ?? 'default',
           onVirtualChange: (value: string, config: LovelaceConfig): LovelaceConfig => {
-            const next = applyDensityConstraints({
-              ...config,
-              density: value === 'default' ? undefined : value,
-            });
+            const plain = withoutDensity(config);
+            const next = value === 'default' ? plain : withDensity(plain, value);
             // An explicit grid_options (Sections view) beats getGridOptions():
             // compact pins it and stashes the old value in _grid_options_draft.
             // single_line needs no pin: horizontal is already 1 row.
             if (value === 'compact') {
               return {
                 ...next,
-                grid_options: { columns: Number(CARD.layout.gridColumnMultiplier), rows: 1 },
+                grid_options: COMPACT_GRID,
                 _grid_options_draft: config.grid_options,
               };
             }
             return config.density === 'compact'
-              ? { ...next, grid_options: config._grid_options_draft, _grid_options_draft: undefined }
+              ? { ...next, grid_options: gridWithoutCompact(config), _grid_options_draft: undefined }
               : next;
           },
         },

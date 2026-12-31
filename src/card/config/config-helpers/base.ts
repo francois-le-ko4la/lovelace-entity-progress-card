@@ -1,29 +1,13 @@
-import {
-  SEV,
-  CARD,
-  MIN_VALUE_ENTITY_PATH,
-  MAX_VALUE_ENTITY_PATH,
-  WATERMARK_ENTITY_PATHS,
-  ALERT_ABOVE_ENTITY_PATH,
-  ALERT_BELOW_ENTITY_PATH,
-} from '../../../utils/parameters.js';
+import { SEV, CARD } from '../../../utils/parameters.js';
 import { is, assertDefined, mapOf } from '../../../utils/common-checks.js';
 import { initLogger, cardNotice, type LoggerInstance } from '../../../utils/log.js';
 import { HassProviderSingleton } from '../../../utils/hass-provider.js';
-import {
-  type YamlSchemaFactory,
-  markValue,
-  isMarkOverride,
-  SCHEMA_DEFAULTS,
-  entityOf,
-  attributeOf,
-  type ValueConfig,
-} from '../schema.js';
+import { type YamlSchemaFactory, entityOf, attributeOf, withoutNo } from '../schema.js';
+import { entitySourcesOf } from '../entity-sources.js';
 import { EntityHelper } from '../../values/entity-helper.js';
 import { isTimerEntity } from '../../values/ha-state.js';
 import {
   type DeprecationScope,
-  WATERMARK_SIDES,
   deprecatedOptionsOf,
   deprecationNoticesOf,
   migrateDeprecated,
@@ -141,7 +125,7 @@ class BaseConfigHelper {
       this._yamlSchema,
       `${this.constructor.name}: set config called with no _yamlSchema (only concrete subclasses define one)`,
     );
-    const customized = helperClass._customizeConfig(config);
+    const customized = withoutNo(helperClass._customizeConfig(config));
     // Captured here because this is the last point where it exists: the schema
     // fills an absent max_value with its own default (types.fallbackTo), and
     // the raw config is not kept. Values, not keys - _customizeConfig drops a
@@ -304,12 +288,6 @@ class BaseConfigHelper {
   // In error priority order; a pair with nothing to check is dropped, so most
   // configs check one attribute at most on each refresh.
   static #envProbesOf(config: Config): EnvProbe[] {
-    const probe = (valueCfg: unknown, entityPath: string, attributePath: string): EnvProbe => ({
-      entity: entityOf(valueCfg as ValueConfig) ?? null,
-      attribute: attributeOf(valueCfg as ValueConfig) ?? null,
-      entityPath,
-      attributePath,
-    });
     const probes: EnvProbe[] = [
       // A timer ignores attribute.
       {
@@ -318,25 +296,12 @@ class BaseConfigHelper {
         entityPath: OWN_ENTITY_PATH,
         attributePath: 'attribute',
       },
-      probe(config.max_value, MAX_VALUE_ENTITY_PATH, 'max_value.attribute'),
-      probe(config.min_value, MIN_VALUE_ENTITY_PATH, 'min_value.attribute'),
-      // watermark.low/.high are unwrapped first (types.watermarkMark: false |
-      // value | { value, as, opacity, color }): the path follows the form used.
-      ...WATERMARK_SIDES.map((side) => {
-        const mark = config.watermark?.[side];
-        const nested = isMarkOverride(mark);
-        return probe(
-          markValue(mark, SCHEMA_DEFAULTS.watermark[side]),
-          nested ? WATERMARK_ENTITY_PATHS[side] : `watermark.${side}.entity`,
-          nested ? `watermark.${side}.value.attribute` : `watermark.${side}.attribute`,
-        );
-      }),
-      probe(config.alert_when?.above, ALERT_ABOVE_ENTITY_PATH, 'alert_when.above.attribute'),
-      probe(config.alert_when?.below, ALERT_BELOW_ENTITY_PATH, 'alert_when.below.attribute'),
-      // An unknown bar_stack entity used to be silently dropped from the total.
-      ...(is.array(config.bar_stack?.entities) ? config.bar_stack.entities : []).map((item, index) =>
-        probe(item, `bar_stack.entities.${index}.entity`, `bar_stack.entities.${index}.attribute`),
-      ),
+      ...entitySourcesOf(config).map(({ value, entityPath, attributePath }) => ({
+        entity: entityOf(value) ?? null,
+        attribute: attributeOf(value) ?? null,
+        entityPath,
+        attributePath,
+      })),
     ];
     return probes.filter(({ entity, attribute }) => is.nonEmptyString(attribute) || is.nonEmptyString(entity));
   }
@@ -372,10 +337,6 @@ class BaseConfigHelper {
       this.#HAError = { path, errorCode, severity };
       return;
     }
-  }
-
-  get _hassProvider(): HassProviderSingleton {
-    return this.#hassProvider;
   }
 
   // Only CardConfigHelper (and its Badge/Feature subclasses) override this -

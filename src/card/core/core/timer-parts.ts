@@ -1,5 +1,6 @@
 import { CARD } from '../../../utils/parameters.js';
 import type { ViewBase } from '../../view/base.js';
+import { INK_BOXES } from '../../dom/text-contrast.js';
 
 // What a timer's animation moves. frameAt: for a share of the bar, 0 to 1.
 // stops: the shares where a straight move bends, easing: between two of them,
@@ -68,9 +69,24 @@ const zonesLayer = (fill: HTMLElement, axes: Axes, zones: string): MovingPart =>
   };
 };
 
+// For what moves with its value, painted on the main thread: drawn 60 times a
+// second otherwise. Round the whole ring, a quarter of a pixel each.
+const VALUE_STEPS = 400;
+const inSteps = (from: number, to: number) => `steps(${Math.max(1, Math.round(Math.abs(to - from) * VALUE_STEPS))})`;
+
+// text_effect: contrast, whose inks end where the bar does.
+const inkParts = (card: HTMLElement, { config }: Pick<ViewBase, 'config'>): MovingPart[] => {
+  if (config.text_effect !== 'contrast' || typeof globalThis.CSS?.registerProperty !== 'function') return [];
+  return [...card.querySelectorAll<HTMLElement>(INK_BOXES)].map((element) => ({
+    element,
+    frameAt: (share) => ({ [CARD.style.dynamic.ink.shown.var]: String(share) }),
+    easing: inSteps,
+  }));
+};
+
 const fillParts = (
   card: HTMLElement,
-  bar: Pick<ViewBase, 'isVerticalBar' | 'isDownBar' | 'trackZones'>,
+  bar: Pick<ViewBase, 'isVerticalBar' | 'isDownBar' | 'trackZones' | 'config'>,
   hasSheen: boolean,
 ): MovingParts | null => {
   const fill = card.querySelector<HTMLElement>(`.${inner.class}.positive`);
@@ -80,9 +96,10 @@ const fillParts = (
   return {
     key: `${hasSheen}|${zones !== null}`,
     parts: () => {
-      if (hasSheen) return [stretchedFill(fill, axes)];
+      const inks = inkParts(card, bar);
+      if (hasSheen) return [stretchedFill(fill, axes), ...inks];
       const sliding = { element: fill, frameAt: (share: number) => slide(axes, (share - 1) * 100) };
-      return zones ? [sliding, zonesLayer(fill, axes, zones)] : [sliding];
+      return zones ? [sliding, zonesLayer(fill, axes, zones), ...inks] : [sliding, ...inks];
     },
   };
 };
@@ -130,10 +147,6 @@ const markerParts = (card: HTMLElement, bar: Pick<ViewBase, 'isVerticalBar' | 'i
   };
 };
 
-// Steps round the whole ring, a quarter of a pixel each: painted on the main
-// thread, it would be drawn again 60 times a second.
-const RING_STEPS = 400;
-
 // The ring has nothing to slide: its value itself moves, as the number type
 // bootstrap.ts gives it, and ring.ts draws every shape from it.
 const ringParts = (card: HTMLElement): MovingParts | null => {
@@ -143,7 +156,6 @@ const ringParts = (card: HTMLElement): MovingParts | null => {
   const mark = card.querySelector<HTMLElement>(`.${ringMark.class}`);
   if (!card.animate || typeof globalThis.CSS?.registerProperty !== 'function') return null;
   const frameAt = (share: number) => ({ [ringValue.var]: String(share) });
-  const easing = (from: number, to: number) => `steps(${Math.max(1, Math.round(Math.abs(to - from) * RING_STEPS))})`;
   return {
     key: ringValue.var,
     parts: () => {
@@ -154,8 +166,8 @@ const ringParts = (card: HTMLElement): MovingParts | null => {
         for (const { style } of shapes) style.removeProperty(progressBar.value.var);
       };
       return [
-        ...(svg ? [{ element: svg, frameAt, easing, undo }] : []),
-        ...(mark ? [{ element: mark, frameAt, easing }] : []),
+        ...(svg ? [{ element: svg, frameAt, easing: inSteps, undo }] : []),
+        ...(mark ? [{ element: mark, frameAt, easing: inSteps }] : []),
       ];
     },
   };

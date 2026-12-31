@@ -1,4 +1,6 @@
+import { is } from '../../../utils/common-checks.js';
 import { YamlSchemaFactory } from './variants.js';
+import { noWordOf } from './no-values.js';
 import { PEAK_WINDOW_DEFAULT, PEAK_RANGE_TYPE_DEFAULT, ACTION_FIELDS } from './enums.js';
 
 // Each YamlSchemaFactory getter rebuilds its whole schema on access - cached
@@ -25,6 +27,21 @@ const schemaOptions = (variant: SchemaVariant, field: string): readonly string[]
   }
   return (schema.fieldOptions(field) as readonly string[] | undefined) ?? [];
 };
+
+type OptionDefaults = { fields: () => string[]; fieldDefault: (name: string) => unknown };
+
+// What an option writes to say no: its own word, else its default. undefined:
+// not an option of this variant.
+const noValueOf = (schema: OptionDefaults, key: string): unknown => {
+  if (!schema.fields().includes(key)) return undefined;
+  // Hidden parts have a default on a Multi-Feature only.
+  return noWordOf(key) ?? schema.fieldDefault(key) ?? (key === 'hide' ? [] : undefined);
+};
+
+// A no that says nothing more than leaving the key out.
+const isUnneeded = (schema: OptionDefaults, key: string, value: unknown): boolean =>
+  (value === false || (is.array(value) && value.length === 0)) &&
+  JSON.stringify(value) === JSON.stringify(noValueOf(schema, key));
 
 // Computed once at module load, straight off the live schema - only what the
 // schema deliberately leaves absent is written in by hand below, and each one
@@ -71,5 +88,5 @@ const SCHEMA_DEFAULTS = {
   ) as Record<string, string>,
 };
 
-export { schemaOptions, SCHEMA_DEFAULTS };
+export { isUnneeded, noValueOf, schemaOptions, SCHEMA_DEFAULTS };
 export type { SchemaVariant };

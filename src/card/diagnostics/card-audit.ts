@@ -7,7 +7,8 @@ import { currentHass, type HomeAssistant } from '../../utils/hass-provider.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { deprecatedOptionsOf } from '../config/config-helpers.js';
 import type { DeprecationScope } from '../config/deprecations.js';
-import { OPTIONS_WITHOUT_EFFECT, droppedBarEffects } from '../config/schema.js';
+import { droppedBarEffects, optionsWithoutEffect } from '../config/schema.js';
+import { asDrawnRow } from '../config/multi-rows.js';
 import { errorNote } from './error-notes.js';
 
 type Node = Record<string, unknown>;
@@ -55,11 +56,6 @@ const HOST_KEYS = new Set([
   'uix',
 ]);
 const NEW_LOOK_NOTE = 'rows show icon, name and value since 1.6.3 - hide: [icon, name, secondary_info] keeps bare bars';
-
-const inertOptionsOf = (config: Node): string[] =>
-  OPTIONS_WITHOUT_EFFECT.filter(({ key, hasEffect }) => !is.nullish(config[key]) && !hasEffect(config)).map(
-    ({ key }) => key,
-  );
 
 const rowsOf = (multi: Node): Node[] =>
   (is.array(multi.entities) ? multi.entities : []).map((row) => (is.plainObject(row) ? row : { entity: row }));
@@ -178,15 +174,16 @@ const cleanupOf = (card: Node): Cleanup => {
   const rows = isMulti ? rowsOf(card) : [];
   const helper = helperOfType(card.type);
   const schema = helper ? new helper()._yamlSchema : null;
+  const drawnRows = rows.map((row) => asDrawnRow(card as LovelaceConfig, { ...card, ...row }));
   const deprecated = deprecatedOptionsOf(card as LovelaceConfig, helper?._deprecationScope ?? 'multi');
   const migrated = helper && schema ? helper._customizeConfig(card as LovelaceConfig) : null;
   return {
     deprecated,
     // A Multi's shared level is a partial config: each row is judged whole.
-    inert: isMulti ? [] : inertOptionsOf(card),
+    inert: isMulti ? [] : optionsWithoutEffect(card),
     effects: isMulti ? [] : droppedBarEffects(card),
-    rows: rows.map((row) => inertOptionsOf({ ...card, ...row })),
-    rowEffects: rows.map((row) => droppedBarEffects({ ...card, ...row })),
+    rows: drawnRows.map(optionsWithoutEffect),
+    rowEffects: drawnRows.map(droppedBarEffects),
     unknown: helper && schema && migrated ? unknownOf(card, migrated, helper, schema, deprecated) : [],
     invalid: helper && schema && migrated ? invalidOf(card, migrated, helper, schema) : [],
     jinja: jinjaOf(card, deprecated),
