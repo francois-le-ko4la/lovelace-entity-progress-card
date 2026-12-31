@@ -1,11 +1,10 @@
 import { is } from '../../utils/common-checks.js';
 import type { Config } from '../../utils/types.js';
+import { alertLook, type AlertLook } from '../config/schema.js';
 import type { JinjaState } from './jinja-state.js';
 import type { EntityHelper } from '../values/entity-helper.js';
 import { AlertBounds } from './alert-bounds.js';
 import { isFaultState } from './bound-value.js';
-
-type AlertKey = 'color' | 'highlight' | 'label' | 'animation';
 
 type AlertRuns = { ping: boolean; blink: boolean; pill: boolean };
 
@@ -17,8 +16,8 @@ type AlertViewDeps = {
   reading: () => EntityHelper | null;
 };
 
-// alert_when's look: an Advanced-mode override wins over the config; each
-// getter brings its own default for when neither says anything.
+// alert_when on the view side: whether it is active, and the look in use, an
+// Advanced-mode push included (alertLook).
 export class AlertView {
   readonly #deps: AlertViewDeps;
   readonly #bounds: AlertBounds;
@@ -55,29 +54,24 @@ export class AlertView {
     return is.nonEmptyString(this.#deps.config()?.jinja);
   }
 
-  #option(key: AlertKey): string | undefined {
-    const result = this.#deps.jinjaState.alertResult;
-    const override = is.plainObject(result) ? result[key] : undefined;
-    return is.nonEmptyString(override) ? override : this.#deps.config()?.[key];
+  get #look(): AlertLook {
+    return alertLook(this.#deps.config(), this.#deps.jinjaState.alertResult);
   }
 
   get color(): string | null {
-    return this.#option('color') ?? null;
+    return this.#look.color;
   }
 
   get highlight(): string {
-    return this.#option('highlight') ?? 'border';
+    return this.#look.highlight;
   }
 
   get label(): string {
-    return this.#option('label') ?? '';
+    return this.#look.label;
   }
 
-  // No `animation`: the pre-1.6 default for `highlight`, so old configs look
-  // the same.
   get animation(): string | null {
-    if (!this.#deps.config()) return null;
-    return this.#option('animation') ?? (this.highlight === 'background' ? 'static' : 'blink');
+    return this.#deps.config() ? this.#look.animation : null;
   }
 
   // What an active alert animates outside the card's own classes: a copy of the

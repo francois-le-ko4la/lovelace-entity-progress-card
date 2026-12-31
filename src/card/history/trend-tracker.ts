@@ -3,8 +3,6 @@
  * trend_indicator's object form ({window, basis, threshold}).
  */
 
-import { CARD } from '../../utils/parameters.js';
-import { is } from '../../utils/common-checks.js';
 import { SampleRing, type HistoryPoint } from './sample-ring.js';
 
 type Basis = 'average' | 'edge' | 'slope';
@@ -123,17 +121,4 @@ class TrendTracker {
   }
 }
 
-// trend_indicator as written (true, or {window, basis, threshold}) → options.
-const trendTrackerOptions = (config: unknown): Required<TrendTrackerOptions> => {
-  if (!is.plainObject(config)) {
-    return { windowMs: null, basis: 'average', thresholdPoints: CARD.config.trendIndicator.defaultThreshold };
-  }
-  const windowSeconds = config.window;
-  return {
-    windowMs: is.number(windowSeconds) ? windowSeconds * 1000 : null,
-    basis: (config.basis as Basis) ?? 'average',
-    thresholdPoints: is.number(config.threshold) ? config.threshold : 0,
-  };
-};
-
-export { TrendTracker, trendTrackerOptions };
+export { TrendTracker };

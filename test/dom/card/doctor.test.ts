@@ -11,6 +11,7 @@ import { flushFrames } from '../../dom-setup.js';
 import { makeHass, TEST_ENTITY } from '../../ha-stubs.js';
 
 import '../../../src/index.js';
+import { SETTLED_KEYS } from '../../../src/card/config/schema.js';
 import { cards, copy, inspect, issueReportFor } from '../../../src/card/diagnostics/doctor.js';
 import type { LovelaceConfig } from '../../../src/utils/types.js';
 
@@ -63,6 +64,8 @@ describe('EPB.doctor - the cards on this page', () => {
     assert.equal(report?.entity, TEST_ENTITY);
     const drawnFrom = report?.drawnFrom as { value: number; min: number; max: number };
     assert.deepEqual([drawnFrom.value, drawnFrom.min, drawnFrom.max], [42, 0, 100]);
+    const kept = Object.keys(report?.keptConfig as object);
+    assert.ok(kept.includes('entity') && !kept.some((key) => SETTLED_KEYS.includes(key)), kept.join());
   });
 
   test('inspect() sums up what the bar is drawn from on one line, empty when nothing computes', async () => {
@@ -159,7 +162,7 @@ describe('EPB.doctor - the issue report', () => {
     const report = issueReportFor({ type: CARD_TYPE, decimal: -1 } as unknown as LovelaceConfig);
     assert.match(report, /\ndecimal: -1 {2}# invalid · positive integer expected\n/);
     const segments = issueReportFor({ type: CARD_TYPE, bar_segments: 1 } as unknown as LovelaceConfig);
-    assert.match(segments, /\nbar_segments: 1 {2}# invalid · positive integer ≥ 2 expected\n/);
+    assert.match(segments, /\nbar_segments: 1 {2}# invalid · positive integer ≥ 2 expected\n/u);
     assert.match(report, /\n# invalid · entity is missing\n/);
   });
 

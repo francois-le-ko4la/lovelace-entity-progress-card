@@ -2,7 +2,7 @@ import { SEV, CARD } from '../../../utils/parameters.js';
 import { is, assertDefined, mapOf } from '../../../utils/common-checks.js';
 import { initLogger, cardNotice, type LoggerInstance } from '../../../utils/log.js';
 import { HassProviderSingleton } from '../../../utils/hass-provider.js';
-import { type YamlSchemaFactory, entityOf, attributeOf, withoutNo } from '../schema.js';
+import { type YamlSchemaFactory, entityOf, attributeOf, settledOf, withoutNo } from '../schema.js';
 import { entitySourcesOf } from '../entity-sources.js';
 import { EntityHelper } from '../../values/entity-helper.js';
 import { isTimerEntity } from '../../values/ha-state.js';
@@ -64,15 +64,6 @@ type ParsedConfig = {
 const hasDeprecatedOptions = (config: LovelaceConfig, scope: DeprecationScope): boolean =>
   deprecatedOptionsOf(config, scope).length > 0;
 
-const resolveCenterZero = (centerZero: unknown): { enabled: boolean; zeroValue: number; growthPercent: boolean } => {
-  if (!is.plainObject(centerZero)) return { enabled: Boolean(centerZero), zeroValue: 0, growthPercent: false };
-  return {
-    enabled: true,
-    zeroValue: is.number(centerZero.value) ? centerZero.value : 0,
-    growthPercent: Boolean(centerZero.growth_percent),
-  };
-};
-
 class BaseConfigHelper {
   readonly #hassProvider = HassProviderSingleton.getInstance();
   #HAError: HAError = null;
@@ -92,7 +83,7 @@ class BaseConfigHelper {
     severity: null,
     errors: [],
   };
-  _configResolved: Config = {} as Config; // derived from config, computed once per set config()
+  _configResolved: Config = settledOf(null) as unknown as Config; // derived from config, computed once per set config()
   // The real shape comes from YamlSchemaFactory (see schema.ts) - subclasses
   // assign a concrete schema here (see CardConfigHelper etc. below).
   _yamlSchema: Schema | null = null;
@@ -192,7 +183,7 @@ class BaseConfigHelper {
   static #resolveConfig(config: Record<string, unknown> | null | undefined): Config {
     return {
       ...config,
-      centerZero: resolveCenterZero(config?.center_zero),
+      ...settledOf(config),
     } as unknown as Config;
   }
 
@@ -346,5 +337,5 @@ class BaseConfigHelper {
   }
 }
 
-export { deprecatedOptionsOf, hasDeprecatedOptions, resolveCenterZero, BaseConfigHelper };
+export { deprecatedOptionsOf, hasDeprecatedOptions, BaseConfigHelper };
 export type { Schema, ActionBag };

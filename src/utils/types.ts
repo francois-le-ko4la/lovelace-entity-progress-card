@@ -8,7 +8,7 @@
 
 // Type-only, erased at compile time - the one exception to utils/ never
 // importing from card/.
-import type { Infer, YamlSchemaFactory } from '../card/config/schema.js';
+import type { Infer, Settled, YamlSchemaFactory } from '../card/config/schema.js';
 
 declare const lovelaceConfigBrand: unique symbol;
 // The config exactly as Lovelace hands it over - setConfig()'s own argument,
@@ -28,10 +28,9 @@ type Config = { readonly [configBrand]: true } & Partial<
     Infer<typeof YamlSchemaFactory.template> &
     Infer<typeof YamlSchemaFactory.badgeTemplate> &
     Infer<typeof YamlSchemaFactory.feature>
-> & {
-    // center_zero, whichever way it was written (BaseConfigHelper).
-    centerZero: { enabled: boolean; zeroValue: number; growthPercent: boolean };
-  };
+> &
+  // Beside each option, what it settles (schema/settled.ts).
+  Settled;
 
 declare const fieldDefBrand: unique symbol;
 // An editor field definition (EditorFactory's field-tree nodes) - distinct

@@ -1,28 +1,26 @@
 import type { Config } from '../../utils/types.js';
-import { TrendTracker, trendTrackerOptions } from '../history/trend-tracker.js';
+import { TrendTracker } from '../history/trend-tracker.js';
 import type { HistoryPoint } from '../history/sample-ring.js';
 
 // trend_indicator's tracker: rebuilt when the entity changes, reconfigured
 // when only its options do.
 export class TrendView {
-  readonly #config: () => Config | undefined;
+  readonly #config: () => Config;
   #tracker: TrendTracker | null = null;
   #entityId: string | null = null;
   #source: unknown = undefined;
 
-  constructor(config: () => Config | undefined) {
+  constructor(config: () => Config) {
     this.#config = config;
   }
 
   get #current(): TrendTracker {
-    const config = this.#config();
-    const entity = config?.entity ?? null;
-    const source = config?.trend_indicator;
+    const { entity = null, trend: source } = this.#config();
     if (!this.#tracker || this.#entityId !== entity) {
-      this.#tracker = new TrendTracker(trendTrackerOptions(source));
+      this.#tracker = new TrendTracker(source);
       this.#entityId = entity;
     } else if (this.#source !== source) {
-      this.#tracker.configure(trendTrackerOptions(source));
+      this.#tracker.configure(source);
     }
     this.#source = source;
     return this.#tracker;

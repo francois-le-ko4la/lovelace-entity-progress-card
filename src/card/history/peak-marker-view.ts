@@ -2,33 +2,16 @@
 // fed on every refresh. The tracker holds raw values, `positions` percents.
 
 import { is } from '../../utils/common-checks.js';
-import {
-  MARK_FACTORIZATION,
-  PEAK_RANGE_TYPE_DEFAULT,
-  peakMarkShown,
-  type MarkField,
-  type PeakMark,
-  type PeakPoint,
-} from '../config/schema.js';
+import type { SettledPeakMarker } from '../config/schema.js';
 import { ThemeManager } from '../color/theme-manager.js';
 import { PeakTracker } from './peak-tracker.js';
 import type { HistoryPoint } from './sample-ring.js';
 
-type PeakMarkType = 'line' | 'round' | 'triangle' | 'blended' | 'area' | 'striped';
-type PeakZoneType = 'area' | 'blended' | 'striped';
-// peak_marker.range - no value of its own: it spans min to max. The family's
-// own `type` can't be its fallback (a line is not a zone), so 'area' is.
-type ResolvedPeakZone = {
-  shown: boolean;
-  type: PeakZoneType;
-  opacity: number;
-  color: string | null;
-};
-// One resolved peak_marker.min/.max/.average - shown=false still carries a
-// type/opacity/value so callers never need an extra null-check per field.
+// One peak_marker.min/.max/.average: hidden, it still carries every field, so
+// callers never need an extra null-check.
 type ResolvedPeakMark = {
   shown: boolean;
-  type: PeakMarkType;
+  type: string;
   opacity: number;
   color: string | null;
   line_size: string;
@@ -38,11 +21,15 @@ export type ResolvedPeakMarker = {
   min: ResolvedPeakMark;
   max: ResolvedPeakMark;
   average: ResolvedPeakMark;
-  range: ResolvedPeakZone;
+  // No value of its own: it spans min to max.
+  range: Omit<ResolvedPeakMark, 'value'>;
+  line_size: string;
 };
 
 type PeakDeps = {
-  config: () => unknown;
+  // What the YAML says (schema/settled.ts); null without a peak_marker.
+  settled: () => SettledPeakMarker | null;
+  windowSeconds: () => unknown;
   current: () => number | null;
   toPercent: (rawValue: number) => number;
 };
@@ -65,7 +52,7 @@ export class PeakMarkerView {
   }
 
   seed(points: HistoryPoint[]) {
-    const window = (this.#deps.config() as { window?: unknown } | undefined)?.window;
+    const window = this.#deps.windowSeconds();
     if (!is.number(window)) return;
     this.#tracker = new PeakTracker(window * 1000);
     this.#tracker.seed(points);
@@ -91,32 +78,19 @@ export class PeakMarkerView {
   }
 
   get resolved(): ResolvedPeakMarker | null {
-    const config = this.#deps.config();
+    const settled = this.#deps.settled();
     const positions = this.#positions;
-    if (!positions || !is.plainObject(config)) return null;
-    // The same table and resolver as the watermark (MARK_FIELDS): a peak mark
-    // differs only in existing solely once set.
-    const field = (key: string, name: MarkField) =>
-      MARK_FACTORIZATION.peak_marker.resolve({ peak_marker: config }, key, name);
-    const color = (key: string) => ThemeManager.adaptColor((field(key, 'color') as string | undefined) ?? null);
-    const resolve = (key: PeakPoint, value: number): ResolvedPeakMark => ({
-      shown: peakMarkShown(config[key] as PeakMark),
-      value,
-      type: field(key, 'type') as PeakMarkType,
-      opacity: field(key, 'opacity') as number,
-      line_size: field(key, 'line_size') as string,
-      color: color(key),
+    if (!positions || !settled) return null;
+    const live = <M extends { color: string | null }>(mark: M): M => ({
+      ...mark,
+      color: ThemeManager.adaptColor(mark.color),
     });
     return {
-      min: resolve('min', positions.min),
-      max: resolve('max', positions.max),
-      average: resolve('average', positions.average),
-      range: {
-        shown: peakMarkShown(config.range as PeakMark),
-        type: (field('range', 'type') ?? PEAK_RANGE_TYPE_DEFAULT) as PeakZoneType,
-        opacity: field('range', 'opacity') as number,
-        color: color('range'),
-      },
+      min: { ...live(settled.min), value: positions.min },
+      max: { ...live(settled.max), value: positions.max },
+      average: { ...live(settled.average), value: positions.average },
+      range: live(settled.range),
+      line_size: settled.line_size,
     };
   }
 }

@@ -18,7 +18,14 @@ import {
 } from '../../src/card/config/schema.js';
 import { dropUnneeded, parkInertOptions, translateRingOrientation } from '../../src/editor/data/config-flow.js';
 import { EditorFactory } from '../../src/editor/factory.js';
-import * as MODES from '../../src/editor/form/field-builder/modes.js';
+import {
+  CIRCULAR_BACKGROUND_MODES,
+  ENABLED_DISABLED_MODES,
+  ICON_ANIMATION_MODES,
+  SIMPLE_ADVANCED_MODES,
+  THEME_MODE_MODES,
+  VALUE_SOURCE_MODES,
+} from '../../src/editor/form/field-builder/modes.js';
 import { HassProviderSingleton } from '../../src/utils/hass-provider.js';
 import type { LovelaceConfig } from '../../src/utils/types.js';
 import { HELPERS, collectCards } from '../docs/card-configs.js';
@@ -44,20 +51,17 @@ const TREES = {
 } as unknown as Record<string, Tree>;
 
 // What each switch can be set to: its own chips, else on and off.
-const VALUE_SOURCES = MODES.VALUE_SOURCE_MODES;
+const VALUE_SOURCES = VALUE_SOURCE_MODES;
 const SWITCHES: Record<string, readonly unknown[]> = {
   toggle: [true, false],
-  enabled_toggle: MODES.ENABLED_DISABLED_MODES,
-  theme_mode: MODES.THEME_MODE_MODES,
-  icon_animation_mode: MODES.ICON_ANIMATION_MODES,
-  force_circular_background_mode: MODES.CIRCULAR_BACKGROUND_MODES,
+  enabled_toggle: ENABLED_DISABLED_MODES,
+  theme_mode: THEME_MODE_MODES,
+  icon_animation_mode: ICON_ANIMATION_MODES,
+  force_circular_background_mode: CIRCULAR_BACKGROUND_MODES,
   density: DENSITY_MODES,
   bar_stack_mode: ['stacked', 'proportional', 'net'],
   ...Object.fromEntries(
-    ['trigger', 'bar_effect_mode', 'hide_mode', 'trend_indicator.mode'].map((name) => [
-      name,
-      MODES.SIMPLE_ADVANCED_MODES,
-    ]),
+    ['trigger', 'bar_effect_mode', 'hide_mode', 'trend_indicator.mode'].map((name) => [name, SIMPLE_ADVANCED_MODES]),
   ),
   ...Object.fromEntries(
     ['min_value', 'max_value', 'watermark.low', 'watermark.high', 'alert_when.above', 'alert_when.below'].map(

@@ -95,4 +95,15 @@ export { type Infer, isToggleDomainEntity } from './schema/struct.js';
 export { YamlSchemaFactory, AGGREGATOR_DEFAULT_FIELDS } from './schema/variants.js';
 export { isUnneeded, noValueOf, schemaOptions, type SchemaVariant, SCHEMA_DEFAULTS } from './schema/defaults.js';
 export { isNo, withoutNo } from './schema/no-values.js';
+export {
+  SETTLED_KEYS,
+  alertLook,
+  settledCenterZero,
+  settledOf,
+  type AlertLook,
+  type Settled,
+  type SettledPeakMarker,
+  type SettledTrend,
+  type SettledWatermark,
+} from './schema/settled.js';
 export { MARK_FACTORIZATION } from './schema/factorization.js';

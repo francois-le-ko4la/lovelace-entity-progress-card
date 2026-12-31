@@ -2,16 +2,7 @@
 // variables. The view resolves them, this paints.
 
 import { CARD } from '../../utils/parameters.js';
-import {
-  SCHEMA_DEFAULTS,
-  MARK_TYPES,
-  MARK_ZONE_TYPES,
-  PEAK_RANGE_TYPE_DEFAULT,
-  jinjaOf,
-  markShown,
-  markValue,
-  peakMarkShown,
-} from '../config/schema.js';
+import { MARK_TYPES, MARK_ZONE_TYPES, jinjaOf } from '../config/schema.js';
 import type { Config } from '../../utils/types.js';
 import { barRootKey, type CardDom, type DomKey } from './dom-keys.js';
 import type { ViewBase } from '../view/base.js';
@@ -41,14 +32,14 @@ type MarkValues = { value: number; opacity: number; color?: string | null; line_
 
 // What the config alone settles: a mark whose entity or template has no usable
 // value yet is built, and hidden (#markClasses).
-const askedMarks = ({ watermark, peak_marker: peak }: Config): MarkKey[] => {
-  const asked: Record<MarkKey, boolean> = {
-    low: Boolean(watermark) && markShown(watermark?.low),
-    high: Boolean(watermark) && markShown(watermark?.high),
-    range: peakMarkShown(peak?.range),
-    min: peakMarkShown(peak?.min),
-    max: peakMarkShown(peak?.max),
-    avg: peakMarkShown(peak?.average),
+const askedMarks = ({ marks: { watermark, peakMarker } }: Config): MarkKey[] => {
+  const asked: Record<MarkKey, boolean | undefined> = {
+    low: watermark?.low.shown,
+    high: watermark?.high.shown,
+    range: peakMarker?.range.shown,
+    min: peakMarker?.min.shown,
+    max: peakMarker?.max.shown,
+    avg: peakMarker?.average.shown,
   };
   return (Object.keys(asked) as MarkKey[]).filter((key) => asked[key]);
 };
@@ -70,9 +61,8 @@ export class Marks {
 
     const pb = CARD.htmlStructure.elements.progressBar;
     const ring = CARD.htmlStructure.elements.ringMarks;
-    const fallback = SCHEMA_DEFAULTS.watermark.type;
-    this.#markClasses([pb.highWatermark.class, ring.high.class], watermark.high, MARK_TYPES, fallback);
-    this.#markClasses([pb.lowWatermark.class, ring.low.class], watermark.low, MARK_TYPES, fallback);
+    this.#markClasses([pb.highWatermark.class, ring.high.class], watermark.high, MARK_TYPES);
+    this.#markClasses([pb.lowWatermark.class, ring.low.class], watermark.low, MARK_TYPES);
   }
 
   peakMarkerClasses() {
@@ -81,20 +71,17 @@ export class Marks {
 
     const pb = CARD.htmlStructure.elements.progressBar;
     const ring = CARD.htmlStructure.elements.ringMarks;
-    const fallback = SCHEMA_DEFAULTS.peakMarker.type;
-    this.#markClasses([pb.minMarker.class, ring.min.class], marker.min, MARK_TYPES, fallback);
-    this.#markClasses([pb.maxMarker.class, ring.max.class], marker.max, MARK_TYPES, fallback);
-    this.#markClasses([pb.averageMarker.class, ring.avg.class], marker.average, MARK_TYPES, fallback);
-    this.#markClasses([pb.rangeMarker.class, ring.range.class], marker.range, MARK_ZONE_TYPES, PEAK_RANGE_TYPE_DEFAULT);
+    this.#markClasses([pb.minMarker.class, ring.min.class], marker.min, MARK_TYPES);
+    this.#markClasses([pb.maxMarker.class, ring.max.class], marker.max, MARK_TYPES);
+    this.#markClasses([pb.averageMarker.class, ring.avg.class], marker.average, MARK_TYPES);
+    this.#markClasses([pb.rangeMarker.class, ring.range.class], marker.range, MARK_ZONE_TYPES);
   }
 
   // The position itself is resolved in the repaint, from the view's watermark.
   static jinjaHandlers(applyJinjaNumber: ApplyJinjaNumber): Record<string, () => void> {
     return {
-      'watermark.low': () =>
-        applyJinjaNumber((c) => jinjaOf(markValue(c.watermark?.low, SCHEMA_DEFAULTS.watermark.low)), 'watermarkLow'),
-      'watermark.high': () =>
-        applyJinjaNumber((c) => jinjaOf(markValue(c.watermark?.high, SCHEMA_DEFAULTS.watermark.high)), 'watermarkHigh'),
+      'watermark.low': () => applyJinjaNumber((c) => jinjaOf(c.marks.watermark?.low.value), 'watermarkLow'),
+      'watermark.high': () => applyJinjaNumber((c) => jinjaOf(c.marks.watermark?.high.value), 'watermarkHigh'),
     };
   }
 
@@ -118,7 +105,7 @@ export class Marks {
     this.#markCSS(holder, pm.min, marker.min);
     this.#markCSS(holder, pm.max, marker.max);
     this.#markCSS(holder, pm.average, marker.average);
-    dom.setStyle(holder, pm.lineSize.var, this.#deps.view().config.peak_marker?.line_size);
+    dom.setStyle(holder, pm.lineSize.var, marker.line_size);
     // Geometry excepted: the band reads --peak-min-value/--peak-max-value,
     // both set just above whether their own mark is drawn or not.
     dom.setStyle(holder, pm.range.opacity.var, marker.range.opacity);
@@ -127,14 +114,9 @@ export class Marks {
 
   // The bar's mark and its ring twin: at most one of them is ever built. The
   // shape class sits on the mark: one CSS rule per shape serves every family.
-  #markClasses(
-    markKeys: DomKey[],
-    mark: { shown: boolean; type: string },
-    shapes: readonly string[],
-    fallback: string,
-  ) {
+  #markClasses(markKeys: DomKey[], mark: { shown: boolean; type: string }, shapes: readonly string[]) {
     const dom = this.#deps.dom();
-    const shape = shapes.includes(mark.type) ? mark.type : fallback;
+    const shape = mark.type;
     for (const markKey of markKeys) {
       const el = dom.get(markKey);
       if (!el) continue;

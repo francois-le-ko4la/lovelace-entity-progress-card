@@ -3,7 +3,7 @@
  * config a user reads.
  */
 
-import { is } from '../../utils/common-checks.js';
+import { is, isSame } from '../../utils/common-checks.js';
 import { META } from '../../utils/meta.js';
 import {
   AGGREGATOR_FIELDS,
@@ -90,7 +90,7 @@ const rowSaying = (
     if (key in written || NEVER_SHARED.has(key)) continue;
     const asBefore = asDrawnRow(config, { ...written, [key]: shared[key] });
     if (!optionsWithoutEffect(asBefore).includes(key)) written[key] = undefined;
-    else if (JSON.stringify(own[key]) === JSON.stringify(noOf(config, key))) written[key] = own[key];
+    else if (isSame(own[key], noOf(config, key))) written[key] = own[key];
   }
   return withoutRowShape(written, own);
 };

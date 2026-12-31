@@ -4,7 +4,6 @@
 import { CARD } from '../../utils/parameters.js';
 import { is, textOf } from '../../utils/common-checks.js';
 import { ThemeManager } from '../color/theme-manager.js';
-import { statusLabelObj } from '../config/schema.js';
 import type { ViewCore } from '../view/core.js';
 import type { CardDom } from './dom-keys.js';
 
@@ -52,8 +51,7 @@ export class StatusLabel {
   repaint() {
     if (this.#alertOwns || this.#text === null) return;
     const view = this.#view();
-    const fallbackColor =
-      statusLabelObj(view.config?.status_label).color_source === 'icon' ? view.iconColor : view.barColor;
+    const fallbackColor = view.config.statusLabel.followsIcon ? view.iconColor : view.barColor;
     this.#paint(this.#text, this.#color ?? fallbackColor ?? CARD.style.color.default);
   }
 

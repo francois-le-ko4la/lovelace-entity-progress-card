@@ -1,4 +1,4 @@
-import { is } from '../../../utils/common-checks.js';
+import { is, isSame } from '../../../utils/common-checks.js';
 import { YamlSchemaFactory } from './variants.js';
 import { noWordOf } from './no-values.js';
 import { PEAK_WINDOW_DEFAULT, PEAK_RANGE_TYPE_DEFAULT, ACTION_FIELDS } from './enums.js';
@@ -40,8 +40,7 @@ const noValueOf = (schema: OptionDefaults, key: string): unknown => {
 
 // A no that says nothing more than leaving the key out.
 const isUnneeded = (schema: OptionDefaults, key: string, value: unknown): boolean =>
-  (value === false || (is.array(value) && value.length === 0)) &&
-  JSON.stringify(value) === JSON.stringify(noValueOf(schema, key));
+  (value === false || (is.array(value) && value.length === 0)) && isSame(value, noValueOf(schema, key));
 
 // Computed once at module load, straight off the live schema - only what the
 // schema deliberately leaves absent is written in by hand below, and each one

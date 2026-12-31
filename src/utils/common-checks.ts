@@ -171,7 +171,11 @@ const textOf = (value: unknown): string => {
 // map: empty for anything else.
 const mapOf = (value: unknown): Record<string, unknown> => (is.plainObject(value) ? value : {});
 
-export { is, mapOf };
+// By structure: config values are plain data, and two equal action maps are two
+// objects. A null is an absent value.
+const isSame = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+export { is, isSame, mapOf };
 export { has };
 export { toNumberOrNull, getOrCreate, textOf };
 export { assertDefined };

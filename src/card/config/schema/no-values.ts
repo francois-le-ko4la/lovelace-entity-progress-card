@@ -3,6 +3,8 @@
 // (trend_indicator, center_zero, a mark); these take it too, as if unwritten.
 // A mark's own false stays apart: it hides the mark, unwritten shows it.
 
+import { isSame } from '../../../utils/common-checks.js';
+
 const SAID_BY_FALSE: ReadonlySet<string> = new Set([
   'alert_when',
   'badge_color',
@@ -47,7 +49,7 @@ const noWordOf = (key: string): unknown => (SAID_BY_FALSE.has(key) ? false : OWN
 // Whether a value written says no, in so many words.
 const isNo = (key: string, value: unknown): boolean => {
   const word = noWordOf(key);
-  return word !== undefined && JSON.stringify(value) === JSON.stringify(word);
+  return word !== undefined && isSame(value, word);
 };
 
 // A config as read: a false that says no is an option not written.

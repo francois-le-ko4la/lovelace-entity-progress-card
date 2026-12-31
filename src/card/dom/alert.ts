@@ -72,10 +72,10 @@ class Alert {
     this.#applyLabel(alert);
     this.#runLayer(active ? alert.runs : NO_RUNS);
     // On every push too: Advanced mode's color override reaches the border
-    // and background.
+    // and background, and leaves with its push.
     this.#deps
       .dom()
-      .setStyle(CARD.htmlStructure.card.element, ALERT_VARS.color.var, ThemeManager.adaptColor(alert.color));
+      .setOrRemoveStyle(CARD.htmlStructure.card.element, ALERT_VARS.color.var, ThemeManager.adaptColor(alert.color));
   }
 
   // Advanced mode's own trigger (schema.ts's alert_when.jinja), shared by every

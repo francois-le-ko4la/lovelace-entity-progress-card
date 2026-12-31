@@ -2,6 +2,7 @@ import { ALERT_ABOVE_ENTITY_PATH, ALERT_BELOW_ENTITY_PATH } from '../../utils/pa
 import { is, mapOf } from '../../utils/common-checks.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import {
+  settledCenterZero,
   statusLabelObj,
   rewrapStatusLabel,
   HAS_EFFECT,
@@ -9,7 +10,6 @@ import {
   hasStraightBar,
   isSegmentCount,
 } from '../../card/config/schema.js';
-import { resolveCenterZero } from '../../card/config/config-helpers.js';
 import { nestedValueField } from './value.js';
 import { isAlertSimple, enabledToggleField, draftToggle, EditorFieldsType, writeCenterZero } from './base.js';
 
@@ -102,17 +102,17 @@ const centerZeroFields = () => ({
     target: 'center_zero',
     showIf: (c: LovelaceConfig) => Boolean(c.center_zero),
     virtual: true,
-    resolveVirtual: (c: LovelaceConfig) => resolveCenterZero(c.center_zero).zeroValue,
+    resolveVirtual: (c: LovelaceConfig) => settledCenterZero(c.center_zero).zeroValue,
     onVirtualChange: (value: number, config: LovelaceConfig) =>
-      writeCenterZero(config, Number(value) || 0, resolveCenterZero(config.center_zero).growthPercent),
+      writeCenterZero(config, Number(value) || 0, settledCenterZero(config.center_zero).growthPercent),
   }),
   center_zero_growth_percent: EditorFieldsType.toggle('center_zero_growth_percent', {
     target: 'center_zero',
     showIf: (c: LovelaceConfig) => Boolean(c.center_zero),
     virtual: true,
-    resolveVirtual: (c: LovelaceConfig) => resolveCenterZero(c.center_zero).growthPercent,
+    resolveVirtual: (c: LovelaceConfig) => settledCenterZero(c.center_zero).growthPercent,
     onVirtualChange: (value: boolean, config: LovelaceConfig) =>
-      writeCenterZero(config, resolveCenterZero(config.center_zero).zeroValue, value),
+      writeCenterZero(config, settledCenterZero(config.center_zero).zeroValue, value),
   }),
 });
 

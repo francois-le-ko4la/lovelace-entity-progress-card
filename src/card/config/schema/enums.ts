@@ -90,7 +90,7 @@ const MARK_TYPES = ['blended', 'area', 'striped', 'triangle', 'round', 'line'];
 const PEAK_WINDOW_DEFAULT = '2h';
 
 // peak_marker.range's fallback shape, spelled once for the schema-default
-// table, the view's own resolution and the renderer's guard alike.
+// table and settled.ts alike.
 const PEAK_RANGE_TYPE_DEFAULT = 'area';
 
 const MARK_ZONE_TYPES = ['area', 'blended', 'striped'];

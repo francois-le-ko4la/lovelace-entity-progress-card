@@ -6,6 +6,7 @@ import { META, suffixedName } from '../../utils/parameters.js';
 import { is, textOf } from '../../utils/common-checks.js';
 import { environmentReport } from '../../utils/diagnostic.js';
 import type { LovelaceConfig } from '../../utils/types.js';
+import { SETTLED_KEYS } from '../config/schema.js';
 import { cleanupOf, notesByPath, notesOf } from './card-audit.js';
 import { addKeyErrors, type JinjaFailure } from './key-errors.js';
 import { toYaml } from './yaml-writer.js';
@@ -288,7 +289,8 @@ const inspect = (target: unknown): Node | null => {
     index: all.indexOf(card),
     ...rowOf(card),
     drawnFrom: safely(() => view.drawnFrom ?? null),
-    keptConfig: view.config ?? null,
+    // Its options only: what they settle is not YAML.
+    keptConfig: Object.fromEntries(Object.entries(view.config ?? {}).filter(([key]) => !SETTLED_KEYS.includes(key))),
     element: card,
   };
   console.info(report);

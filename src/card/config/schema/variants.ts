@@ -357,8 +357,7 @@ const YamlSchemaFactory = {
               // Left genuinely optional (no forced default): the effective
               // default depends on `highlight` (border/label -> blink,
               // background -> static, both unchanged from pre-1.6 behavior)
-              // and is resolved in CSS/ViewCore, not here - see .alert-active
-              // in the stylesheet.
+              // and is alertLook's to give (settled.ts).
               animation: types.optional(types.enums(ALERT_ANIMATIONS)),
               // Plain string, not Jinja (unlike the card-level `status_label`):
               // the point here is a short, fixed word chosen once alongside

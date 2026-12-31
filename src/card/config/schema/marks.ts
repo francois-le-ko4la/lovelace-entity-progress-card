@@ -72,7 +72,7 @@ const markValue = (mark: WatermarkMark, defaultValue: number): ValueConfig =>
 
 // Every field a mark carries at two levels - its own, else its family's - and
 // whether the family's stands in for it. The one table the card resolves a mark
-// by (resolveMarkField) and the editor cascades it by (factory.ts): a field
+// by (settled.ts) and the editor cascades it by (factory.ts): a field
 // known to one side only was how watermark.as came to be ignored.
 const MARK_FIELD_NAMES = ['type', 'line_size', 'opacity', 'color', 'as'] as const;
 

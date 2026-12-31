@@ -1,7 +1,7 @@
 import { HA_CONTEXT, CARD } from '../../utils/parameters.js';
 import type { LovelaceConfig, Config, ConfigMessage } from '../../utils/types.js';
 import { is } from '../../utils/common-checks.js';
-import { MARK_FACTORIZATION, hasBarStack, isFullScaleColorMode } from '../config/schema.js';
+import { hasBarStack, isFullScaleColorMode } from '../config/schema.js';
 import { ProgressMath } from './progress-math.js';
 import { formatProgress, valueForThemes } from './progress-display.js';
 import { faultColor } from './bound-value.js';
@@ -141,7 +141,8 @@ class ViewBase extends ViewCore<ViewBase> {
   }
 
   readonly peak = new PeakMarkerView({
-    config: () => this.config.peak_marker,
+    settled: () => this.config.marks.peakMarker,
+    windowSeconds: () => this.config.peak_marker?.window,
     current: () => this._currentValue.current,
     toPercent: (rawValue) => this.progress.percentFor(rawValue),
   });
@@ -204,14 +205,13 @@ class ViewBase extends ViewCore<ViewBase> {
   }
 
   override _markToPos(): (value: number | null, side: WatermarkSide) => number {
-    const watermark = this.config.watermark;
+    const { watermark } = this.config.marks;
     // A timer's `max` is the running instance's duration, so a raw value would
     // mean a different position every run: timers read it as a percentage.
     const { isTimer } = this._currentValue;
     return (raw, side) => {
       if (isTimer) return raw ?? 0;
-      const as = MARK_FACTORIZATION.watermark.resolve({ watermark }, side, 'as');
-      if (as !== 'percent') return this.progress.percentFor(raw);
+      if (!watermark?.[side].isPercent) return this.progress.percentFor(raw);
       return ProgressMath.recenter(raw ?? 0, this.isCenterZero);
     };
   }

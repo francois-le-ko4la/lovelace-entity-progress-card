@@ -4,12 +4,12 @@
 
 import { CARD } from '../../utils/parameters.js';
 import { is } from '../../utils/common-checks.js';
-import { AGGREGATOR_DEFAULT_FIELDS, AGGREGATOR_FIELDS } from './schema.js';
+import { AGGREGATOR_DEFAULT_FIELDS, AGGREGATOR_FIELDS, SETTLED_KEYS } from './schema.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 
 // What never travels down to a row: the aggregator's own keys, plus the
 // derived ones the negotiated config carries (a child re-derives its own).
-const NOT_ROW_OPTIONS = new Set<string>([...AGGREGATOR_FIELDS, 'centerZero', 'resolvedUnit', 'resolvedDecimal']);
+const NOT_ROW_OPTIONS = new Set<string>([...AGGREGATOR_FIELDS, ...SETTLED_KEYS, 'resolvedUnit', 'resolvedDecimal']);
 
 const VERTICAL = CARD.layout.orientations.vertical.label;
 

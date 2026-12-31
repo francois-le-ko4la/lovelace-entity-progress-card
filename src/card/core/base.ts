@@ -4,7 +4,6 @@ import type { HomeAssistant } from '../../utils/hass-provider.js';
 import type { ViewCore } from '../view/core.js';
 import type { ViewBase } from '../view/base.js';
 import {
-  statusLabelObj,
   BAR_POSITIONS,
   TEXT_EFFECTS,
   BAR_AROUND_ICON,
@@ -310,8 +309,8 @@ class HABase extends HACore {
       trendIndicator: Boolean(this._cardView.config.trend_indicator),
       // A jinja push can return highlight: 'label' even off static config.
       hasLabel:
-        is.nonEmptyString(statusLabelObj(this._cardView.config.status_label).jinja) ||
-        this._cardView.config.alert_when?.highlight === 'label' ||
+        this._cardView.config.statusLabel.hasJinja ||
+        this._cardView.alert.highlight === 'label' ||
         this._cardView.alert.hasJinja,
       multiline: Boolean(this._cardView.config.multiline),
       hideIcon: this._cardView.isStaticallyHidden(CARD.style.dynamic.hiddenComponent.icon.label),
@@ -347,8 +346,8 @@ class HABase extends HACore {
         `text-effect-${effect}`,
         config.text_effect === effect,
       ]),
-      ['label-left', statusLabelObj(config.status_label).position === 'left'],
-      ['label-small', statusLabelObj(config.status_label).size === 'small'],
+      ['label-left', config.statusLabel.isLeft],
+      ['label-small', config.statusLabel.isSmall],
     ]);
   }
 

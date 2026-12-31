@@ -355,6 +355,9 @@ tablet or an old phone. The figures are in the [performance report].
 
 #### Alerts and animations
 
+- **Alerts that let go of a color**: when an [`alert_when`][alert_when] template
+  returned a color, then only `true`, the alert goes back to its `color`, or to
+  the theme's.
 - **Pings in your color**: `--epb-ping-color` ([theme alert]) now applies to
   every `ping`, of [`icon_animation`][icon_animation] and
   [`alert_when`][alert_when], card and label pill.

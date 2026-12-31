@@ -1095,6 +1095,13 @@ diagnostics and the docs all read it there instead of keeping their own copy:
   copy, and it weighs on every rule that carries it.
 - **Marks**: `MARK_FIELDS`, which mark has which field and whether it inherits
   ([Shared values](#shared-values-one-factorisation)).
+- **What the YAML alone settles** (`schema/settled.ts`): `settledOf` works it
+  out once per config — `centerZero`, `marks`, `trend`, `statusLabel` — and
+  `BaseConfigHelper` keeps it beside the options, never in their place: the
+  editor would otherwise show an inherited value as written. The views read it
+  and add what is live: position, an entity or template in fault, theme colors.
+  Where a Jinja push changes the answer, it is a function instead (`alertLook`).
+  `settled.test` fails if a view works one of these out again.
 - **The Multi's split**: `AGGREGATOR_FIELDS` (the aggregator's own keys) and
   `ROW_IDENTITY_FIELDS` (never shared between rows).
 - **The documentation**: `test/docs/` checks `configuration.md`'s defaults,
@@ -1840,8 +1847,8 @@ Checklist for a new YAML option, in the order that avoids back-tracking:
   UPPER_SNAKE_CASE, filenames kebab-case. Distinct from the YAML option surface
   (snake_case, see [Naming rules](#naming-rules)) — negotiated/ derived config
   keys deliberately switch to camelCase to mark "computed, not raw YAML":
-  `config.resolvedUnit`/`resolvedDecimal`, `center_zero`'s derived
-  `{ enabled, zeroValue, growthPercent }` shape (`config-helpers.ts`).
+  `config.resolvedUnit`/`resolvedDecimal`, and what `settledOf` keeps beside the
+  options (`schema/settled.ts`).
 
 ## Considered and deferred
 

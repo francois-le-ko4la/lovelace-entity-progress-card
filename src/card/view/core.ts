@@ -37,7 +37,7 @@ abstract class ViewCore<E = unknown> {
   // Template writes the watermark pair too.
   readonly jinjaState = new JinjaState();
   readonly watermark = new WatermarkView({
-    config: () => this.config?.watermark,
+    settled: () => this.config.marks.watermark,
     jinjaState: this.jinjaState,
     toPos: () => this._markToPos(),
   });

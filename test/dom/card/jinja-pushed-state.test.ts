@@ -129,6 +129,21 @@ describe('pushed alert_when', () => {
     assert.ok(card().classList.contains(ALERT), 'threshold 100 over 42 should alert');
   });
 
+  test('a pushed color lasts as long as its push: then the configured one, else the theme', async () => {
+    const template = '{{ on }}';
+    for (const [written, expected] of [
+      [{ color: 'blue' }, 'var(--blue-color)'],
+      [{}, ''],
+    ] as const) {
+      const { push, card } = await mountWithPush({ alert_when: { jinja: template, ...written } });
+      const color = () => card().style.getPropertyValue('--alert-color');
+      await push(template, { color: 'red' });
+      assert.equal(color(), 'var(--red-color)');
+      await push(template, true);
+      assert.equal(color(), expected);
+    }
+  });
+
   test('jinja true/false triggers and clears; an object overrides the highlight', async () => {
     const template = '{{ on }}';
     const { push, card } = await mountWithPush({ alert_when: { jinja: template } });

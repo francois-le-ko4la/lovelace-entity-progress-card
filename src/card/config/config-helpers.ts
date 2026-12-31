@@ -4,13 +4,7 @@
  * of the card reads from.
  */
 
-export {
-  type ActionBag,
-  hasDeprecatedOptions,
-  deprecatedOptionsOf,
-  BaseConfigHelper,
-  resolveCenterZero,
-} from './config-helpers/base.js';
+export { type ActionBag, hasDeprecatedOptions, deprecatedOptionsOf, BaseConfigHelper } from './config-helpers/base.js';
 export {
   CardConfigHelper,
   BadgeConfigHelper,

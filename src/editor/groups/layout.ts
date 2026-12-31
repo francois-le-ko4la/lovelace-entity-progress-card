@@ -1,5 +1,5 @@
 import { CARD, HA_CONTEXT } from '../../utils/parameters.js';
-import { is, mapOf } from '../../utils/common-checks.js';
+import { is, isSame, mapOf } from '../../utils/common-checks.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import { parseLength, serializeLength, convertLengthValue } from '../../utils/length.js';
 import {
@@ -285,7 +285,7 @@ const themeLayoutField = (badge: boolean) =>
 
 const writeOrder = (config: LovelaceConfig, order: unknown, standard: unknown) => ({
   ...config,
-  content_order: JSON.stringify(order) === JSON.stringify(standard) ? undefined : order,
+  content_order: isSame(order, standard) ? undefined : order,
 });
 
 // A ✕ hides its chip, a hidden one picked again shows it: in a list hide only,

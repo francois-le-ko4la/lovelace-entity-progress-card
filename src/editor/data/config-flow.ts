@@ -3,7 +3,7 @@
  * write parks or migrates, and the order the config leaves in.
  */
 
-import { is } from '../../utils/common-checks.js';
+import { is, isSame } from '../../utils/common-checks.js';
 import type { LovelaceConfig } from '../../utils/types.js';
 import type { BaseConfigHelper } from '../../card/config/config-helpers.js';
 import {
@@ -101,7 +101,7 @@ const changedTopLevelKeys = (next: LovelaceConfig, prev: LovelaceConfig | undefi
   const changed = new Set<string>();
   const keys = new Set([...Object.keys(next), ...Object.keys(prev ?? {})].filter((k) => !k.startsWith('_')));
   for (const key of keys) {
-    if (JSON.stringify(next[key]) !== JSON.stringify(prev?.[key])) changed.add(key);
+    if (!isSame(next[key], prev?.[key])) changed.add(key);
   }
   return changed;
 };
