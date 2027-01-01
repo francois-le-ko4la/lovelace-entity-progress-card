@@ -70,7 +70,7 @@ describe('environmentReport - pasted in a public issue', () => {
     ]);
 
     assert.doesNotMatch(report, /home\.example|192\.0\.2\.7|https?:/);
-    assert.match(report, /editor {9}: .* — \/local\/community\/epc\//);
+    assert.match(report, /editor {9}: .* — \/local\/community\/epc\//u);
     assert.ok(report.includes(`0123456789ab — ${FILE}`));
     assert.ok(report.includes(`module: ${FILE})`));
   });
@@ -91,7 +91,7 @@ describe('environmentReport - the card loaded twice', () => {
   // The second copy registers nothing: customCards never lists a type twice.
   test('two files: a duplicate, both named by their path', (t) => {
     const line = duplicateLine(t, [HACS, file('local')]);
-    assert.match(line, /⚠️ YES/);
+    assert.match(line, /⚠️ YES/u);
     assert.ok(line.includes(`/hacsfiles/epc/${CARD_CONTEXT.bundleStem}.js?hacstag=1, /local/`), line);
   });
 
