@@ -56,6 +56,7 @@ class ViewBase extends ViewCore<ViewBase> {
     config: () => this.config,
     reading: () => this._currentValue,
     bound: (role) => this.#range.bound(role),
+    hasListedValue: () => this.hasEntityCollection && this.#entityCollection.hasListedValue,
     jinjaState: this.jinjaState,
   });
 

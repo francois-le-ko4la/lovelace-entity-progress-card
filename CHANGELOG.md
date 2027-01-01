@@ -19,8 +19,8 @@ theme, glass included.
 
 All of it, with less effort. Views open faster. Cards do less work when their
 entity changes. Most animations hardly weigh on the page. And if an old tablet
-has many bars that glide, [one line in your theme][theme bar] brings the jump
-back.
+has many bars that glide, [one line in your theme][theme bar] turns the glide
+off for all of them.
 
 Then there is everything you will not notice, because it just works: an editor
 that keeps your YAML clean, dozens of fixes, and one more language, Basque. Some
@@ -31,27 +31,30 @@ of it started with you. Thank you.
 - **A message instead of the bar**, in three cases:
   [`bar_segments`][bar_segments] below 2 or with decimals, a
   [`bar_stack`][bar_stack] entity that no longer exists, an
-  [`attribute`][attribute] that holds text. In a Multi, one row that cannot be
-  drawn now replaces all the rows with its message. In edit mode, the message
-  names what to fix.
+  [`attribute`][attribute] whose value is not a number. In a Multi-Card or
+  Multi-Feature, one row that cannot be drawn now replaces all the rows with its
+  message. In edit mode, it names what to fix.
 - **A different look, by itself**: above all the icon's color when a device is
   off or unavailable, what an unavailable device shows, the look and pace of
   alerts, and effects that do not go together, which are no longer drawn. With
   card-mod/UIX, check a style aimed at the alert, the status pill or the icon
   ring.
-- **A Multi-Card row that acts like a card**: a tap on its icon switches a
-  light, and a number fills its bar on its own range. See _Fixes_ below to keep
-  the previous behavior.
+- **A Multi-Card row that acts like a card**: a tap on its icon switches a light
+  or opens a valve, and a number fills its bar on its own range. See _Fixes_
+  below to keep the previous behavior.
 - **One click, or one word in YAML, before 1.6.7**, if a card uses the theme
   `battery`, `cpu` or `memory`: see _End of support_ below.
+
+If the visual editor does not open after the update, reload the page without the
+cache (`Ctrl`/`Cmd` + `Shift` + `R`).
 
 ### ✨ New
 
 - **A boiling bar**: your kettle, water heater or sauna comes alive.
   [`bar_effect`][bar_effect] `boil` makes the liquid roll and steam rise, on a
   bar that fills upward: for example, [`bar_position: background`][bar_position]
-  with `bar_orientation: up`. With a template, it boils only once the water is
-  hot.
+  with `bar_orientation: up`. The [kettle recipe] has a template that makes it
+  boil only once the water is hot.
 
   <picture>
     <source media="(prefers-color-scheme: dark)"
@@ -62,9 +65,10 @@ of it started with you. Thank you.
   </picture>
 
 - **Good or bad, at a glance**: green, orange or red, you see where the value
-  sits. [`bar_color_mode`][bar_color_mode] `segment_full` paints every theme
-  zone across the whole bar, with a marker at the value. With
-  [`bar_stack`][bar_stack], it falls back to `segment`.  
+  sits. With a [`theme`][theme] or a [`custom_theme`][custom_theme],
+  [`bar_color_mode`][bar_color_mode] `segment_full` paints every zone across the
+  whole bar, with a marker at the value. With [`bar_stack`][bar_stack], it falls
+  back to `segment`.  
   ➡️ [Enhancement]: Customizable color segments for the template card #152
   (@FoxP)
 
@@ -79,7 +83,8 @@ of it started with you. Thank you.
 - **The bar behind the text**: name on the left, value on the right, all on one
   line over the bar. [`bar_position`][bar_position] `overlay` now works with
   [`density: single_line`][density] and in a [Multi-Card][multi] whose rows are
-  stacked. A card that already had both options shows it by itself.
+  stacked. A card that already had both options shows it by itself. The picture
+  also uses [`text_effect: outline`][text_effect].
 
   <picture>
     <source media="(prefers-color-scheme: dark)"
@@ -98,7 +103,8 @@ of it started with you. Thank you.
   for one card with card-mod/UIX. [`--epb-alert-animation-speed`][theme alert]
   sets the pace of every [`alert_when`][alert_when] blink and ping,
   [`--epb-icon-animation-speed`][theme icon] of every icon animation (`2` =
-  twice as fast).
+  twice as fast), even when a template sets its own `speed`. In a theme, write
+  these names without the `--`.
 - **A status that fits small cards**: without hiding the name.
   [`status_label`][status_label] `size: small`, the alert pill included. The
   editor offers it next to Color source and in the alert panel.
@@ -114,14 +120,10 @@ of it started with you. Thank you.
 
 #### Looks and behaves like the Tile card
 
-- **Errors look native**: a card that cannot be drawn shows a message in your
-  dashboard's own style. Configuration errors and missing entities use Home
+- **Errors look native**: configuration errors and missing entities use Home
   Assistant's own [error and warning cards][error handling], and its error badge
-  on a badge. They blend into every theme (glass included), speak your Home
-  Assistant language and follow its design as it evolves. In edit mode, a
-  message names the option to fix: `decimal · Expected type: positive integer`.
-  Outside it, a configuration error shows only its title. The guide tells [what
-  each message means][error handling].
+  on a badge, in your theme and your language. In edit mode, a message names the
+  option to fix; outside it, a configuration error shows only its title.
 
   <picture>
     <source media="(prefers-color-scheme: dark)"
@@ -133,14 +135,10 @@ of it started with you. Thank you.
 
 - **A missing entity, made clear**: once renamed or removed, it shows up the way
   it does everywhere in Home Assistant.
-  - **On a card or a badge**: Home Assistant's own warning, or its
-    missing-entity badge.
-  - **In a Multi**: a single message takes the place of the rows and names the
-    entity. Any other error in a row is shown the same way, with its detail in
-    edit mode, as on a card.
-  - **In a [`bar_stack`][bar_stack]**: an entity that no longer exists is an
-    error. One that is `unavailable`, `unknown` or without its attribute is left
-    out of the total.
+  - **In a Multi**: the message that replaces the rows names the entity.
+  - **In a [`bar_stack`][bar_stack]**: the total leaves out a listed entity that
+    is `unavailable` or `unknown`, and any entity whose attribute is missing,
+    even the card's main one.
   - **While Home Assistant starts**: your cards, badges and Multis say so
     instead of reporting missing entities.
   - **Once the entity is back**: the card returns by itself, instead of waiting
@@ -151,17 +149,21 @@ of it started with you. Thank you.
   - **State**: [`state_content`][state_content] shows it
     ([`hide: state_content`][hide] hides it) and skips an item that has no
     value.
-  - **Color**: the icon follows Home Assistant's own cards. [`color`][color]
-    applies only while the entity is on; otherwise the icon shows the inactive
-    color. Unknown is grey instead of blue, and your theme's state colors apply.
+  - **Color**: the icon follows Home Assistant's own cards. Except on a Template
+    card, [`color`][color] applies only while the entity is active (a light that
+    is on, a timer that runs, an open cover, a sensor with a value); otherwise
+    the icon shows the inactive color. Unknown is grey instead of blue, and your
+    theme's state colors apply.
+  - **One icon color, always**: set `--epb-icon-and-shape-color` ([theme icon])
+    with card-mod/UIX.
   - **Your own message**: [`custom_info`][custom_info],
     [`name_info`][name_info], [`status_label`][status_label],
     [`alert_when`][alert_when] `jinja` and [`hide`][hide] keep working, so you
     can add one (a pump that is off, for instance).
-  - **Attribute**: when it is missing, the card shows the entity's state. A
-    [`watermark`][watermark] or an [`alert_when`][alert_when] without its own
-    attribute just drops its mark or threshold. An attribute that holds text is
-    a configuration error: pick a numeric one.
+  - **Attribute**: when it is missing, the card shows the entity's state, unless
+    its [`bar_stack`][bar_stack] still has a value to show. Missing for a
+    [`watermark`][watermark] or an [`alert_when`][alert_when], it only drops
+    that mark or threshold, instead of showing an error.
 - **Pictures you recognize**: a person, a cover or a logo is larger. It fills
   the icon's place with the Tile card's rounded corners, and integration logos
   show too.
@@ -177,15 +179,16 @@ of it started with you. Thank you.
     smoothly to each new value, and now on Firefox before 128 and Safari before
     16.4 too. With a timer of two minutes or less, it glides to the end, from
     Firefox 128 and Safari 16.4 on.
-  - **Still in steps**: a timer longer than about 7 minutes when shown in
-    seconds, by about a pixel each; a timer whose bar has both `glass` or a
-    gradient effect and `radius` or `shimmer`; and a bar with
+  - **Still in steps**: a timer longer than about 7 minutes, by about a pixel at
+    a time, unless `unit: '%'` shows it in whole percent; a timer whose bar has
+    both `glass` or a gradient effect and `radius` or `shimmer`; and a bar with
     [`center_zero`][center_zero], [`bar_stack`][bar_stack],
     [`bar_segments`][bar_segments], `wave` or `boil`.
   - **The jump, if you prefer it**: the value marker, and timers of several
     minutes, ask more of the browser than before. On an old tablet with many of
-    them, set `--epb-progress-transition: none` in your theme or with
-    card-mod/UIX ([theme bar]).
+    them, set `epb-progress-transition: none` in your theme, or
+    `--epb-progress-transition: none` with card-mod/UIX ([theme bar]). This
+    stops the glide of every bar, not only these.
 - **Alerts and pings with a new look**: [`alert_when`][alert_when] blink and
   ping share one 1.5 s pace.
   - **On the icon**: the [`icon_animation`][icon_animation] `ping` now bursts
@@ -208,23 +211,18 @@ of it started with you. Thank you.
     an icon action. With [`bar_segments`][bar_segments], it stays opaque and
     keeps its tint.
 - **Only effects that go together**: a [`bar_effect`][bar_effect] that the
-  editor would not offer is no longer drawn, even written in YAML or Jinja. The
-  editor's **Clean up config** button removes it from a list; a Jinja template
-  stays as written.
-  - **Not with these bars**: `glass`, `gradient` and `gradient_reverse` over a
-    rainbow or segment color mode or a [`bar_stack`][bar_stack]; `radius` with
-    [`bar_segments`][bar_segments]; `shimmer` on the icon ring; `wave` and
-    `boil` unless the bar fills upward, and with [`center_zero`][center_zero],
-    `bar_segments` or `bar_stack`.
-  - **Not together**: of two effects that clash, such as `glass` and `wave`,
-    only the first is kept.
+  editor would not offer is no longer drawn, even written in YAML or Jinja:
+  `gradient_reverse` over a rainbow color mode, for example, or the second of
+  two that clash, such as `glass` and `wave`. The editor's **Clean up config**
+  button removes it from a list; a Jinja template stays as written.
 
 #### Lighter on your devices
 
-**In short**, compared with 1.6.4 on a Raspberry Pi: about a third less work
-when a card's own entity changes, and a view of 50 cards that opens in over a
-third less time. It depends on your device and browser, and shows most on a wall
-tablet or an old phone. The figures are in the [performance report].
+**In short**, compared with 1.6.4 in Chromium on a Raspberry Pi: a card does
+less work each time its own entity changes (8 to 47 % less, depending on the
+card), and a view of 50 cards opens in over a third less time. The gain varies
+with your device and browser, and shows most on a wall tablet or an old phone.
+The figures are in the [performance report].
 
 - **Less work for your browser**: at rest, when a card's entity changes, when a
   view opens. The value marker and some timers are the exception: see _The jump,
@@ -266,14 +264,14 @@ tablet or an old phone. The figures are in the [performance report].
 
 #### And more
 
-- **Readable over the bar**: with [`text_effect: contrast`][text_effect] on an
-  `overlay` or `background` bar, each letter turns black or white with the color
-  right beneath it, and keeps its own color past the fill.
 - **Three cards per row on a phone**: in a Sections view,
-  [`density: compact`][density] can now be widened, with
+  [`density: compact`][density] now takes the width you give it, with
   `grid_options: { columns: 4 }`. At 3 columns, its smallest size, four cards
   fit.  
   ➡️ [Enhancement]: Column Size : 4 #151 (@FoxP)
+- **Readable over the bar**: with [`text_effect: contrast`][text_effect] on an
+  `overlay` or `background` bar, each letter turns black or white with the color
+  right beneath it, and keeps its own color past the fill.
 - **More from your helpers**: [`attribute`][attribute] now reads any numeric
   attribute of a `counter`, `number` or `input_number`, on the entity's own
   range.
@@ -288,8 +286,8 @@ tablet or an old phone. The figures are in the [performance report].
   ➡️ Complete Spanish translation #159 (@jokinzengotita)
 - **Hints in your language**: in every language, the hints under Jinja fields
   and [`bar_orientation`][bar_orientation] `clockwise` / `counterclockwise`.
-- **Six languages go further**: more labels translated in Bengali, Croatian,
-  Hindi, Latvian, Slovenian and Thai.
+- **Five languages go further**: more labels translated in Bengali, Croatian,
+  Hindi, Latvian and Thai.
 - **The words you know**: `Auto`, `Background` and `Entity not found` use Home
   Assistant's own wording.
 - **Serbian, polished**: in Cyrillic and Latin, the wording is reviewed across
@@ -302,7 +300,7 @@ tablet or an old phone. The figures are in the [performance report].
 
 - **Every color in the stack**: with [`bar_stack`][bar_stack], each entity shows
   on a bar filling downward, and below zero with [`center_zero`][center_zero].
-  Entities without a `color` each get their own shade, from light to dark.
+  Entities without a `color` now each get their own shade, from light to dark.
 - **A bar that stays in place**: with [`bar_color_mode`][bar_color_mode]
   `rainbow_full`, an `unknown` or `unavailable` entity shows an empty track
   instead of no bar at all.
@@ -346,6 +344,9 @@ tablet or an old phone. The figures are in the [performance report].
 - **The thickness you picked**: with [`density: single_line`][density],
   [`bar_size`][bar_size] applies even next to a [`bar_position`][bar_position]
   such as `top`. With `compact`, the `rainbow_full` marker fits the thin bar.
+- **Bars that keep their size**: in a [Multi-Card][multi] or Multi-Feature,
+  [`bar_position`][bar_position] `top` or `bottom`, which a row does not take,
+  no longer makes its bar thinner.
 - **At home from right to left**: with Home Assistant in a language read from
   right to left, the name sits beside the icon, as on the Tile card, and the
   value is whole over an [`overlay`][bar_position] bar.
@@ -357,9 +358,11 @@ tablet or an old phone. The figures are in the [performance report].
 
 #### Values and entities
 
-- **Tap the icon, switch the light**: in a [Multi-Card][multi], the icon of a
-  light, a switch or a fan now toggles it, as on a single card. To keep the
-  previous behavior, set `icon_tap_action: { action: none }` on the Multi-Card.
+- **Tap the icon, switch the light**: in a [Multi-Card][multi], a tap on a row's
+  icon now acts as on a single card: it can toggle a light, a valve or an
+  automation, press a button, activate a scene. To keep the previous behavior,
+  set `icon_tap_action: { action: none }` on the Multi-Card in YAML or, in the
+  editor, set _Icon tap behavior_ to do nothing on each row.
 - **Each row on its own scale**: in a [Multi-Card][multi] or Multi-Feature, a
   `number`, `input_number` or `counter` row without [`max_value`][max_value] now
   fills its bar on the entity's own range, as on a single card. To keep the
@@ -382,6 +385,10 @@ tablet or an old phone. The figures are in the [performance report].
 - **Trend settings, live**: a changed `window`, `basis` or `threshold` of
   [`trend_indicator`][trend_indicator] applies at once, instead of waiting for
   an entity change.
+- **Icon and pill keep up**: when a [`min_value`][min_value] or
+  [`max_value`][max_value] template changes, the icon picked by a
+  [`theme`][theme] and the color of the [`status_label`][status_label] follow at
+  once, instead of waiting for an entity change.
 - **Calm when nothing moves**: with `last_changed` or `last_updated` in
   [`state_content`][state_content], a card whose entity has not changed for more
   than 45 days no longer keeps the browser busy.
@@ -410,6 +417,8 @@ tablet or an old phone. The figures are in the [performance report].
 - **A battery that fills neatly**: with [`icon_animation`][icon_animation]
   `battery_charging`, the animation stays inside the battery's shape, with no
   gap. `--epb-charge-drop` ([theme icon]) sets its height.
+- **Bubbles from the bottom**: with [`bar_effect`][bar_effect] `wave`, they rise
+  from the bottom of the bar you see, instead of from below it.
 
 #### Editor and diagnostics
 
@@ -456,7 +465,8 @@ tablet or an old phone. The figures are in the [performance report].
 - **If a card still has `navigate_to` or `show_more_info`** (without effect
   since 1.2.0): the same button removes them. In 1.6.7, the card stops
   mentioning them.
-- Other cards are not concerned.
+- If the editor shows no **Migrate…** button for a card, or for a Multi's row,
+  it is not concerned.
 
 ### 📚 Documentation
 
@@ -465,30 +475,22 @@ tablet or an old phone. The figures are in the [performance report].
   replaces the graphic effects comparison.
 - Performance report: load and runtime figures of every 1.6 release, with the
   raw data and the protocol to reproduce them ([performance report]).
-- Cookbook: a kettle that boils, a bar with every color zone, a Multi-Card with
-  its bars behind the text, one base shared by several cards, the icon `ping`
-  animated, and [washing machine recipes] for Haier hOn, Candy, Electrolux /
-  AEG, LG ThinQ and Whirlpool.
+- Cookbook: examples of the new bars, one base shared by several cards, the icon
+  `ping` animated, and [washing machine recipes] for Haier hOn, Candy,
+  Electrolux / AEG, LG ThinQ and Whirlpool.
 - Configuration: [Turning an option off]; what [`attribute`][attribute] does on
-  a `timer`, `counter`, `number` and `input_number`; what the card shows while
-  the entity is `unknown` or `unavailable`, or an attribute is missing (a device
-  turned off), and how [`bar_stack`][bar_stack] treats it; an
-  [`alert_when`][alert_when] example for a reading missing while a pump is off;
-  which [`bar_position`][bar_position] each [`density`][density] takes; where
-  each [`bar_effect`][bar_effect] applies, and an appendix summing up every
-  option constraint.
-- Troubleshooting: every message type in one table, with new screenshots, the
-  warning card, Home Assistant's `Configuration error` card, the `not found` /
-  `unavailable` / `unknown` section corrected, a `value_template` for an
-  attribute with a decimal comma (`12,5`), and the resource type the card needs,
-  **JavaScript Module**.
+  a `timer` or a helper; what the card shows while a reading is missing, with an
+  [`alert_when`][alert_when] example; an appendix summing up every option
+  constraint.
+- Troubleshooting: every message type in one table, with new screenshots; a
+  `value_template` for an attribute with a decimal comma (`12,5`); the resource
+  type the card needs, **JavaScript Module**.
 - Theme: the new variables for [alerts][theme alert] and for the
   [icon][theme icon], each `ping`'s default reach, and the unit
   `--epb-bar-segment-gap` and `--epb-rainbow-marker-border-width` need, even for
   none (`0px`). For card-mod/UIX, the card's structure, drawn for every card
   type and bar position.
-- README: what each message on a card means, a shorter manual installation, and
-  the browser support levels.
+- README: a shorter manual installation.
 - Development guide: card lifecycle, editor, validation, CI, CSS animations, and
   the rules a contributor needs.
 
@@ -496,11 +498,8 @@ tablet or an old phone. The figures are in the [performance report].
 
 For contributors: nothing to do on your side.
 
-- View, editor, stylesheet and config migration code reorganised and
-  de-duplicated, bar direction, effect and layout rules each declared in one
-  place; no visible change.
-- Editor words identical in every language (Auto, Default, Size…) stored once
-  and shared by fields and dropdowns (10 keys fewer per language).
+- View, editor, stylesheet, config migration and translation code reorganised
+  and de-duplicated.
 - Every card type tested with many kinds of data.
 - Stylesheets checked automatically on every push.
 - One benchmark script, `scripts/benchmark.js`, replaces the two compare
@@ -9367,6 +9366,8 @@ experience:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#color
 [bar_color]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/configuration.md#bar_color
+[kettle recipe]:
+  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/cookbook.md#effect-bar-effects
 [theme alert]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/theme.md#alert
 [theme bar]:

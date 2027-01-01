@@ -84,6 +84,11 @@ class EntityCollectionHelper {
     return this.#entities.filter((helper) => helper.isValid && helper.isAvailable);
   }
 
+  // An entity of the list, the main one apart, brings something to draw.
+  get hasListedValue(): boolean {
+    return this.#available().some((helper) => !helper.isMain && helper.attributeState !== 'missing');
+  }
+
   // Shaded by rank among uncoloured non-main entities: the main one keeps
   // curColor wherever the mode puts it.
   static #entityColor(helper: EntityHelper, index: number, total: number, curColor: string): string {

@@ -16,6 +16,7 @@ type EntityStatusDeps = {
   config: () => Config;
   reading: () => EntityHelper;
   bound: (role: RangeRole) => Bound;
+  hasListedValue: () => boolean;
   jinjaState: JinjaState;
 };
 
@@ -36,8 +37,10 @@ export class EntityStatus {
     const range = this.#faultyRange('max_value') ?? this.#faultyRange('min_value');
     if (range) return range;
     // As Tile: an attribute gone (a device turned off) shows the entity's
-    // state, no error.
-    return is.nonEmptyString(this.#deps.config().attribute) && reading.attributeState === 'missing'
+    // state, no error. In a bar_stack, it only leaves the total, as any other.
+    return is.nonEmptyString(this.#deps.config().attribute) &&
+      reading.attributeState === 'missing' &&
+      !this.#deps.hasListedValue()
       ? { role: 'entity', state: own ?? HA_CONTEXT.entity.state.unknown }
       : null;
   }

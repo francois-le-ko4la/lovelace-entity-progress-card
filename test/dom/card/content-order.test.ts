@@ -3,7 +3,7 @@
  * stands the bar in it. The default order must build the very same markup.
  */
 
-import { test, describe } from 'node:test';
+import { test, describe, mock, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { flushFrames } from '../../dom-setup.js';
@@ -74,6 +74,11 @@ const mountWithPush = async (extra: Record<string, unknown>, others: Record<stri
   };
   return { el, hass, push };
 };
+
+// Cards compared two by two show an age: on a slow run, the first one must not
+// grow older.
+beforeEach(() => mock.timers.enable({ apis: ['Date'], now: Date.now() }));
+afterEach(() => mock.timers.reset());
 
 const content = (el: Element) => el.shadowRoot?.querySelector('.content-section') as HTMLElement;
 

@@ -90,3 +90,34 @@ describe('without max_value', () => {
     assert.deepEqual(await drawn(NUMBER_HELPER, {}), { value: 800, min: 0, max: 2000, percent: 40 });
   });
 });
+
+describe('lights, one of them off', () => {
+  const light = (entityId: string, state: string, brightness: number | null) => ({
+    entity_id: entityId,
+    state,
+    attributes: { friendly_name: entityId, brightness },
+  });
+  const shown = async (main: string, listed: string) => {
+    const el = document.createElement('entity-progress-card') as CardEl;
+    const entity = 'light.main';
+    el.setConfig?.({ type: 'custom:entity-progress-card', entity, bar_stack: { entities: [{ entity: 'light.b' }] } });
+    document.body.appendChild(el);
+    const of = (id: string, state: string) => light(id, state, state === 'on' ? 255 : null);
+    el.hass = makeHass({ states: { [entity]: of(entity, main), 'light.b': of('light.b', listed) } });
+    await flushFrames();
+    const bar = el.shadowRoot?.querySelector('[role="progressbar"]');
+    const isEmpty = el.shadowRoot?.querySelector('ha-card')?.classList.contains('no-value');
+    el.remove();
+    return { now: bar?.getAttribute('aria-valuenow'), isEmpty };
+  };
+
+  test('the main one off leaves the total, as a listed one does', async () => {
+    const drawnFull = { now: '100', isEmpty: false };
+    assert.deepEqual(await shown('off', 'on'), drawnFull);
+    assert.deepEqual(await shown('on', 'off'), drawnFull);
+  });
+
+  test('all off: the state, no value', async () => {
+    assert.deepEqual(await shown('off', 'off'), { now: '0', isEmpty: true });
+  });
+});

@@ -26,7 +26,7 @@ const parse = (block: string): Node => {
   const root: Node = { selector: '', children: [] };
   const path = [root];
   for (const line of block.trimEnd().split('\n')) {
-    const at = line.search(/[^\s│├└─]/);
+    const at = line.search(/[^\s│├└─]/u);
     const node: Node = { selector: line.slice(at).split(' ')[0] ?? '', children: [] };
     path.length = at / 4 + 1;
     path.at(-1)?.children.push(node);

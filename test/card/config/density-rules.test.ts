@@ -175,6 +175,14 @@ describe('bar_size follows the position drawn', () => {
     assert.equal(drawn({ density: 'compact', bar_size: 'large' }).bar_size, 'xsmall');
     assert.equal(drawn({ density: 'compact', bar_position: 'top', bar_size: 'large' }).bar_size, 'xsmall');
   });
+
+  test('a variant without density keeps its size, whatever a shared anchor brings', () => {
+    for (const variant of ['feature', 'badge', 'badgeTemplate'] as const) {
+      const sizeOf = (extra: Rec) =>
+        (YamlSchemaFactory[variant].validate({ entity: 'sensor.a', ...extra }).config as Rec | null)?.bar_size;
+      assert.equal(sizeOf({ density: 'compact' }), sizeOf({}), variant);
+    }
+  });
 });
 
 describe('single_line with an overlay bar', () => {

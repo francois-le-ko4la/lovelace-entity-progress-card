@@ -110,8 +110,11 @@ function struct<T>(
   // .vertical-bar rule), so it's simply dropped there. The position read is the
   // density's: single_line brings a `top` bar back in its row, at its own size.
   const applyBarSizeConflictRule = (result: Record<string, unknown>) => {
-    if (HAS_EFFECT.barSize(result)) return;
-    const { bar_position: position } = settled(result);
+    // Raw: a density from a shared anchor is still there on a variant that has
+    // none, and says nothing of its bar.
+    const own = 'density' in (validator._schema ?? result) ? result : { ...result, density: undefined };
+    if (HAS_EFFECT.barSize(own)) return;
+    const { bar_position: position } = settled(own);
     if (position === 'top' || position === 'bottom') {
       result.bar_size = CARD.style.bar.sizeOptions.xsmall;
     } else {
