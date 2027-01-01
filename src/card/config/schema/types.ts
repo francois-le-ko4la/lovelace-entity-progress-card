@@ -26,6 +26,9 @@ import {
 } from './enums.js';
 import { type ValueConfig, nestValueShapeUnderValue, type WatermarkMark } from './marks.js';
 
+// The fields a custom_theme zone is read for (types.customTheme).
+const ZONE_KEYS = { min: {}, max: {}, color: {}, icon_color: {}, bar_color: {}, icon: {} };
+
 const types = {
   string: validateType(is.string, ERROR_CODES.invalidTypeString),
   number: validateType(is.number, ERROR_CODES.invalidTypeNumber),
@@ -374,20 +377,25 @@ const types = {
   // each falling back to watermark's own shared type/opacity/color) - unlike
   // peakMark, the value itself is always user-supplied here, so there's no
   // bare-color shorthand. `as` mirrors the old low_as/high_as.
-  watermarkMark: (defaultValue: number) =>
-    types.optionalWithDefault(
-      ((value: unknown, path: Path = []) =>
-        types.union(
-          types.boolean,
-          types.numericEntityOrJinja(),
-          types.object({
-            value: types.optional(types.numericEntityOrJinja()),
-            as: types.optional(types.enums(['auto', 'percent'])),
-            ...types.markAppearance(),
-          }),
-        )(nestValueShapeUnderValue(value), path)) as Validator<WatermarkMark>,
-      defaultValue,
-    ),
+  watermarkMark: (defaultValue: number) => {
+    const override = types.object({
+      value: types.optional(types.numericEntityOrJinja()),
+      as: types.optional(types.enums(['auto', 'percent'])),
+      ...types.markAppearance(),
+    });
+    const mark = types.union(types.boolean, types.numericEntityOrJinja(), override);
+    const validator = ((value: unknown, path: Path = []) =>
+      mark(nestValueShapeUnderValue(value), path)) as Validator<WatermarkMark>;
+    // For the audit's unknown keys: the override's, and the value's own, which
+    // may be written beside them.
+    const _optionsSchema = {
+      ...override._schema,
+      entity: types.entityId,
+      attribute: types.optionalString(),
+      jinja: types.string,
+    };
+    return types.optionalWithDefault(Object.assign(validator, { _optionsSchema }), defaultValue);
+  },
 
   // peak_marker.min/.max/.average: absent (hidden) | true (shown, inherits
   // the top-level type/opacity) | a color string (shorthand) | { type,
@@ -506,37 +514,41 @@ const types = {
   // nothing covers), and zones are sorted by min so edit order never matters —
   // mirrors barStackEntity's own per-item SKIP_PROPERTY leniency instead of an
   // all-or-nothing gate.
-  customTheme: ((value: unknown, _path: Path = []) => {
-    if (is.nullish(value)) return SKIP_PROPERTY;
-    if (!is.array(value)) return SKIP_PROPERTY;
+  customTheme: Object.assign(
+    ((value: unknown, _path: Path = []) => {
+      if (is.nullish(value)) return SKIP_PROPERTY;
+      if (!is.array(value)) return SKIP_PROPERTY;
 
-    type Zone = {
-      min: number;
-      max: number;
-      color?: unknown;
-      icon_color?: unknown;
-      bar_color?: unknown;
-      icon?: unknown;
-    };
-    const validItems = value
-      .filter(
-        (item): item is Zone =>
-          is.plainObject(item) && is.number(item.min) && is.number(item.max) && item.min < item.max,
-      )
-      .map(({ min, max, color, icon_color, bar_color, icon }) => ({
-        min,
-        max,
-        ...(is.string(color) && { color }),
-        ...(is.string(icon_color) && { icon_color }),
-        ...(is.string(bar_color) && { bar_color }),
-        ...(is.string(icon) && { icon }),
-      }))
-      .sort((a, b) => a.min - b.min);
+      type Zone = {
+        min: number;
+        max: number;
+        color?: unknown;
+        icon_color?: unknown;
+        bar_color?: unknown;
+        icon?: unknown;
+      };
+      const validItems = value
+        .filter(
+          (item): item is Zone =>
+            is.plainObject(item) && is.number(item.min) && is.number(item.max) && item.min < item.max,
+        )
+        .map(({ min, max, color, icon_color, bar_color, icon }) => ({
+          min,
+          max,
+          ...(is.string(color) && { color }),
+          ...(is.string(icon_color) && { icon_color }),
+          ...(is.string(bar_color) && { bar_color }),
+          ...(is.string(icon) && { icon }),
+        }))
+        .sort((a, b) => a.min - b.min);
 
-    return validItems.length ? validItems : SKIP_PROPERTY;
-  }) as Validator<
-    { min: number; max: number; color?: string; icon_color?: string; bar_color?: string; icon?: string }[]
-  >,
+      return validItems.length ? validItems : SKIP_PROPERTY;
+    }) as Validator<
+      { min: number; max: number; color?: string; icon_color?: string; bar_color?: string; icon?: string }[]
+    >,
+    // What a zone is made of, for the audit's unknown keys.
+    { _item: { _schema: ZONE_KEYS } },
+  ),
 
   stateContent: ((value: unknown, path: Path = []) => {
     if (is.nullishOrEmptyString(value)) return SKIP_PROPERTY;

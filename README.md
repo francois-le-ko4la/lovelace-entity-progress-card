@@ -61,16 +61,6 @@ How these cards are made, with their YAML: [Recreate the Showcase].
   [`icon_animation`][config-icon_animation]). See them in the
   [Cookbook][cookbook-effects].
 - **Timers that glide**: the bar of a running timer moves smoothly to its end.
-
-  <!-- markdownlint-disable MD013 -->
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-still-dark-5a19aa.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-still-light-ae1d6b.png">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-dark-5d31f4.png">
-    <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-light-c40213.png" alt="A 30-second tea timer, its bar gliding from empty to full" width="308"/>
-  </picture>
-  <!-- markdownlint-enable MD013 -->
-
 - **Alerts**: past a threshold, the card glows, tints its background or shows a
   status pill ([`alert_when`][config-alert_when]).
 - **Reference lines**: a mark at a low or high threshold, from a fixed value,
@@ -145,21 +135,20 @@ To go back to an earlier version, install the card again and pick that version:
 <details>
 <summary><strong>Manual Installation (click to expand)</strong></summary>
 
-Download `entity-progress-card.js` from the [latest release][release-link] into
-`/config/www/`, then declare it as a resource:
-
-- Turn on **Advanced mode** in your user profile if **Resources** is missing.
-- Go to **Settings** ➡️ **Dashboards**, open the three-dot menu (**`⋮`**) at the
-  top right, then **Resources** ➡️ **Add resource**
-- URL: `/local/entity-progress-card.js`
-- Type: `JavaScript Module`
-- Save, then reload the page (**`CTRL`** + **`F5`** on a computer; on a tablet,
-  close and reopen the app)
-
-For the visual editor, also copy `entity-progress-card-editor.js` and your
-language's `entity-progress-card-<lang>.json` into the same folder. No extra
-resource is needed; without them, you get Home Assistant's YAML editor, or the
-visual editor in English.
+1. Download these files from the [latest release][release-link] into
+   `/config/www/`:
+   - `entity-progress-card.js`: the card;
+   - `entity-progress-card-editor.js`: the visual editor;
+   - `entity-progress-card-<lang>.json`: your language, such as
+     `entity-progress-card-fr.json` for French. English needs no file.
+2. Go to **Settings** ➡️ **Dashboards**, open the three-dot menu (**`⋮`**) at the
+   top right, then **Resources** ➡️ **Add resource**. **Resources** is missing?
+   Turn on **Advanced mode** in your user profile.
+3. Add the card only, the other files load by themselves:
+   - URL: `/local/entity-progress-card.js`
+   - Type: `JavaScript Module`
+4. Save, then reload the page (**`CTRL`** + **`F5`** on a computer; on a phone or
+   a tablet, close and reopen the app).
 
 </details>
 

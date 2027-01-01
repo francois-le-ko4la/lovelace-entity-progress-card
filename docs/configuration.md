@@ -3358,9 +3358,9 @@ stays plain:
 | `0.5 W`     | `500 mW` |
 
 A prefix already on the unit is carried rather than doubled: an entity reading
-`1500 kW` shows `1.5 MW`. SI prefixes are spelled the same in every language, so
-this reads identically in all 41. Prefixes go from `m` (milli) to `T` (tera): a
-smaller or larger value keeps the nearest one.
+`1500 kW` shows `1.5 MW`. SI prefixes are spelled the same in every language.
+Prefixes go from `m` (milli) to `T` (tera): a smaller or larger value keeps the
+nearest one.
 
 **Without a unit** (a `counter`, or a unit hidden with `hide: [unit]`), the
 number itself is abbreviated with the suffix of your Home Assistant number

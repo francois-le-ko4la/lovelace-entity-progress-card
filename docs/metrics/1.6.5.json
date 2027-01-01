@@ -1,5 +1,21 @@
 {
   "version": "1.6.5",
+  "sizes": {
+    "sha256": "81b923f4e01a",
+    "main": {
+      "raw": 342550,
+      "gzip": 101282
+    },
+    "editor": {
+      "raw": 96647,
+      "gzip": 30559
+    },
+    "translations": {
+      "files": 41,
+      "raw": 180445,
+      "gzip": 70380
+    }
+  },
   "runs": [
     {
       "run": "2026-12-31T21:46:17.601Z",
@@ -8047,6 +8063,66 @@
           }
         ]
       }
+    },
+    {
+      "run": "2027-01-01T21:00:49.619Z",
+      "order": 1,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --only load --reference 1.6.4 --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.5=dist/entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          1.81,
+          1.52,
+          1.93
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": null,
+        "gpu": null,
+        "commit": "ae5816d",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.5",
+        "build": "prod",
+        "sha256": "81b923f4e01a"
+      },
+      "measured": [
+        "load"
+      ],
+      "load": {
+        "main": {
+          "raw": 342550,
+          "gzip": 101282
+        },
+        "editor": {
+          "raw": 96647,
+          "gzip": 30559
+        },
+        "translations": {
+          "files": 41,
+          "raw": 180445,
+          "gzip": 70380
+        },
+        "compileLazy": {
+          "min": 31.920035,
+          "q1Mean": 32.12360059999999,
+          "bytecode": 434400
+        },
+        "compileEager": {
+          "min": 75.341453,
+          "q1Mean": 75.80027170000001,
+          "bytecode": 1089152
+        }
+      },
+      "runtime": null
     }
   ]
 }

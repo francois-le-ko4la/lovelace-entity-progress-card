@@ -2,7 +2,7 @@
 // helper: version, help() and the doctor tools - see troubleshooting.md.
 
 import { textOf } from './common-checks.js';
-import { VERSION, CARD_CONTEXT, HA_CONTEXT, isBundleEntry } from './parameters.js';
+import { VERSION, CARD_CONTEXT, HA_CONTEXT, isBundleEntry, suffixOf } from './parameters.js';
 import { CONSTRUCTED_SHEETS, CONSTRUCTIBLE_STYLESHEETS } from './styles.js';
 import { currentHass, editorFileReport, sidecarUrl } from './hass-provider.js';
 import { safeLocalStorage } from './browser-support.js';
@@ -105,6 +105,10 @@ const browserOf = (hints: UaHints | null, secure: boolean): string => {
   return `${nameOf(hints)} — ${platformOf(hints)}`;
 };
 
+// A copy loaded beside this one on purpose (?suffix=) goes by other names.
+const isSameNames = (url: string): boolean =>
+  suffixOf(new URL(url).searchParams, CARD_CONTEXT.dev) === CARD_CONTEXT.suffix;
+
 // HA imports module resources (no <script> tag): only Resource Timing sees
 // their URLs.
 const bundleUrls = (): string[] => [
@@ -112,23 +116,29 @@ const bundleUrls = (): string[] => [
     performance
       .getEntriesByType('resource')
       .filter((entry) => isBundleEntry(entry, CARD_CONTEXT.bundleStem))
-      .map(({ name }) => name),
+      .map(({ name }) => name)
+      .filter(isSameNames),
   ),
 ];
+
+// The report is pasted in public issues: paths, never the address of the
+// instance, which a URL or a failed import's message would give away.
+const URL_HOST = /\bhttps?:\/\/[^/\s]+/g;
 
 // What dump() prints - also what the editor's issue report opens with, minus
 // the digests (see requestUaHints).
 function environmentReport(extraLines: string[] = []): string {
   const hass = currentHass();
   // Badges and features register in lists of their own (RegistrationHelper).
-  // One type listed twice is the resource loaded twice: HACS plus a manual one.
   const allRegistered = [
     ...(window.customCards ?? []),
     ...(window.customBadges ?? []),
     ...(window.customCardFeatures ?? []),
   ];
   const epbEntries = allRegistered.filter((card) => card.type?.startsWith('entity-progress'));
-  const duplicates = epbEntries.length !== new Set(epbEntries.map((card) => card.type)).size;
+  // Twice is HACS plus a manual resource. Counted on the files: the second copy
+  // finds every type taken and registers nothing.
+  const loaded = bundleUrls();
   // Filled on the first card render: empty means no card built yet, not the
   // fallback - so the browser's capability until then.
   const anyConstructed = CONSTRUCTED_SHEETS.size > 0 && [...CONSTRUCTED_SHEETS.values()].some(Boolean);
@@ -149,14 +159,16 @@ function environmentReport(extraLines: string[] = []): string {
     `dark mode      : ${window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ?? 'n/a'}`,
     `reduced motion : ${window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? 'n/a'}`,
     `EPB registered : ${epbEntries.map((card) => `${card.type}@${card.version ?? '?'}`).join(', ') || 'none'}`,
-    `duplicate load : ${duplicates ? `⚠️ YES — remove one of the resources: ${bundleUrls().join(', ') || 'URLs unknown'}` : 'no'}`,
+    `duplicate load : ${loaded.length > 1 ? `⚠️ YES — remove one of the resources: ${loaded.join(', ')}` : 'no'}`,
     `HA elements    : ha-card=${Boolean(customElements.get('ha-card'))} ha-selector=${Boolean(customElements.get(HA_CONTEXT.elements.selector))} action-handler=${Boolean(customElements.get(HA_CONTEXT.elements.actionHandler))}`,
     `constructed CSS: ${constructedCss}`,
     `editor         : ${editorFileReport()}`,
     `audit          : run ${CONSOLE_GLOBAL}.doctor.audit() to list cards to review`,
     ...extraLines,
     '=========================================',
-  ].join('\n');
+  ]
+    .join('\n')
+    .replace(URL_HOST, '');
 }
 
 // The first 12 hex digits of the file as served, to hold against the digest

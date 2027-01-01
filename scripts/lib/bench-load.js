@@ -100,26 +100,31 @@ function compileEager(files) {
   return JSON.parse(result.stdout);
 }
 
+// What a release ships for a bundle: the same on every machine.
+function measureSize(bundle) {
+  const { layout, found } = layoutOf(bundle.file, bundle.version);
+  const pieces = found.translations.map(sizes);
+  return {
+    main: sizes(bundle.file),
+    editor: layout.editor ? sizes(found.editor) : null,
+    translations: layout.translations
+      ? {
+          files: pieces.length,
+          raw: pieces.reduce((sum, piece) => sum + piece.raw, 0),
+          gzip: pieces.reduce((sum, piece) => sum + piece.gzip, 0),
+        }
+      : null,
+  };
+}
+
 // Load figures of each bundle, in the order given.
 function measureLoad(bundles) {
   const eager = compileEager(bundles.map((bundle) => bundle.file));
-  return bundles.map((bundle, index) => {
-    const { layout, found } = layoutOf(bundle.file, bundle.version);
-    const pieces = found.translations.map(sizes);
-    return {
-      main: sizes(bundle.file),
-      editor: layout.editor ? sizes(found.editor) : null,
-      translations: layout.translations
-        ? {
-            files: pieces.length,
-            raw: pieces.reduce((sum, piece) => sum + piece.raw, 0),
-            gzip: pieces.reduce((sum, piece) => sum + piece.gzip, 0),
-          }
-        : null,
-      compileLazy: compile(bundle.file, RUNS),
-      compileEager: eager[index],
-    };
-  });
+  return bundles.map((bundle, index) => ({
+    ...measureSize(bundle),
+    compileLazy: compile(bundle.file, RUNS),
+    compileEager: eager[index],
+  }));
 }
 
 if (require.main === module && process.argv[2] === CHILD_MARKER) {
@@ -127,4 +132,4 @@ if (require.main === module && process.argv[2] === CHILD_MARKER) {
   process.stdout.write(JSON.stringify(process.argv.slice(4).map((file) => compile(file, runs))));
 }
 
-module.exports = { measureLoad, SPLITS, versionKey };
+module.exports = { measureLoad, measureSize, SPLITS, versionKey };

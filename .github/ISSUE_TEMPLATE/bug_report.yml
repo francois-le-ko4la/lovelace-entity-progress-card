@@ -7,7 +7,7 @@ body:
       attributes:
           label: Requirements
           options:
-              - label: I checked the README.
+              - label: I read the documentation and followed the [Troubleshooting guide](https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/docs/troubleshooting.md).
                 required: true
               - label: I have updated entity-progress-card to the latest available version.
                 required: true
@@ -40,7 +40,7 @@ body:
       attributes:
           label: Issue report
           description: |
-              Open the card's editor and click the 🐞 bug icon at its top left: it copies your environment and the card's YAML, ready to paste. Paste it here as it is.
+              Open the card's editor and click the 🐞 bug icon at its top left: it copies your environment and the card's YAML, ready to paste. Read it first, and put `xxx` in place of names and tokens: this issue is public.
 
               No editor? Run `EPB.doctor.dump()` in the browser console (F12) for the environment, and paste the card's YAML ("Edit in YAML") in a ```yaml block.
           placeholder: Paste the bug icon's report here.

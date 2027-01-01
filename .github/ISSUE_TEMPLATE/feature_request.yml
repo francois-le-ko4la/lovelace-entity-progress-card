@@ -7,7 +7,7 @@ body:
       attributes:
           label: Requirements
           options:
-              - label: I checked the README.
+              - label: I read the [documentation](https://francois-le-ko4la.github.io/lovelace-entity-progress-card/).
                 required: true
               - label: I have updated entity-progress-card to the latest available version.
                 required: true

@@ -316,6 +316,11 @@ class BaseConfigHelper {
     }
   }
 
+  // What the issue report describes: each entity and attribute a config reads.
+  static environmentProbesOf(config: Config): EnvProbe[] {
+    return BaseConfigHelper.#envProbesOf(config);
+  }
+
   static environmentIssuesOf(config: Config): EnvIssue[] {
     return [...BaseConfigHelper.#issuesOf(BaseConfigHelper.#envProbesOf(config))];
   }

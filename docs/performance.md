@@ -61,7 +61,7 @@ measured on 27/12 with the same protocol.
 - **Memory: -34 % of heap per card** in Chromium on the Pi and the PC, -39 %
   with the GPU.
 - **Jinja: 1 subscription instead of 7** for 3 cards with one real template.
-- **Main bundle: -8 %** (364.0 to 333.8 KB), but +1 % compressed.
+- **Main bundle: -8 %** (364.0 to 334.5 KB), but +1 % compressed.
 - **Unchanged:** an update of an unrelated entity (about 10 µs on the Pi, 700 to
   1000 µs before 1.6.3).
 
@@ -83,8 +83,8 @@ What costs more:
 - **Layout of the icon ring:** +47 to +56 % per update on the Pi, +53 to +87 %
   on the PC, i.e. 7 to 8 ms and under 2 ms for 50 rings. The style time saved is
   larger.
-- **Compile time of the bundle:** +11 to +12 % on the Pi, 3 ms lazy and 8 ms
-  eager.
+- **Compile time of the bundle on the Pi:** +12 to +13 % eager, 8 to 9 ms. Lazy,
+  0 to +11 % (3 ms) from one run to the other, within the noise.
 
 Open points:
 
@@ -122,14 +122,14 @@ Each version's latest run. Sizes do not depend on the machine; compile times
 | Raspberry Pi 4 | 1.6.1   |    666.7 KB | 121.3 KB |   in bundle |         in bundle |      37.1 ms |       71.4 ms |
 | Raspberry Pi 4 | 1.6.2   |    648.0 KB | 156.8 KB |   in bundle |         in bundle |      35.4 ms |       74.7 ms |
 | Raspberry Pi 4 | 1.6.3   |    328.4 KB |  86.1 KB |     81.4 KB |     115.4 KB (38) |      25.0 ms |       57.9 ms |
-| Raspberry Pi 4 | 1.6.4   |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |      29.2 ms |       67.8 ms |
-| Raspberry Pi 4 | 1.6.5   |    333.8 KB |  98.7 KB |     93.2 KB |     175.7 KB (41) |      32.3 ms |       76.0 ms |
+| Raspberry Pi 4 | 1.6.4   |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |      32.3 ms |       67.1 ms |
+| Raspberry Pi 4 | 1.6.5   |    334.5 KB |  98.9 KB |     94.4 KB |     176.2 KB (41) |      32.1 ms |       75.8 ms |
 | PC Windows     | 1.6.0   |    559.0 KB | 106.6 KB |   in bundle |         in bundle |       7.3 ms |       11.8 ms |
 | PC Windows     | 1.6.1   |    666.7 KB | 121.3 KB |   in bundle |         in bundle |       7.8 ms |       13.0 ms |
 | PC Windows     | 1.6.2   |    648.0 KB | 156.8 KB |   in bundle |         in bundle |       6.3 ms |       13.5 ms |
 | PC Windows     | 1.6.3   |    328.4 KB |  86.1 KB |     81.4 KB |     115.4 KB (38) |       4.1 ms |        9.9 ms |
 | PC Windows     | 1.6.4   |    364.0 KB |  97.7 KB |     96.8 KB |     134.6 KB (40) |       7.1 ms |       18.0 ms |
-| PC Windows     | 1.6.5   |    333.8 KB |  98.7 KB |     93.2 KB |     175.7 KB (41) |       9.2 ms |       17.7 ms |
+| PC Windows     | 1.6.5   |    334.5 KB |  98.9 KB |     94.4 KB |     176.2 KB (41) |       9.2 ms |       17.7 ms |
 
 Editor file: out of the main bundle since 1.6.3-rc11, loaded the first time an
 editor opens. Translation files: since 1.6.3-rc4; English stays in the main
@@ -709,14 +709,15 @@ per cycle is absolute: a ratio of figures near zero means nothing.
 Median of the rounds of the latest run that measured each scenario; the bundles
 of one run are measured alternately, round after round.
 
-| Version | Build | SHA-256 (12)   | Runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| :------ | :---- | :------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1.6.0   | prod  | `3d4f04075df4` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                             |
-| 1.6.1   | prod  | `a6e314452f57` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                             |
-| 1.6.2   | prod  | `189a9897e4a7` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                             |
-| 1.6.3   | prod  | `3417d7667277` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                             |
-| 1.6.4   | prod  | `1bb423ecf3b3` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4), 2026-12-31 21:46 (Raspberry Pi 4), 2026-12-31 21:46 (Raspberry Pi 4), 2027-01-01 06:59 (Raspberry Pi 4), 2027-01-01 07:54 (Raspberry Pi 4), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:48 (PC Windows), 2027-01-01 09:26 (Raspberry Pi 4) |
-| 1.6.5   | prod  | `0260079e65d1` | 2026-12-31 21:46 (Raspberry Pi 4), 2026-12-31 21:46 (Raspberry Pi 4), 2027-01-01 06:59 (Raspberry Pi 4), 2027-01-01 07:54 (Raspberry Pi 4), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:48 (PC Windows), 2027-01-01 09:26 (Raspberry Pi 4)                                                                                                                                                                                                                                          |
+| Version | Build | SHA-256 (12)   | Runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| :------ | :---- | :------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.6.0   | prod  | `3d4f04075df4` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                                                                |
+| 1.6.1   | prod  | `a6e314452f57` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                                                                |
+| 1.6.2   | prod  | `189a9897e4a7` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                                                                |
+| 1.6.3   | prod  | `3417d7667277` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4)                                                                                                                                                                                                                                                                                                                |
+| 1.6.4   | prod  | `1bb423ecf3b3` | 2026-12-27 20:14 (Raspberry Pi 4), 2026-12-27 20:15 (Raspberry Pi 4), 2026-12-27 20:16 (PC Windows), 2026-12-27 20:16 (PC Windows), 2026-12-27 21:41 (PC Windows), 2026-12-27 23:27 (Raspberry Pi 4), 2026-12-27 23:42 (Raspberry Pi 4), 2026-12-31 21:46 (Raspberry Pi 4), 2026-12-31 21:46 (Raspberry Pi 4), 2027-01-01 06:59 (Raspberry Pi 4), 2027-01-01 07:54 (Raspberry Pi 4), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:48 (PC Windows), 2027-01-01 09:26 (Raspberry Pi 4), 2027-01-01 21:00 (Raspberry Pi 4) |
+| 1.6.5   | prod  | `0260079e65d1` | 2026-12-31 21:46 (Raspberry Pi 4), 2026-12-31 21:46 (Raspberry Pi 4), 2027-01-01 06:59 (Raspberry Pi 4), 2027-01-01 07:54 (Raspberry Pi 4), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:05 (PC Windows), 2027-01-01 08:48 (PC Windows), 2027-01-01 09:26 (Raspberry Pi 4)                                                                                                                                                                                                                                                                             |
+| 1.6.5   | prod  | `81b923f4e01a` | 2027-01-01 21:00 (Raspberry Pi 4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 | Platform       | Scenario                                                                |     1.6.0 |     1.6.1 |     1.6.2 |     1.6.3 |      1.6.4 |      1.6.5 |     Δ |
 | :------------- | :---------------------------------------------------------------------- | --------: | --------: | --------: | --------: | ---------: | ---------: | ----: |
@@ -1451,6 +1452,7 @@ Reported n/a:
    node scripts/benchmark.js --platform "PC Windows" --rounds 3 --only runtime,browser --metrics bench-out 1.6.4 1.6.5=rel/entity-progress-card.js
    node scripts/benchmark.js --platform "PC Windows" --rounds 3 --gpu --only browser --metrics bench-out 1.6.4 1.6.5=rel/entity-progress-card.js
    node scripts/benchmark.js --rounds 3 --only update,tick,dashboard,mount,mount-ha,memory,subscriptions,editor,browser --metrics memrun 1.6.4 1.6.5=entity-progress-card.js
+   node scripts/benchmark.js --only load --reference 1.6.4 --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.5=dist/entity-progress-card.js
    ```
 
 Load, per bundle: sizes as the release ships them, then 40 compilations in

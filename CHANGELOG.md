@@ -173,7 +173,7 @@ cache (`Ctrl`/`Cmd` + `Shift` + `R`).
 - **Gliding instead of jumping**: what shows the value moves smoothly.
   - **Timers**: the bar of a running timer glides to its end.<br>
     <!-- markdownlint-disable-next-line MD013 -->
-    <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-dark-5d31f4.png"><img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-light-c40213.png" alt="A 30-second tea timer, its bar gliding from empty to full" width="308"/></picture>
+    <picture><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-still-dark-5a19aa.png"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-still-light-ae1d6b.png"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-dark-5d31f4.png"><img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-light-c40213.png" alt="A 30-second tea timer, its bar gliding from empty to full" width="308"/></picture>
   - **Value marker**: with [`bar_color_mode`][bar_color_mode] `rainbow_full` and
     the new `segment_full`, it slides to each new value, and into place when the
     card opens.
@@ -252,6 +252,10 @@ The figures are in the [performance report].
   issue report say when the config needs cleaning up, and flag options, values,
   templates or effects the card ignores. The report also marks each error next
   to the option it concerns.
+- **What your entities give**: in the issue report, each entity has its status
+  beside it (available, unavailable, unknown, not found) and each attribute says
+  whether it is there, with the type of its value: number, text… never the value
+  itself. It also names the attribute the card picks on its own.
 - **Try a density, change your mind**: when you leave a [`density`][density] in
   the editor, the bar position, direction and size it had replaced come back.
 - **One row apart**: in a [Multi-Card][multi], an option shared by every row can
@@ -454,6 +458,16 @@ The figures are in the [performance report].
   omitted #157 (@house2001)
 - **Diagnostics for Multis too**: [`EPB.doctor.cards()`][diagnostic] reports a
   Multi's outdated options, `copy()` includes its YAML.
+- **Typos found deeper**: a misspelled option inside a zone of
+  [`custom_theme`][custom_theme] or inside [`watermark`][watermark] `low` or
+  `high` is now marked as unknown by [`EPB.doctor`][diagnostic] and the issue
+  report, as anywhere else.
+- **Installed twice? It says so**: when the card is loaded from two resources,
+  [`EPB.doctor.dump()`][diagnostic] and the issue report now say it, and name
+  both files.
+- **Your address stays yours**: [`EPB.doctor.dump()`][diagnostic] and the issue
+  report give the path of the card's files, no longer the address of your Home
+  Assistant.
 - **Reports that name your system**: [`EPB.doctor.dump()`][diagnostic] and the
   issue report say Windows on Chrome 92 instead of `unknown OS`.
 

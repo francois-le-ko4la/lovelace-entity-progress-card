@@ -191,22 +191,26 @@ describe('notesByPath - each note at the key it is about, for the issue report Y
 
 // The audit reads each type's helper off its registered element: Node has no
 // customElements, so the registry is stubbed with the two types under test.
-describe('notesByPath - keys outside the card type schema', () => {
-  const UNKNOWN = 'unknown option';
-  const TEMPLATE = 'custom:entity-progress-card-template';
-  const REGISTRY: Record<string, { configHelper: unknown }> = {
-    'entity-progress-card': { configHelper: CardConfigHelper },
-    'entity-progress-card-template': { configHelper: TemplateConfigHelper },
-    'entity-progress-multi-card': { configHelper: MultiCardConfigHelper },
-  };
-  const host = globalThis as { customElements?: unknown };
+const UNKNOWN = 'unknown option';
+const TEMPLATE = 'custom:entity-progress-card-template';
+const REGISTRY: Record<string, { configHelper: unknown }> = {
+  'entity-progress-card': { configHelper: CardConfigHelper },
+  'entity-progress-card-template': { configHelper: TemplateConfigHelper },
+  'entity-progress-multi-card': { configHelper: MultiCardConfigHelper },
+};
+const host = globalThis as { customElements?: unknown };
 
+const stubRegistry = (): void => {
   before(() => {
     host.customElements = { get: (tag: string) => REGISTRY[tag] };
   });
   after(() => {
     delete host.customElements;
   });
+};
+
+describe('notesByPath - keys outside the card type schema', () => {
+  stubRegistry();
 
   test('a Template: card-only options are unknown, its own deprecated one is not', () => {
     const notes = notesByPath({
@@ -254,6 +258,46 @@ describe('notesByPath - keys outside the card type schema', () => {
     assert.match(template.get('bar_size')?.[0] ?? '', /^warning · /);
     const multi = notesByPath({ type: MULTI_CARD, entities: [{ entity: 'sensor.a', decimal: -1 }] });
     assert.match(multi.get('entities.0.decimal')?.[0] ?? '', /^invalid · /);
+  });
+});
+
+describe('notesByPath - keys of a zone and of a mark', () => {
+  stubRegistry();
+
+  test('a typo in a zone of custom_theme or in a mark of its own, and none on what they take', () => {
+    const written = notesByPath({
+      type: CARD,
+      entity: 'sensor.x',
+      custom_theme: [
+        { min: 0, max: 20, colour: 'red' },
+        { min: 20, max: 100, color: 'green', icon_color: 'green', bar_color: 'green', icon: 'mdi:check' },
+      ],
+      watermark: {
+        low: {
+          value: { jinja: '{{ 10 }}' },
+          as: 'percent',
+          type: 'line',
+          opacity: 0.5,
+          color: 'red',
+          line_size: '2px',
+        },
+        high: { value: 90, colour: 'red' },
+      },
+    });
+    assert.deepEqual(Object.fromEntries(written), {
+      'custom_theme.0.colour': [UNKNOWN],
+      'watermark.high.colour': [UNKNOWN],
+    });
+    // The value's own shape may sit beside the override's fields.
+    const beside = notesByPath({
+      type: CARD,
+      entity: 'sensor.x',
+      watermark: {
+        low: { entity: 'sensor.low', attribute: 'min', color: 'red' },
+        high: { jinja: '{{ 90 }}', type: 'line' },
+      },
+    });
+    assert.deepEqual(Object.fromEntries(beside), {});
   });
 });
 

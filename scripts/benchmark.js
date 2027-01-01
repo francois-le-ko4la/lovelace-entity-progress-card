@@ -47,11 +47,17 @@
 //   --report file.md  writes the report from every run in --metrics
 //   --update bundle   one new version into the history: 3 rounds, the last
 //                     run's note, docs/metrics, docs/performance.md
+//   --size            the sizes alone, in a second: kept beside the version's
+//                     runs, which stay as measured, until the next --size or
+//                     load run; docs/metrics and docs/performance.md by
+//                     default. Compile times too: --only load
 //
 // Every published release once, then each new one alone:
 //   node scripts/benchmark.js --rounds 3 --metrics docs/metrics \
 //     --report docs/performance.md 1.6.4 1.6.0 1.6.1 1.6.2 1.6.3
 //   node scripts/benchmark.js --update 1.6.5
+// A version rebuilt since its runs, nothing changed in what it costs:
+//   node scripts/benchmark.js --size 1.6.5=dist/entity-progress-card.js
 // What the noise is worth: the reference twice, the second under another label
 //   node scripts/benchmark.js --rounds 6 --only style 1.6.4 \
 //     control=test-dist/releases/1.6.4/entity-progress-card.js 1.6.5-rc10=dist/entity-progress-card.js
@@ -67,7 +73,7 @@ const crypto = require('crypto');
 const esbuild = require('esbuild');
 const { spawnSync, execFileSync } = require('child_process');
 
-const { measureLoad, SPLITS, versionKey } = require('./lib/bench-load.js');
+const { measureLoad, measureSize, SPLITS, versionKey } = require('./lib/bench-load.js');
 
 const ROOT = path.resolve(__dirname, '..');
 // Inside the project, not a temp dir: happy-dom stays external, and Node
@@ -128,6 +134,7 @@ function parseArgs(argv) {
     metrics: null,
     report: null,
     update: false,
+    size: false,
     gpu: false,
     bundles: [],
   };
@@ -137,6 +144,7 @@ function parseArgs(argv) {
     else if (arg === '--iterations') options.iterations = Math.max(10, Number(argv[++i]));
     else if (arg === '--only') options.only = argv[++i];
     else if (arg === '--gpu') options.gpu = true;
+    else if (arg === '--size') options.size = true;
     else if (arg === '--scenario') options.scenario = argv[++i];
     else if (arg === '--reference') options.reference = argv[++i];
     else if (arg === '--note') options.note = argv[++i];
@@ -653,8 +661,24 @@ function record(dir, entries) {
   for (const { version, ...entry } of entries) {
     const file = path.join(dir, `${version}.json`);
     const history = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { version, runs: [] };
-    history.runs.push(entry);
-    fs.writeFileSync(file, `${JSON.stringify(history, null, 2)}\n`);
+    // The latest weighing, whichever machine made it.
+    const { main, editor, translations } = entry.load ?? {};
+    const sizes = main ? { sha256: entry.bundle.sha256, main, editor, translations } : history.sizes;
+    const runs = [...history.runs, entry];
+    fs.writeFileSync(file, `${JSON.stringify({ version, sizes, runs }, null, 2)}\n`);
+  }
+}
+
+// The files weighed again. The runs keep the figures of the one they measured:
+// the sizes sit beside them, for every machine at once.
+function recordSizes(dir, bundles) {
+  for (const bundle of bundles) {
+    const file = path.join(dir, `${bundle.version}.json`);
+    if (!fs.existsSync(file)) throw new Error(`--size: no run of ${bundle.version} in ${dir}, measure it first`);
+    const { version, runs } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const sizes = { sha256: bundle.sha256, ...measureSize(bundle) };
+    fs.writeFileSync(file, `${JSON.stringify({ version, sizes, runs }, null, 2)}\n`);
+    console.log(`${version}: main ${kb(sizes.main.raw)}, gzip ${kb(sizes.main.gzip)}, editor ${kb(sizes.editor?.raw)}`);
   }
 }
 
@@ -664,8 +688,8 @@ function loadHistory(dir) {
     .readdirSync(dir)
     .filter((name) => name.endsWith('.json'))
     .flatMap((name) => {
-      const { version, runs } = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
-      return runs.map((entry) => ({ ...entry, version }));
+      const { version, sizes, runs } = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      return runs.map((entry) => ({ ...entry, version, ...(entry.load && { load: { ...entry.load, ...sizes } }) }));
     });
 }
 
@@ -1099,6 +1123,12 @@ async function main() {
   if (options.report && !options.metrics) {
     console.error('--report reads the recorded runs: give --metrics too');
     process.exitCode = 1;
+    return;
+  }
+  if (options.size) {
+    const metrics = options.metrics ?? UPDATE_DEFAULTS.metrics;
+    recordSizes(metrics, options.bundles.map(describe));
+    writeReport(options.report ?? UPDATE_DEFAULTS.report, loadHistory(metrics), metrics);
     return;
   }
   if (options.update) {

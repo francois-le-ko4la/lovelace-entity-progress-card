@@ -13,6 +13,7 @@ import { makeHass, TEST_ENTITY } from '../../ha-stubs.js';
 import '../../../src/index.js';
 import { SETTLED_KEYS } from '../../../src/card/config/schema.js';
 import { cards, copy, inspect, issueReportFor } from '../../../src/card/diagnostics/doctor.js';
+import { HassProviderSingleton } from '../../../src/utils/hass-provider.js';
 import type { LovelaceConfig } from '../../../src/utils/types.js';
 
 type CardEl = HTMLElement & { setConfig?: (c: unknown) => void; hass?: unknown };
@@ -150,7 +151,7 @@ describe('EPB.doctor - the issue report', () => {
       bar_stack: { entities: [gone] },
     });
     assert.equal(card.match(new RegExp(NOT_FOUND, 'g'))?.length, 4);
-    assert.match(card, /\nattribute: friendly_name {2}# invalid · number expected\n/);
+    assert.match(card, /\nattribute: friendly_name {2}# present · text; invalid · number expected\n/);
     assert.match(card, /migrate config : no\ncleanup config : no\n(?!editor button)/);
     const multi = reportOf({ type: `custom:${MULTI}`, max_value: gone, entities: [TEST_ENTITY, GONE_ENTITY, gone] });
     assert.match(multi, /\n +- sensor\.nope {2}# entity not found\n/);
@@ -190,5 +191,75 @@ describe('EPB.doctor - the issue report', () => {
     const config = { type: `custom:${MULTI}`, hide: ['icon'], entities } as unknown as LovelaceConfig;
     const report = issueReportFor(config);
     assert.match(report, /migrate config : no\ncleanup config : yes\neditor button {2}: Clean up config \(row 2\)/);
+  });
+});
+
+describe('EPB.doctor - what the report found in Home Assistant', () => {
+  const WASHER = 'sensor.washer';
+  const BLIND = 'cover.blind';
+  const entityOf = (id: string, state: string, attributes = {}) => ({ [id]: { entity_id: id, state, attributes } });
+  after(() => {
+    HassProviderSingleton.getInstance().hass = makeHass() as never;
+  });
+
+  test('what is there is described at its key too: the state, the type, never the value', () => {
+    const provider = HassProviderSingleton.getInstance();
+    const attributes = { left: 42, size: '12 kg', hot: true, steps: [1], more: { a: 1 } };
+    provider.hass = makeHass({
+      states: {
+        ...entityOf(WASHER, 'secret_program', attributes),
+        ...entityOf('sensor.off', 'unavailable'),
+        ...entityOf('sensor.new', 'unknown'),
+        ...entityOf('number.limit', '8765'),
+      },
+    }) as never;
+    const attribute = (name: string) => ({ entity: WASHER, attribute: name });
+    const report = issueReportFor({
+      type: CARD_TYPE,
+      ...attribute('left'),
+      min_value: { entity: 'sensor.off' },
+      max_value: { entity: 'number.limit' },
+      watermark: { high: { entity: 'sensor.new' } },
+      bar_stack: { entities: ['size', 'hot', 'steps', 'more'].map(attribute) },
+    } as unknown as LovelaceConfig);
+    for (const line of [
+      'entity: sensor.washer  # available',
+      'attribute: left  # present · number',
+      'entity: sensor.off  # unavailable',
+      'entity: number.limit  # available · number',
+      'entity: sensor.new  # unknown',
+      'attribute: size  # present · text read as a number',
+      'attribute: hot  # present · true/false; invalid · number expected',
+      'attribute: steps  # present · list; invalid · number expected',
+      'attribute: more  # present · object; invalid · number expected',
+    ])
+      assert.ok(report.includes(`${line}\n`), line);
+    assert.doesNotMatch(report, /secret_program|8765|12 kg/);
+  });
+
+  test('without an attribute, the one the card reads on its own is named', () => {
+    HassProviderSingleton.getInstance().hass = makeHass({
+      states: {
+        ...entityOf(BLIND, 'open', { current_position: 65 }),
+        ...entityOf('light.lamp', 'off'),
+        ...entityOf('timer.tea', 'idle'),
+        ...entityOf(WASHER, 'run'),
+      },
+    }) as never;
+    const reportOf = (config: Record<string, unknown>) =>
+      issueReportFor({ type: CARD_TYPE, ...config } as unknown as LovelaceConfig);
+    const blind = 'entity: cover.blind  # available · automatic attribute current_position · number\n';
+    assert.ok(reportOf({ entity: BLIND }).includes(blind));
+    // Everywhere an entity is read, not on the card's own alone.
+    const marks = reportOf({ entity: WASHER, watermark: { high: { entity: BLIND } } });
+    assert.ok(marks.includes(blind));
+    assert.match(marks, /\nentity: sensor\.washer {2}# available · text\n/);
+    assert.match(
+      reportOf({ entity: 'light.lamp' }),
+      /light\.lamp {2}# available · automatic attribute brightness · not on the entity right now\n/,
+    );
+    assert.match(reportOf({ entity: 'timer.tea' }), /timer\.tea {2}# available · timer\n/);
+    // A template's percent reads neither.
+    assert.match(reportOf({ type: `${CARD_TYPE}-template`, entity: BLIND }), /cover\.blind {2}# available\n/);
   });
 });

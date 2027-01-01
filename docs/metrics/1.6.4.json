@@ -1,5 +1,21 @@
 {
   "version": "1.6.4",
+  "sizes": {
+    "sha256": "1bb423ecf3b3",
+    "main": {
+      "raw": 372734,
+      "gzip": 100034
+    },
+    "editor": {
+      "raw": 99171,
+      "gzip": 26725
+    },
+    "translations": {
+      "files": 40,
+      "raw": 137850,
+      "gzip": 54677
+    }
+  },
   "runs": [
     {
       "run": "2026-12-27T20:14:38.463Z",
@@ -13479,6 +13495,66 @@
           }
         ]
       }
+    },
+    {
+      "run": "2027-01-01T21:00:49.619Z",
+      "order": 0,
+      "reference": "1.6.4",
+      "command": "node scripts/benchmark.js --only load --reference 1.6.4 --metrics docs/metrics --report docs/performance.md 1.6.4 1.6.5=dist/entity-progress-card.js",
+      "platform": "Raspberry Pi 4",
+      "environment": {
+        "device": "Raspberry Pi 4 Model B Rev 1.4",
+        "cpu": "Cortex-A72 × 4",
+        "memory": "7.7 GB",
+        "system": "Debian GNU/Linux 13 (trixie) · kernel 7.0.0-1020-raspi · arm64",
+        "container": true,
+        "loadAverage": [
+          1.81,
+          1.52,
+          1.93
+        ],
+        "node": "v24.22.2",
+        "happyDom": "20.14.0",
+        "chromium": null,
+        "gpu": null,
+        "commit": "ae5816d",
+        "localChanges": true,
+        "note": null
+      },
+      "bundle": {
+        "label": "1.6.4",
+        "build": "prod",
+        "sha256": "1bb423ecf3b3"
+      },
+      "measured": [
+        "load"
+      ],
+      "load": {
+        "main": {
+          "raw": 372734,
+          "gzip": 100034
+        },
+        "editor": {
+          "raw": 99171,
+          "gzip": 26725
+        },
+        "translations": {
+          "files": 40,
+          "raw": 137850,
+          "gzip": 54677
+        },
+        "compileLazy": {
+          "min": 28.83257,
+          "q1Mean": 32.2628647,
+          "bytecode": 419296
+        },
+        "compileEager": {
+          "min": 66.628333,
+          "q1Mean": 67.094912,
+          "bytecode": 994096
+        }
+      },
+      "runtime": null
     }
   ]
 }
