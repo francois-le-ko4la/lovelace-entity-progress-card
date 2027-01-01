@@ -173,7 +173,8 @@
         "radius": "Скруглённые углы",
         "shimmer": "Мерцание",
         "shimmer_reverse": "Обратное мерцание",
-        "wave": "Волна"
+        "wave": "Волна",
+        "boil": "Кипение"
       },
       "bar_orientation": {
         "ltr": "LTR",

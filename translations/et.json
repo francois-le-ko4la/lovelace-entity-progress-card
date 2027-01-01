@@ -173,7 +173,8 @@
         "radius": "Ümarad nurgad",
         "shimmer": "Sära",
         "shimmer_reverse": "Sära pööratud",
-        "wave": "Laine"
+        "wave": "Laine",
+        "boil": "Keemine"
       },
       "bar_orientation": {
         "ltr": "LTR",

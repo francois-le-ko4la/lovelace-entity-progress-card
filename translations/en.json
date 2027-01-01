@@ -173,7 +173,8 @@
         "radius": "Rounded corners",
         "shimmer": "Shimmer",
         "shimmer_reverse": "Shimmer reverse",
-        "wave": "Wave"
+        "wave": "Wave",
+        "boil": "Boil"
       },
       "bar_orientation": {
         "ltr": "LTR",

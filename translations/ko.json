@@ -173,7 +173,8 @@
         "radius": "둥근 모서리",
         "shimmer": "시머",
         "shimmer_reverse": "역 시머",
-        "wave": "물결"
+        "wave": "물결",
+        "boil": "끓음"
       },
       "bar_orientation": {
         "ltr": "LTR",

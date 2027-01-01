@@ -173,7 +173,8 @@
         "radius": "Colțuri rotunjite",
         "shimmer": "Luciu",
         "shimmer_reverse": "Luciu inversat",
-        "wave": "Val"
+        "wave": "Val",
+        "boil": "Fierbere"
       },
       "bar_orientation": {
         "ltr": "LTR",

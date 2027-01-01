@@ -173,7 +173,8 @@
         "radius": "Заоблени агли",
         "shimmer": "Сјај",
         "shimmer_reverse": "Обратен сјај",
-        "wave": "Бран"
+        "wave": "Бран",
+        "boil": "Вриење"
       },
       "bar_orientation": {
         "ltr": "LTR",

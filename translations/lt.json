@@ -173,7 +173,8 @@
         "radius": "Suapvalinti kampai",
         "shimmer": "Blizgesys",
         "shimmer_reverse": "Apverstas blizgesys",
-        "wave": "Banga"
+        "wave": "Banga",
+        "boil": "Virimas"
       },
       "bar_orientation": {
         "ltr": "LTR",

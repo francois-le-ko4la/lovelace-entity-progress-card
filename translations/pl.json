@@ -173,7 +173,8 @@
         "radius": "Zaokrąglone rogi",
         "shimmer": "Połysk",
         "shimmer_reverse": "Odwrócony połysk",
-        "wave": "Fala"
+        "wave": "Fala",
+        "boil": "Wrzenie"
       },
       "bar_orientation": {
         "ltr": "LTR",

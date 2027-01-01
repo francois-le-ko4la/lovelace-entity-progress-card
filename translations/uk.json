@@ -173,7 +173,8 @@
         "radius": "Заокруглені кути",
         "shimmer": "Мерехтіння",
         "shimmer_reverse": "Зворотнє мерехтіння",
-        "wave": "Хвиля"
+        "wave": "Хвиля",
+        "boil": "Кипіння"
       },
       "bar_orientation": {
         "ltr": "LTR",

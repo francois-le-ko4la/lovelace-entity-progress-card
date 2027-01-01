@@ -173,7 +173,8 @@
         "radius": "Cantonades arrodonides",
         "shimmer": "Resplendor",
         "shimmer_reverse": "Resplendor invers",
-        "wave": "Onada"
+        "wave": "Onada",
+        "boil": "Ebullició"
       },
       "bar_orientation": {
         "ltr": "LTR",

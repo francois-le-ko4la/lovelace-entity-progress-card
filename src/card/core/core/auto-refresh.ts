@@ -10,6 +10,9 @@ type AutoRefreshDeps = {
 
 const TIMER_ID = 'autoRefresh';
 
+// The browser keeps a delay on 32 bits: a longer one (24.8 days) fires at once.
+const MAX_DELAY_MS = 2 ** 31 - 1;
+
 // What moves with no state change gets a local tick: one setTimeout to the
 // view's nextTickAt. Owned by HACore, not HABase, so Features have it too.
 class AutoRefresh {
@@ -36,7 +39,7 @@ class AutoRefresh {
     const resources = this.#deps.resourceManager();
     if (!resources) return;
     this.#tickAt = at;
-    resources.setTimeout(() => this.#onDue(at), at - Date.now(), TIMER_ID);
+    resources.setTimeout(() => this.#onDue(at), Math.min(at - Date.now(), MAX_DELAY_MS), TIMER_ID);
   }
 
   // A timer firing a hair early, while the text would still read the old value,

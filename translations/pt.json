@@ -173,7 +173,8 @@
         "radius": "Cantos arredondados",
         "shimmer": "Brilho",
         "shimmer_reverse": "Brilho inverso",
-        "wave": "Onda"
+        "wave": "Onda",
+        "boil": "Ebulição"
       },
       "bar_orientation": {
         "ltr": "LTR",

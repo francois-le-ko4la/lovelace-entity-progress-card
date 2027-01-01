@@ -173,7 +173,8 @@
         "radius": "حواف دائرية",
         "shimmer": "لمعان",
         "shimmer_reverse": "لمعان معكوس",
-        "wave": "موجة"
+        "wave": "موجة",
+        "boil": "غليان"
       },
       "bar_orientation": {
         "ltr": "LTR",

@@ -173,7 +173,8 @@
         "radius": "Yuvarlatılmış köşeler",
         "shimmer": "Parıltı",
         "shimmer_reverse": "Ters parıltı",
-        "wave": "Dalga"
+        "wave": "Dalga",
+        "boil": "Kaynama"
       },
       "bar_orientation": {
         "ltr": "LTR",

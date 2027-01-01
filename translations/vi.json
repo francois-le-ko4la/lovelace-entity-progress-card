@@ -173,7 +173,8 @@
         "radius": "Góc bo tròn",
         "shimmer": "Lấp lánh",
         "shimmer_reverse": "Lấp lánh ngược",
-        "wave": "Sóng"
+        "wave": "Sóng",
+        "boil": "Sôi"
       },
       "bar_orientation": {
         "ltr": "LTR",

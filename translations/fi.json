@@ -173,7 +173,8 @@
         "radius": "Pyöristetyt kulmat",
         "shimmer": "Hohto",
         "shimmer_reverse": "Hohto käänteinen",
-        "wave": "Aalto"
+        "wave": "Aalto",
+        "boil": "Kiehunta"
       },
       "bar_orientation": {
         "ltr": "LTR",

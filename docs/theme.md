@@ -1336,53 +1336,187 @@ between versions.
 
 ### DOM
 
+The trees show the elements and the classes that stay; `ha-card` and the marks
+also carry state classes, such as `vertical`, `alert-active` or `shown`. `…`
+stands for what a tree leaves out. An element named with an option is built only
+when your config asks for it. A part that a fixed
+[`hide`](configuration.md#hide) list removes is not built either.
+
 #### Card
 
 ```text
-ha-card.entity-progress-card...
- ├─ ha-ripple
- ├─ div.container
- │   ├─ div.trend-indicator (optional)
- │   │   └─ ha-icon.trend-icon
- │   ├─ div.icon-section
- │   │   ├─ shape.shape
- │   │   │   ├─ ha-ripple
- │   │   │   └─ div.icon
- │   │   │       └─ ha-state-icon
- │   │   └─ div.badge (optional)
- │   │       └─ ha-icon.badge-icon
- │   └─ div.content-section
- │       ├─ div.name
- │       │   └─ div.ellipsis-wrapper
- │       │       └─ span.name-value
- │       │           ├─ span.name-main
- │       │           └─ span.name-extra (optional)
- │       └─ div.secondary-info
- │           └─ div.secondary-info-wrapper
- │               └─ div.ellipsis-wrapper
- │                   └─ div.secondary-info-value
- │                       ├─ span.secondary-info-extra-1 (optional)
- │                       └─ span.secondary-info-main
- └─ div.top-container / div.bottom-container / div.below-container (depends on barPosition)
-     └─ div.bar-container
-         └─ div.progress-bar.default / center-zero (depends on bar type)
-             ├─ div.inner
-             ├─ div.low.watermark.mark.wm-<type>
-             ├─ div.high.watermark.mark.wm-<type>
-             ├─ div.peak-min.watermark.mark.wm-<type> (Card only)
-             ├─ div.peak-max.watermark.mark.wm-<type> (Card only)
-             ├─ div.peak-avg.watermark.mark.wm-<type> (Card only)
-             └─ div.zero.mark (if center-zero)
+ha-card.entity-progress-card
+ ├─ div.alert-tint (alert_when, highlight: background)
+ ├─ div.ripple-zone
+ │   └─ ha-ripple
+ └─ div.container
+     ├─ div.trend-indicator (trend_indicator)
+     │   └─ ha-icon.trend-icon
+     ├─ div.icon-section
+     │   ├─ shape.shape
+     │   │   └─ div.icon
+     │   │       └─ ha-state-icon
+     │   └─ div.badge
+     │       └─ ha-icon.badge-icon
+     └─ div.content-section
+         ├─ div.name
+         │   └─ div.ellipsis-wrapper
+         │       └─ span.name-value
+         │           ├─ span.name-main
+         │           └─ span.name-extra
+         └─ div.secondary-info
+             ├─ div.secondary-info-wrapper
+             │   └─ div.ellipsis-wrapper
+             │       └─ div.secondary-info-value
+             │           ├─ span.secondary-info-extra-1
+             │           └─ span.secondary-info-main
+             └─ div.bar-container
+                 └─ div.progress-bar.default
+                     ├─ div.inner.positive
+                     ├─ div.low.watermark.mark (watermark)
+                     ├─ div.high.watermark.mark (watermark)
+                     ├─ div.peak-range.watermark.mark (peak_marker)
+                     ├─ div.peak-min.watermark.mark (peak_marker)
+                     ├─ div.peak-max.watermark.mark (peak_marker)
+                     └─ div.peak-avg.watermark.mark (peak_marker)
 ```
 
-Every mark carries its own shape class — `wm-blended`, `wm-area`, `wm-striped`,
-`wm-line`, `wm-round` or `wm-triangle` — matching that mark's own
+Every mark drawn carries its own shape class — `wm-blended`, `wm-area`,
+`wm-striped`, `wm-line`, `wm-round` or `wm-triangle` — matching that mark's own
 [`type`](configuration.md#watermark). One rule per shape styles every mark,
 watermark and `peak_marker` alike.
 
+Some options add an element to that tree:
+
+| Element                                         | Option                                                           |
+| :---------------------------------------------- | :--------------------------------------------------------------- |
+| `.container > .status-label-container`          | `status_label`, in place of the trend arrow                      |
+| `.status-label-container > .status-label`       | `status_label`                                                   |
+| `.status-label-container > .status-label-ping`  | `alert_when`, `ping` on the label                                |
+| `.alert-layer`                                  | `alert_when`, `ping` or `blink` on the border, next to `ha-card` |
+| `.shape > .icon-ping`                           | `icon_animation: ping`                                           |
+| `.bar-container > .value-mark-track`            | `bar_color_mode: rainbow_full`, `segment_full`                   |
+| `.value-mark-track > .value-mark`               | `bar_color_mode: rainbow_full`, `segment_full`                   |
+| `.progress-bar > .bar-segments > .segment-cell` | `bar_segments`                                                   |
+| `.inner > .wave-bubbles > .wave-bubble`         | `bar_effect: wave`, `boil`                                       |
+
+#### Where the bar goes
+
+With `layout: vertical`, the bar comes after the text:
+
+```text
+div.content-section
+ ├─ div.name
+ │   └─ …
+ ├─ div.secondary-info
+ │   └─ div.secondary-info-wrapper
+ │       └─ …
+ └─ div.bar-container
+     └─ …
+```
+
+With [`bar_position`](configuration.md#bar_position) `below`, it leaves the
+container. `bottom` does the same in `div.bottom-container`, `background` in
+`div.background-container`, and `top` in `div.top-container`, which comes before
+`div.ripple-zone`:
+
+```text
+ha-card.entity-progress-card
+ ├─ div.ripple-zone
+ │   └─ ha-ripple
+ ├─ div.container
+ │   └─ …
+ └─ div.below-container
+     └─ div.bar-container
+         └─ …
+```
+
+With `background`, `div.shape-backdrop` is the layer under the icon:
+
+```text
+shape.shape
+ ├─ div.shape-backdrop
+ └─ div.icon
+     └─ ha-state-icon
+```
+
+With `overlay`, the bar comes first:
+
+```text
+div.content-section.overlay
+ ├─ div.bar-container.overlay
+ │   └─ …
+ ├─ div.name
+ │   └─ …
+ └─ div.secondary-info
+     └─ …
+```
+
+With `compact_below`, the texts share a row:
+
+```text
+div.content-section
+ ├─ div.name-secondary-row
+ │   ├─ div.name
+ │   │   └─ …
+ │   └─ div.secondary-info
+ │       └─ …
+ └─ div.bar-container
+     └─ …
+```
+
+With [`density: single_line`](configuration.md#density), the texts and the bar
+share it:
+
+```text
+div.content-section.single-line-row
+ ├─ div.info-row
+ │   ├─ div.name
+ │   │   └─ …
+ │   └─ div.secondary-info
+ │       └─ …
+ └─ div.bar-container
+     └─ …
+```
+
+With `bar_position: icon`, the ring is drawn in the icon's shape, one layer per
+mark, and there is no `div.bar-container`:
+
+```text
+shape.shape
+ ├─ div.icon
+ │   └─ ha-state-icon
+ ├─ div.ring-fill
+ │   └─ svg.ring-svg
+ │       └─ …
+ ├─ div.ring-low.ring-layer (watermark)
+ ├─ div.ring-high.ring-layer (watermark)
+ ├─ div.ring-range.ring-layer (peak_marker)
+ ├─ div.ring-min.ring-layer (peak_marker)
+ ├─ div.ring-max.ring-layer (peak_marker)
+ └─ div.ring-avg.ring-layer (peak_marker)
+```
+
+#### Center-zero bar
+
+With [`center_zero`](configuration.md#center_zero), each side of zero has its
+own fill:
+
+```text
+div.progress-bar.center-zero
+ ├─ div.bar-half.negative-zone
+ │   └─ div.inner.negative
+ ├─ div.bar-half.positive-zone
+ │   └─ div.inner.positive
+ ├─ div.low.watermark.mark (watermark)
+ ├─ div.high.watermark.mark (watermark)
+ └─ div.zero.mark
+```
+
+#### Texts on two lines, or in your order
+
 With [`multiline: true`](configuration.md#multiline),
-`div.secondary-info-wrapper` looks like this instead — two independent
-single-line boxes rather than one shared line:
+`div.secondary-info-wrapper` holds two independent single-line boxes:
 
 ```text
 div.secondary-info-wrapper
@@ -1391,7 +1525,7 @@ div.secondary-info-wrapper
  │       └─ span.secondary-info-extra-1
  └─ div.ellipsis-wrapper.secondary-info-line-2
      └─ div.secondary-info-value
-         ├─ span.secondary-info-extra-2 (optional)
+         ├─ span.secondary-info-extra-2
          └─ span.secondary-info-main
 ```
 
@@ -1404,7 +1538,8 @@ div.secondary-info-wrapper
 > `--epb-detail-letter-spacing`).
 
 With [`content_order`](configuration.md#content_order), `div.content-section`
-holds one `div.content-line` per line instead:
+holds one `div.content-line` per line instead, and only the texts you set. Here,
+name, name info and value, then info, state content and bar:
 
 ```text
 div.content-section
@@ -1419,6 +1554,7 @@ div.content-section
      │   ├─ span.secondary-info-extra-1[data-block=info]
      │   └─ span.secondary-info-state[data-block=state_content]
      └─ div.bar-container
+         └─ …
 ```
 
 > [!NOTE]
@@ -1428,125 +1564,66 @@ div.content-section
 
 #### Template
 
-<details>
-<summary>Show the tree</summary>
+The tree of the Card, `ha-card` carrying `entity-progress-card-template`, with
+neither `span.name-extra` nor `span.secondary-info-main`:
+[`secondary`](configuration.md#secondary-jinja) is in
+`span.secondary-info-extra-1`.
 
 ```text
-ha-card...
- ├─ ha-ripple
- ├─ div.container
- │   ├─ div.trend-indicator (optional)
- │   │   └─ ha-icon.trend-icon
- │   ├─ div.icon-section
- │   │   ├─ shape.shape
- │   │   │   ├─ ha-ripple
- │   │   │   └─ div.icon
- │   │   │       └─ ha-state-icon
- │   │   └─ div.badge (optional)
- │   │       └─ ha-icon.badge-icon
- │   └─ div.content-section
- │       ├─ div.name
- │       │   └─ div.ellipsis-wrapper
- │       │       └─ span.name-value
- │       │           ├─ span.name-main
- │       │           └─ span.name-extra (optional)
- │       └─ div.secondary-info
- │           └─ div.secondary-info-wrapper
- │               └─ div.ellipsis-wrapper
- │                   └─ div.secondary-info-value
- │                       └─ span.secondary-info-extra-1
- └─ div.top-container / div.bottom-container / div.below-container (if barPosition)
+div.content-section
+ ├─ div.name
+ │   └─ div.ellipsis-wrapper
+ │       └─ span.name-value
+ │           └─ span.name-main
+ └─ div.secondary-info
+     ├─ div.secondary-info-wrapper
+     │   └─ div.ellipsis-wrapper
+     │       └─ div.secondary-info-value
+     │           └─ span.secondary-info-extra-1
      └─ div.bar-container
-         └─ div.progress-bar.default / center-zero
-             ├─ div.inner
-             ├─ div.low.watermark.mark.wm-<type>
-             ├─ div.high.watermark.mark.wm-<type>
-             ├─ div.peak-min.watermark.mark (always present, never shown - peak_marker is Card only)
-             ├─ div.peak-max.watermark.mark (always present, never shown - peak_marker is Card only)
-             ├─ div.peak-avg.watermark.mark (always present, never shown - peak_marker is Card only)
-             └─ div.zero.mark (if center-zero)
+         └─ …
 ```
 
-</details>
+#### Badge and Badge Template
 
-With [`multiline: true`](configuration.md#multiline),
-`div.secondary-info-wrapper` looks like this instead. Template cards never have
-a `secondary-info-main` span (their value comes through
-[`percent`](configuration.md#percent-jinja)/[`secondary`](configuration.md#secondary-jinja)
-instead), so unlike the standard card, line 2 is `secondary-info-extra-2` alone:
+The tree of the Card, `ha-card` carrying `entity-progress-badge` or
+`entity-progress-badge-template`, without `div.badge`, `div.trend-indicator` nor
+`div.status-label-container`:
 
 ```text
-div.secondary-info-wrapper
- ├─ div.ellipsis-wrapper.secondary-info-line-1
- │   └─ div.secondary-info-value
- │       └─ span.secondary-info-extra-1
- └─ div.ellipsis-wrapper.secondary-info-line-2
-     └─ div.secondary-info-value
-         └─ span.secondary-info-extra-2
+div.container
+ ├─ div.icon-section
+ │   └─ shape.shape
+ │       └─ div.icon
+ │           └─ ha-state-icon
+ └─ div.content-section
+     └─ …
 ```
 
-#### Badge
+#### Tile Feature
 
-<details>
-<summary>Show the tree</summary>
+No `ha-card`: the bar alone. With `bar_position: top` or `bottom`, it sits in
+`div.top-container` or `div.bottom-container`.
 
 ```text
-ha-card...
- ├─ div.container
- │   ├─ div.icon-section
- │   │   └─ shape.shape
- │   │       ├─ ha-ripple
- │   │       └─ div.icon
- │   │           └─ ha-state-icon
- │   └─ div.content-section
- │       ├─ div.name
- │       │   └─ div.ellipsis-wrapper
- │       │       └─ span.name-value
- │       │           ├─ span.name-main
- │       │           └─ span.name-extra (optional)
- │       └─ div.secondary-info
- │           └─ div.secondary-info-wrapper
- │               └─ div.ellipsis-wrapper
- │                   └─ div.secondary-info-value
- │                       ├─ span.secondary-info-extra-1 (optional)
- │                       └─ span.secondary-info-main
-
+div.entity-progress-feature
+ └─ div.bar-container
+     └─ div.progress-bar.default
+         └─ …
 ```
 
-</details>
+#### Multi-Card and Multi-Feature
 
-`multiline` is not available on badges — the row is too small for a second line
-(see [`multiline`](configuration.md#multiline)).
-
-#### Center-Zero / Vertical Bars (Additional Variants)
-
-<details>
-<summary>Show the tree</summary>
+Each row holds a card with its own tree, in its own shadow root. A Multi-Feature
+has no `ha-card`: it starts at `div.multi-container`.
 
 ```text
-ha-card...
- ├─ div.container
- │   ├─ div.icon-section
- │   └─ div.content-section
- │       ├─ div.name
- │       │   └─ span.name-value
- │       └─ div.secondary-info
- │           └─ div.secondary-info-value
- └─ div.bar-container.vertical / top / bottom / below
-     └─ div.progress-bar.center-zero
-         ├─ div.bar-half.negative-zone
-         │   └─ div.inner.negative
-         ├─ div.bar-half.positive-zone
-         │   └─ div.inner.positive
-         ├─ div.low.watermark.mark.wm-<type>
-         ├─ div.high.watermark.mark.wm-<type>
-         ├─ div.peak-min.watermark.mark.wm-<type> (Card only)
-         ├─ div.peak-max.watermark.mark.wm-<type> (Card only)
-         ├─ div.peak-avg.watermark.mark.wm-<type> (Card only)
-         └─ div.zero.mark
+ha-card.multi-card
+ └─ div.multi-container
+     ├─ div.multi-item (one per entity)
+     │   └─ entity-progress-card
+     └─ …
 ```
-
-</details>
 
 <a id="class-name-migration"></a>
 

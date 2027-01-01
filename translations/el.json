@@ -173,7 +173,8 @@
         "radius": "Στρογγυλεμένες γωνίες",
         "shimmer": "Αχτινοβολία",
         "shimmer_reverse": "Αχτινοβολία αντίστροφη",
-        "wave": "Κύμα"
+        "wave": "Κύμα",
+        "boil": "Βρασμός"
       },
       "bar_orientation": {
         "ltr": "LTR",

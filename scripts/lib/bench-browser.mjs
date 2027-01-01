@@ -38,7 +38,7 @@ window.epbBench = (options) =>
     ...options,
     flushFrames,
     timeWithFrame,
-    gc: window.gc,
+    gc: window.epbGc,
     // Exact only with --enable-precise-memory-info, which benchmark.js passes.
     heapUsed: performance.memory ? () => performance.memory.usedJSHeapSize : undefined,
   });

@@ -27,3 +27,29 @@ test('a tick that throws does not stop the countdown', () => {
   assert.throws(fire, /boom/);
   assert.equal(armed, 2);
 });
+
+test('a deadline months away is waited for, not fired in a loop', () => {
+  const at = Date.now() + 365 * 86400000;
+  const delays: number[] = [];
+  const handlers: (() => void)[] = [];
+  let ticks = 0;
+  const refresh = new AutoRefresh({
+    view: () => ({ nextTickAt: () => at }),
+    resourceManager: () => ({
+      has: () => false,
+      remove: () => undefined,
+      setTimeout: (handler: () => void, delay: number) => {
+        handlers.push(handler);
+        delays.push(delay);
+      },
+    }),
+    onTick: () => {
+      ticks += 1;
+    },
+  } as unknown as ConstructorParameters<typeof AutoRefresh>[0]);
+
+  refresh.manage();
+  handlers[0]?.();
+  assert.deepEqual(delays, [2147483647, 2147483647]);
+  assert.equal(ticks, 0);
+});

@@ -173,7 +173,8 @@
         "radius": "Zaobljeni uglovi",
         "shimmer": "Sjaj",
         "shimmer_reverse": "Obrnuti sjaj",
-        "wave": "Val"
+        "wave": "Val",
+        "boil": "Vrenje"
       },
       "bar_orientation": {
         "ltr": "LTR",

@@ -173,7 +173,8 @@
         "radius": "มุมโค้งมน",
         "shimmer": "แวววาว",
         "shimmer_reverse": "แวววาวย้อน",
-        "wave": "คลื่น"
+        "wave": "คลื่น",
+        "boil": "เดือด"
       },
       "bar_orientation": {
         "ltr": "LTR",

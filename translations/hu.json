@@ -173,7 +173,8 @@
         "radius": "Lekerekített sarkok",
         "shimmer": "Csillogás",
         "shimmer_reverse": "Fordított csillogás",
-        "wave": "Hullám"
+        "wave": "Hullám",
+        "boil": "Forralás"
       },
       "bar_orientation": {
         "ltr": "LTR",

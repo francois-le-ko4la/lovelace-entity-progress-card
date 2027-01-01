@@ -173,7 +173,8 @@
         "radius": "Sudut membulat",
         "shimmer": "Kilau",
         "shimmer_reverse": "Kilau terbalik",
-        "wave": "Gelombang"
+        "wave": "Gelombang",
+        "boil": "Mendidih"
       },
       "bar_orientation": {
         "ltr": "LTR",

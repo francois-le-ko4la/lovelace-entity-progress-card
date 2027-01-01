@@ -173,7 +173,8 @@
         "radius": "Ertz biribilduak",
         "shimmer": "Distira",
         "shimmer_reverse": "Alderantzizko distira",
-        "wave": "Olatua"
+        "wave": "Olatua",
+        "boil": "Irakitea"
       },
       "bar_orientation": {
         "ltr": "Ezkerretik eskuinera",

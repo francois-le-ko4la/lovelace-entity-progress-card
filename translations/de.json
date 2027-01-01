@@ -173,7 +173,8 @@
         "radius": "Abgerundete Ecken",
         "shimmer": "Schimmer",
         "shimmer_reverse": "Schimmer umgekehrt",
-        "wave": "Welle"
+        "wave": "Welle",
+        "boil": "Kochen"
       },
       "bar_orientation": {
         "ltr": "LTR",

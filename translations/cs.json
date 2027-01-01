@@ -173,7 +173,8 @@
         "radius": "Zakulacené rohy",
         "shimmer": "Třpyt",
         "shimmer_reverse": "Třpyt obráceně",
-        "wave": "Vlna"
+        "wave": "Vlna",
+        "boil": "Var"
       },
       "bar_orientation": {
         "ltr": "LTR",

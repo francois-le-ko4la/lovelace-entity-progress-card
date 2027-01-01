@@ -173,7 +173,8 @@
         "radius": "Coins arrondis",
         "shimmer": "Reflet",
         "shimmer_reverse": "Reflet inversé",
-        "wave": "Vague"
+        "wave": "Vague",
+        "boil": "Ébullition"
       },
       "bar_orientation": {
         "ltr": "LTR",

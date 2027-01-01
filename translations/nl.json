@@ -173,7 +173,8 @@
         "radius": "Afgeronde hoeken",
         "shimmer": "Glinstering",
         "shimmer_reverse": "Omgekeerde glinstering",
-        "wave": "Golf"
+        "wave": "Golf",
+        "boil": "Koken"
       },
       "bar_orientation": {
         "ltr": "LTR",

@@ -173,7 +173,8 @@
         "radius": "Rundade hörn",
         "shimmer": "Glans",
         "shimmer_reverse": "Omvänd glans",
-        "wave": "Våg"
+        "wave": "Våg",
+        "boil": "Kokning"
       },
       "bar_orientation": {
         "ltr": "LTR",

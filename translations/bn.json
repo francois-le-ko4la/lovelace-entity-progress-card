@@ -173,7 +173,8 @@
         "radius": "বৃত্তাকার কোণ",
         "shimmer": "শিমার",
         "shimmer_reverse": "উল্টো শিমার",
-        "wave": "ঢেউ"
+        "wave": "ঢেউ",
+        "boil": "ফুটন্ত"
       },
       "bar_orientation": {
         "ltr": "LTR",

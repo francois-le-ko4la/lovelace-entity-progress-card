@@ -173,7 +173,8 @@
         "radius": "गोल कोने",
         "shimmer": "चमक",
         "shimmer_reverse": "उल्टी चमक",
-        "wave": "लहर"
+        "wave": "लहर",
+        "boil": "उबाल"
       },
       "bar_orientation": {
         "ltr": "LTR",

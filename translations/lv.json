@@ -173,7 +173,8 @@
         "radius": "Noapaļoti stūri",
         "shimmer": "Mirdzums",
         "shimmer_reverse": "Apgriezts mirdzums",
-        "wave": "Vilnis"
+        "wave": "Vilnis",
+        "boil": "Vārīšanās"
       },
       "bar_orientation": {
         "ltr": "LTR",

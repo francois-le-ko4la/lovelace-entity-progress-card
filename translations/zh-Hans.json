@@ -173,7 +173,8 @@
         "radius": "圆角",
         "shimmer": "微光",
         "shimmer_reverse": "反向微光",
-        "wave": "波浪"
+        "wave": "波浪",
+        "boil": "沸腾"
       },
       "bar_orientation": {
         "ltr": "LTR",

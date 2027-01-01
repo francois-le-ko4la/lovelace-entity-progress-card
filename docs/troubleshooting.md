@@ -347,15 +347,14 @@ too old? See the [compatibility table](../README.md#prerequisites).
   [Browser Compatibility](#browser-compatibility) above.
 - **Card not rendering, a `Cannot use 'import.meta' outside a module` error, or
   pop-ups (e.g. browser_mod) freezing?**  
-  **Cause:** your resource is registered as a classic **"JavaScript"** type
-  (deprecated by Home Assistant) instead of **"JavaScript Module"**. HA loads
-  classic scripts differently, and older builds couldn't survive it — the card
-  failed to load and could freeze browser_mod pop-ups (see [issue #108]).
+  **Cause:** the card is registered with the **JavaScript** type. It needs
+  **JavaScript Module**, which keeps each card in its own space, so that two
+  cards never get in each other's way. HACS and the Marketplace choose it for
+  you: this only concerns a card added by hand, or a long time ago.  
   **Fix:** in **Settings** ➡️ **Dashboards** ➡️ **⋮** ➡️ **Resources**, open the
   entry, set **Resource type → JavaScript Module**, then hard-refresh (reload
   without the cache: `Ctrl`/`Cmd` + `Shift` + `R`). This changes only that
-  entry, not your dashboards. (Recent builds load correctly either way and print
-  a console warning when they detect the classic type.)
+  entry, not your dashboards.
 - **The visual editor doesn't open — Home Assistant shows its YAML editor
   instead?**  
   **Fix:** the editor ships beside the card in `entity-progress-card-editor.js`,
@@ -565,8 +564,6 @@ Your dashboards stay intact.
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/releases/latest
 [all releases]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/releases
-[issue #108]:
-  https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/108
 [issue #128]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/128
 [Browser Compatibility guide]: browser-compatibility.md

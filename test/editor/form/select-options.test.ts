@@ -17,7 +17,7 @@ import {
   SELECT_TYPES,
   type SchemaLookup,
 } from '../../../src/editor/form/select-types.js';
-import { schemaOptions } from '../../../src/card/config/schema.js';
+import { BAR_EFFECT_APPLIES, schemaOptions } from '../../../src/card/config/schema.js';
 import { TRANSLATION_KEYS } from '../../../src/utils/translations.js';
 
 // The option keys the translations carry for one group, e.g. every value
@@ -79,4 +79,13 @@ describe('the editor offers exactly what the schema accepts', () => {
       assert.ok(labelled(group).length >= accepted.length);
     });
   }
+});
+
+// A chip falls back to the raw value: nothing blank, but never translated.
+test('bar_effect: every chip has a label', () => {
+  const labels = labelled('bar_effect');
+  assert.deepEqual(
+    Object.keys(BAR_EFFECT_APPLIES).filter((value) => !labels.includes(value)),
+    [],
+  );
 });

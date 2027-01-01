@@ -2056,8 +2056,10 @@ reasoning survives a maintainer handoff instead of living only in chat history.
   where executable code comes from. Still anchored to the **resource's own URL**
   either way, never the dashboard page's URL. `CARD_CONTEXT.classicScript`
   (`document.currentScript !== null`) is a separate signal, used to show a
-  one-time console nudge toward switching the resource to "JavaScript Module" —
-  the classic type still loads fine now, but stays deprecated by HA.
+  one-time console nudge toward switching the resource to "JavaScript Module",
+  the only supported type: as a classic script the bundle still parses, but its
+  top-level names, shortened by the build, are shared with every other classic
+  script of the page.
 - **The editor file reads none of this itself.** `CARD_CONTEXT` lives in
   `parameters.ts`, one of the modules it reads off the bundle's host table: the
   same object, so `?debug=`, `?dev=true`, `?suffix=` and `?noRegistration` set
