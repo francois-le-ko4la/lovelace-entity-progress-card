@@ -129,11 +129,13 @@ class TimerMotion {
   }
 
   // First to where the timer will be by then, as any bar moves, then with it.
+  // Already there, as when the timer starts: one steady speed to the end.
   #start(run: TimerRun) {
     const duration = run.duration - run.elapsed;
-    const joined = Math.min(INTRO.ms, duration);
     const from = this.#share;
-    const joint = shareOf(run.elapsed + joined, run);
+    const isThere = Math.abs(from - shareOf(run.elapsed, run)) * run.duration <= MAX_DRIFT_MS;
+    const joined = isThere ? 0 : Math.min(INTRO.ms, duration);
+    const joint = isThere ? from : shareOf(run.elapsed + joined, run);
     const end = shareOf(run.duration, run);
     const steady = (share: number) => {
       const done = end === joint ? 1 : (share - joint) / (end - joint);
@@ -143,11 +145,12 @@ class TimerMotion {
       const between = stops
         .filter((share) => (share - joint) * (share - end) < 0)
         .sort((a, b) => (a - b) * (end - joint));
-      const steps = [{ share: from, offset: 0, easing: INTRO.easing }, ...[joint, ...between, end].map(steady)];
+      const steps = [joint, ...between, end].map(steady);
       steps.forEach((step, index) => {
         const next = steps[index + 1];
-        if (easing && index > 0 && next) step.easing = easing(step.share, next.share);
+        if (easing && next) step.easing = easing(step.share, next.share);
       });
+      if (!isThere) steps.unshift({ share: from, offset: 0, easing: INTRO.easing });
       return element.animate(
         steps.map(({ share, ...step }) => ({ ...frameAt(share), ...step })),
         { duration, fill: 'both' },

@@ -171,7 +171,9 @@ cache (`Ctrl`/`Cmd` + `Shift` + `R`).
 #### Smoother and livelier
 
 - **Gliding instead of jumping**: what shows the value moves smoothly.
-  - **Timers**: the bar of a running timer glides to its end.
+  - **Timers**: the bar of a running timer glides to its end.<br>
+    <!-- markdownlint-disable-next-line MD013 -->
+    <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-dark-5d31f4.png"><img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-light-c40213.png" alt="A 30-second tea timer, its bar gliding from empty to full" width="308"/></picture>
   - **Value marker**: with [`bar_color_mode`][bar_color_mode] `rainbow_full` and
     the new `segment_full`, it slides to each new value, and into place when the
     card opens.

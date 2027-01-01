@@ -217,6 +217,18 @@ const withSizes = async (act: (size: (name: string, px: () => number) => void) =
 const markerStops = () => timerAnimation()?.transforms.map((value) => Number(/translate\(([\d.]+)px/.exec(value)?.[1]));
 const FULL_SCALE = { bar_color_mode: 'rainbow_full', theme: 'critical_when_high' };
 
+describe('a timer that starts', () => {
+  test('at its start, or a moment late: one steady speed, nothing to catch up', async () => {
+    for (const elapsed of [0, 1, 2]) {
+      FakeAnimation.all = [];
+      const { el } = await mount({}, timer('active', elapsed));
+      assert.deepEqual(timerAnimation()?.transforms, [EMPTY, 'translate(0%, 0%)'], `${elapsed} s`);
+      assert.equal(timerAnimation()?.timing.duration, MINUTE - elapsed * 1000);
+      el.remove();
+    }
+  });
+});
+
 describe("a timer's bar, by option", () => {
   test('reverse: from full to empty', async () => {
     await mount({ reverse: true });
@@ -291,7 +303,7 @@ describe("a timer's bar, full scale", () => {
     withSizes(async () => {
       const { set } = await mount(FULL_SCALE);
       assert.equal(live().length, 1);
-      assert.deepEqual(markerStops(), [5, 5, 5, 195, 195]);
+      assert.deepEqual(markerStops(), [5, 5, 195, 195]);
       await set(timer('idle', 0));
       assert.equal(live().length, 0);
     }));

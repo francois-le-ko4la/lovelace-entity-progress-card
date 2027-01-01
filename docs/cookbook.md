@@ -14,8 +14,15 @@ cross-variant compatibility badges).
 > [Installation](../README.md#installation). To use a YAML below, edit your
 > dashboard, add a card, choose **Manual**, paste the YAML, then **Save**:
 > nothing changes until you save. Something shows an error? See
-> [Troubleshooting](troubleshooting.md). Time left on a washing machine? See
-> [The Laundry Mystery](#laundry-mystery).
+> [Troubleshooting](troubleshooting.md). Time left on an appliance? See
+> [Appliance progress](configuration.md#appliance-progress).
+
+> [!IMPORTANT]
+>
+> Every entity ID on this page (`sensor.phone_battery`, `light.living_room`…) is
+> an example: replace it with one of yours, listed in **Settings** ➡️ **Devices
+> & services** ➡️ **Entities**. `Entity not found` on a card often means an
+> example is still there.
 
 ## Variant reference
 
@@ -83,7 +90,8 @@ Use the Template version (card or badge) when:
 - You want to use Jinja2 templates (Home Assistant's template language, the one
   of **Settings** ➡️ **Tools** ➡️ **Template**) directly in the YAML, without
   creating extra helpers (**Settings** ➡️ **Devices & services** ➡️ **Helpers**)
-  or sensors. Not available in a Multi-Card row: stack Template cards instead.
+  or sensors. For a `color` or a `bar_color` in Jinja, stack Template cards
+  rather than rows of a Multi-Card.
 - You need maximum flexibility without being restricted by the standard options.
 
 If you don't write templates, use the standard card.
@@ -112,15 +120,15 @@ _Examples_:
 
 ### Entity Progress Card
 
-The one you'll reach for by default: one entity, one bar, zero surprises. Drop
-it in, and it already knows what to show — right unit, right icon, right math,
-no config needed to get something useful on screen.
+The one you'll reach for by default: one entity, one bar. The unit and the icon
+come from the entity. Timers, counters and numbers bring their own scale, and a
+percentage needs none. For any other sensor (watts, liters, minutes…), set
+[`max_value`](configuration.md#max_value).
 
 Best for: tap/hold/double-tap actions, theme-driven colors, and every
 [visual effect](#visual-effects) (shimmer, rainbow, alerts, watermarks…) without
 touching a template. Use it for a vacuum's cleaning progress, a device's
-remaining battery, or any sensor whose percentage Home Assistant can already
-work out on its own.
+remaining battery, or any value that has a maximum.
 
 <a id="card-options"></a>
 
@@ -149,7 +157,7 @@ work out on its own.
 | **Styling Options**          |                           |                           |                                       |                                                  |
 | `icon`                       | string (optional)         | —                         | Icon override                         | [Config Ref.][config-icon]                       |
 | `color`                      | string (optional)         | based on entity           | Icon color                            | [Config Ref.][config-color]                      |
-| `icon_animation`             | string (optional)         | `none`                    | Animate icon on active state          | [Config Ref.][config-icon_animation]             |
+| `icon_animation`             | string/Map (optional)     | `none`                    | Animate icon on active state          | [Config Ref.][config-icon_animation]             |
 | `badge_icon`                 | Jinja (optional)          | —                         | Dynamic badge icon                    | [Config Ref.][config-badge_icon]                 |
 | `badge_color`                | Jinja (optional)          | —                         | Dynamic badge color                   | [Config Ref.][config-badge_color]                |
 | `bar_color`                  | string (optional)         | `var(--state-icon-color)` | Color of progress bar                 | [Config Ref.][config-bar_color]                  |
@@ -183,7 +191,7 @@ work out on its own.
 | `center_zero`                | boolean (optional)        | `false`                   | Center the bar on 0                   | [Config Ref.][config-center_zero]                |
 | `theme`                      | string (optional)         | —                         | Applies a preset theme                | [Config Ref.][config-theme]                      |
 | `custom_theme`               | list (optional)           | —                         | Define color thresholds               | [Config Ref.][config-custom_theme]               |
-| `interpolate`                | boolean (optional)        | —                         | Enables smooth color transition       | [Config Ref.][config-custom_theme]               |
+| `interpolate`                | boolean (optional)        | `false`                   | Enables smooth color transition       | [Config Ref.][config-interpolate]                |
 | `hide`                       | list (optional)           | —                         | Hide parts of the card                | [Config Ref.][config-hide]                       |
 | `watermark`                  | map (optional)            | —                         | Adds min/max overlays                 | [Config Ref.][config-watermark]                  |
 | `alert_when`                 | map (optional)            | —                         | Highlight card on threshold crossing  | [Config Ref.][config-alert_when]                 |
@@ -222,6 +230,7 @@ external entity via `max_value`.
 >
 > - [vertical-stack-in-card](https://github.com/ofekashery/vertical-stack-in-card)
 > - [auto-entities](https://github.com/thomasloven/lovelace-auto-entities)
+> - [Mushroom](https://github.com/piitaya/lovelace-mushroom)
 > - [card-mod](https://github.com/thomasloven/lovelace-card-mod)/[UIX](https://github.com/Lint-Free-Technology/uix)
 
 **Basic usage**:
@@ -636,8 +645,8 @@ cards:
 
 #### Recipes
 
-Real-world setups that go beyond a quick config — brand-specific washing machine
-quirks, deriving a percentage from a start/end time via a Helper, an SSL
+Real-world setups that go beyond a quick config — washing machines brand by
+brand, deriving a percentage from a start/end time via a Helper, an SSL
 certificate expiry countdown:
 
 - 🧺
@@ -701,7 +710,7 @@ min/max.
 | `bar_max_width`              | string (optional)            | -            | Limits the maximum width of the bar                                            | [Config Ref.][config-bar_max_width]              |
 | `bar_aligned`                | boolean/string (optional)    | `false`      | Lines the bar up with the cards sharing its group name                         | [Config Ref.][config-bar_aligned]                |
 | `bar_orientation`            | string (optional)            | `ltr`        | Define the direction of the progress bar (e.g., `ltr`, `rtl`).                 | [Config Ref.][config-bar_orientation]            |
-| `icon_animation`             | string (optional)            | `none`       | Animate icon on active state                                                   | [Config Ref.][config-icon_animation]             |
+| `icon_animation`             | string/Map (optional)        | `none`       | Animate icon on active state                                                   | [Config Ref.][config-icon_animation]             |
 | `force_circular_background`  | boolean (optional)           | `false`      | Force icon circle background.                                                  | [Config Ref.][config-force_circular_background]  |
 | `trend_indicator`            | string (optional)            | `false`      | Displays trend icons.                                                          | [Config Ref.][config-trend_indicator]            |
 | `status_label`               | string/Map (optional)        | —            | Status pill on the card                                                        | [Config Ref.][config-status_label]               |
@@ -866,7 +875,7 @@ other badges, not as the dashboard's main focus.
 | `center_zero`                | boolean (optional)     | `false`                   | Center the bar on 0                   | [Config Ref.][config-center_zero]                |
 | `theme`                      | string (optional)      | —                         | Applies a preset theme                | [Config Ref.][config-theme]                      |
 | `custom_theme`               | list (optional)        | —                         | Define color thresholds               | [Config Ref.][config-custom_theme]               |
-| `interpolate`                | boolean (optional)     | —                         | Enables smooth color transition       | [Config Ref.][config-interpolate]                |
+| `interpolate`                | boolean (optional)     | `false`                   | Enables smooth color transition       | [Config Ref.][config-interpolate]                |
 | `hide`                       | list (optional)        | —                         | Hide parts of the card                | [Config Ref.][config-hide]                       |
 | `watermark`                  | map (optional)         | —                         | Adds min/max overlays                 | [Config Ref.][config-watermark]                  |
 | `alert_when`                 | map (optional)         | —                         | Highlight card on threshold crossing  | [Config Ref.][config-alert_when]                 |
@@ -1095,7 +1104,7 @@ not a replacement.
 | **Option**          | **Type**               | **Default**               | **Description**                     | **Link**                              |
 | :------------------ | :--------------------- | :------------------------ | :---------------------------------- | :------------------------------------ |
 | **Data Options**    |                        |                           |                                     |                                       |
-| `entity`            | string (required)      | —                         | Main entity ID                      | [Config Ref.][config-entity]          |
+| `entity`            | string (optional)      | the Tile's entity         | Main entity ID                      | [Config Ref.][config-entity]          |
 | `attribute`         | string (optional)      | depends on entity         | Attribute to use as value           | [Config Ref.][config-attribute]       |
 | `min_value`         | float/Map (optional)   | `0`                       | Min for progress calculation        | [Config Ref.][config-min_value]       |
 | `max_value`         | float/Map (optional)   | `100`                     | Max for progress calculation        | [Config Ref.][config-max_value]       |
@@ -1205,9 +1214,11 @@ any small cluster of bars that only makes sense read side by side.
 `entity-progress-multi-card` and `entity-progress-multi-feature` stack several
 progress bars into a single card or a single Tile feature, instead of one bar
 per entity/feature. Each bar is a real `entity-progress-card` in
-`density: single_line` under the hood, so it keeps its own more-info tap, its
-own colors, and its own state — the aggregator only stacks them and divides the
-available height.
+`density: single_line` (`single_column` with `layout: vertical`), so it keeps
+its own colors, its own state and its own scale: a `number` row without
+`max_value` fills its bar on the entity's own range. A tap on a row's icon acts
+as on a single card, and can toggle a light; `icon_tap_action: { action: none }`
+turns that off.
 
 <a id="multi-options"></a>
 
@@ -1216,13 +1227,13 @@ available height.
 <details>
 <summary>Show options</summary>
 
-| **Option**                   | **Type**                  | **Default**              | **Description**                                                          | **Link**                                         |
-| :--------------------------- | :------------------------ | :----------------------- | :----------------------------------------------------------------------- | :----------------------------------------------- |
-| `entities`                   | list (required)           | —                        | List of row configs, at minimum an `entity` each                         | [Config Ref.][config-entities]                   |
-| `reverse_secondary_info_row` | boolean (optional)        | `false`                  | Puts the bar before the text instead of after it                         | [Config Ref.][config-reverse_secondary_info_row] |
-| `bar_aligned`                | boolean/string (optional) | `true`                   | Every row's bar starts at the same x                                     | [Config Ref.][config-bar_aligned]                |
-| `rows`                       | integer (optional)        | one row per entity       | `entity-progress-multi-card` only — Sections grid row span               | [Config Ref.][config-rows]                       |
-| `layout` / `bar_position`    | string (optional)         | `horizontal` / `default` | `entity-progress-multi-card` only — rows as columns, bar behind the text | [Config Ref.][config-multi-layout]               |
+| **Option**                   | **Type**                  | **Default**                                   | **Description**                                                          | **Link**                                         |
+| :--------------------------- | :------------------------ | :-------------------------------------------- | :----------------------------------------------------------------------- | :----------------------------------------------- |
+| `entities`                   | list (required)           | —                                             | List of row configs, at minimum an `entity` each                         | [Config Ref.][config-entities]                   |
+| `reverse_secondary_info_row` | boolean (optional)        | `false`                                       | Puts the bar before the text instead of after it                         | [Config Ref.][config-reverse_secondary_info_row] |
+| `bar_aligned`                | boolean/string (optional) | `true`                                        | Every row's bar starts at the same x                                     | [Config Ref.][config-bar_aligned]                |
+| `rows`                       | integer (optional)        | one row per entity, `3` in `layout: vertical` | `entity-progress-multi-card` only — Sections grid row span               | [Config Ref.][config-rows]                       |
+| `layout` / `bar_position`    | string (optional)         | `horizontal` / `default`                      | `entity-progress-multi-card` only — rows as columns, bar behind the text | [Config Ref.][config-multi-layout]               |
 
 </details>
 <br />
@@ -1237,13 +1248,18 @@ default and takes the card's own options. Use `hide: ['value']` to turn the
 value off, and `hide: ['icon', 'name']` for bars and values alone. A row takes
 every [Card option](#card-options) except `layout`, `bar_position`,
 `bar_single_line`, `density`, `frameless`, `marginless`, `multiline`, `height`
-and `min_width`: the multi-card sets those for all its rows.
+and `min_width`: the multi-card sets those for all its rows. A Multi-Feature row
+also goes without the icon actions, `force_circular_background`,
+`trend_indicator`, `status_label`, `badge_icon`, `badge_color` and `alert_when`,
+and hides its icon and name unless you set `hide: []`.
 
 Rows are plain cards, not Template cards: `color` and `bar_color` take fixed
 values, not Jinja. For a color that follows the value, use
 [`theme`](configuration.md#theme) or
 [`custom_theme`](configuration.md#custom_theme); for a color that depends on a
-condition, stack Template cards instead of a Multi-Card.
+condition, stack Template cards instead of a Multi-Card (see
+[One base shared by several cards](#one-base-shared-by-several-cards)). The
+other Jinja options of a row, such as `name_info`, work as on a single card.
 
 **Lining the bars up.** A Multi does it on its own:
 [`bar_aligned`](configuration.md#bar_aligned), on by default, gives every row
@@ -1388,8 +1404,8 @@ grid_options:
 
 ## Effects & formatting
 
-Cross-cutting, work the same on every variant above, not tied to any one of
-them.
+Shown here on the Card. Most of these options work on other variants too: the
+[option map](option-map.md) says which.
 
 ### Visual Effects
 
@@ -1542,7 +1558,9 @@ bar_segments: 10
 
 </details>
 
-Works with any orientation, size, or color mode/effect.
+Works with any orientation, size and effect, and with every color mode but
+`rainbow_full` and `segment_full`. It has no effect with
+[`bar_stack`](#effect-bar-stack).
 
 [🔼 Back to top]
 
@@ -1728,9 +1746,30 @@ icon_animation: ping
 </details>
 <br />
 
+The animation can also follow the device: with `jinja` returning a `speed`
+(`slow`, `normal` or `fast`, for `spin` and `pulse`), the icon of a fan with a
+speed turns faster when it blows harder. On the Card, the Template Card and the
+rows of a Multi:
+<details>
+<summary>Fan speed - Show YAML</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: fan.living_room
+icon_animation:
+  effect: spin
+  jinja: >-
+    {% set speed = state_attr('fan.living_room', 'percentage') | int(0) %}
+    {{ {'speed': 'slow' if speed < 34 else 'normal' if speed < 67 else 'fast'}
+       if speed > 0 else false }}
+```
+
+</details>
+<br />
+
 Pair `icon_animation: battery_charging` with
 [`theme: battery_adaptive`](configuration.md#theme) and the **bar** reacts too,
-not just the icon - both read the same `battery_charging` attribute:
+not just the icon: both use the same charging detection:
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
@@ -1849,7 +1888,7 @@ type: custom:entity-progress-card
 entity: sensor.cpu_temperature
 alert_when:
   jinja: >-
-    {% set t = states('sensor.cpu_temperature') | float %}
+    {% set t = states('sensor.cpu_temperature') | float(0) %}
     {% if t > 90 %}{{ {'color': 'red', 'animation': 'ping'} }}
     {% elif t > 80 %}{{ {'color': 'orange'} }}
     {% else %}false{% endif %}
@@ -1981,6 +2020,7 @@ bar_color_mode: segment
 
 Every theme zone stays on the bar, end to end, and a marker shows the value:
 good or bad, at a glance. Unlike `segment`, the zones ahead are visible too.
+[`bar_segments`](#effect-bar-segments) has no effect here.
 
 <details>
 <summary>Show YAML</summary>
@@ -2061,8 +2101,9 @@ theme: temperature
 max_value: 40
 status_label:
   jinja: >-
-    {% set t = states('sensor.outdoor_temperature') | float %}
-    {% if t < -5 %}glacial
+    {% set t = states('sensor.outdoor_temperature') | float(none) %}
+    {% if t is none %}
+    {% elif t < -5 %}glacial
     {% elif t < 5 %}cold
     {% elif t < 15 %}cool
     {% elif t < 25 %}temperate
@@ -2119,9 +2160,9 @@ trend_indicator: true
 </picture>
 
 Marks the minimum, maximum, and average value seen over a time window, directly
-on the bar — Card only. Each mark is opt-in: `true` (top-level
-`type`/`opacity`), a color string (shorthand), or a full
-`{ type, opacity, color }` override:
+on the bar. Available on the Card, the Tile Feature and the rows of a Multi.
+Each mark is opt-in: `true` (top-level `type`/`opacity`), a color string
+(shorthand), or a full `{ type, opacity, color }` override:
 <details>
 <summary>Show YAML</summary>
 
@@ -2420,8 +2461,9 @@ unit_spacing: no-space
 </details>
 <br />
 
-`1200` becomes `1.2K`, `1500000` becomes `1.5M` — locale-aware, trailing zeros
-trimmed (`1.2K`, not `1.20K`).
+With a unit such as `Wh`, the prefix joins the unit: `1250000 Wh` becomes
+`1.25MWh`. Without a unit, the number itself is shortened, in your language's
+format: `1200` becomes `1.2K`.
 
 [🔼 Back to top]
 
@@ -2494,9 +2536,10 @@ name: Living room
 theme: temperature
 bar_color_mode: rainbow_full
 center_zero: true
+min_value: -50
+max_value: 100
 bar_size: xlarge
-status_label:
-  jinja: Temperate
+status_label: Temperate
 ```
 
 </details>
@@ -2692,8 +2735,9 @@ grid_options:
 A third-party card can host our features too: the Mushroom Template card takes
 an [`entity-progress-multi-feature`](#multi) under its content
 (`features_position: bottom`), one bar per cartridge. The badge is the
-template's own — it turns orange under 10 % ink or on a paper fault, and shows
-the tile's orange exclamation mark when a sensor is unavailable.
+template's own — it turns orange under 10 % ink or on a paper fault (`1` and
+`13` are this printer's codes: use yours), and shows the tile's orange
+exclamation mark when a sensor is unavailable.
 
 [🔼 Back to top]
 
@@ -2703,11 +2747,8 @@ the tile's orange exclamation mark when a sensor is unavailable.
 
 **Why?**
 
-Each washing machine brand has its own way of providing entities in Home
-Assistant. As a result, you often end up with multiple entities that have
-different names depending on the integration used. This can make managing these
-entities tricky, especially if you want a simple and clear card to track the
-standard elements of your washing machine.
+Each integration names a washing machine's entities in its own way: the entities
+of your Home Assistant are the ones to use.
 
 The goal here is to simplify the display of important information related to
 your washing machine, regardless of the brand, by centralizing key data such as
@@ -2719,30 +2760,21 @@ flexibility to adapt to entity variations based on the integration used.
 Before configuring your card, it's essential to research the specific entities
 for your washing machine integration: open **Settings** ➡️ **Devices &
 services** ➡️ **Entities** and search for "washing", then look for the entities
-that show the program state, the progress or the time left. Let's take this
-personal integration as an example:
+that show the program state, the progress or the time left. Here is an example,
+with the **Home Connect** integration:
 
-- **`sensor.washing_machine_operation_state`**: This entity is very specific to
-  my washing machine brand and the **Home Connect** integration that comes with
-  it. It tracks the machine's operation state (running, paused, etc.).
-- **`sensor.washing_machine_progress_current_percentage`**: This is a custom
-  sensor defined in `configuration.yaml`. The integration only reports a
-  percentage when the machine is running. The template sets it to 0% when the
-  integration reports 'unavailable'.
-- **`sensor.washing_machine_remaining_program_time`**: This entity shows the
-  estimated time left until the program finishes. However, the entity's name
-  doesn't exactly match what the integration provides.
-
-These entities are crucial for getting a complete overview of the washing
-machine's status, but they vary significantly depending on the brand and
-integration.
+- **`sensor.washing_machine_operation_state`**: the machine's operation state
+  (running, paused, etc.).
+- **`sensor.washing_machine_program_progress`**: the progress, in percent, while
+  a program is running, paused or finished.
+- **`sensor.washing_machine_program_finish_time`**: the time the program ends.
 
 **Setting Up the Card**
 
 Once the entities are identified, you can configure your card in YAML to display
 the necessary information.
 
-Below an example that is currently used:
+Here is the card for these three entities:
 
 <br />
 <details>
@@ -2750,7 +2782,7 @@ Below an example that is currently used:
 
 ```yaml
 type: custom:entity-progress-card
-entity: sensor.washing_machine_progress_current_percentage
+entity: sensor.washing_machine_program_progress
 name: Washing Machine
 color: primary
 tap_action:
@@ -2766,8 +2798,8 @@ badge_color: >-
   {% if states('sensor.washing_machine_operation_state') == 'run' %} blue {%
   else %} disabled {% endif %}
 name_info: >-
-  {% if has_value('sensor.washing_machine_remaining_program_time') %} ready at
-  {{ as_timestamp( states('sensor.washing_machine_remaining_program_time') ) |
+  {% if has_value('sensor.washing_machine_program_finish_time') %} ready at
+  {{ as_timestamp( states('sensor.washing_machine_program_finish_time') ) |
   timestamp_custom('%H:%M', true) }}{% endif %}
 ```
 
@@ -2778,15 +2810,17 @@ In this example, the card displays:
 
 - The progress percentage
 - The operational status
-- The remaining time
+- The time the program ends
+
+Between two cycles, the progress has no value and the card shows `Unavailable`.
+To read 0 % instead, use the [Template card](#entity-progress-card-template)
+with `entity: sensor.washing_machine_operation_state` and
+`percent: "{{ states('sensor.washing_machine_program_progress') | float(0) }}"`.
 
 **Conclusion**
 
-Using Jinja and custom entity configurations in Home Assistant provides advanced
-flexibility for adapting the card to the specifics of each washing machine. With
-this approach, you can create a single card that works with different
-integrations while displaying relevant information in a clear and consistent
-manner.
+The same card works with another integration: change the entity names, and the
+`run` state if yours has another word for it.
 
 [🔼 Back to top]
 
@@ -2796,10 +2830,9 @@ manner.
 
 **Why?**
 
-Not every washing-machine integration exposes the same data, so how you get a
-progress percentage on the card depends entirely on which integration you're
-using. Here are three real, verified examples — from "just point the card at it"
-to "you need a helper".
+Each integration exposes its own data, so the way to a progress percentage
+depends on the one you use. Here are three examples, checked against each
+integration's code — from "just point the card at it" to "you need a helper".
 
 **What all three have in common: the icon animation**
 
@@ -2838,8 +2871,8 @@ name_info: >-
 **2. Miele — Jinja `max_value`, no helper needed**
 
 Miele exposes `elapsed_time` and `remaining_time` (both in minutes,
-`device_class: duration`) but no ready-made percentage. Combine them with a
-Jinja [`max_value`][config-max_value].
+`device_class: duration`). Combine them with a Jinja
+[`max_value`][config-max_value].
 
 [`unit`][config-unit]`: '%'` is required here: `elapsed_time` being a duration,
 the card would otherwise print the raw elapsed time instead of the percentage.
@@ -2873,16 +2906,14 @@ name_info: >-
 > `max_value` resolves to `0` as well. The card degrades to 0% rather than
 > erroring — that is expected, not a misconfiguration.
 
-**3. Samsung (SmartThings) — the animation is free, the progress is not**
+**3. Samsung (SmartThings) — animation built in, progress with a helper**
 
-SmartThings only exposes `machine_state` (`run`/`pause`/`stop`), `job_state`
-(the current phase) and `completion_time` (an absolute end-of-cycle timestamp) —
-no elapsed time, no remaining time, and no start time to anchor a calculation.
+SmartThings exposes `machine_state` (`run`/`pause`/`stop`), `job_state` (the
+current phase) and `completion_time` (an absolute end-of-cycle timestamp).
 
-The animation still works out of the box, exactly like the other two:
-`machine_state` reports `run`, which is all the card looks for. The progress
-**bar** is the part card config alone cannot solve — you first need to _create_
-a start time yourself, then apply the "Simple Helper" technique from the next
+The animation works out of the box, exactly like the other two: `machine_state`
+reports `run`, which is all the card looks for. For the progress **bar**, add a
+start time of your own, then apply the "Simple Helper" technique from the next
 recipe:
 
 - Create an `input_datetime` helper (e.g. `input_datetime.washer_start`).
@@ -2911,6 +2942,17 @@ The card recognizes the three integrations above on its own. Every other one
 works too, with a few lines of config: the card isn't meant to know every
 integration's states, but to adapt to any of them with a moderate effort.
 
+Your brand is not in the table? Look up your machine in **Developer Tools** ➡️
+**States**, and go by what you find:
+
+- **a percentage**: use it as `entity`, nothing else is needed;
+- **a time left**: use it as `entity`, with `max_value` (see
+  [Appliance progress](configuration.md#appliance-progress));
+- **an end time**: this one takes a template or a helper. With a usual program
+  length, adapt the Whirlpool recipe below; to measure each cycle, follow the
+  SmartThings example above;
+- **only running or stopped**: add the animation, as for Laundrify.
+
 Entity names below are patterns (`<appliance>`, `<name>`): copy the real ones
 from **Developer Tools** ➡️ **States**, where you'll also see the exact state
 values to put in the lists. Each row was checked against the integration's code
@@ -2921,7 +2963,7 @@ or README, not on a real machine.
 | **Native**                                       |                                                                                    |                                                              |                 |
 | Home Connect, Bosch/Siemens ([official HA core]) | `sensor.<appliance>_program_progress` (%)                                          | automatic (`run`)                                            | code            |
 | Miele ([official HA core])                       | `elapsed_time` + `remaining_time` (min), Jinja `max_value`                         | automatic (`in_use`)                                         | code            |
-| Samsung SmartThings ([official HA core])         | `completion_time` (end time) only: a start-time helper                             | automatic (`run`)                                            | code            |
+| Samsung SmartThings ([official HA core])         | `completion_time` (end time) + a start-time helper                                 | automatic (`run`)                                            | code            |
 | **Other integrations**                           |                                                                                    |                                                              |                 |
 | WashData                                         | `sensor.<name>_progress` (%)                                                       | `sensor.<name>_state` is `starting`/`running`/`ending`       | code            |
 | Haier hOn (Haier, Candy, Hoover)                 | `sensor.<appliance>_remaining_time` (min) + `max_value` per program                | `sensor.<appliance>_machine_status` is `running`             | code            |
@@ -2929,7 +2971,7 @@ or README, not on a real machine.
 | Electrolux / AEG                                 | `sensor.<appliance>_time_to_end` (**seconds**) + `max_value` per program           | `sensor.<appliance>_appliance_state` is `running` (any case) | code            |
 | LG ThinQ ([official HA core])                    | Template: `total_time` (min) and `remaining_time` (end time)                       | `sensor.<appliance>_current_status` in a list                | code            |
 | Whirlpool ([official HA core])                   | Template: `end_time` and an assumed program length                                 | `sensor.<appliance>_state` starts with `running` or `cycle_` | code            |
-| Laundrify ([official HA core])                   | none                                                                               | `binary_sensor.<name>_wash_cycle` is `on`                    | code            |
+| Laundrify ([official HA core])                   | animation only                                                                     | `binary_sensor.<name>_wash_cycle` is `on`                    | code            |
 | LG SmartThinQ (ollo69)                           | Template: `remain_time` / `initial_time` attributes (H:MM)                         | `sensor.<appliance>` is `on` with time left                  | README          |
 
 The native rows are the [three examples above](#washing-machine-three-brands).
@@ -3062,9 +3104,9 @@ icon_animation:
 </details>
 <br />
 
-**No progress: Laundrify**
+**A running state: Laundrify**
 
-Laundrify only tells whether a cycle runs: add the animation to any card on the
+Laundrify tells whether a cycle runs: add the animation to any card on the
 machine, its power sensor for instance.
 
 ```yaml
@@ -3114,8 +3156,8 @@ We want to monitor a process and we have entities for:
 - and remaining time: sensor.print_puppy_remaining_time (min)
 
 Our goal is to display the percentage of remaining time and show the remaining
-time in minutes. Unfortunately, the standard usage of this card cannot achieve
-what we need directly, but...
+time in minutes. `max_value` can read another entity: a helper holds the total
+duration, and the card does the rest.
 
 **Mathematical Model**
 
@@ -3141,15 +3183,16 @@ and can be set up according to various needs.
 - Go to `settings` > `Devices and services` > `Helpers` > `Create Helper` >
   `Template` > `Template a number`
 - Define the template to do the delta automatically
-  - Choose a name and define your state template:
+  - Name it `Print puppy duration`: Home Assistant creates
+    `number.print_puppy_duration`. Then define its state template:
     <details>
     <summary>Show YAML</summary>
 
     ```yaml
-    {% set start_time = states.sensor.print_puppy_start_time.state %}
-    {% set end_time = states.sensor.print_puppy_end_time.state %}
-    {% if start_time and end_time %}
-      {{ ((as_datetime(end_time) - as_datetime(start_time)).days * 1440) + ((as_datetime(end_time) - as_datetime(start_time)).seconds / 60) | int }}
+    {% set start_time = 'sensor.print_puppy_start_time' %}
+    {% set end_time = 'sensor.print_puppy_end_time' %}
+    {% if has_value(start_time) and has_value(end_time) %}
+      {{ ((as_timestamp(states(end_time)) - as_timestamp(states(start_time))) / 60) | round(0) }}
     {% else %}
       unknown
     {% endif %}
@@ -3157,8 +3200,8 @@ and can be set up according to various needs.
 
     </details>
 
-    > Check your syntax. Here, we are using entity values; therefore, we access
-    > the value through xyz.state. Sometimes, the value will be an attribute.
+    > If your start or end time is an attribute, read it with
+    > `state_attr('sensor.x', 'attribute_name')` instead of `states(…)`.
 
   - Set the minimum, maximum, step value, and unit accordingly.
   - Check the current value to ensure it's working properly.
@@ -3170,7 +3213,8 @@ and can be set up according to various needs.
   ```yaml
   type: custom:entity-progress-card
   entity: sensor.print_puppy_remaining_time
-  max_value: number.totaldurationofthetask
+  max_value:
+    entity: number.print_puppy_duration
   decimal: 0
   bar_color: green
   icon: mdi:clock-end
@@ -3180,12 +3224,8 @@ and can be set up according to various needs.
 
 **Conclusion**
 
-By implementing this model through the helper, we can accurately calculate and
-display the percentage of remaining time for any task. This approach provides a
-dynamic and intuitive way to monitor progress, ensuring that the displayed
-percentage accurately reflects the time remaining regardless of the task's total
-duration. This solution effectively extends our card usage vision, and enhances
-the user experience.
+The same helper works for a process with a start time, an end time and a time
+left.
 
 [🔼 Back to top]
 
@@ -3207,7 +3247,7 @@ can make your services inaccessible — including your Home Assistant interface
 when accessed remotely.
 
 The challenge? Certificates (especially Let's Encrypt) usually last only 90
-days, and it's easy to forget when they expire.
+days.
 
 👉 The goal here is to automatically track how many days are left (countdown)
 before your SSL certificate expires and visually display this countdown as a
@@ -3228,23 +3268,22 @@ We will:
 
 **Implementation**
 
-- Create the command_line sensor, add this to your configuration.yaml (or
-  sensors.yaml if split):
+- Create the command_line sensor, add this to your configuration.yaml:
   <details>
   <summary>Show YAML</summary>
 
   ```yaml
-  sensor:
-    - platform: command_line
-      name: "SSL Certificate Expiry"
-      command: >
-        echo $(( ($(date -u -d "$(curl -vI --insecure https://<hostname>:<port>
-        2>&1 | grep -i 'expire date' | awk -F': ' '{print $2}' | sed -E
-        's/Jan/01/; s/Feb/02/; s/Mar/03/; s/Apr/04/; s/May/05/; s/Jun/06/;
-        s/Jul/07/; s/Aug/08/; s/Sep/09/; s/Oct/10/; s/Nov/11/; s/Dec/12/' | awk
-        '{print $4"-"$1"-"$2" "$3}')" +%s) - $(date +%s) ) / 86400 ))
-      unit_of_measurement: "days"
-      scan_interval: 3600
+  command_line:
+    - sensor:
+        name: "SSL Certificate Expiry"
+        command: >
+          echo $(( ($(date -u -d "$(curl -vI --insecure https://<hostname>:<port>
+          2>&1 | grep -i 'expire date' | awk -F': ' '{print $2}' | sed -E
+          's/Jan/01/; s/Feb/02/; s/Mar/03/; s/Apr/04/; s/May/05/; s/Jun/06/;
+          s/Jul/07/; s/Aug/08/; s/Sep/09/; s/Oct/10/; s/Nov/11/; s/Dec/12/' | awk
+          '{print $4"-"$1"-"$2" "$3}')" +%s) - $(date +%s) ) / 86400 ))
+        unit_of_measurement: "days"
+        scan_interval: 3600
   ```
 
   </details>
@@ -3270,7 +3309,7 @@ We will:
       color: red
     - min: 10
       max: 20
-      color: yellow-color
+      color: yellow
     - min: 20
       max: 90
       color: green
@@ -3292,15 +3331,8 @@ level.
 
 **Epilogue**
 
-It was fun to develop and can certainly be used as-is, but in practice, it
-relies on Linux system commands, which makes it less portable than the previous
-examples.
-
-Ultimately, to meet the original goal, we can simply enable the `cert_expiry`
-integration, which provides the certificate's expiration timestamp in a more
-standardized and platform-independent way. Home Assistant helpers are powerful
-tools, and whenever possible, they should be preferred to simplify
-implementation.
+The `cert_expiry` integration gives the certificate's expiration timestamp
+directly, with no system command: a simpler way to the same card.
 
 With `cert_expiry` entity we can define a template helper (number) to generate a
 countdown with:
@@ -3319,11 +3351,13 @@ countdown with:
     {% set diff = (target_ts - now_ts) / 86400 %}
     {{ diff | round(1) if diff > 0 else 0 }}
   {% else %}
-    unknown # 0 to avoid error in HA log
+    unknown
   {% endif %}
   ```
 
   </details>
+
+  Use `0` instead of `unknown` to keep the Home Assistant log quiet.
 
 - define min/max value: 0 and 90
 - step: 1
@@ -3359,9 +3393,7 @@ grid_options:
 
 </details>
 
-Now you have a working solution that avoids operating system dependencies and is
-more efficient within Home Assistant's ecosystem. Obviously, in the case of a
-Let's Encrypt certificate, it's recommended to:
+For a Let's Encrypt certificate, also:
 
 - have a renewal process in place
 - add a trigger to generate an alert before the certificate expires
@@ -3427,10 +3459,9 @@ templates to show:
   - Turns light gray / invisible when it's below the horizon.
 - `secondary` shows a live countdown (e.g., in 02:34:12) until the next sun
   event, accounting for whether sunrise or sunset is next.
-- `percent` is the progress between the last and the next sun event.
-  - For example, at 50%: you're halfway between yesterday's and today's sunrise.
-  - Or halfway between yesterday's and today's sunset, depending on current
-    time.
+- `percent` is the progress over the 24 hours that end at the next sunrise or
+  sunset, whichever comes first.
+  - For example, at 50%: 12 hours to go.
 - `tap_action` opens the standard more-info view for the `sun.sun` entity when
   tapped.
 

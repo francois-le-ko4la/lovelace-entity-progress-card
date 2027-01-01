@@ -14,9 +14,7 @@
 [![Marketplace][marketplace-badge]][marketplace-link]
 [![HACS Custom][hacs-badge]][hacs-link]
 [![Latest stable release][release-badge]][release-link]
-[![License][license-badge]][GPL-3.0 license]
 [![Documentation][docs-badge]][docs-link]
-[![Docs (main)][docs-dev-badge]][docs-dev-link]
 [![Discord][discord-badge]][discord-link]
 
 A progress bar card for Home Assistant: a battery, a washing machine cycle or a
@@ -31,6 +29,8 @@ tank level, shown as a bar with its color and icon.
 </picture>
 <!-- markdownlint-enable MD013 -->
 
+How these cards are made, with their YAML: [Recreate the Showcase].
+
 > Thousands of Home Assistant dashboards run this card, every day: on a
 > wall-mounted tablet, a phone, a screen that never turns off. Read at a glance,
 > from across the room.
@@ -44,7 +44,7 @@ tank level, shown as a bar with its color and icon.
 
 ## 🚀 Features
 
-- **7 variants, one card**: a dashboard card, a compact badge, a Tile feature,
+- **7 variants, one card**: a dashboard card, a compact badge, a Tile Feature,
   or several bars stacked into one; most options carry over between them.
 - **Visual editor**: every variant has one, styled like Home Assistant's own. No
   YAML needed to get started.
@@ -54,17 +54,30 @@ tank level, shown as a bar with its color and icon.
   already filled in.
 - **Sensible defaults**: the unit, icon and percentage come from the entity
   itself, before you change anything.
-- **Visual effects**: shimmer, glass, water, rainbow or segmented bars, your
-  own color zones, and icons that move with the entity's state
-  ([`bar_effect`][config-bar_effect], [`custom_theme`][config-custom_theme],
-  [`icon_animation`][config-icon_animation]). Each one has a screenshot in the
-  [Cookbook][cookbook].
+- **Visual effects**: shimmer, glass, water, a boiling bar, rainbow or segmented
+  bars, name and value over the bar, your own color zones, and icons that move
+  with the entity's state ([`bar_effect`][config-bar_effect],
+  [`custom_theme`][config-custom_theme],
+  [`icon_animation`][config-icon_animation]). See them in the
+  [Cookbook][cookbook-effects].
+- **Timers that glide**: the bar of a running timer moves smoothly to its end.
+
+  <!-- markdownlint-disable MD013 -->
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-still-dark-5a19aa.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-still-light-ae1d6b.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-dark-5d31f4.png">
+    <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/timer-glide-light-c40213.png" alt="A 30-second tea timer, its bar gliding from empty to full" width="308"/>
+  </picture>
+  <!-- markdownlint-enable MD013 -->
+
 - **Alerts**: past a threshold, the card glows, tints its background or shows a
   status pill ([`alert_when`][config-alert_when]).
 - **Reference lines**: a mark at a low or high threshold, from a fixed value,
   another entity or a template ([`watermark`][config-watermark]).
-- **History**: an ↑/↓ arrow from the real trend, and the lowest, highest and
-  average values marked on the bar ([`trend_indicator`][config-trend_indicator],
+- **History**: an ↑/↓ arrow for the trend, and the lowest, highest and average
+  values marked on the bar, from Home Assistant's history
+  ([`trend_indicator`][config-trend_indicator],
   [`peak_marker`][config-peak_marker]).
 - **Templates**: the Template variants compute the percentage, color, icon and
   text with Jinja, Home Assistant's template language, without a helper sensor.
@@ -80,7 +93,7 @@ tank level, shown as a bar with its color and icon.
 ## 📦 Installation
 
 Requires Home Assistant 2024.0 or newer. The Home Assistant app and any recent
-browser work; for an older tablet or wall panel, check the table below.
+browser work; for an older tablet or wall panel, open the table below.
 
 <a id="prerequisites"></a>
 
@@ -90,23 +103,20 @@ browser work; for an older tablet or wall panel, check the table below.
 <!-- markdownlint-disable MD060 -->
 
 | **Support level** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/chrome/chrome_64x64.png" alt="" width="24"><br>**Chrome** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/edge/edge_64x64.png" alt="" width="24"><br>**Edge** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/firefox/firefox_64x64.png" alt="" width="24"><br>**Firefox** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/safari/safari_64x64.png" alt="" width="24"><br>**Safari** | <img src="https://raw.githubusercontent.com/alrra/browser-logos/main/src/opera/opera_64x64.png" alt="" width="24"><br>**Opera** |
-| ----------------- | :----------------------------------: | :----------------------------: | :-------------------------------------: | :----------------------------------: | :-------------------------------: |
-| **Best effort**   |                `92+`                 |                                |                                         |                                      |                                   |
-| **Supported**     |                `98+`                 |             `98+`              |                  `94+`                  |               `15.4+`                |               `84+`               |
-| **Full visuals**  |                `125+`                |             `125+`             |                  `147+`                 |                `26+`                 |               `111+`              |
+| ----------------- | :--------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------: |
+| **Best effort**   |                                                               `92+`                                                                |                                                              —                                                               |                                                                   —                                                                   |                                                                 —                                                                  |                                                                —                                                                |
+| **Supported**     |                                                               `98+`                                                                |                                                            `98+`                                                             |                                                                 `94+`                                                                 |                                                              `15.4+`                                                               |                                                              `84+`                                                              |
+| **Full visuals**  |                                                               `125+`                                                               |                                                            `125+`                                                            |                                                                `147+`                                                                 |                                                               `26+`                                                                |                                                             `111+`                                                              |
 
 <!-- markdownlint-enable MD060 -->
 
-- **Best effort**: it works today, thanks to extra checks on our side and
-  simpler visual effects. We do it for devices that can't be updated
-  ([issue #128](https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/128));
-  if yours can, update it.
+- **Best effort**: it works, with simpler visual effects.
 - **Supported**: the card is built to be compatible from these versions on; some
   effects are drawn more simply.
 - **Full visuals**: everything as designed.
 
-To see how the card looks depending on the browser, see the
-[Browser Compatibility guide].
+To see how the card looks depending on the browser, see the [Browser
+Compatibility guide].
 
 </details>
 
@@ -124,14 +134,19 @@ Or, step by step:
 1. Open **HACS** (called **Marketplace** from Home Assistant 2026.11). No HACS
    yet? [Install it first](https://hacs.xyz/docs/use/download/download/).
 2. Look up **Entity Progress Card**.
-3. Click **Download**, then refresh the page (on a tablet: close and reopen the
-   app).
+3. Click **Download**, then reload the page (**`CTRL`** + **`F5`** on a
+   computer; on a phone or a tablet, close and reopen the app).
+4. Add your first card: see [Usage](#-usage).
+
+To go back to an earlier version, install the card again and pick that version:
+**⋮** ➡️ **Redownload** ➡️ **Need a different version?** in HACS, **⋮** ➡️
+**Install another version** in the Marketplace.
 
 <details>
 <summary><strong>Manual Installation (click to expand)</strong></summary>
 
-Download `entity-progress-card.js` from the latest release into `/config/www/`,
-then declare it as a resource:
+Download `entity-progress-card.js` from the [latest release][release-link] into
+`/config/www/`, then declare it as a resource:
 
 - Turn on **Advanced mode** in your user profile if **Resources** is missing.
 - Go to **Settings** ➡️ **Dashboards**, open the three-dot menu (**`⋮`**) at the
@@ -156,39 +171,42 @@ Two ways in: pick the entity and let the card fill itself in, or write the YAML.
 
 Home Assistant 2026.6 or newer. On an older version, go to [In YAML](#in-yaml).
 
-1. Open Home Assistant's native "Add Card" picker and search for your entity.
+1. Open your dashboard, select **Edit dashboard**, then **Add card**, and search
+   for your entity. Example: a battery. Type its name and pick it.
 
    <!-- markdownlint-disable MD013 -->
    <picture>
-     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/card-picker-dark-6af7b9.png">
-     <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/card-picker-light-bbf8a3.png" alt="Entity-first card picker" width="700"/>
+     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/card-picker-dark-ac20a4.png">
+     <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/card-picker-light-64e882.png" alt="Entity-first card picker" width="764"/>
    </picture>
    <!-- markdownlint-enable MD013 -->
 
-   Example: a light. Type its name and pick it: the bar shows its brightness,
-   from 0 to 100 %.
-
-2. Click **Entity Progress Card** — it's already there, pre-filled.
-3. Fine-tune it in the visual editor: every option gets its own field, styled
-   straight from Home Assistant's own design tokens.
+2. Click **Entity Progress Card**, under **Community**: it is already filled in.
+   Not in the list? Open the **By card** tab, choose **Entity Progress Card**,
+   then pick your entity in the editor.
+3. Change what you like in the visual editor: almost every option has its own
+   field.
 
    <details>
-   <summary><strong>Show a screenshot of the visual editor</strong></summary>
+   <summary><strong>Show the visual editor (click to expand)</strong></summary>
 
    <!-- markdownlint-disable MD013 -->
    <picture>
-     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/editor-dark-72b347.png">
-     <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/editor-light-cfbfe0.png" alt="Editor" width="700"/>
+     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/editor-dark-79d5fc.png">
+     <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/editor-light-e4d5c0.png" alt="Editor" width="764"/>
    </picture>
    <!-- markdownlint-enable MD013 -->
 
    </details>
 
+4. Select **Save**: nothing changes on your dashboard before that.
+
 ### In YAML
 
 Open your dashboard, select **Edit dashboard**, then **Add card** and
-**Manual**. Paste this with your own entity ID (**Settings** ➡️ **Devices &
-services** ➡️ **Entities**), then **Save**:
+**Manual**. Replace the text in the box with this, with your own entity ID
+(**Settings** ➡️ **Devices & services** ➡️ **Entities**), then **Save**. An
+entity is one thing Home Assistant knows: a sensor, a light, a timer.
 
 ```yaml
 type: custom:entity-progress-card
@@ -197,14 +215,10 @@ name: Washing Machine
 icon: mdi:washing-machine
 ```
 
-Want the bar to turn red when a battery runs low (under 10 %)? One line does it:
+Time left on an appliance? See [Appliance progress].
 
-<!-- markdownlint-disable MD013 -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/theme-critical-low-dark-dbf8b1.png">
-  <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/theme-critical-low-light-6df2e8.png" alt="Bars at 25, 50, 75 and 95 %: yellow, green, green, green" width="625"/>
-</picture>
-<!-- markdownlint-enable MD013 -->
+Want the bar to turn red when a battery runs low? One more line does it: red
+under 10 %, then orange and yellow, green from 30 %.
 
 ```yaml
 type: custom:entity-progress-card
@@ -212,9 +226,37 @@ entity: sensor.phone_battery_level
 theme: critical_when_low
 ```
 
-Your own limit, red under 20 %? Set your zones with a [custom theme]. A battery
-you charge? `theme: battery_adaptive` also warns when it stays near 100 % on the
-charger. Every theme, with its colors, is in the [Theme Guide].
+Your own limits, red under 20 %? Write your zones ([custom theme]):
+
+<!-- markdownlint-disable MD013 -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/theme-custom-example-dark-8a4d09.png">
+  <img src="https://raw.githubusercontent.com/francois-le-ko4la/lovelace-entity-progress-card/main/docs/images/theme-custom-example-light-f7994a.png" alt="Battery cards: red at 15 %, green at 50 %, orange at 90 %" width="625"/>
+</picture>
+<!-- markdownlint-enable MD013 -->
+
+<details>
+<summary><strong>Show YAML (click to expand)</strong></summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.phone_battery_level
+custom_theme:
+  - min: 0
+    max: 20
+    color: red
+  - min: 20
+    max: 80
+    color: green
+  - min: 80
+    max: 100
+    color: orange
+```
+
+</details>
+
+A battery you charge? `theme: battery_adaptive` also warns when it stays near
+100 % on the charger. Every theme, with its colors, is in the [Theme Guide].
 
 Colors, bar styles, alerts: most options work across all **7 variants** — Card,
 Template Card, Badge, Badge Template, Tile Feature, Multi-Card, Multi-Feature.
@@ -225,15 +267,15 @@ The [option map] shows which ones each accepts.
 That's enough to get started. Past that, here's where the rest of the depth
 lives — pick whichever guide matches what you're trying to do:
 
-| Guide                                                                   | What's in it                                                                                                                                                   |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🍳&nbsp;[Cookbook][cookbook]                                            | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
-| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]                                 | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for card-mod/UIX styling                               |
-| 📖&nbsp;[Configuration][FCR]                                            | Every option, every variant — type, default, and a working example                                                                                             |
-| 🗺️&nbsp;[Option&nbsp;map][Option map]                                   | Which options each of the 7 variants accepts, in one table                                                                                                     |
-| 🚨&nbsp;[Troubleshooting][Errors, Deprecations & Troubleshooting Guide] | What each message means, what to do, and how to replace an old option                                                                                          |
-| 🌐&nbsp;[Browser&nbsp;Compatibility][Browser Compatibility guide]       | Which browsers are supported, and what an older one draws differently, in pictures                                                                             |
-| 🧪&nbsp;[Testing&nbsp;an&nbsp;RC][RC testing]                           | How to try the next version early, and go back                                                                                                                 |
+| Guide                                                             | What's in it                                                                                                                                                   |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🍳&nbsp;[Cookbook][cookbook]                                      | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
+| 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]                           | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for card-mod/UIX styling                               |
+| 📖&nbsp;[Configuration][FCR]                                      | Every option, every variant — type, default, and a working example                                                                                             |
+| 🗺️&nbsp;[Option&nbsp;map][Option map]                             | Which options each of the 7 variants accepts, in one table                                                                                                     |
+| 🚨&nbsp;[Troubleshooting][Troubleshooting Guide]                  | What each message means, what to do, and how to replace an old option                                                                                          |
+| 🌐&nbsp;[Browser&nbsp;Compatibility][Browser Compatibility guide] | Which browsers are supported, and what an older one draws differently, in pictures                                                                             |
+| 🧪&nbsp;[Testing&nbsp;an&nbsp;RC][RC testing]                     | How to try the next version early, and go back                                                                                                                 |
 
 <!-- doc-version -->
 These guides describe the latest stable release. Testing a release candidate,
@@ -244,16 +286,16 @@ on GitHub and pick its tag.
 
 ## 🚨 Errors, Deprecations & Troubleshooting
 
-A message on a card tells you what to check; nothing in your Home Assistant has
-changed.
+A message on a card tells you what to check. The rest of your dashboard keeps
+working.
 
 - `Unavailable` or `Unknown`: the entity is offline or has no value yet. The
   card is fine: check the device or its integration.
-- `Entity not found`: the entity was renamed or removed, or its ID has a typo.
-- `Configuration error`: an option needs fixing. Edit the dashboard to read
-  which one.
-- Each message in detail: [what it means and what to do][unavailable-entities].
-- Anything else: the [Errors, Deprecations & Troubleshooting Guide].
+- `Entity not found`: the entity was renamed or removed, or its ID does not
+  match any entity.
+- `Configuration error`: an option needs fixing. Open the card in the editor to
+  read which one; nothing changes until you save.
+- Every message, with what to do: [Troubleshooting][unavailable-entities].
 - Still stuck? Ask on [Discord] or open a [GitHub issue][GitHub Issues]: a
   screenshot is enough.
 
@@ -261,7 +303,8 @@ changed.
 
 ## ♿ Accessibility
 
-The card is designed to work well for everyone, out of the box.
+Screen readers announce the card's name and value, and its animations stop when
+your device asks for reduced motion.
 
 <details>
 <summary><strong>Details (click to expand)</strong></summary>
@@ -270,7 +313,7 @@ The card is designed to work well for everyone, out of the box.
   (`role="progressbar"` with live `aria-valuenow`, including negative ranges in
   `center_zero` mode). Purely decorative elements (fill layers, watermarks, icon
   shape) are hidden from assistive technologies, so the card is announced once,
-  with the right value — not as a pile of divs.
+  with the right value.
 - **Reduce Motion**: the card respects the system-level "Reduce Motion" setting
   (iOS/macOS, Android, Windows). When enabled, every animation and transition of
   the card stops, to prevent dizziness, migraines or distraction; colors and
@@ -288,7 +331,8 @@ The card is designed to work well for everyone, out of the box.
 ## 🌍 Language & numbers
 
 The card uses the language of your Home Assistant profile and formats numbers
-for that region. It is translated into **42 languages**.
+for that region. It is translated into **42 languages**, some of them with
+translation tools: corrections are welcome, on GitHub or Discord.
 
 <details>
 <summary><strong>Full language list & number formatting (click to expand)</strong></summary>
@@ -344,14 +388,6 @@ for that region. It is translated into **42 languages**.
 
 <!-- markdownlint-enable MD060 -->
 
-> [!IMPORTANT]
->
-> I use translation tools to help bridge language gaps, as I'm not fluent in
-> every language.
->
-> If you notice any mistakes, please understand they are **purely
-> unintentional** — feel free to reach out on GitHub or Discord to fix it.
-
 More languages may be added in the future to enhance accessibility!
 
 **Number formatting**
@@ -367,6 +403,14 @@ compatibility.
 
 </details>
 
+## 👥 Contributing
+
+Want more features? Want to improve this card? Contributions are welcome! 🚀
+
+Check out the [Contributing Guide] to get started. The project is maintained by
+[@francois-le-ko4la](https://github.com/francois-le-ko4la), with the help of its
+contributors.
+
 ## 🧪 Code quality
 
 [![CI][ci-badge]][ci-link] [![HACS validation][hacs-ci-badge]][hacs-ci-link]
@@ -375,23 +419,9 @@ compatibility.
 [![TypeScript strict][ts-badge]][ts-link]
 [![Code style: Prettier][prettier-badge]][prettier-link]
 
-Every push runs the lint, type-check, tests and build; releases run the same
-gate. [DeepSource](https://deepsource.com) reviews the code, and Dependabot
-keeps the GitHub Actions up to date.
-
-**Tooling**: [TypeScript][ts-link] · [esbuild](https://esbuild.github.io) ·
-[ESLint](https://eslint.org) with
-[SonarJS](https://github.com/SonarSource/SonarJS) · [Prettier][prettier-link] ·
-[knip](https://knip.dev) ·
-[markdownlint](https://github.com/DavidAnson/markdownlint) ·
-[happy-dom](https://github.com/capricorn86/happy-dom) ·
-[es-check](https://github.com/yowainwright/es-check)
-
-## 👥 Contributing
-
-Want more features? Want to improve this card? Contributions are welcome! 🚀
-
-Check out the [Contributing Guide] to get started.
+Every code change runs the lint, type-check, tests and build; releases run the
+same checks. [DeepSource](https://deepsource.com) reviews the code, and
+Dependabot keeps the GitHub Actions up to date.
 
 ## 🙏 Credits & Acknowledgements
 
@@ -437,9 +467,7 @@ Check out the [Contributing Guide] to get started.
 
 - **Special thanks to
   [@harmonie-durrant](https://github.com/harmonie-durrant)**  
-  ➡️ PRs, HACS testing, debugging, `Light` theme and illustrations:
-  - `docs/images/example.png`
-  - `docs/images/thumbnail.png`
+  ➡️ PRs, HACS testing, debugging, the `Light` theme and the illustrations
 
 - **Special thanks to [@jam3sward](https://github.com/jam3sward) &
   [@Duncan1106](https://github.com/Duncan1106)**  
@@ -461,8 +489,6 @@ This project is licensed under the [GPL-3.0 license].
 
 [ha-badge]:
   https://img.shields.io/badge/Home%20Assistant-blue?style=flat&logo=homeassistant&logoColor=white&color=blue
-[docs-dev-badge]:
-  https://img.shields.io/github/last-commit/francois-le-ko4la/lovelace-entity-progress-card/main?path=docs&label=Docs%20(main)&logo=github&style=flat
 [docs-badge]:
   https://img.shields.io/endpoint?url=https%3A%2F%2Ffrancois-le-ko4la.github.io%2Flovelace-entity-progress-card%2Fbadge.json&style=flat
 [discord-badge]:
@@ -472,8 +498,6 @@ This project is licensed under the [GPL-3.0 license].
   https://img.shields.io/badge/Marketplace-2026.11%2B-41BDF5.svg?style=flat&logo=homeassistant&logoColor=white
 [release-badge]:
   https://img.shields.io/github/v/release/francois-le-ko4la/lovelace-entity-progress-card?label=latest%20stable&style=flat&color=blue
-[license-badge]:
-  https://img.shields.io/github/license/francois-le-ko4la/lovelace-entity-progress-card?style=flat
 [ci-badge]:
   https://img.shields.io/github/actions/workflow/status/francois-le-ko4la/lovelace-entity-progress-card/validate-js.yaml?label=CI&style=flat
 [hacs-ci-badge]:
@@ -504,13 +528,11 @@ This project is licensed under the [GPL-3.0 license].
 [GPL-3.0 license]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/blob/main/LICENSE
 [discord-link]: https://discord.gg/tyMQ2SfyNG
-[docs-dev-link]:
-  https://github.com/francois-le-ko4la/lovelace-entity-progress-card
 [docs-link]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/
 [Discord]: https://discord.gg/tyMQ2SfyNG
 [GitHub Issues]:
   https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues
-[Errors, Deprecations & Troubleshooting Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/troubleshooting/
+[Troubleshooting Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/troubleshooting/
 [unavailable-entities]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/troubleshooting/#what-you-see-and-what-to-do
 [Contributing Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/contributing/
 [Browser Compatibility guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/browser-compatibility/
@@ -518,6 +540,9 @@ This project is licensed under the [GPL-3.0 license].
 [Theme Guide]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/theme/
 [custom theme]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/theme/#custom-theme
 [cookbook]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/cookbook/
+[cookbook-effects]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/cookbook/#effect-bar-effects
+[Recreate the Showcase]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/cookbook/#recreate-the-showcase
+[Appliance progress]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/configuration/#appliance-progress
 [Option map]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/option-map/
 [FCR]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/configuration/
 [config-alert_when]: https://francois-le-ko4la.github.io/lovelace-entity-progress-card/configuration/#alert_when
