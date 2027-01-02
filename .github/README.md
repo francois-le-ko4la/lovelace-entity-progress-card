@@ -274,6 +274,23 @@ for an older release or a release candidate, pick its tag in the branch menu
 above.
 <!-- /doc-version -->
 
+## 💬 They talk about it
+
+Nothing makes us happier than seeing this card in someone else's home. These two
+took the time to show it, and to explain it with care. **Thank you!**
+
+- **BeardedTinker** was there early. In
+  [More from HACS](https://www.youtube.com/watch?v=td3B5-VwxXQ&t=27s), he walks
+  through the card with the curiosity that makes you want to try it yourself
+  (February 2025, from 0:27 to 4:13). Thank you for believing in it so soon!
+- **Felix Boecker** answers the question every home asks: is the laundry done?
+  In [Laundry Progress](https://www.youtube.com/watch?v=renOfCx1FeU), he builds
+  a washer and a dryer card step by step, and leaves nobody behind (December
+  2025, 7 min). Thank you for making it look so easy!
+
+Made a video, an article or a dashboard you are proud of? Tell us on [Discord]
+or in [GitHub Issues]: we would love to see it, and to thank you here.
+
 ## 🚨 Errors, Deprecations & Troubleshooting
 
 A message on a card tells you what to check. The rest of your dashboard keeps

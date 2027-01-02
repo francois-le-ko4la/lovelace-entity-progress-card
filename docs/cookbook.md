@@ -1,12 +1,186 @@
-<a id="top"></a>
+<a id="top"></a> <a id="cookbook"></a>
 
-# Cookbook
+# Cookbook: ask your home
 
-Full options, every variant, and the longer real-world recipes — more depth than
-the [README](../README.md)'s quickstart calls for, but useful once you're past
-the basics. See [`configuration.md`](configuration.md) if you want the
-authoritative reference instead (every option, every type, every default,
-cross-variant compatibility badges).
+Is the laundry done? Which battery dies next? Is the sun paying for this? Your
+home already knows. Here, each question becomes one card.
+
+Start with one tonight. The rest of the dashboard can wait.
+
+<img src="images/recipe-evening-7e98be.png"
+  alt="The same kitchen dashboard in the day and in the evening"
+  width="840"/>
+
+The same kitchen, in the day and in the evening. Want to build yours? Go to
+[the whole dashboard](#redo-the-whole-dashboard), one card at a time.
+
+<!-- recipes: start -->
+
+## Pick a question
+
+<table>
+<tr>
+<td align="center" width="50%"><a href="#is-my-phone-charged">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-phone-water-dark-542525.png">
+  <img src="images/recipe-phone-water-light-91d9be.png"
+    alt="The same phone at 78 %, the card filled with green water, waves moving"
+    width="110"/>
+</picture>
+<br /><strong>Is my phone charged?</strong></a></td>
+<td align="center" width="50%"><a href="#is-the-living-room-comfortable">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-living-dark-0f63af.png">
+  <img src="images/recipe-living-light-7eb8ba.png"
+    alt="A living room at 21.5 °C, a mark in the green of a blue to amber bar"
+    width="220"/>
+</picture>
+<br /><strong>Is the living room comfortable?</strong></a></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="#is-the-laundry-done">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-laundry-done-dark-e3d3f9.png">
+  <img src="images/recipe-laundry-done-light-aca469.png"
+    alt="The laundry at 100 %, a green Done label in the corner"
+    width="220"/>
+</picture>
+<br /><strong>Is the laundry done?</strong></a></td>
+<td align="center" width="50%"><a href="#which-battery-dies-next">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-batteries-wall-dark-ed574f.png">
+  <img src="images/recipe-batteries-wall-light-18c386.png"
+    alt="Two batteries, the doorbell nearly empty"
+    width="150"/>
+</picture>
+<br /><strong>Which battery dies next?</strong></a></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="#is-the-tea-ready">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-tea-dark-336021.png">
+  <img src="images/recipe-tea-light-bb521c.png"
+    alt="A tea timer, its amber color draining as the seconds go"
+    width="220"/>
+</picture>
+<br /><strong>Is the tea ready?</strong></a></td>
+<td align="center" width="50%"><a href="#is-everyone-home">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-family-wall-dark-39fe97.png">
+  <img src="images/recipe-family-wall-light-147476.png"
+    alt="Two people, one home and one at work"
+    width="190"/>
+</picture>
+<br /><strong>Is everyone home?</strong></a></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="#is-the-disk-almost-full">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-disk-dark-a7b88e.png">
+  <img src="images/recipe-disk-light-af7b45.png"
+    alt="A disk at 54 %, half of ten blocks in green"
+    width="220"/>
+</picture>
+<br /><strong>Is the disk almost full?</strong></a></td>
+<td align="center" width="50%"><a href="#is-the-freezer-still-cold">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-freezer-warm-dark-8f4747.png">
+  <img src="images/recipe-freezer-warm-light-06f034.png"
+    alt="The badge at -9 °C, a red wave around it"
+    width="170"/>
+</picture>
+<br /><strong>Is the freezer still cold?</strong></a></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="#is-the-sun-paying-for-this">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-sun-dark-35bc4e.png">
+  <img src="images/recipe-sun-light-4b8205.png"
+    alt="Solar above house: a long amber arm, +2300 W"
+    width="220"/>
+</picture>
+<br /><strong>Is the sun paying for this?</strong></a></td>
+<td align="center" width="50%"><a href="#is-the-water-boiling">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-kettle-hot-dark-33eae3.png">
+  <img src="images/recipe-kettle-hot-light-f1ca84.png"
+    alt="The kettle at 98 °C, red water boiling, steam rising"
+    width="110"/>
+</picture>
+<br /><strong>Is the water boiling?</strong></a></td>
+</tr>
+</table>
+
+**Already at ease with Home Assistant?** Go straight to these.
+
+<table>
+<tr>
+<td align="center" width="50%"><a href="#is-the-internet-ok">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-net-bad-dark-bc544b.png">
+  <img src="images/recipe-net-bad-light-c35530.png"
+    alt="Internet at 68 %, the responsiveness bar short and orange"
+    width="220"/>
+</picture>
+<br /><strong>Is the internet OK?</strong></a></td>
+<td align="center" width="50%"><a href="#is-the-print-finished">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-print-dark-d2486f.png">
+  <img src="images/recipe-print-light-ade99d.png"
+    alt="A 3D printer: progress, nozzle and bed, three bars"
+    width="220"/>
+</picture>
+<br /><strong>Is the print finished?</strong></a></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="#is-the-heating-there-yet">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-ring-thv-dark-3d4790.png">
+  <img src="images/recipe-ring-thv-light-0c7f17.png"
+    alt="A thermostat dial at 19.4 °C, a blue mark a little further"
+    width="110"/>
+</picture>
+<br /><strong>Is the heating there yet?</strong></a></td>
+<td align="center" width="50%"><a href="#is-the-car-ready-for-tomorrow">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-car-dark-b50c63.png">
+  <img src="images/recipe-car-light-e4db97.png"
+    alt="A car at 62 %, a blue mark at 80 %"
+    width="220"/>
+</picture>
+<br /><strong>Is the car ready for tomorrow?</strong></a></td>
+</tr>
+<tr>
+<td align="center" width="50%"><a href="#all-my-servers-on-one-screen">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-docker-dark-177384.png">
+  <img src="images/recipe-docker-light-114e19.png"
+    alt="Two Docker hosts and the updates that wait"
+    width="250"/>
+</picture>
+<br /><strong>All my servers on one screen</strong></a></td>
+<td align="center" width="50%"><a href="#now-go-crazy">
+<img src="images/recipe-mosaic-640c6b.png"
+  alt="Hi-fi meter, neon reactor, lava, deep sea and green phosphor"
+  width="250"/>
+<br /><strong>Now go crazy</strong></a></td>
+</tr>
+</table>
 
 > [!NOTE]
 >
@@ -19,10 +193,1286 @@ cross-variant compatibility badges).
 
 > [!IMPORTANT]
 >
-> Every entity ID on this page (`sensor.phone_battery`, `light.living_room`…) is
-> an example: replace it with one of yours, listed in **Settings** ➡️ **Devices
-> & services** ➡️ **Entities**. `Entity not found` on a card often means an
-> example is still there.
+> Every entity ID on this page (`sensor.phone_battery_level`…) is an example:
+> replace it with one of yours, listed in **Settings** ➡️ **Devices & services**
+> ➡️ **Entities**. `Entity not found` on a card often means an example is still
+> there.
+
+## Is my phone charged?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-phone-first-dark-e3308c.png">
+  <img src="images/recipe-phone-first-light-e2d01b.png"
+    alt="A phone at 78 %, its bar beside the value"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-phone-water-dark-542525.png">
+  <img src="images/recipe-phone-water-light-91d9be.png"
+    alt="The same phone at 78 %, the card filled with green water, waves moving"
+    width="150"/>
+</picture>
+
+The first card takes two lines. The second is the same one, filled with water.
+
+### Your first card
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.phone_battery_level # yours here
+```
+
+**Needs**: a battery sensor, such as the one the Home Assistant app creates for
+your phone · **Other cards**: none · **Change**: 1 line
+
+1. Open your dashboard, select **Edit dashboard**, then **Add card** and
+   **Manual**.
+2. Replace the text in the box with these two lines, and put in your own sensor.
+3. Select **Save**. Nothing changes before that.
+
+Card not installed yet? See [Installation](../README.md#installation). The card
+shows the name of the sensor: add `name: Phone` to choose another one. The phone
+of someone else? Install the Home Assistant app on their phone too.
+
+**You do not like it?** Select **Edit dashboard**, open the menu of the card (⋮)
+and choose **Delete**. The rest of your dashboard does not change.
+
+### Now fill it with water
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-phone-water-dark-542525.png">
+  <img src="images/recipe-phone-water-light-91d9be.png"
+    alt="The same phone at 78 %, the card filled with green water, waves moving"
+    width="150"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-phone-low-dark-d5d697.png">
+  <img src="images/recipe-phone-low-light-16aa36.png"
+    alt="The phone at 15 %, a little orange water left"
+    width="150"/>
+</picture>
+
+The water is there because it is nice to look at. It also shows the level, and
+its color warns you: green from 30 %, then yellow, orange under 20 %, red under
+10 %.
+
+Open the same card, and add six lines:
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.phone_battery_level # yours here
+theme: critical_when_low
+layout: vertical
+bar_position: background
+bar_orientation: up
+bar_effect: wave
+text_effect: shadow
+```
+
+**Moves**: all the time. Prefer still water? Leave `bar_effect` out.
+
+<details open>
+<summary><strong>Prefer clicking? The same card in the visual editor</strong></summary>
+
+1. **Look & Feel** ➡️ **Theme**: **Critical when Low**.
+2. In the same drawer, under **Bar**: **Position** on **Full card background**,
+   then **Orientation** on **UP**, **Text effect** on **Shadow** and **Bar
+   effect** on **Wave**. Choose the position first: it makes the others appear.
+3. **Layout & Sizing** ➡️ **Content layout**: **Vertical**.
+
+</details>
+
+Almost every option on this page has its field in the visual editor. Something
+red, or an empty card? [Troubleshooting](troubleshooting.md) starts with a check
+that the card does by itself.
+
+## Is the living room comfortable?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-living-dark-0f63af.png">
+  <img src="images/recipe-living-light-7eb8ba.png"
+    alt="A living room at 21.5 °C, a mark in the green of a blue to amber bar"
+    width="307"/>
+</picture>
+
+Blue is too cold. Green is comfortable. Yellow is too warm.
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.living_room_temperature # yours here
+name: Living room
+theme: temperature
+bar_color_mode: rainbow_full
+bar_position: below
+bar_size: large
+min_value: 10
+max_value: 30
+decimal: 1
+```
+
+**Needs**: a temperature sensor, in °C · **Other cards**: none · **Change**: 1
+line · **Moves**: no
+
+With a bar from 10 to 30 °C, you can see a change of one degree. For a cellar or
+a greenhouse, change `min_value` and `max_value`.
+
+## Is the laundry done?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-laundry-dark-9cabbe.png">
+  <img src="images/recipe-laundry-light-ee52e4.png"
+    alt="The laundry at 63 %, its bar in blue"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-laundry-done-dark-e3d3f9.png">
+  <img src="images/recipe-laundry-done-light-aca469.png"
+    alt="The laundry at 100 %, a green Done label in the corner"
+    width="307"/>
+</picture>
+
+You no longer go down to the basement to check.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.washing_machine_program_progress # yours here
+name: Laundry
+icon: mdi:washing-machine
+color: blue
+bar_color: blue
+bar_position: below
+bar_size: large
+alert_when:
+  above: 99
+  highlight: label
+  label: Done
+  color: green
+  animation: static
+```
+
+</details>
+
+**Needs**: a washing machine or a dryer that gives a percentage · **Other
+cards**: none · **Change**: 1 line · **Moves**: no
+
+With Home Connect, the percentage disappears some time after the end: the card
+then shows `Unavailable` until the next program.
+
+<details>
+<summary><strong>Your machine does not give a percentage?</strong></summary>
+
+Look for what it gives in **Settings** ➡️ **Devices & services** ➡️
+**Entities**. With anything else than a percentage, leave `alert_when` and its
+five lines out: `99` is a percentage.
+
+| It gives                       | Do this                                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| A time left                    | Add [`max_value`](configuration.md#appliance-progress), the longest program.                    |
+| A time elapsed and a time left | See [Miele](#washing-machine-three-brands).                                                     |
+| An end time                    | See [the simple helper](#simple-helper).                                                        |
+| Only running or stopped        | See [the recipes by integration](#washing-machine-other-integrations).                          |
+| Nothing: it is not connected   | Use a smart plug that measures power. More than a few watts for some minutes: the machine runs. |
+
+</details>
+
+### Prefer to watch?
+
+**Thank you, Felix Boecker!**
+[In this video](https://www.youtube.com/watch?v=renOfCx1FeU), he builds a washer
+and a dryer card step by step, from the helper to the finished dashboard. You
+see every menu. The video is from December 2025: some menus have moved since,
+the method is the same.
+
+## Which battery dies next?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-batteries-dark-188a87.png">
+  <img src="images/recipe-batteries-light-18914b.png"
+    alt="Four batteries side by side, the doorbell nearly empty and red"
+    width="500"/>
+</picture>
+
+One card, and one small battery for each device. Here, the doorbell is next.
+
+```yaml
+type: custom:entity-progress-multi-card
+layout: vertical
+theme: critical_when_low
+entities: # yours here, 2 to 6
+  - entity: sensor.doorbell_battery
+  - entity: sensor.remote_battery
+  - entity: sensor.thermostat_battery
+  - entity: sensor.vacuum_battery
+```
+
+**Needs**: 2 to 6 battery sensors · **Other cards**: none · **Change**: 1 line
+for each battery · **Moves**: no
+
+They stay in the order you write them. A long name? Add a shorter one under its
+entity: `name: Door`.
+
+## Is the tea ready?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-tea-dark-336021.png">
+  <img src="images/recipe-tea-light-bb521c.png"
+    alt="A tea timer, its amber color draining as the seconds go"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-tea-idle-dark-41a01d.png">
+  <img src="images/recipe-tea-idle-light-8182ec.png"
+    alt="The tea card, empty and gray: the timer is idle"
+    width="307"/>
+</picture>
+
+Touch the card: the timer starts, and the color goes away little by little. When
+the color is gone, the tea is ready.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: timer.tea # yours here
+name: Tea
+icon: mdi:tea
+reverse: true
+bar_position: background
+bar_orientation: rtl
+text_effect: contrast
+tap_action:
+  action: perform-action
+  perform_action: timer.start
+  target:
+    entity_id: timer.tea # and here
+```
+
+</details>
+
+**Needs**: a timer, to create once · **Other cards**: none · **Change**: 2 lines
+· **Moves**: while the timer runs
+
+To create the timer: **Settings** ➡️ **Devices & services** ➡️ **Helpers** ➡️
+**Create helper** ➡️ **Timer**. Name it _Tea_, and give it 4 minutes.
+
+The card makes no sound. To hear or receive something at the end, create an
+automation in Home Assistant that starts when the timer finishes.
+
+## Is everyone home?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-family-dark-499f1d.png">
+  <img src="images/recipe-family-light-8f0769.png"
+    alt="Three people: one home, one at work, one away with an orange battery badge"
+    width="500"/>
+</picture>
+
+Where they are, what they still have to do, and how long their phone will last.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:entity-progress-card-template
+entity: person.alex # yours here
+layout: vertical
+bar_position: bottom
+theme: critical_when_low
+name: Alex
+percent: "{{ states('sensor.alex_phone_battery_level') }}"
+secondary: >-
+  {% set n = states('todo.alex') | int(0) %}
+  {{ state_translated('person.alex') }}{{ ' · ' ~ n ~ ' to do' if n > 0 }}
+badge_icon: >-
+  {% set level = states('sensor.alex_phone_battery_level') | int(100) %}
+  {{ 'mdi:battery-alert' if level < 20
+     else {'home': 'mdi:home', 'Work': 'mdi:briefcase'}.get(states('person.alex'), 'mdi:map-marker') }}
+badge_color: >-
+  {% set level = states('sensor.alex_phone_battery_level') | int(100) %}
+  {{ 'red' if level < 10 else 'orange' if level < 20
+     else 'green' if is_state('person.alex', 'home') else 'blue' }}
+grid_options:
+  columns: 4
+  rows: 2
+```
+
+</details>
+
+**Needs**: a person in Home Assistant, with a picture, and the Home Assistant
+app on their phone · **Other cards**: none · **Change**: the person, the battery
+of their phone, their to-do list · **Moves**: no
+
+One card for each person. No to-do list? Nothing to change, the line shows the
+place only. A school, a grandmother's house? Create the zone in Home Assistant,
+then add its name next to `Work`.
+
+**Thank you, mooseBringer!** This one is his idea: he made it to celebrate
+version 1.5.0, and shared it on Discord.
+
+## Is the disk almost full?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-disk-dark-a7b88e.png">
+  <img src="images/recipe-disk-light-af7b45.png"
+    alt="A disk at 54 %, half of ten blocks in green"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-disk-full-dark-d719cf.png">
+  <img src="images/recipe-disk-full-light-4580b8.png"
+    alt="The disk at 93 %, nine blocks in red"
+    width="307"/>
+</picture>
+
+Ten blocks. Green: there is room. Red: it is time to clean up.
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.disk_usage # yours here
+name: Disk
+icon: mdi:harddisk
+theme: critical_when_high
+bar_segments: 10
+bar_size: large
+```
+
+**Needs**: a sensor in %, such as the disk use given by the System Monitor
+integration · **Other cards**: none · **Change**: 1 line · **Moves**: no
+
+## Is the freezer still cold?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-freezer-dark-90dc1d.png">
+  <img src="images/recipe-freezer-light-1bbf65.png"
+    alt="A badge: the freezer at -19 °C"
+    width="160"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-freezer-warm-dark-8f4747.png">
+  <img src="images/recipe-freezer-warm-light-06f034.png"
+    alt="The badge at -9 °C, a red wave around it"
+    width="186"/>
+</picture>
+
+A small badge at the top of the dashboard. It stays quiet, and turns red the day
+there is a problem.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:entity-progress-badge
+entity: sensor.freezer_temperature # yours here
+name: Freezer
+icon: mdi:snowflake
+color: light-blue
+bar_color: light-blue
+min_value: -30
+max_value: 0
+decimal: 0
+alert_when:
+  above: -15
+  color: red
+  animation: ping
+```
+
+</details>
+
+**Needs**: a temperature sensor in the freezer, in °C · **Other cards**: none ·
+**Change**: 1 line · **Moves**: only above -15 °C
+
+It is a badge: select **Edit dashboard**, then **Add badge**, above the cards.
+
+A greenhouse that must not freeze? Write `below: 0` in place of `above: -15`,
+`min_value: -10` and `max_value: 40`. The badge only warns on the screen: to be
+warned on your phone too, create an automation in Home Assistant that sends a
+notification.
+
+_The next two need solar panels, or a connected kettle. You have neither? Go to
+[the whole dashboard](#redo-the-whole-dashboard)._
+
+## Is the sun paying for this?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-sun-dark-35bc4e.png">
+  <img src="images/recipe-sun-light-4b8205.png"
+    alt="Solar above house: a long amber arm, +2300 W"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-sun-evening-dark-be67bb.png">
+  <img src="images/recipe-sun-evening-light-b59072.png"
+    alt="House above solar: a long blue arm, -1400 W"
+    width="307"/>
+</picture>
+
+The yellow side is what the sun gives, the blue side is what the house uses. The
+number is the difference: with a `+`, the sun is enough.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.solar_power # yours here
+name: Sun and house
+icon: mdi:solar-power-variant
+color: amber
+bar_color: amber
+bar_position: below
+bar_size: large
+center_zero: true
+min_value: -4000
+max_value: 4000
+decimal: 0
+value_sign: true
+bar_stack:
+  entities:
+    - entity: sensor.house_power # and here
+      subtract: true
+      color: blue
+```
+
+</details>
+
+**Needs**: solar panels, and what the house uses, both in W · **Other cards**:
+none · **Change**: 2 lines, and the two 4000 · **Moves**: no
+
+In place of 4000, write the highest power you can have, panels or house. Both
+sensors in kW? Write 4 in place of 4000, and `decimal: 1`. One in W and the
+other in kW? Give them the same unit first: in Home Assistant, open the one in
+kW, then its settings (the cog), and choose W under **Unit of measurement**.
+
+## Is the water boiling?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-kettle-cold-dark-b685f5.png">
+  <img src="images/recipe-kettle-cold-light-2920ab.png"
+    alt="A kettle at 25 °C, a little calm blue water"
+    width="112"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-kettle-warm-dark-e521cd.png">
+  <img src="images/recipe-kettle-warm-light-4c4cbc.png"
+    alt="The kettle at 75 °C, orange water"
+    width="112"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-kettle-hot-dark-33eae3.png">
+  <img src="images/recipe-kettle-hot-light-f1ca84.png"
+    alt="The kettle at 98 °C, red water boiling, steam rising"
+    width="112"/>
+</picture>
+
+Blue, the water is cold. Orange, it is getting hot. Red, it boils, with bubbles
+and steam.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.kettle_temperature # yours here
+name: Kettle
+icon: mdi:kettle
+layout: vertical
+bar_position: background
+bar_orientation: up
+text_effect: shadow
+max_value: 150 # room for the steam
+decimal: 0
+bar_effect: >-
+  {{ 'boil' if states('sensor.kettle_temperature') | float(0) > 90 else 'wave' }}
+custom_theme:
+  - { min: 0, max: 60, color: blue }
+  - { min: 60, max: 90, color: orange }
+  - { min: 90, max: 150, color: red }
+```
+
+</details>
+
+**Needs**: a water temperature, in °C · **Other cards**: none · **Change**: 2
+lines · **Moves**: all the time; it boils above 90 °C
+
+The same card works for a water heater or a sauna, with other numbers.
+
+### And the rain tank?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-tank-dark-cad655.png">
+  <img src="images/recipe-tank-light-d1622b.png"
+    alt="A rain tank at 64 %, blue water with waves"
+    width="150"/>
+</picture>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.rain_tank # yours here
+name: Rain tank
+icon: mdi:water
+color: blue
+layout: vertical
+bar_position: background
+bar_orientation: up
+bar_effect: wave
+bar_color: blue
+text_effect: shadow
+```
+
+**Needs**: a sensor in the tank, in % · **Other cards**: none · **Change**: 1
+line · **Moves**: all the time
+
+Your sensor gives centimeters, and you want to be warned when the tank is almost
+empty? Add these lines. Here the tank is 150 cm high, and the border of the card
+turns red under 20 cm:
+
+```yaml
+max_value: 150 # the height of the tank, in cm
+unit: "%" # to read a percentage
+alert_when:
+  below: 20 # in cm, as the sensor
+  color: red
+```
+
+## Your sensor is different?
+
+| Your sensor                                       | What to write                                                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Does not go from 0 to 100                         | `min_value` and `max_value`: the two ends of the bar                                                                                       |
+| Gives cm, liters or kg, you want a %              | `max_value: 180`, and `unit: '%'`                                                                                                          |
+| Must warn when it is too low                      | `below` in place of `above`, under [`alert_when`](configuration.md#alert_when)                                                             |
+| Needs other colors, at other values               | your own [`custom_theme`](theme.md#custom-theme)                                                                                           |
+| Is an attribute of another entity                 | [`attribute`](configuration.md#attribute)                                                                                                  |
+| Tells yes or no, or a time (a door, a letter box) | This card shows numbers: use the Tile card of Home Assistant.                                                                              |
+| Does not exist: you read it on a screen           | create a **Number** helper (**Settings** ➡️ **Devices & services** ➡️ **Helpers**), write the value in it yourself, and use it as `entity` |
+
+[🔼 Back to top]
+
+## Redo the whole dashboard
+
+**Your old one stays where it is.** You build the new one next to it, one card
+at a time, and you can stop at any moment.
+
+The kitchen at the top of this page is made of cards you find here. One card for
+what matters, a few small ones around it, and an empty space: the shopping list
+of Home Assistant can take it.
+
+Dark in the evening: in Home Assistant, select your name, then the **Auto** mode
+of the theme. It then follows the setting of the tablet.
+
+### One evening at a time
+
+1. **Create a new, empty view.** Nobody sees a difference on the old one.
+2. **Tonight, add one card**: the question you ask most often at home.
+3. **Tomorrow, add another one.**
+4. **Only one card moves all the time.** When everything moves, you see nothing.
+5. **Stop when every room answers its question.** An empty corner is not a
+   missing card.
+
+Happy with the new view? Only then, hide the old one.
+
+### Fewer cards, not fewer answers
+
+How many things do you want to watch? It tells you which card to use.
+
+| You watch                        | Use                                                          |
+| -------------------------------- | ------------------------------------------------------------ |
+| One number, and what explains it | [a Tile with small bars](#is-the-internet-ok)                |
+| A target                         | [a dial with a mark](#is-the-heating-there-yet)              |
+| Four things at a glance          | [four dials](#is-everything-ok)                              |
+| Six or more, very small          | [compact cards](#who-needs-watering)                         |
+| What matters before you go out   | [the badges, at the top](#what-should-i-know-before-i-leave) |
+
+### Is the internet OK?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-net-good-dark-358e76.png">
+  <img src="images/recipe-net-good-light-d6f31f.png"
+    alt="Internet at 96 %, three full green bars under it"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-net-bad-dark-bc544b.png">
+  <img src="images/recipe-net-bad-light-c35530.png"
+    alt="Internet at 68 %, the responsiveness bar short and orange"
+    width="307"/>
+</picture>
+
+At 96 %, everything is fine. At 68 %, the short orange bar tells you why: the
+connection answers slowly. One tile here does the work of four cards.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: tile
+entity: sensor.orb_sensor_score # yours here
+name: Internet
+icon: mdi:web
+color: blue
+features:
+  - type: custom:entity-progress-multi-feature
+    theme: optimal_when_high
+    hide:
+      - icon
+      - value
+    entities: # and here
+      - entity: sensor.orb_sensor_responsiveness_score
+        name: Responsiveness
+      - entity: sensor.orb_sensor_reliability_score
+        name: Reliability
+      - entity: sensor.orb_sensor_bandwidth_score
+        name: Speed
+grid_options:
+  columns: 6
+  rows: 2
+```
+
+</details>
+
+**Needs**: a score and what it is made of, here from [Orb](https://orb.net) ·
+**Other cards**: none · **Change**: 4 lines · **Moves**: no
+
+A printer and its inks take the same tile.
+
+### Is the print finished?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-print-dark-d2486f.png">
+  <img src="images/recipe-print-light-ade99d.png"
+    alt="A 3D printer: progress, nozzle and bed, three bars"
+    width="307"/>
+</picture>
+
+One 3D printer, one tile. Each line has its own scale.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: tile
+entity: sensor.printer_status # yours here
+name: 3D printer
+icon: mdi:printer-3d-nozzle
+color: blue
+features:
+  - type: custom:entity-progress-multi-feature
+    decimal: 0
+    hide:
+      - icon
+    entities: # and here
+      - entity: sensor.printer_progress
+        name: Print
+        bar_color: blue
+      - entity: sensor.printer_nozzle_temperature
+        name: Nozzle
+        max_value: 300
+        bar_color: deep-orange
+      - entity: sensor.printer_bed_temperature
+        name: Bed
+        max_value: 120
+        bar_color: amber
+grid_options:
+  columns: 6
+  rows: 2
+```
+
+</details>
+
+**Needs**: a connected 3D printer · **Other cards**: none · **Change**: 4 lines
+· **Moves**: no
+
+Four disks and their temperatures? The same idea: one tile for each disk, its
+use and its temperature below.
+
+### Is the heating there yet?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-ring-thv-dark-3d4790.png">
+  <img src="images/recipe-ring-thv-light-0c7f17.png"
+    alt="A thermostat dial at 19.4 °C, a blue mark a little further"
+    width="150"/>
+</picture>
+
+The blue mark is the temperature you want. The orange arc is the temperature you
+have.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: climate.living_room # yours here
+attribute: current_temperature
+name: Living room
+icon: mdi:home-thermometer
+unit: °C
+decimal: 1
+color: deep-orange
+bar_color: deep-orange
+layout: vertical
+bar_position: icon
+bar_size: large
+bar_effect: radius
+bar_ring: # a dial, open at the bottom
+  start: 225
+  gap: 90
+min_value: 10
+max_value: 30
+watermark:
+  type: round
+  low: false
+  high:
+    value:
+      entity: climate.living_room # and here
+      attribute: temperature
+    color: blue
+```
+
+</details>
+
+**Needs**: a thermostat, in °C · **Other cards**: none · **Change**: 2 lines ·
+**Moves**: no
+
+Change the heating, and the mark moves with it. The mark can follow any sensor:
+a price, a limit, a goal.
+
+### Is everything OK?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-ring-four-rain-dark-97aa65.png">
+  <img src="images/recipe-ring-four-rain-light-dcb54a.png"
+    alt="Four dials: three in the green, the phone in the red"
+    width="500"/>
+</picture>
+
+Three marks are in the green, one is in the red: the phone. You see it before
+you read a number.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: grid
+columns: 4
+square: false
+cards:
+  - type: custom:entity-progress-card
+    entity: sensor.bedroom_temperature # yours here
+    name: Bedroom
+    theme: temperature
+    min_value: 10
+    max_value: 30
+    decimal: 1
+    layout: vertical
+    bar_position: icon
+    bar_size: large
+    bar_color_mode: rainbow_full
+    bar_ring: { start: 225, gap: 90 }
+  - type: custom:entity-progress-card
+    entity: sensor.bathroom_humidity # and here
+    name: Bathroom
+    theme: humidity
+    layout: vertical
+    bar_position: icon
+    bar_size: large
+    bar_color_mode: rainbow_full
+    bar_ring: { start: 225, gap: 90 }
+  - type: custom:entity-progress-card
+    entity: sensor.server_cpu # and here
+    name: Server
+    icon: mdi:server
+    theme: critical_when_high
+    layout: vertical
+    bar_position: icon
+    bar_size: large
+    bar_color_mode: rainbow_full
+    bar_ring: { start: 225, gap: 90 }
+  - type: custom:entity-progress-card
+    entity: sensor.phone_battery_level # and here
+    name: Phone
+    theme: critical_when_low
+    layout: vertical
+    bar_position: icon
+    bar_size: large
+    bar_color_mode: rainbow_full
+    bar_ring: { start: 225, gap: 90 }
+```
+
+</details>
+
+**Needs**: here, a temperature in °C, a humidity, a processor load and a battery
+· **Other cards**: none · **Change**: 4 lines · **Moves**: no
+
+One is missing? Delete its block.
+
+### Who needs watering?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-plants-dark-04ea60.png">
+  <img src="images/recipe-plants-light-4dab2c.png"
+    alt="Six plants, the basil alone in orange"
+    width="500"/>
+</picture>
+
+Five plants are fine. The basil is thirsty.
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.basil_moisture # yours here
+name: Basil
+icon: mdi:leaf
+density: compact
+theme: critical_when_low
+grid_options:
+  columns: 4
+  rows: 1
+```
+
+**Needs**: a soil moisture sensor in each pot, in % · **Other cards**: none ·
+**Change**: 3 lines for each plant · **Moves**: no
+
+One card for each plant, three on a line. Green from 30 %, orange under 20 %,
+red under 10 %. A cactus needs less water: give it its own limits with
+[`custom_theme`](theme.md#custom-theme).
+
+### What should I know before I leave?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-badges-dark-d8dc9b.png">
+  <img src="images/recipe-badges-light-3c3531.png"
+    alt="Three badges: car, laundry and phone"
+    width="420"/>
+</picture>
+
+The badges are above the cards, the first thing you see. The car is charged, the
+laundry still runs, the phone is low.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+badges:
+  - type: custom:entity-progress-badge
+    entity: sensor.car_battery # yours here
+    name: Car
+    icon: mdi:car-electric
+    theme: optimal_when_high
+    bar_position: icon
+  - type: custom:entity-progress-badge
+    entity: sensor.washing_machine_program_progress # and here
+    name: Laundry
+    icon: mdi:washing-machine
+  - type: custom:entity-progress-badge
+    entity: sensor.phone_battery_level # and here
+    name: Phone
+    theme: critical_when_low
+```
+
+</details>
+
+**Needs**: one sensor for each badge · **Other cards**: none · **Change**: 1
+line for each badge · **Moves**: no
+
+To add them one by one: **Edit dashboard**, then **Add badge**. Three to five
+are enough.
+
+## Keep the cards you love
+
+You already have a dashboard you like? Keep it. The bar also fits inside a Tile
+or a [Mushroom](https://github.com/piitaya/lovelace-mushroom) card.
+
+### Is the car ready for tomorrow?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-car-dark-b50c63.png">
+  <img src="images/recipe-car-light-e4db97.png"
+    alt="A car at 62 %, a blue mark at 80 %"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-car-ready-dark-8f7ac7.png">
+  <img src="images/recipe-car-ready-light-1aebc1.png"
+    alt="The car at 80 %, its bar up to the mark: ready"
+    width="307"/>
+</picture>
+
+The blue mark is where you stop charging, here 80 %. When the bar touches it,
+the car is ready.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
+```yaml
+type: custom:mushroom-template-card
+entity: sensor.car_battery # yours here
+primary: Car
+secondary: "{{ 'Ready' if states(entity) | int(0) >= 80 else states(entity) ~ ' %' }}"
+icon: mdi:car-electric
+color: green
+features_position: bottom
+features:
+  - type: custom:entity-progress-feature
+    theme: optimal_when_high
+    watermark:
+      low: false
+      high:
+        value: 80
+        color: blue
+      type: line
+      line_size: 2px
+```
+
+</details>
+
+**Needs**: an electric car · **Other cards**: Mushroom · **Change**: 1 line, and
+80 to your own limit, twice · **Moves**: no
+
+No Mushroom card? The Tile card of Home Assistant takes the same bar: write
+`type: tile` and `name: Car`, without `primary`, `secondary` and
+`features_position`. It then shows the percentage, not the word Ready.
+
+[🔼 Back to top]
+
+## From the community
+
+This card is also made by those who use it, try it and share what they build.
+
+**Thank you, mooseBringer and RKT62.** For the ideas, for the cards you share,
+and above all for taking part in every round of tests: each version is better
+because you tried it first. The [family card](#is-everyone-home) comes from
+mooseBringer, the servers below from RKT62.
+
+### All my servers on one screen
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-docker-dark-177384.png">
+  <img src="images/recipe-docker-light-114e19.png"
+    alt="Two Docker hosts and the updates that wait"
+    width="500"/>
+</picture>
+
+Two machines that run Docker, a program for servers: what runs, what has an
+update, and how hard they work. Idea and dashboard: **RKT62**, on Discord.
+
+**Needs**: for each machine, sensors for its containers, its updates and its
+load · **Other cards**: a `grid` card · **Moves**: no
+
+<details>
+<summary><strong>Show the YAML of each part</strong></summary>
+
+The picture repeats three cards. The machine, with its containers in the corner
+and its updates in blocks; the badge is green while the machine answers:
+
+```yaml
+type: custom:entity-progress-card-template
+entity: sensor.esk00_containers # yours here
+name: esk00
+secondary: Upd
+icon: mdi:docker
+color: blue
+badge_icon: "{{ 'mdi:check' if is_state('binary_sensor.esk00', 'on') else 'mdi:close' }}"
+badge_color: "{{ 'green' if is_state('binary_sensor.esk00', 'on') else 'red' }}"
+percent: "{{ states('sensor.esk00_updates') | float(0) * 10 }}"
+bar_color: yellow
+bar_segments: 10
+bar_size: medium
+frameless: true
+status_label:
+  jinja: >-
+    {{ {'label': states('sensor.esk00_running') ~ ' / ' ~ states('sensor.esk00_containers'), 'color': 'blue'} }}
+  size: small
+```
+
+A load, with a mark at the limit you choose:
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.esk00_cpu # yours here
+name: CPU
+density: single_line
+hide: [icon, secondary_info]
+bar_color: green
+bar_aligned: docker # the same name on every load
+frameless: true
+marginless: true
+watermark:
+  type: line
+  line_size: 2px
+  low: false
+  high: { value: 75, color: yellow }
+```
+
+An update that waits:
+
+```yaml
+type: custom:entity-progress-card-template
+entity: update.collabora # yours here
+name: collabora
+icon: mdi:docker
+color: yellow
+secondary: >-
+  {{ state_attr(entity, 'installed_version') }} → {{ state_attr(entity, 'latest_version') }}
+hide: [progress_bar]
+frameless: true
+```
+
+To put the loads side by side, place them in a `grid` card with `columns: 2` and
+`square: false`.
+
+</details>
+
+<details>
+<summary><strong>And how to make the bars start at the same place</strong></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-al3-before-dark-4376db.png">
+  <img src="images/recipe-al3-before-light-88f852.png"
+    alt="Three bars, each starting at a different place"
+    width="420"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-al3-after-dark-133882.png">
+  <img src="images/recipe-al3-after-light-a8f579.png"
+    alt="The same three bars, all starting at the same place"
+    width="420"/>
+</picture>
+
+A good question, also from **RKT62**. Each bar starts after its text, and the
+texts do not have the same length. Write the same name on every card, and the
+bars start together:
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.server_cpu # yours here
+name: CPU
+density: single_line
+hide: [icon, secondary_info]
+bar_color: green
+bar_aligned: my-server # the same name on every card
+frameless: true
+marginless: true
+```
+
+</details>
+
+[🔼 Back to top]
+
+## Now go crazy
+
+All the cards above are reasonable. These are not.
+
+<img src="images/recipe-mosaic-640c6b.png"
+  alt="Hi-fi meter, neon reactor, lava, deep sea and green phosphor"
+  width="640"/>
+
+They are the cards of this page with other colors, another frame and another
+font. They still show the same value, and keep their own colors on a light or a
+dark dashboard. They also need card-mod/UIX, to change the style of a card: see
+[the Theme Guide](theme.md#css).
+
+<details>
+<summary><strong>Hi-fi</strong>: the disk</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.disk_usage
+name: Disk
+icon: mdi:gauge
+bar_size: xlarge
+bar_segments: 20
+bar_color_mode: segment
+custom_theme:
+  - min: 0
+    max: 60
+    color: '#39ff14'
+  - min: 60
+    max: 85
+    color: '#ffd400'
+  - min: 85
+    max: 100
+    color: '#ff2200'
+card_mod:
+  style: |
+    ha-card {
+      background: linear-gradient(180deg,#3a2814,#20150a);
+      --epb-card-border-width: 4px;
+      --epb-card-border-color: #b8860b;
+      --epb-progress-bar-background-color: #140d06;
+      --epb-name-color: #e8d9b5;
+      --epb-detail-color: #c9b98f;
+      --epb-card-font-family: Georgia, serif;
+    }
+```
+
+</details>
+
+<details>
+<summary><strong>Magma</strong>: the kettle</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.kettle_temperature
+name: Kettle
+icon: mdi:volcano
+layout: vertical
+bar_position: background
+bar_orientation: up
+bar_effect: >-
+  {{ 'boil' if states('sensor.kettle_temperature') | float(0) > 90 else 'wave' }}
+bar_color: '#ff4500'
+color: '#ffd000'
+text_effect: shadow
+max_value: 150
+decimal: 0
+card_mod:
+  style: |
+    ha-card {
+      background: linear-gradient(0deg,#3d0000,#0d0000);
+      --epb-progress-bar-background-color: transparent;
+      --epb-card-border-width: 2px;
+      --epb-card-border-color: #ff4500;
+      --epb-name-color: #ffe0b0;
+      --epb-detail-color: #ffb870;
+      --epb-icon-backdrop-color: #1c0000;
+      --epb-text-effect-color: #300;
+      box-shadow: 0 0 25px #ff450088;
+    }
+```
+
+</details>
+
+<details>
+<summary><strong>Abyss</strong>: the rain tank</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.rain_tank
+name: Rain tank
+icon: mdi:submarine
+layout: vertical
+bar_position: background
+bar_orientation: up
+bar_effect: wave
+bar_color: '#0077b6'
+color: '#90e0ef'
+text_effect: shadow
+card_mod:
+  style: |
+    ha-card {
+      background: radial-gradient(circle at 50% 0%,#003554,#000814);
+      --epb-progress-bar-background-color: transparent;
+      --epb-card-border-width: 1px;
+      --epb-card-border-color: #00b4d8;
+      --epb-name-color: #caf0f8;
+      --epb-icon-backdrop-color: #001018;
+      --epb-text-effect-color: #001018;
+      --epb-detail-color: #90e0ef;
+      box-shadow: 0 0 25px #00b4d855;
+    }
+```
+
+</details>
+
+<details>
+<summary><strong>Reactor</strong>: the sun and the house</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.solar_power
+name: SUN / HOUSE
+icon: mdi:atom
+center_zero: true
+min_value: -4000
+max_value: 4000
+decimal: 0
+value_sign: true
+bar_position: below
+bar_size: large
+bar_color: '#00ffc8'
+color: '#00ffc8'
+bar_stack:
+  entities:
+    - entity: sensor.house_power
+      subtract: true
+      color: '#ff2d78'
+card_mod:
+  style: |
+    ha-card {
+      background: #050b12;
+      --epb-progress-bar-background-color: #1b2530;
+      --epb-card-border-width: 2px;
+      --epb-card-border-color: #00ffc8;
+      --epb-card-border-radius: 18px;
+      --epb-name-color: #00ffc8;
+      --epb-name-font-weight: 900;
+      --epb-name-letter-spacing: 2px;
+      --epb-detail-color: #9fffe8;
+      --epb-card-font-family: 'Courier New', monospace;
+      box-shadow: 0 0 25px #00ffc855, inset 0 0 15px #00ffc822;
+    }
+```
+
+</details>
+
+<details>
+<summary><strong>Matrix</strong>: the internet score</summary>
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.orb_sensor_score
+name: net_load.exe
+icon: mdi:code-tags
+bar_position: below
+bar_size: large
+bar_segments: 24
+bar_color: '#00ff41'
+color: '#00ff41'
+decimal: 0
+card_mod:
+  style: |
+    ha-card {
+      background: #000;
+      --epb-card-border-width: 1px;
+      --epb-card-border-color: #00ff41;
+      --epb-progress-bar-background-color: #00260a;
+      --epb-name-color: #00ff41;
+      --epb-detail-color: #00ff41;
+      --epb-card-font-family: 'Courier New', monospace;
+      box-shadow: 0 0 20px #00ff4155;
+    }
+```
+
+</details>
+
+[🔼 Back to top]
+
+<!-- recipes: end -->
 
 ## Variant reference
 
