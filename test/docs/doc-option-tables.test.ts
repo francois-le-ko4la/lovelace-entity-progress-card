@@ -7,7 +7,12 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { YamlSchemaFactory, schemaOptions, AGGREGATOR_FIELDS, type SchemaVariant } from '../../src/card/config/schema.js';
+import {
+  YamlSchemaFactory,
+  schemaOptions,
+  AGGREGATOR_FIELDS,
+  type SchemaVariant,
+} from '../../src/card/config/schema.js';
 import { DEPRECATED_KEYS } from './card-configs.js';
 
 const COOKBOOK = 'docs/cookbook.md';
@@ -22,12 +27,14 @@ const tableUnder = (text: string, heading: string): string[] => {
   const after = text.slice(text.indexOf(heading));
   const rows = after.slice(after.indexOf('\n|')).split('\n').slice(1);
   const end = rows.findIndex((row) => !row.startsWith('|'));
-  return rows
-    .slice(0, end)
-    // A cell is the bare option or its link: `name` or [`name`](#name).
-    .map((row) => /^\| \[?`([a-z_]+)`/.exec(row)?.[1])
-    .filter((option): option is string => Boolean(option))
-    .map((option) => (ACTIONS.test(option) ? GROUPED_ACTIONS : option));
+  return (
+    rows
+      .slice(0, end)
+      // A cell is the bare option or its link: `name` or [`name`](#name).
+      .map((row) => /^\| \[?`([a-z_]+)`/.exec(row)?.[1])
+      .filter((option): option is string => Boolean(option))
+      .map((option) => (ACTIONS.test(option) ? GROUPED_ACTIONS : option))
+  );
 };
 
 // What a variant's table owes: every option it accepts, but a deprecated one
@@ -54,20 +61,20 @@ const assertSame = (listed: string[], expected: Set<string>) => {
 
 describe('the cookbook option tables list what each variant accepts', () => {
   const cookbook = read(COOKBOOK);
-  const VARIANT_HEADINGS: [string, SchemaVariant][] = [
-    ['\n### Entity Progress Card\n', 'card'],
-    ['\n### Entity Progress Card Template\n', 'template'],
-    ['\n### Entity Progress Badge\n', 'badge'],
-    ['\n### Entity Progress Badge Template\n', 'badgeTemplate'],
-    ['\n### Entity Progress Tile Feature\n', 'feature'],
+  const VARIANT_ANCHORS: [string, SchemaVariant][] = [
+    ['<a id="card-options"></a>', 'card'],
+    ['<a id="card-template-options"></a>', 'template'],
+    ['<a id="badge-options"></a>', 'badge'],
+    ['<a id="badge-template-options"></a>', 'badgeTemplate'],
+    ['<a id="tile-feature-options"></a>', 'feature'],
   ];
-  for (const [heading, variant] of VARIANT_HEADINGS)
-    test(variant, () => assertSame(tableUnder(cookbook, heading), owed(variant)));
+  for (const [anchor, variant] of VARIANT_ANCHORS)
+    test(variant, () => assertSame(tableUnder(cookbook, anchor), owed(variant)));
 
   // A row takes the card's own options: the Multi table lists the aggregator's,
   // and the ones the Multi part of the reference documents for itself.
   test('Multi', () => {
-    const listed = tableUnder(cookbook, '### Entity Progress Multi-Card / Multi-Feature');
+    const listed = tableUnder(cookbook, '<a id="multi-options"></a>');
     const reference = read(REFERENCE);
     const multiPart = reference.slice(reference.indexOf('## Multi-Card and Multi-Feature'));
     const ownSections = [...multiPart.matchAll(/^### `([a-z_]+)`$/gm)].map((match) => match[1]);
