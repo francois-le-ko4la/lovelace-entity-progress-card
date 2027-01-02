@@ -121,15 +121,15 @@ save it and remove it.
 <br /><strong>Is the freezer still cold?</strong></a></td>
 </tr>
 <tr>
-<td align="center" width="50%"><a href="#how-much-have-i-saved">
+<td align="center" width="50%"><a href="#when-does-the-pump-need-service">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-saved-dark-cf9663.png">
-  <img src="images/recipe-saved-light-f1cd07.png"
-    alt="Console: 180 of 500 euros, a pink bar a third full"
+    srcset="images/recipe-pump-dark-ff886b.png">
+  <img src="images/recipe-pump-light-c9eba1.png"
+    alt="A pump: service in 52 days, a green bar half full"
     width="220"/>
 </picture>
-<br /><strong>How much have I saved?</strong></a></td>
+<br /><strong>When does the pump need service?</strong></a></td>
 <td align="center" width="50%"><a href="#how-many-days-until-the-holidays">
 <picture>
   <source media="(prefers-color-scheme: dark)"
@@ -1243,51 +1243,17 @@ line · **Moves**: all the time; it boils above 90 °C ·
 
 The same card works for a water heater or a sauna, with other numbers.
 
-### How much have I saved?
-
-<picture>
-  <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-saved-dark-cf9663.png">
-  <img src="images/recipe-saved-light-f1cd07.png"
-    alt="Console: 180 of 500 euros, a pink bar a third full"
-    width="307"/>
-</picture>
-
-Savings, a book, a weight, a distance: no sensor knows it. You write the number
-yourself, and the bar moves.
-
-```yaml
-type: custom:entity-progress-card
-entity: input_number.console # yours here
-name: Console # and here
-icon: mdi:gamepad-variant
-color: pink
-bar_color: pink
-bar_position: below
-bar_size: large
-max_value: 500 # and here
-decimal: 0
-```
-
-**Needs**: a number, to create once · **Other cards**: none · **Change**: 3
-lines · **Moves**: no · [Where to paste it?](#your-first-card)
-
-To create the number: **Settings** ➡️ **Devices & services** ➡️ **Helpers** ➡️
-**Create helper** ➡️ **Number**. Name it _Console_, write 500 as the maximum and
-`€` as the unit. Its entity ID starts with `input_number.`. To change the
-amount, select the card.
-
 ### Your sensor is different?
 
-| Your sensor                                       | What to write                                                                 |
-| ------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Does not go from 0 to 100                         | `min_value` and `max_value`: the two ends of the bar                          |
-| Gives cm, liters or kg, you want a %              | `max_value`, the number when it is full, and `unit: '%'`                      |
-| Must warn when it is too low                      | write `below` and not `above`, in [`alert_when`](configuration.md#alert_when) |
-| Needs other colors, at other values               | your own [`custom_theme`](theme.md#custom-theme)                              |
-| Is an attribute of another entity                 | [`attribute`](configuration.md#attribute)                                     |
-| Tells yes or no, or a time (a door, a letter box) | This card shows numbers: use the Tile card of Home Assistant.                 |
-| Does not exist: you write it yourself             | see [How much have I saved?](#how-much-have-i-saved)                          |
+| Your sensor                                       | What to write                                                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Does not go from 0 to 100                         | `min_value` and `max_value`: the two ends of the bar                                                                                       |
+| Gives cm, liters or kg, you want a %              | `max_value`, the number when it is full, and `unit: '%'`                                                                                   |
+| Must warn when it is too low                      | write `below` and not `above`, in [`alert_when`](configuration.md#alert_when)                                                              |
+| Needs other colors, at other values               | your own [`custom_theme`](theme.md#custom-theme)                                                                                           |
+| Is an attribute of another entity                 | [`attribute`](configuration.md#attribute)                                                                                                  |
+| Tells yes or no, or a time (a door, a letter box) | This card shows numbers: use the Tile card of Home Assistant.                                                                              |
+| Does not exist: you write it yourself             | create a **Number** helper (**Settings** ➡️ **Devices & services** ➡️ **Helpers**), write the value in it yourself, and use it as `entity` |
 
 <a id="card-options"></a>
 
@@ -2565,6 +2531,59 @@ than 100 days left? The bar waits, empty. The words between `' '` can be written
 in your language, and
 [thousands of icons](https://pictogrammers.com/library/mdi/) go in place of
 `mdi:beach`.
+
+### When does the pump need service?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-pump-dark-ff886b.png">
+  <img src="images/recipe-pump-light-c9eba1.png"
+    alt="A pump: service in 52 days, a green bar half full"
+    width="307"/>
+</picture> <picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-pump-low-dark-dc4327.png">
+  <img src="images/recipe-pump-low-light-dd5d42.png"
+    alt="The pump: service in 6 days, a short red bar"
+    width="307"/>
+</picture>
+
+A pump, a filter, the boiler, the water softener: the bar goes down for 90 days.
+The work is done? **Tap the card twice**, and it starts again from 90.
+
+1. **Create a button**, once: **Settings** ➡️ **Devices & services** ➡️
+   **Helpers** ➡️ **Create helper** ➡️ **Button**. Name it _Pump service_. Home
+   Assistant remembers when it was last pressed.
+2. **Paste the card** below.
+3. **Tap the card twice** to start.
+
+```yaml
+type: custom:entity-progress-card-template
+entity: input_button.pump_service # yours here
+name: Pump # and here
+icon: mdi:pump
+theme: critical_when_low
+bar_position: below
+bar_size: large
+secondary: >- # and here, your number of days in place of 90
+  {% set last = as_datetime(states(entity), none) %}
+  {% set left = 90 - (now() - last).days if last else 0 %}
+  {{ 'Tap twice to start' if last is none else 'Service in ' ~ left ~ ' days' if left > 0 else 'Service now' }}
+percent: >- # and here, 90 two times
+  {% set last = as_datetime(states(entity), none) %}
+  {% set left = 90 - (now() - last).days if last else 0 %}
+  {{ [left / 90 * 100, 0] | max }}
+double_tap_action:
+  action: perform-action
+  perform_action: input_button.press
+  target:
+    entity_id: input_button.pump_service # and here
+icon_tap_action:
+  action: none # one tap on the icon must not start again
+```
+
+**Needs**: a button, to create once · **Other cards**: none · **Change**: 5
+lines · **Moves**: no · [Where to paste it?](#your-first-card)
 
 ### Is everyone home?
 
