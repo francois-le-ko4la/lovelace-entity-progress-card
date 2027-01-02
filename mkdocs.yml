@@ -61,6 +61,7 @@ nav:
   - Home: index.md
   - Configuration: configuration.md
   - Cookbook: cookbook.md
+  - Visual editor: editor.md
   - Theme Guide: theme.md
   - Troubleshooting: troubleshooting.md
   - Browsers: browser-compatibility.md

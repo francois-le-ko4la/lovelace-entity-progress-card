@@ -36,60 +36,60 @@ an option that misbehaves.
 | :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-- | :-: | :-: | :-: | :-: | :-- |
 | [`alert_when`](configuration.md#alert_when) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✕ | — | 22 | 22 | 26 | 22 | ✅ |
 | [`attribute`](configuration.md#attribute) | ✅ | ✕ | ✅ | ✕ | ✅ | ✕ | ✕ | — | 28 | 3 | 2 | 21 | ✅ |
-| [`badge_color`](configuration.md#badge_color) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | — | 7 | 5 | 4 | 7 | ✅ |
-| [`badge_icon`](configuration.md#badge_icon) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | — | 7 | 5 | 4 | 9 | ✅ |
-| [`bar_aligned`](configuration.md#bar_aligned) ¹ | 📝 | 📝 | ✕ | ✕ | ✕ | ✅ | ✅ | `false` | 6 | 4 | 1 | 7 | ✅ |
-| [`bar_color`](configuration.md#bar_color) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 8 | 36 | 55 | 11 | ✅ |
+| [`badge_color`](configuration.md#badge_color) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | — | 7 | 7 | 4 | 7 | ✅ |
+| [`badge_icon`](configuration.md#badge_icon) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | — | 7 | 7 | 4 | 9 | ✅ |
+| [`bar_aligned`](configuration.md#bar_aligned) ¹ | 📝 | 📝 | ✕ | ✕ | ✕ | ✅ | ✅ | `false` | 6 | 9 | 1 | 7 | ✅ |
+| [`bar_color`](configuration.md#bar_color) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 8 | 42 | 55 | 11 | ✅ |
 | [`bar_color_mode`](configuration.md#bar_color_mode) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `auto` | 11 | 20 | 83 | 13 | ✅ |
 | [`bar_effect`](configuration.md#bar_effect) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 12 | 13 | 26 | 13 | ✅ |
 | [`bar_max_width`](configuration.md#bar_max_width) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✅ | — | 7 | 1 | 1 | 8 | ✅ |
 | [`bar_orientation`](configuration.md#bar_orientation) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `ltr` | 6 | 14 | 18 | 13 | ✅ |
-| [`bar_position`](configuration.md#bar_position) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✕ | `default` | 19 | 36 | 91 | 20 | ✅ |
+| [`bar_position`](configuration.md#bar_position) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✕ | `default` | 19 | 36 | 91 | 21 | ✅ |
 | [`bar_ring`](configuration.md#bar_ring) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | — | 6 | 8 | 6 | 5 | ✅ |
 | [`bar_scale`](configuration.md#bar_scale) | ✅ | ✕ | ✅ | ✕ | ✅ | ✅ | ✅ | `linear` | 2 | 1 | 1 | 3 | ✅ |
-| [`bar_segments`](configuration.md#bar_segments) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 15 | 6 | 6 | 16 | ✅ |
+| [`bar_segments`](configuration.md#bar_segments) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 15 | 7 | 6 | 16 | ✅ |
 | [`bar_single_line`](configuration.md#bar_single_line) | ✅ | ✅ | ✕ | ✕ | ✕ | ✕ | ✕ | `false` | 3 | 1 | 2 | 5 | ✅ |
-| [`bar_size`](configuration.md#bar_size) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `small` | 13 | 35 | 103 | 13 | ✅ |
+| [`bar_size`](configuration.md#bar_size) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `small` | 13 | 36 | 103 | 13 | ✅ |
 | [`bar_stack`](configuration.md#bar_stack) | ✅ | ✕ | ✅ | ✕ | ✅ | ✅ | ✅ | — | 16 | 12 | 14 | 19 | ✅ |
 | [`center_zero`](configuration.md#center_zero) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `false` | 22 | 13 | 53 | 22 | ✅ |
-| [`color`](configuration.md#color) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | — | 55 | 23 | 22 | 32 | ✅ |
+| [`color`](configuration.md#color) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | — | 55 | 26 | 22 | 32 | ✅ |
 | [`content_order`](configuration.md#content_order) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✅ | — | 8 | 3 | 7 | 10 | ✅ |
 | [`custom_info`](configuration.md#custom_info) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | — | 7 | 2 | 17 | 7 | ✅ |
 | [`custom_theme`](configuration.md#custom_theme) | ✅ | ✕ | ✅ | ✕ | ✅ | ✅ | ✅ | — | 8 | 12 | 13 | 9 | ✅ |
 | [`decimal`](configuration.md#decimal) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | — | 12 | 22 | 35 | 17 | ✅ |
-| [`density`](configuration.md#density) | ✅ | ✅ | ✕ | ✕ | ✕ | ✕ | ✕ | `default` | 12 | 12 | 27 | 13 | ✅ |
+| [`density`](configuration.md#density) | ✅ | ✅ | ✕ | ✕ | ✕ | ✕ | ✕ | `default` | 12 | 17 | 27 | 14 | ✅ |
 | [`disable_unit`](configuration.md#disable_unit) ¹ | 📝 | ✕ | 📝 | ✕ | ✕ | 📝 | 📝 | `false` | 5 | 1 | 0 | 11 | ⚠️ Demo |
 | [`double_tap_action`](configuration.md#xyz_action) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | `{action: none}` | 3 | 1 | 4 | 0 | ⚠️ Tests |
 | [`entities`](configuration.md#entities) | ✕ | ✕ | ✕ | ✕ | ✕ | ✅ | ✅ | — | 27 | 18 | 17 | 46 | ✅ |
-| [`entity`](configuration.md#entity) | ✅ | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | — | 69 | 196 | 553 | 87 | ✅ |
+| [`entity`](configuration.md#entity) | ✅ | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | — | 69 | 206 | 553 | 87 | ✅ |
 | [`fast_refresh`](configuration.md#fast_refresh) | ✕ | ✅ | ✕ | ✅ | ✕ | ✕ | ✕ | `false` | 2 | 3 | 5 | 0 | ⚠️ Tests |
 | [`force_circular_background`](configuration.md#force_circular_background) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | `false` | 4 | 2 | 7 | 2 | ✅ |
-| [`frameless`](configuration.md#frameless) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | `false` | 7 | 8 | 23 | 4 | ✅ |
-| [`height`](configuration.md#height) | ✅ | ✅ | ✕ | ✕ | ✕ | ✕ | ✕ | — | 29 | 3 | 31 | 6 | ✅ |
-| [`hide`](configuration.md#hide) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | `[icon, name]` | 22 | 14 | 60 | 23 | ✅ |
+| [`frameless`](configuration.md#frameless) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | `false` | 7 | 4 | 23 | 4 | ✅ |
+| [`height`](configuration.md#height) | ✅ | ✅ | ✕ | ✕ | ✕ | ✕ | ✕ | — | 29 | 10 | 31 | 6 | ✅ |
+| [`hide`](configuration.md#hide) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | `[icon, name]` | 22 | 22 | 60 | 23 | ✅ |
 | [`hold_action`](configuration.md#xyz_action) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | `{action: none}` | 3 | 0 | 4 | 1 | ⚠️ Examples |
-| [`icon`](configuration.md#icon) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | — | 45 | 56 | 47 | 35 | ✅ |
+| [`icon`](configuration.md#icon) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | — | 45 | 59 | 47 | 35 | ✅ |
 | [`icon_animation`](configuration.md#icon_animation) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✅ | — | 14 | 18 | 28 | 8 | ✅ |
 | [`icon_double_tap_action`](configuration.md#xyz_action) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | `{action: none}` | 2 | 0 | 1 | 0 | ⚠️ Examples, Tests |
 | [`icon_hold_action`](configuration.md#xyz_action) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | `{action: none}` | 2 | 0 | 1 | 0 | ⚠️ Examples, Tests |
 | [`icon_tap_action`](configuration.md#xyz_action) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | `{action: none}` | 4 | 4 | 8 | 4 | ✅ |
 | [`interpolate`](configuration.md#interpolate) | ✅ | ✕ | ✅ | ✕ | ✅ | ✅ | ✅ | `false` | 5 | 2 | 1 | 7 | ✅ |
-| [`layout`](configuration.md#layout) ¹ | ✅ | ✅ | ➖ | ➖ | ➖ | ✅ | ✕ | `horizontal` | 25 | 22 | 120 | 19 | ✅ |
-| [`marginless`](configuration.md#marginless) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | `false` | 8 | 5 | 18 | 1 | ✅ |
-| [`max_value`](configuration.md#max_value) | ✅ | ✕ | ✅ | ✕ | ✅ | ✅ | ✅ | `100` | 24 | 50 | 91 | 24 | ✅ |
+| [`layout`](configuration.md#layout) ¹ | ✅ | ✅ | ➖ | ➖ | ➖ | ✅ | ✕ | `horizontal` | 25 | 23 | 120 | 20 | ✅ |
+| [`marginless`](configuration.md#marginless) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | `false` | 8 | 3 | 18 | 1 | ✅ |
+| [`max_value`](configuration.md#max_value) | ✅ | ✕ | ✅ | ✕ | ✅ | ✅ | ✅ | `100` | 24 | 51 | 91 | 24 | ✅ |
 | [`min_value`](configuration.md#min_value) | ✅ | ✕ | ✅ | ✕ | ✅ | ✅ | ✅ | — | 20 | 26 | 51 | 21 | ✅ |
 | [`min_width`](configuration.md#min_width) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | — | 4 | 1 | 1 | 1 | ✅ |
 | [`multiline`](configuration.md#multiline) | ✅ | ✅ | ✕ | ✕ | ✕ | ✕ | ✕ | `false` | 9 | 1 | 3 | 5 | ✅ |
-| [`name`](configuration.md#name) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | — | 49 | 74 | 472 | 59 | ✅ |
+| [`name`](configuration.md#name) | ✅ | ✅ | ✅ | ✅ | ✕ | ✕ | ✕ | — | 49 | 84 | 472 | 60 | ✅ |
 | [`name_info`](configuration.md#name_info) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | — | 10 | 4 | 4 | 14 | ✅ |
 | [`peak_marker`](configuration.md#peak_marker) | ✅ | ✕ | ✕ | ✕ | ✅ | ✅ | ✅ | `{window: 7200, type: line, opacity: 0.8, line_size: 1px}` | 25 | 4 | 13 | 18 | ✅ |
-| [`percent`](configuration.md#percent) | ✕ | ✅ | ✕ | ✅ | ✕ | ✕ | ✕ | — | 34 | 12 | 17 | 23 | ✅ |
+| [`percent`](configuration.md#percent) | ✕ | ✅ | ✕ | ✅ | ✕ | ✕ | ✕ | — | 34 | 13 | 17 | 23 | ✅ |
 | [`reverse`](configuration.md#reverse) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | `false` | 9 | 4 | 3 | 3 | ✅ |
 | [`reverse_secondary_info_row`](configuration.md#reverse_secondary_info_row) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | `false` | 4 | 2 | 2 | 7 | ✅ |
 | [`rows`](configuration.md#rows) | ✕ | ✕ | ✕ | ✕ | ✕ | ✅ | ✕ | — | 23 | 1 | 0 | 26 | ⚠️ Demo |
-| [`secondary`](configuration.md#secondary) | ✕ | ✅ | ✕ | ✅ | ✕ | ✕ | ✕ | — | 12 | 12 | 13 | 8 | ✅ |
+| [`secondary`](configuration.md#secondary) | ✕ | ✅ | ✕ | ✅ | ✕ | ✕ | ✕ | — | 12 | 16 | 13 | 8 | ✅ |
 | [`state_content`](configuration.md#state_content) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | — | 10 | 2 | 8 | 11 | ✅ |
-| [`status_label`](configuration.md#status_label) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | `{position: right, color_source: bar, size: default}` | 14 | 4 | 29 | 11 | ✅ |
+| [`status_label`](configuration.md#status_label) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✕ | `{position: right, color_source: bar, size: default}` | 14 | 5 | 29 | 11 | ✅ |
 | [`tap_action`](configuration.md#xyz_action) | ✅ | ✅ | ✅ | ✅ | ✕ | ✅ | ✅ | `{action: more-info}` | 4 | 7 | 15 | 4 | ✅ |
 | [`text_effect`](configuration.md#text_effect) | ✅ | ✅ | ✕ | ✕ | ✕ | ✅ | ✅ | `none` | 10 | 10 | 10 | 12 | ✅ |
 | [`text_shadow`](configuration.md#text_shadow) ¹ | 📝 | 📝 | ✕ | ✕ | ✕ | 📝 | 📝 | `false` | 3 | 0 | 0 | 6 | ⚠️ Examples, Demo |
@@ -100,7 +100,7 @@ an option that misbehaves.
 | [`unit_spacing`](configuration.md#unit_spacing) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | `auto` | 3 | 3 | 5 | 3 | ✅ |
 | [`value_compact`](configuration.md#value_compact) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | `false` | 3 | 2 | 3 | 2 | ✅ |
 | [`value_sign`](configuration.md#value_sign) | ✅ | ✕ | ✅ | ✕ | ✕ | ✅ | ✅ | `false` | 3 | 4 | 2 | 4 | ✅ |
-| [`watermark`](configuration.md#watermark) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `{low: 20, high: 80, line_size: 1px, as: auto}` | 29 | 10 | 26 | 25 | ✅ |
+| [`watermark`](configuration.md#watermark) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `{low: 20, high: 80, line_size: 1px, as: auto}` | 29 | 13 | 26 | 25 | ✅ |
 
 ## Notes
 

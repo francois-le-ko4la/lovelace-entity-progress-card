@@ -229,8 +229,8 @@ save it and remove it.
 <td align="center" width="50%"><a href="#docker-all-my-servers-on-one-screen">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-docker-dark-177384.png">
-  <img src="images/recipe-docker-light-114e19.png"
+    srcset="images/recipe-docker-dark-3b215b.png">
+  <img src="images/recipe-docker-light-fb2253.png"
     alt="Two Docker hosts and the updates that wait"
     width="250"/>
 </picture>
@@ -713,7 +713,8 @@ These two lines are written in **YAML**, the text form of a card. On this page,
    ID** of your own sensor: the text that looks like
    `sensor.phone_battery_level`. You find it in **Settings** ➡️ **Devices &
    services** ➡️ **Entities**.
-3. Select **Save**. Nothing changes before that.
+3. Select **Save**, then **Done** at the top: your dashboard is back. Nothing
+   changes before you save.
 
 The card shows the name of the sensor: add `name: Phone` to choose another one.
 The phone of someone else? Install the Home Assistant app on their phone too.
@@ -724,7 +725,7 @@ under the card. Correct the text, and select **Save**.
 **You do not like it?** Select **Edit dashboard**, open the menu of the card (⋮)
 and choose **Delete**. The rest of your dashboard does not change.
 
-Under each recipe, one line tells you what it asks:
+Under each of the main recipes, one line tells you what it asks:
 
 - **Needs**: what you must have;
 - **Other cards**: what you must install first;
@@ -732,8 +733,11 @@ Under each recipe, one line tells you what it asks:
   `# and here`;
 - **Moves**: when the card is animated.
 
-No card of this page makes a sound or calls your phone. For that, create an
-automation in Home Assistant: **Settings** ➡️ **Automations & scenes**.
+<a id="sound-or-message"></a>
+
+No card of this page makes a sound or sends a message to your phone. For that,
+create an automation in Home Assistant: **Settings** ➡️ **Automations &
+scenes**. [The pump](#when-does-the-pump-need-service) has an example.
 
 #### Now fill it with water
 
@@ -801,7 +805,9 @@ cards follow it.
 
 </details>
 
-Almost every option on this page has its field in the visual editor.
+Almost every option on this page has its field in the visual editor:
+[every drawer, explained](editor.md). Another form for the same card?
+[Pick a shape](#pick-a-shape).
 
 #### The card says `Entity not found`
 
@@ -886,8 +892,8 @@ alert_when:
 cards**: none · **Change**: 1 line · **Moves**: no ·
 [Where to paste it?](#your-first-card)
 
-With Home Connect, the percentage disappears some time after the end: the card
-then shows `Unavailable` until the next program.
+With Home Connect, the percentage exists during a program. Between two programs,
+the card shows `Unavailable`.
 
 <details>
 <summary><strong>Your machine does not give a percentage?</strong></summary>
@@ -960,8 +966,9 @@ tap_action:
 To create the timer: **Settings** ➡️ **Devices & services** ➡️ **Helpers** ➡️
 **Create helper** ➡️ **Timer**. Name it _Tea_, and give it 4 minutes.
 
-The card makes no sound: an [automation](#your-first-card) can, when the timer
-finishes. Before the first tap, the card is empty too, with the word `Idle`.
+The card makes no sound: an [automation](#sound-or-message) can, when the timer
+finishes. A second tap starts the 4 minutes again. Before the first tap, the
+card is empty too, with the word `Idle`.
 
 ### Is the disk almost full?
 
@@ -1080,6 +1087,9 @@ One card for each plant, three on a line. Green from 30 %, then yellow, orange
 under 20 %, red under 10 %. A cactus needs less water: give it its own limits
 with [`custom_theme`](theme.md#custom-theme).
 
+No sensor in the pot? Count the days since the last watering, as
+[the pump](#when-does-the-pump-need-service) does.
+
 ### How much is left in the tank?
 
 <picture>
@@ -1127,8 +1137,12 @@ Here the tank holds 1500 liters, and the card warns under 200. You prefer to
 read liters or kilos? Remove the `unit` line. The limit under `below` is always
 in the unit of the sensor. A sensor at the top, which measures the distance down
 to the water, gives the opposite: use a
-[template card](#write-it-yourself-with-templates), with
-`percent: "{{ 100 - states(entity) | float / 150 * 100 }}"` for 150 cm.
+[template card](#write-it-yourself-with-templates), here for a tank 150 cm deep:
+
+```yaml
+percent: >-
+  {{ 100 - states(entity) | float / 150 * 100 if states(entity) | is_number else states(entity) }}
+```
 
 ### Is the sun paying for this?
 
@@ -1245,15 +1259,16 @@ The same card works for a water heater or a sauna, with other numbers.
 
 ### Your sensor is different?
 
-| Your sensor                                       | What to write                                                                                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Does not go from 0 to 100                         | `min_value` and `max_value`: the two ends of the bar                                                                                       |
-| Gives cm, liters or kg, you want a %              | `max_value`, the number when it is full, and `unit: '%'`                                                                                   |
-| Must warn when it is too low                      | write `below` and not `above`, in [`alert_when`](configuration.md#alert_when)                                                              |
-| Needs other colors, at other values               | your own [`custom_theme`](theme.md#custom-theme)                                                                                           |
-| Is an attribute of another entity                 | [`attribute`](configuration.md#attribute)                                                                                                  |
-| Tells yes or no, or a time (a door, a letter box) | This card shows numbers: use the Tile card of Home Assistant.                                                                              |
-| Does not exist: you write it yourself             | create a **Number** helper (**Settings** ➡️ **Devices & services** ➡️ **Helpers**), write the value in it yourself, and use it as `entity` |
+| Your sensor                            | What to write                                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Does not go from 0 to 100              | `min_value` and `max_value`: the two ends of the bar                                                                                       |
+| Gives cm, liters or kg, you want a %   | `max_value`, the number when it is full, and `unit: '%'`                                                                                   |
+| Must warn when it is too low           | write `below` and not `above`, in [`alert_when`](configuration.md#alert_when)                                                              |
+| Needs other colors, at other values    | your own [`custom_theme`](theme.md#custom-theme)                                                                                           |
+| Is an attribute of another entity      | [`attribute`](configuration.md#attribute)                                                                                                  |
+| Gives a date or an end time            | [count the days](#how-many-days-until-the-holidays), or see [a start time and an end time](#a-start-time-and-an-end-time-no-percentage)    |
+| Tells yes or no (a door, a letter box) | This card shows numbers: use the Tile card of Home Assistant.                                                                              |
+| Does not exist: you write it yourself  | create a **Number** helper (**Settings** ➡️ **Devices & services** ➡️ **Helpers**), write the value in it yourself, and use it as `entity` |
 
 <a id="card-options"></a>
 
@@ -1313,7 +1328,7 @@ Timers, counters and numbers bring their own scale.
 | `unit_position`              | string (optional)         | `after`                   | Unit before or after the value        | [Config Ref.][config-unit_position]              |
 | `value_compact`              | boolean (optional)        | `false`                   | Shorten large values (1.2 kW)         | [Config Ref.][config-value_compact]              |
 | `value_sign`                 | boolean (optional)        | `false`                   | Always show the +/- sign              | [Config Ref.][config-value_sign]                 |
-| `center_zero`                | boolean (optional)        | `false`                   | Center the bar on 0                   | [Config Ref.][config-center_zero]                |
+| `center_zero`                | boolean/map (optional)    | `false`                   | Center the bar on 0                   | [Config Ref.][config-center_zero]                |
 | `theme`                      | string (optional)         | —                         | Applies a preset theme                | [Config Ref.][config-theme]                      |
 | `custom_theme`               | list (optional)           | —                         | Your own color zones                  | [Config Ref.][config-custom_theme]               |
 | `interpolate`                | boolean (optional)        | `false`                   | Enables smooth color transition       | [Config Ref.][config-interpolate]                |
@@ -1344,7 +1359,6 @@ external entity via `max_value`.
 >
 > - [vertical-stack-in-card](https://github.com/ofekashery/vertical-stack-in-card)
 > - [auto-entities](https://github.com/thomasloven/lovelace-auto-entities)
-> - [Mushroom](https://github.com/piitaya/lovelace-mushroom)
 > - [card-mod](https://github.com/thomasloven/lovelace-card-mod)/[UIX](https://github.com/Lint-Free-Technology/uix)
 
 #### Your own color
@@ -1648,7 +1662,7 @@ cards:
 
 #### Under a Tile
 
-Native `vertical-stack`: no custom card needed, just a `tile` and an
+Native `vertical-stack`: no other card to install, just a `tile` and an
 `entity-progress-card` on the same entity in one block:
 
 <picture>
@@ -2092,7 +2106,7 @@ from its `type:`, without the dash. Three to five are enough.
 | `unit_position`              | string (optional)      | `after`                   | Unit before or after the value        | [Config Ref.][config-unit_position]              |
 | `value_compact`              | boolean (optional)     | `false`                   | Shorten large values (1.2 kW)         | [Config Ref.][config-value_compact]              |
 | `value_sign`                 | boolean (optional)     | `false`                   | Always show the +/- sign              | [Config Ref.][config-value_sign]                 |
-| `center_zero`                | boolean (optional)     | `false`                   | Center the bar on 0                   | [Config Ref.][config-center_zero]                |
+| `center_zero`                | boolean/map (optional) | `false`                   | Center the bar on 0                   | [Config Ref.][config-center_zero]                |
 | `theme`                      | string (optional)      | —                         | Applies a preset theme                | [Config Ref.][config-theme]                      |
 | `custom_theme`               | list (optional)        | —                         | Your own color zones                  | [Config Ref.][config-custom_theme]               |
 | `interpolate`                | boolean (optional)     | `false`                   | Enables smooth color transition       | [Config Ref.][config-interpolate]                |
@@ -2221,8 +2235,9 @@ features:
 
 </details>
 
-**Needs**: an electric car · **Other cards**: Mushroom · **Change**: 3 lines ·
-**Moves**: no · [Where to paste it?](#your-first-card)
+**Needs**: an electric car whose battery level is in Home Assistant · **Other
+cards**: Mushroom · **Change**: 3 lines · **Moves**: no ·
+[Where to paste it?](#your-first-card)
 
 No Mushroom card? The Tile card of Home Assistant takes the same bar: write
 `type: tile` and `name: Car`, without `primary`, `secondary` and
@@ -2518,16 +2533,16 @@ color: cyan
 bar_color: cyan
 bar_position: below
 bar_size: large
-secondary: >-
+secondary: >- # and here, the date
   {% set days = (as_datetime('2027-07-25').date() - now().date()).days %}
   {{ 'It is over' if days < 0 else 'It is today!' if days == 0 else 'Tomorrow' if days == 1 else days ~ ' days' }}
-percent: >-
+percent: >- # and here, the date
   {% set days = (as_datetime('2027-07-25').date() - now().date()).days %}
   {{ [[100 - days, 0] | max, 100] | min }}
 ```
 
-**Needs**: nothing, only a date · **Other cards**: none · **Change**: the name,
-and the date, two times · **Moves**: no · [Where to paste it?](#your-first-card)
+**Needs**: nothing, only a date · **Other cards**: none · **Change**: 3 lines ·
+**Moves**: no · [Where to paste it?](#your-first-card)
 
 Write your date in place of `2027-07-25`, in this order: year, month, day. More
 than 100 days left? The bar waits, empty. The words between `' '` can be written
@@ -2552,7 +2567,8 @@ in your language, and
 </picture>
 
 A pump, a filter, the boiler, the water softener: the bar goes down for 90 days.
-The work is done? **Tap the card twice**, and it starts again from 90.
+The work is done? **Tap the card twice** (with a mouse, double-click), and it
+starts again from 90.
 
 1. **Create a button**, once: **Settings** ➡️ **Devices & services** ➡️
    **Helpers** ➡️ **Create helper** ➡️ **Button**. Name it _Pump service_. Home
@@ -2560,33 +2576,73 @@ The work is done? **Tap the card twice**, and it starts again from 90.
 2. **Paste the card** below.
 3. **Tap the card twice** to start.
 
+<details>
+<summary><strong>Show the YAML</strong></summary>
+
 ```yaml
 type: custom:entity-progress-card-template
 entity: input_button.pump_service # yours here
 name: Pump # and here
-icon: mdi:pump
+icon: mdi:pump # and here
 theme: critical_when_low
 bar_position: below
 bar_size: large
 secondary: >- # and here, your number of days in place of 90
+  {% set every = 90 %}
   {% set last = as_datetime(states(entity), none) %}
-  {% set left = 90 - (now() - last).days if last else 0 %}
-  {{ 'Tap twice to start' if last is none else 'Service in ' ~ left ~ ' days' if left > 0 else 'Service now' }}
-percent: >- # and here, 90 two times
+  {% set left = every - (now().date() - as_local(last).date()).days if last else 0 %}
+  {{ state_translated(entity) if is_state(entity, 'unavailable')
+     else 'Tap twice to start' if last is none
+     else 'Service in ' ~ left ~ (' day' if left == 1 else ' days') if left > 0
+     else 'Service today' if left == 0
+     else 'Late by ' ~ -left ~ (' day' if left == -1 else ' days') }}
+percent: >- # and here, the same number
+  {% set every = 90 %}
   {% set last = as_datetime(states(entity), none) %}
-  {% set left = 90 - (now() - last).days if last else 0 %}
-  {{ [left / 90 * 100, 0] | max }}
+  {% set left = every - (now().date() - as_local(last).date()).days if last else 0 %}
+  {{ states(entity) if is_state(entity, 'unavailable') else [left / every * 100, 0] | max }}
 double_tap_action:
   action: perform-action
   perform_action: input_button.press
+  confirmation: true # asks "Are you sure?" first
   target:
     entity_id: input_button.pump_service # and here
 icon_tap_action:
   action: none # one tap on the icon must not start again
 ```
 
-**Needs**: a button, to create once · **Other cards**: none · **Change**: 5
+</details>
+
+**Needs**: a button, to create once · **Other cards**: none · **Change**: 6
 lines · **Moves**: no · [Where to paste it?](#your-first-card)
+
+One tap erases nothing: it opens the details of the button. A second machine?
+Create a second button, and a second card.
+
+<details>
+<summary><strong>You forget to look? A message on your phone</strong></summary>
+
+In **Settings** ➡️ **Automations & scenes**, create an automation, open its menu
+(⋮), choose **Edit in YAML**, and paste this. Every morning at 9, it tells you
+that the service is due, until you tap the card twice.
+
+```yaml
+alias: Pump service
+triggers:
+  - trigger: time
+    at: "09:00:00"
+conditions:
+  - condition: template
+    value_template: >- # your number of days in place of 90
+      {% set last = as_datetime(states('input_button.pump_service'), none) %}
+      {{ last is not none and (now().date() - as_local(last).date()).days >= 90 }}
+actions:
+  - action: notify.mobile_app_phone # the name of your phone
+    data:
+      message: The pump needs service today.
+```
+
+</details>
 
 ### Is everyone home?
 
@@ -2636,9 +2692,35 @@ grid_options:
 app on their phone · **Other cards**: none · **Change**: 6 lines · **Moves**: no
 · [Where to paste it?](#your-first-card)
 
-One card for each person. No to-do list? Nothing to change, the line shows the
-place only. A school, a grandmother's house? Create the zone in Home Assistant,
-then add its name next to `Work`.
+One card for each person: write their name in place of `alex`, everywhere. No
+to-do list? Nothing to change, the line shows the place only. A school, a
+grandmother's house? Create the zone in Home Assistant, then add its exact name
+and an icon after `'Work': 'mdi:briefcase',`. For example:
+`'School': 'mdi:school',`.
+
+<details>
+<summary><strong>Someone without the app on their phone</strong></summary>
+
+The same card, without the battery. Home Assistant still needs something that
+says where they are, such as your internet router.
+
+```yaml
+type: custom:entity-progress-card-template
+entity: person.sam # yours here
+name: Sam # and here
+layout: vertical
+hide: [progress_bar]
+secondary: "{{ state_translated(entity) }}"
+badge_icon: >-
+  {{ {'home': 'mdi:home', 'Work': 'mdi:briefcase', 'unknown': 'mdi:help', 'unavailable': 'mdi:help'}.get(states(entity), 'mdi:map-marker') }}
+badge_color: >-
+  {{ {'home': 'green', 'unknown': 'grey', 'unavailable': 'grey'}.get(states(entity), 'blue') }}
+grid_options:
+  columns: 4
+  rows: 2
+```
+
+</details>
 
 **You write your own? Think of the day a sensor does not answer.** Its state is
 then the word `unavailable` or `unknown`. In `percent`, give the state as it is:
@@ -2698,7 +2780,7 @@ in one formula, or a color that depends on a condition.
 | `reverse_secondary_info_row` | boolean (optional)           | `false`      | Flip info bar layout.                                                          | [Config Ref.][config-reverse_secondary_info_row] |
 | `multiline`                  | boolean (optional)           | `false`      | Split secondary text on 2 lines.                                               | [Config Ref.][config-multiline]                  |
 | `content_order`              | list (optional)              | layout's own | Place name, name_info, info, state_content, value and bar on lines.            | [Config Ref.][config-content_order]              |
-| `center_zero`                | boolean (optional)           | `false`      | Center the bar on 0.                                                           | [Config Ref.][config-center_zero]                |
+| `center_zero`                | boolean/map (optional)       | `false`      | Center the bar on 0.                                                           | [Config Ref.][config-center_zero]                |
 | `theme`                      | string (optional)            | —            | Applies a preset theme                                                         | [Config Ref.][config-theme]                      |
 | `hide`                       | list (optional)              | —            | Hide parts of the card.                                                        | [Config Ref.][config-hide]                       |
 | `watermark`                  | map (optional)               | —            | Low and high marks                                                             | [Config Ref.][config-watermark]                  |
@@ -2746,7 +2828,7 @@ See [Full Configuration Reference][FCR].
 | `marginless`                 | boolean (optional)           | `false`      | Remove vertical margin for a more compact template display.                    | [Config Ref.][config-marginless]                 |
 | `min_width`                  | string (optional)            | —            | Set a minimum width for the template to ensure consistent layout.              | [Config Ref.][config-min_width]                  |
 | `reverse_secondary_info_row` | boolean (optional)           | `false`      | Flip info bar layout.                                                          | [Config Ref.][config-reverse_secondary_info_row] |
-| `center_zero`                | boolean (optional)           | `false`      | Center the bar on 0.                                                           | [Config Ref.][config-center_zero]                |
+| `center_zero`                | boolean/map (optional)       | `false`      | Center the bar on 0.                                                           | [Config Ref.][config-center_zero]                |
 | `theme`                      | string (optional)            | —            | Applies a preset theme                                                         | [Config Ref.][config-theme]                      |
 | `hide`                       | list (optional)              | —            | Hide parts of the card.                                                        | [Config Ref.][config-hide]                       |
 | `watermark`                  | map (optional)               | —            | Low and high marks                                                             | [Config Ref.][config-watermark]                  |
@@ -3131,6 +3213,9 @@ This card is also made by those who use it, try it and share what they build.
 and above all for taking part in every round of tests: each version is better
 because you tried it first.
 
+**You made one too?** Show it on [Discord](https://discord.gg/tyMQ2SfyNG), with
+its YAML: it may be the next one here, with your name under it.
+
 Also on this page: [Follow the Sun](#follow-the-sun) comes from **Duncan1106**,
 and the [ink levels in a Tile](#ink-levels-in-a-tile) from **EDelsman**.
 
@@ -3151,8 +3236,8 @@ to do, and how full their phone is. [See the recipe](#is-everyone-home).
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-docker-dark-177384.png">
-  <img src="images/recipe-docker-light-114e19.png"
+    srcset="images/recipe-docker-dark-3b215b.png">
+  <img src="images/recipe-docker-light-fb2253.png"
     alt="Two Docker hosts and the updates that wait"
     width="500"/>
 </picture>
@@ -3160,79 +3245,154 @@ to do, and how full their phone is. [See the recipe](#is-everyone-home).
 By **RKT62**, shared on Discord. Two machines that run Docker, a program for
 servers: what runs, what has an update, and how hard they work.
 
-**Needs**: for each machine, sensors for its containers, its updates and its
-load, and one that says if it answers · **Other cards**: none · **Change**: the
-marked lines · **Moves**: no
+**Needs**: for each machine, 5 sensors (all its containers, those that run, its
+updates, its CPU, its memory) and one that says if it answers · **Other cards**:
+[vertical-stack-in-card](https://github.com/ofekashery/vertical-stack-in-card)
+for the frame · **Change**: the names of your machines and of your containers ·
+**Moves**: no
+
+Write your machine in place of `esk00` and `esk83`, everywhere. The last three
+cards are three of the updates that wait: one block for each. Nothing to
+install? Write `type: vertical-stack` in the first line: each card then has its
+own frame.
 
 <details>
-<summary><strong>Show the YAML of each part</strong></summary>
-
-The picture repeats three cards. The machine, with its containers in the corner
-and its updates in blocks; the badge is green while the machine answers:
+<summary><strong>Show the YAML of the whole picture</strong></summary>
 
 ```yaml
-type: custom:entity-progress-card-template
-entity: sensor.esk00_containers # yours here
-name: esk00 # and here
-secondary: Upd
-icon: mdi:docker
-color: blue
-badge_icon: >- # and here
-  {{ {'on': 'mdi:check', 'off': 'mdi:close'}.get(states('binary_sensor.esk00'), 'mdi:help') }}
-badge_color: >- # and here
-  {{ {'on': 'green', 'off': 'red'}.get(states('binary_sensor.esk00'), 'grey') }}
-percent: >- # and here, 10 updates at most
-  {% set n = states('sensor.esk00_updates') %}
-  {{ n | float * 10 if n | is_number else n }}
-bar_color: yellow
-bar_segments: 10
-bar_size: medium
-frameless: true
-status_label:
-  jinja: >- # and here
-    {% set run = states('sensor.esk00_running') %}
-    {% set all = states(entity) %}
-    {{ run ~ ' / ' ~ all if run | is_number and all | is_number else 'no answer' }}
-  size: small
+type: custom:vertical-stack-in-card
+cards:
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:entity-progress-card-template
+        entity: sensor.esk00_containers # all its containers
+        name: esk00
+        secondary: Upd
+        icon: mdi:docker
+        color: blue
+        badge_icon: >-
+          {{ {'on': 'mdi:check', 'off': 'mdi:close'}.get(states('binary_sensor.esk00'), 'mdi:help') }}
+        badge_color: >-
+          {{ {'on': 'green', 'off': 'red'}.get(states('binary_sensor.esk00'), 'grey') }}
+        percent: >- # one block for each update, 10 at most
+          {% set n = states('sensor.esk00_updates') %}
+          {{ [n | float * 10, 100] | min if n | is_number else n }}
+        bar_color: yellow
+        bar_segments: 10
+        bar_size: medium
+        status_label:
+          jinja: >-
+            {% set run = states('sensor.esk00_running') %}
+            {% set all = states(entity) %}
+            {{ {'label': run ~ ' / ' ~ all if run | is_number and all | is_number else 'no answer', 'color': 'blue'} }}
+          size: small
+      - type: custom:entity-progress-card-template
+        entity: sensor.esk83_containers # all its containers
+        name: esk83
+        secondary: Upd
+        icon: mdi:docker
+        color: blue
+        badge_icon: >-
+          {{ {'on': 'mdi:check', 'off': 'mdi:close'}.get(states('binary_sensor.esk83'), 'mdi:help') }}
+        badge_color: >-
+          {{ {'on': 'green', 'off': 'red'}.get(states('binary_sensor.esk83'), 'grey') }}
+        percent: >- # one block for each update, 10 at most
+          {% set n = states('sensor.esk83_updates') %}
+          {{ [n | float * 10, 100] | min if n | is_number else n }}
+        bar_color: yellow
+        bar_segments: 10
+        bar_size: medium
+        status_label:
+          jinja: >-
+            {% set run = states('sensor.esk83_running') %}
+            {% set all = states(entity) %}
+            {{ {'label': run ~ ' / ' ~ all if run | is_number and all | is_number else 'no answer', 'color': 'blue'} }}
+          size: small
+      - type: custom:entity-progress-card
+        entity: sensor.esk00_cpu
+        name: CPU
+        density: single_line
+        hide: [icon, secondary_info]
+        bar_color: green
+        bar_aligned: docker # the same word on every load
+        height: 28px
+        watermark:
+          type: line
+          line_size: 2px
+          low: false
+          high: { value: 75, color: yellow } # your limit
+      - type: custom:entity-progress-card
+        entity: sensor.esk83_cpu
+        name: CPU
+        density: single_line
+        hide: [icon, secondary_info]
+        bar_color: green
+        bar_aligned: docker # the same word on every load
+        height: 28px
+        watermark:
+          type: line
+          line_size: 2px
+          low: false
+          high: { value: 55, color: yellow } # your limit
+      - type: custom:entity-progress-card
+        entity: sensor.esk00_memory
+        name: Mem
+        density: single_line
+        hide: [icon, secondary_info]
+        bar_color: green
+        bar_aligned: docker # the same word on every load
+        height: 28px
+        watermark:
+          type: line
+          line_size: 2px
+          low: false
+          high: { value: 40, color: yellow } # your limit
+      - type: custom:entity-progress-card
+        entity: sensor.esk83_memory
+        name: Mem
+        density: single_line
+        hide: [icon, secondary_info]
+        bar_color: green
+        bar_aligned: docker # the same word on every load
+        height: 28px
+        watermark:
+          type: line
+          line_size: 2px
+          low: false
+          high: { value: 64, color: yellow } # your limit
+  - type: custom:entity-progress-card-template
+    entity: update.collabora
+    name: collabora
+    icon: mdi:docker
+    color: "{{ {'on': 'yellow', 'off': 'green'}.get(states(entity), 'grey') }}"
+    secondary: >-
+      {% set old = state_attr(entity, 'installed_version') %}
+      {% set new = state_attr(entity, 'latest_version') %}
+      {{ old ~ ' → ' ~ new if is_state(entity, 'on') and old and new else state_translated(entity) }}
+    hide: [progress_bar]
+  - type: custom:entity-progress-card-template
+    entity: update.dockerproxy
+    name: dockerproxy
+    icon: mdi:docker
+    color: "{{ {'on': 'yellow', 'off': 'green'}.get(states(entity), 'grey') }}"
+    secondary: >-
+      {% set old = state_attr(entity, 'installed_version') %}
+      {% set new = state_attr(entity, 'latest_version') %}
+      {{ old ~ ' → ' ~ new if is_state(entity, 'on') and old and new else state_translated(entity) }}
+    hide: [progress_bar]
+  - type: custom:entity-progress-card-template
+    entity: update.glances
+    name: glances
+    icon: mdi:docker
+    color: "{{ {'on': 'yellow', 'off': 'green'}.get(states(entity), 'grey') }}"
+    secondary: >-
+      {% set old = state_attr(entity, 'installed_version') %}
+      {% set new = state_attr(entity, 'latest_version') %}
+      {{ old ~ ' → ' ~ new if is_state(entity, 'on') and old and new else state_translated(entity) }}
+    hide: [progress_bar]
 ```
-
-A load, with a mark at the limit you choose:
-
-```yaml
-type: custom:entity-progress-card
-entity: sensor.esk00_cpu # yours here
-name: CPU
-density: single_line
-hide: [icon, secondary_info]
-bar_color: green
-bar_aligned: docker # the same name on every load
-frameless: true
-marginless: true
-watermark:
-  type: line
-  line_size: 2px
-  low: false
-  high: { value: 75, color: yellow }
-```
-
-An update that waits:
-
-```yaml
-type: custom:entity-progress-card-template
-entity: update.collabora # yours here
-name: collabora # and here
-icon: mdi:docker
-color: yellow
-secondary: >-
-  {% set old = state_attr(entity, 'installed_version') %}
-  {% set new = state_attr(entity, 'latest_version') %}
-  {{ old ~ ' → ' ~ new if is_state(entity, 'on') and old and new else state_translated(entity) }}
-hide: [progress_bar]
-frameless: true
-```
-
-To put the loads side by side, place them in a `grid` card with `columns: 2` and
-`square: false`.
 
 </details>
 
@@ -3240,36 +3400,59 @@ To put the loads side by side, place them in a `grid` card with `columns: 2` and
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-al3-before-dark-4376db.png">
-  <img src="images/recipe-al3-before-light-88f852.png"
+    srcset="images/recipe-al3-before-dark-164a75.png">
+  <img src="images/recipe-al3-before-light-5cb443.png"
     alt="Three bars, each starting at a different place"
     width="420"/>
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-al3-after-dark-133882.png">
-  <img src="images/recipe-al3-after-light-a8f579.png"
+    srcset="images/recipe-al3-after-dark-f6b52b.png">
+  <img src="images/recipe-al3-after-light-a0d711.png"
     alt="The same three bars, all starting at the same place"
     width="420"/>
 </picture>
 
 By **RKT62** too, from a Proxmox server, and with a good question. Each bar
 starts after its text, and the texts do not have the same length. Write the same
-name on every card, and the bars start together.
+word after `bar_aligned` on every card, and the bars start together. A
+[Multi-Card](#several-values-in-one-card) does it by itself.
+
+**Needs**: three sensors of your server · **Other cards**:
+[vertical-stack-in-card](https://github.com/ofekashery/vertical-stack-in-card)
+to put them in one frame · **Change**: 3 lines · **Moves**: no
 
 <details>
 <summary><strong>Show the YAML</strong></summary>
 
 ```yaml
-type: custom:entity-progress-card
-entity: sensor.server_cpu # yours here
-name: CPU
-density: single_line
-hide: [icon, secondary_info]
-bar_color: green
-bar_aligned: my-server # the same name on every card
-frameless: true
-marginless: true
+type: custom:vertical-stack-in-card
+cards:
+  - type: custom:entity-progress-card
+    entity: sensor.server_cpu # yours here
+    name: CPU
+    density: single_line
+    hide: [icon, secondary_info]
+    bar_color: green
+    bar_aligned: my-server # the same word on every card
+    height: 28px
+  - type: custom:entity-progress-card
+    entity: sensor.server_disk # yours here
+    name: SSD 🤍
+    density: single_line
+    hide: [icon, secondary_info]
+    bar_color: green
+    bar_aligned: my-server # the same word on every card
+    height: 28px
+  - type: custom:entity-progress-card
+    entity: sensor.server_updates # yours here
+    name: Updates
+    max_value: 20 # the full bar
+    density: single_line
+    hide: [icon, secondary_info]
+    bar_color: green
+    bar_aligned: my-server # the same word on every card
+    height: 28px
 ```
 
 </details>
@@ -3576,6 +3759,7 @@ Between two cycles, the progress has no value and the card shows `Unavailable`.
 To read 0 % instead, use the [Template card](#entity-progress-card-template)
 with `entity: sensor.washing_machine_operation_state` and
 `percent: "{{ states('sensor.washing_machine_program_progress') | float(0) }}"`.
+Here the zero is wanted, but it also hides a machine that does not answer.
 
 The same card works with another integration: change the entity IDs, and the
 `run` state if yours has another word for it.
@@ -4043,11 +4227,15 @@ example.
     - sensor:
         name: "SSL Certificate Expiry"
         command: >
-          echo $(( ($(date -u -d "$(curl -vI --insecure https://<hostname>:<port>
+          end=$(curl -vI --insecure https://<hostname>:<port>
           2>&1 | grep -i 'expire date' | awk -F': ' '{print $2}' | sed -E
           's/Jan/01/; s/Feb/02/; s/Mar/03/; s/Apr/04/; s/May/05/; s/Jun/06/;
           s/Jul/07/; s/Aug/08/; s/Sep/09/; s/Oct/10/; s/Nov/11/; s/Dec/12/' | awk
-          '{print $4"-"$1"-"$2" "$3}')" +%s) - $(date +%s) ) / 86400 ))
+          '{print $4"-"$1"-"$2" "$3}');
+          if [ -n "$end" ]; then
+          echo $(( ($(date -u -d "$end" +%s) - $(date +%s)) / 86400 ));
+          else echo unknown; fi
+        availability: "{{ value | is_number }}"
         unit_of_measurement: "days"
         scan_interval: 3600
   ```
@@ -4153,6 +4341,8 @@ to go. It is orange while the sun is up. A template card computes each part:
 **Thank you, Duncan1106!** This card is theirs, shared in
 [#60](https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/60).
 
+Want it pink? Write `pink` in place of `orange`, two times.
+
 <br />
 <details>
 <summary>Show YAML</summary>
@@ -4247,6 +4437,254 @@ grid_options:
 <!-- Links -->
 
 [🔼 Back to top]: #top
+
+[🔼 Back to top]
+
+<a id="pick-a-shape"></a>
+
+## Pick a shape
+
+The same phone, every time: only the shape changes. Choose a picture, and add
+its lines to your card.
+
+```yaml
+type: custom:entity-progress-card
+entity: sensor.phone_battery_level # yours here
+name: Phone # and here
+```
+
+**Prefer clicking?** Each group says which drawer of the
+[visual editor](editor.md) to open.
+
+### How much room does it take?
+
+In the editor: [**Layout & Sizing**](editor.md#layout--sizing), then **Content
+layout** and **Density**.
+
+<table>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-plain-dark-2e31e9.png">
+  <img src="images/shape-plain-light-bf72e0.png"
+    alt="The phone card: icon, name, number, a thin bar"
+    width="246"/>
+</picture>
+<br /><strong>As it comes</strong>
+<br />nothing to add
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-line-dark-34b9c0.png">
+  <img src="images/shape-line-light-16e71e.png"
+    alt="The phone on one line: icon, name, number and bar"
+    width="246"/>
+</picture>
+<br /><strong>A single line</strong>
+<br /><code>density: single_line</code>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-vertical-dark-43702f.png">
+  <img src="images/shape-vertical-light-8b38fa.png"
+    alt="The icon on top, then the name, the number and the bar"
+    width="119"/>
+</picture>
+<br /><strong>Upright</strong>
+<br /><code>layout: vertical</code>
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-column-dark-a046d6.png">
+  <img src="images/shape-column-light-1e5617.png"
+    alt="A narrow column with a tall upright bar"
+    width="119"/>
+</picture>
+<br /><strong>A narrow column</strong>
+<br /><code>density: single_column</code>
+<br /><code>grid_options: { columns: 3, rows: 4 }</code>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-compact-dark-427c21.png">
+  <img src="images/shape-compact-light-9e7428.png"
+    alt="A small card: icon, name, number, and the bar along the top edge"
+    width="119"/>
+</picture>
+<br /><strong>The smallest</strong>
+<br /><code>density: compact</code>
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-compactv-dark-3f6582.png">
+  <img src="images/shape-compactv-light-d532c7.png"
+    alt="A small card with only the icon, and the bar along the top edge"
+    width="119"/>
+</picture>
+<br /><strong>The icon and the bar</strong>
+<br /><code>density: compact</code>
+<br /><code>layout: vertical</code>
+</td>
+</tr>
+</table>
+
+### Where does the bar go?
+
+In the editor: [**Look & Feel**](editor.md#look--feel), under **Bar**, then
+**Position**.
+
+<table>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-below-dark-4c134a.png">
+  <img src="images/shape-below-light-180c88.png"
+    alt="The bar under the icon and the text"
+    width="246"/>
+</picture>
+<br /><strong>Under the text</strong>
+<br /><code>bar_position: below</code>
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-compactbelow-dark-d07693.png">
+  <img src="images/shape-compactbelow-light-d9794c.png"
+    alt="The bar under the text, the icon keeps its place"
+    width="246"/>
+</picture>
+<br /><strong>Under the text, beside the icon</strong>
+<br /><code>bar_position: compact_below</code>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-overlay-dark-d4c6da.png">
+  <img src="images/shape-overlay-light-6bc77c.png"
+    alt="A thick bar with the name and the number written on it"
+    width="246"/>
+</picture>
+<br /><strong>Thick, the text on it</strong>
+<br /><code>bar_position: overlay</code>
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-ring-dark-22cc6d.png">
+  <img src="images/shape-ring-light-b092a4.png"
+    alt="A ring around the icon"
+    width="246"/>
+</picture>
+<br /><strong>Around the icon</strong>
+<br /><code>bar_position: icon</code>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-top-dark-cee390.png">
+  <img src="images/shape-top-light-edb250.png"
+    alt="The bar along the top edge of the card"
+    width="246"/>
+</picture>
+<br /><strong>On the top edge</strong>
+<br /><code>bar_position: top</code>
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-bottom-dark-7b8aa7.png">
+  <img src="images/shape-bottom-light-9acc41.png"
+    alt="The bar along the bottom edge of the card"
+    width="246"/>
+</picture>
+<br /><strong>On the bottom edge</strong>
+<br /><code>bar_position: bottom</code>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-background-dark-7c935c.png">
+  <img src="images/shape-background-light-acb8e4.png"
+    alt="The whole card is the bar, from left to right"
+    width="246"/>
+</picture>
+<br /><strong>The whole card fills up</strong>
+<br /><code>bar_position: background</code>
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-fill-dark-1ed747.png">
+  <img src="images/shape-fill-light-2f2487.png"
+    alt="An upright card that fills from the bottom"
+    width="119"/>
+</picture>
+<br /><strong>It fills from the bottom</strong>
+<br /><code>bar_position: background</code>
+<br /><code>bar_orientation: up</code>
+<br /><code>layout: vertical</code>
+</td>
+</tr>
+</table>
+
+Without `bar_position`, the bar stays beside the number: that is `default`.
+
+### More bar, or only the bar?
+
+In the editor: [**Look & Feel**](editor.md#look--feel), then **Size** and
+**Hide**.
+
+<table>
+<tr>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-big-dark-7edee9.png">
+  <img src="images/shape-big-light-be403c.png"
+    alt="A very thick bar under the text"
+    width="246"/>
+</picture>
+<br /><strong>A big bar</strong>
+<br /><code>bar_position: below</code>
+<br /><code>bar_size: xlarge</code>
+</td>
+<td align="center" width="50%">
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/shape-baronly-dark-1c4f1d.png">
+  <img src="images/shape-baronly-light-c1967a.png"
+    alt="A bar alone, without icon nor text"
+    width="246"/>
+</picture>
+<br /><strong>Only the bar</strong>
+<br /><code>hide: [icon, name, secondary_info]</code>
+<br /><code>bar_size: large</code>
+</td>
+</tr>
+</table>
+
+### Several values?
+
+That is another card: [several lines in one card](#which-battery-dies-next),
+[four rings](#is-everything-ok), [a bar inside a Tile](#is-the-internet-ok), or
+[a badge at the top](#is-the-freezer-still-cold).
 
 [🔼 Back to top]
 
@@ -5334,9 +5772,9 @@ you get the bar and its colors, not the background, the frame nor the glow.
 They are the cards of this page with other clothes. They show the same value,
 and keep their own colors on a light or a dark dashboard.
 
-**Needs**: one sensor for each card · **Other cards**: card-mod/UIX ·
-**Change**: the `entity` and the `name` · **Moves**: Magma and Abyss, all the
-time · [Where to paste it?](#your-first-card)
+**Needs**: one sensor for each card, two for Reactor · **Other cards**:
+card-mod/UIX · **Change**: the marked lines · **Moves**: Magma and Abyss, all
+the time · [Where to paste it?](#your-first-card)
 
 <details>
 <summary><strong>Hi-fi</strong>: the disk</summary>

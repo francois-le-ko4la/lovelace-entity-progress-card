@@ -173,7 +173,7 @@ Home Assistant 2026.6 or newer. On an older version, go to [In YAML](#in-yaml).
    Not in the list? Open the **By card** tab, choose **Entity Progress Card**,
    then pick your entity in the editor.
 3. Change what you like in the visual editor: almost every option has its own
-   field.
+   field. [Every drawer, explained][editor guide].
 
    <details>
    <summary><strong>Show the visual editor (click to expand)</strong></summary>
@@ -258,6 +258,7 @@ lives — pick whichever guide matches what you're trying to do:
 | Guide                                                             | What's in it                                                                                                                                                   |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🍳&nbsp;[Cookbook][cookbook]                                      | Ready-made recipes (washing machine brands, an SSL countdown, a sun-tracking bar), a screenshot of every visual effect, and each variant's options at a glance |
+| 🖱️&nbsp;[Visual&nbsp;editor][editor guide]                        | Every drawer of the form, open, and what each field does                                                                                                       |
 | 🎨&nbsp;[Theme&nbsp;Guide][Theme Guide]                           | All 12 built-in themes with their exact value ranges, the full `--epb-*` CSS API, and the DOM reference for card-mod/UIX styling                               |
 | 📖&nbsp;[Configuration][FCR]                                      | Every option, every variant — type, default, and a working example                                                                                             |
 | 🗺️&nbsp;[Option&nbsp;map][Option map]                             | Which options each of the 7 variants accepts, in one table                                                                                                     |
@@ -547,6 +548,7 @@ This project is licensed under the [GPL-3.0 license].
 [Theme Guide]: ../docs/theme.md
 [custom theme]: ../docs/theme.md#custom-theme
 [cookbook]: ../docs/cookbook.md
+[editor guide]: ../docs/editor.md
 [cookbook-effects]: ../docs/cookbook.md#effect-bar-effects
 [Recreate the Showcase]: ../docs/cookbook.md#recreate-the-showcase
 [Appliance progress]: ../docs/configuration.md#appliance-progress
