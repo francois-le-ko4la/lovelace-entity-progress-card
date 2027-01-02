@@ -33,8 +33,8 @@ save it and remove it.
 <td align="center" width="50%"><a href="#is-the-living-room-comfortable">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-living-dark-0f63af.png">
-  <img src="images/recipe-living-light-7eb8ba.png"
+    srcset="images/recipe-living-dark-9a4eaf.png">
+  <img src="images/recipe-living-light-f4fbb1.png"
     alt="A living room at 21.5 °C, a mark in the green of a blue to amber bar"
     width="220"/>
 </picture>
@@ -44,8 +44,8 @@ save it and remove it.
 <td align="center" width="50%"><a href="#is-the-laundry-done">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-laundry-done-dark-e3d3f9.png">
-  <img src="images/recipe-laundry-done-light-aca469.png"
+    srcset="images/recipe-laundry-done-dark-4704e7.png">
+  <img src="images/recipe-laundry-done-light-db8177.png"
     alt="The laundry at 100 %, a green Done label in the corner"
     width="220"/>
 </picture>
@@ -84,8 +84,8 @@ save it and remove it.
 <td align="center" width="50%"><a href="#is-the-sun-paying-for-this">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-sun-dark-35bc4e.png">
-  <img src="images/recipe-sun-light-4b8205.png"
+    srcset="images/recipe-sun-dark-f1fb93.png">
+  <img src="images/recipe-sun-light-c1e896.png"
     alt="Solar above house: a long amber arm, +2300 W"
     width="220"/>
 </picture>
@@ -124,8 +124,8 @@ save it and remove it.
 <td align="center" width="50%"><a href="#when-does-the-pump-need-service">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-pump-dark-ff886b.png">
-  <img src="images/recipe-pump-light-c9eba1.png"
+    srcset="images/recipe-pump-dark-5dade6.png">
+  <img src="images/recipe-pump-light-92f0fc.png"
     alt="A pump: service in 52 days, a green bar half full"
     width="220"/>
 </picture>
@@ -133,8 +133,8 @@ save it and remove it.
 <td align="center" width="50%"><a href="#how-many-days-until-the-holidays">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-days-dark-28546d.png">
-  <img src="images/recipe-days-light-07b1a8.png"
+    srcset="images/recipe-days-dark-e45578.png">
+  <img src="images/recipe-days-light-58129d.png"
     alt="Holidays in 42 days, a bar more than half full"
     width="220"/>
 </picture>
@@ -523,8 +523,8 @@ Not sure? Start with **the card**. It does most of the things on this page.
 <td align="center" width="40%">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-living-dark-0f63af.png">
-  <img src="images/recipe-living-light-7eb8ba.png"
+    srcset="images/recipe-living-dark-9a4eaf.png">
+  <img src="images/recipe-living-light-f4fbb1.png"
     alt="A living room at 21.5 °C, a mark in the green of a blue to amber bar"
     width="200"/>
 </picture>
@@ -821,8 +821,8 @@ with a check made by the card itself. An old tablet on the wall? See the
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-living-dark-0f63af.png">
-  <img src="images/recipe-living-light-7eb8ba.png"
+    srcset="images/recipe-living-dark-9a4eaf.png">
+  <img src="images/recipe-living-light-f4fbb1.png"
     alt="A living room at 21.5 °C, a mark in the green of a blue to amber bar"
     width="307"/>
 </picture>
@@ -852,14 +852,14 @@ a greenhouse, change `min_value` and `max_value`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-laundry-dark-9cabbe.png">
-  <img src="images/recipe-laundry-light-ee52e4.png"
+    srcset="images/recipe-laundry-dark-462bfd.png">
+  <img src="images/recipe-laundry-light-46c8cb.png"
     alt="The laundry at 63 %, its bar in blue"
     width="307"/>
 </picture> <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-laundry-done-dark-e3d3f9.png">
-  <img src="images/recipe-laundry-done-light-aca469.png"
+    srcset="images/recipe-laundry-done-dark-4704e7.png">
+  <img src="images/recipe-laundry-done-light-db8177.png"
     alt="The laundry at 100 %, a green Done label in the corner"
     width="307"/>
 </picture>
@@ -1152,14 +1152,14 @@ neither? Go to [Your sensor is different?](#your-sensor-is-different), or to
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-sun-dark-35bc4e.png">
-  <img src="images/recipe-sun-light-4b8205.png"
+    srcset="images/recipe-sun-dark-f1fb93.png">
+  <img src="images/recipe-sun-light-c1e896.png"
     alt="Solar above house: a long amber arm, +2300 W"
     width="307"/>
 </picture> <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-sun-evening-dark-be67bb.png">
-  <img src="images/recipe-sun-evening-light-b59072.png"
+    srcset="images/recipe-sun-evening-dark-fd77e2.png">
+  <img src="images/recipe-sun-evening-light-5137ca.png"
     alt="House above solar: a long blue arm, -1400 W"
     width="307"/>
 </picture>
@@ -2517,8 +2517,8 @@ yourself in Jinja: the name, the percentage, the colors. The badge has its own,
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-days-dark-28546d.png">
-  <img src="images/recipe-days-light-07b1a8.png"
+    srcset="images/recipe-days-dark-e45578.png">
+  <img src="images/recipe-days-light-58129d.png"
     alt="Holidays in 42 days, a bar more than half full"
     width="307"/>
 </picture>
@@ -2554,14 +2554,14 @@ in your language, and
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-pump-dark-ff886b.png">
-  <img src="images/recipe-pump-light-c9eba1.png"
+    srcset="images/recipe-pump-dark-5dade6.png">
+  <img src="images/recipe-pump-light-92f0fc.png"
     alt="A pump: service in 52 days, a green bar half full"
     width="307"/>
 </picture> <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-pump-low-dark-dc4327.png">
-  <img src="images/recipe-pump-low-light-dd5d42.png"
+    srcset="images/recipe-pump-low-dark-24883d.png">
+  <img src="images/recipe-pump-low-light-9a37df.png"
     alt="The pump: service in 6 days, a short red bar"
     width="307"/>
 </picture>
@@ -4548,8 +4548,8 @@ In the editor: [**Look & Feel**](editor.md#look--feel), under **Bar**, then
 <td align="center" width="50%">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/shape-below-dark-4c134a.png">
-  <img src="images/shape-below-light-180c88.png"
+    srcset="images/shape-below-dark-01bfef.png">
+  <img src="images/shape-below-light-c03929.png"
     alt="The bar under the icon and the text"
     width="246"/>
 </picture>
@@ -4656,8 +4656,8 @@ In the editor: [**Look & Feel**](editor.md#look--feel), then **Size** and
 <td align="center" width="50%">
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/shape-big-dark-7edee9.png">
-  <img src="images/shape-big-light-be403c.png"
+    srcset="images/shape-big-dark-9bf1d4.png">
+  <img src="images/shape-big-light-629c9c.png"
     alt="A very thick bar under the text"
     width="246"/>
 </picture>
@@ -5418,8 +5418,8 @@ trend_indicator: true
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
-    srcset="images/recipe-peak-dark-fdead3.png">
-  <img src="images/recipe-peak-light-8a352e.png"
+    srcset="images/recipe-peak-dark-026d9f.png">
+  <img src="images/recipe-peak-light-b12204.png"
     alt="A bedroom: the lowest, highest and average value of the day"
     width="308"/>
 </picture>

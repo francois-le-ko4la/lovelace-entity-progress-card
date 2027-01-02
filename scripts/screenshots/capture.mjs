@@ -350,7 +350,11 @@ const injectCard = async () => {
     const cellOf = ({ el, config }) => {
       const own = el.getGridOptions?.() ?? el._element?.getGridOptions?.() ?? el.firstElementChild?.getGridOptions?.();
       const span = (v) => (v === 'full' ? 12 : typeof v === 'number' ? v : undefined);
-      return { columns: span(config.grid_options?.columns) ?? span(own?.columns) ?? 12, rows: span(config.grid_options?.rows) ?? span(own?.rows) };
+      // Home Assistant keeps the size between the card's own min_* and max_*.
+      const within = (v, min, max) => (v === undefined ? v : Math.min(Math.max(v, min ?? v), max ?? Infinity));
+      const columns = span(config.grid_options?.columns) ?? span(own?.columns) ?? 12;
+      const rows = span(config.grid_options?.rows) ?? span(own?.rows);
+      return { columns: within(columns, own?.min_columns, own?.max_columns), rows: within(rows, own?.min_rows, own?.max_rows) };
     };
     const cells = cardConfigs.map(make);
     // A badge is as wide as its content, not as a grid cell.
