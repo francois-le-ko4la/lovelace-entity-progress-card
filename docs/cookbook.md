@@ -226,7 +226,7 @@ save it and remove it.
     width="220"/>
 </picture>
 <br /><strong>Is the car ready for tomorrow?</strong></a></td>
-<td align="center" width="50%"><a href="#all-my-servers-on-one-screen">
+<td align="center" width="50%"><a href="#docker-all-my-servers-on-one-screen">
 <picture>
   <source media="(prefers-color-scheme: dark)"
     srcset="images/recipe-docker-dark-177384.png">
@@ -234,7 +234,7 @@ save it and remove it.
     alt="Two Docker hosts and the updates that wait"
     width="250"/>
 </picture>
-<br /><strong>All my servers on one screen</strong></a></td>
+<br /><strong>Docker: all my servers on one screen</strong></a></td>
 </tr>
 <tr>
 <td align="center" width="50%"><a href="#now-go-crazy">
@@ -2452,6 +2452,9 @@ features:
     width="308"/>
 </picture>
 
+**Thank you, EDelsman!** Four inks in one small tile: the idea comes from
+[#126](https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/126).
+
 <br />
 <details>
 <summary>Show YAML</summary>
@@ -2595,6 +2598,9 @@ lines · **Moves**: no · [Where to paste it?](#your-first-card)
     width="500"/>
 </picture>
 
+**Thank you, mooseBringer!** The idea and the first version are theirs, made to
+celebrate version 1.5.0 and shared on Discord.
+
 Where they are, what they still have to do, and how full their phone is.
 
 <details>
@@ -2633,9 +2639,6 @@ app on their phone · **Other cards**: none · **Change**: 6 lines · **Moves**:
 One card for each person. No to-do list? Nothing to change, the line shows the
 place only. A school, a grandmother's house? Create the zone in Home Assistant,
 then add its name next to `Work`.
-
-**Thank you, mooseBringer!** This one is his idea: he made it to celebrate
-version 1.5.0, and shared it on Discord.
 
 **You write your own? Think of the day a sensor does not answer.** Its state is
 then the word `unavailable` or `unknown`. In `percent`, give the state as it is:
@@ -3126,10 +3129,25 @@ This card is also made by those who use it, try it and share what they build.
 
 **Thank you, mooseBringer and RKT62.** For the ideas, for the cards you share,
 and above all for taking part in every round of tests: each version is better
-because you tried it first. The [family card](#is-everyone-home) comes from
-mooseBringer, the servers below from RKT62.
+because you tried it first.
 
-### All my servers on one screen
+Also on this page: [Follow the Sun](#follow-the-sun) comes from **Duncan1106**,
+and the [ink levels in a Tile](#ink-levels-in-a-tile) from **EDelsman**.
+
+### The family, at a glance
+
+<picture>
+  <source media="(prefers-color-scheme: dark)"
+    srcset="images/recipe-family-dark-499f1d.png">
+  <img src="images/recipe-family-light-8f0769.png"
+    alt="Three people: one home, one at work, one away with an orange battery badge"
+    width="500"/>
+</picture>
+
+By **mooseBringer**, for version 1.5.0: where everyone is, what they still have
+to do, and how full their phone is. [See the recipe](#is-everyone-home).
+
+### Docker: all my servers on one screen
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
@@ -3139,8 +3157,8 @@ mooseBringer, the servers below from RKT62.
     width="500"/>
 </picture>
 
-Two machines that run Docker, a program for servers: what runs, what has an
-update, and how hard they work. Idea and dashboard: **RKT62**, on Discord.
+By **RKT62**, shared on Discord. Two machines that run Docker, a program for
+servers: what runs, what has an update, and how hard they work.
 
 **Needs**: for each machine, sensors for its containers, its updates and its
 load, and one that says if it answers · **Other cards**: none · **Change**: the
@@ -3218,8 +3236,7 @@ To put the loads side by side, place them in a `grid` card with `columns: 2` and
 
 </details>
 
-<details>
-<summary><strong>And how to make the bars start at the same place</strong></summary>
+### Proxmox: bars that start at the same place
 
 <picture>
   <source media="(prefers-color-scheme: dark)"
@@ -3227,7 +3244,8 @@ To put the loads side by side, place them in a `grid` card with `columns: 2` and
   <img src="images/recipe-al3-before-light-88f852.png"
     alt="Three bars, each starting at a different place"
     width="420"/>
-</picture> <picture>
+</picture>
+<picture>
   <source media="(prefers-color-scheme: dark)"
     srcset="images/recipe-al3-after-dark-133882.png">
   <img src="images/recipe-al3-after-light-a8f579.png"
@@ -3235,9 +3253,12 @@ To put the loads side by side, place them in a `grid` card with `columns: 2` and
     width="420"/>
 </picture>
 
-A good question, also from **RKT62**. Each bar starts after its text, and the
-texts do not have the same length. Write the same name on every card, and the
-bars start together:
+By **RKT62** too, from a Proxmox server, and with a good question. Each bar
+starts after its text, and the texts do not have the same length. Write the same
+name on every card, and the bars start together.
+
+<details>
+<summary><strong>Show the YAML</strong></summary>
 
 ```yaml
 type: custom:entity-progress-card
@@ -4128,6 +4149,9 @@ to go. It is orange while the sun is up. A template card computes each part:
     alt="Follow the Sun"
     width="308"/>
 </picture>
+
+**Thank you, Duncan1106!** This card is theirs, shared in
+[#60](https://github.com/francois-le-ko4la/lovelace-entity-progress-card/issues/60).
 
 <br />
 <details>
